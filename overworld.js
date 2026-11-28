@@ -16,8 +16,11 @@
  */
 (function(root){
 'use strict';
-const W=9600,H=6400;                 // world extends to x<W, y<H ...
-const X0=-2000,Y0=-1800;             // ... from x>=X0, y>=Y0: land wraps the valley on every side
+// The open world is laid out at 1x below and spread by K: everything outside
+// the hand-painted valley is K times further apart, so journeys take time.
+const K=2.5;
+const W=9600*K,H=6400*K;             // world extends to x<W, y<H ...
+const X0=-2000*K,Y0=-1800*K;         // ... from x>=X0, y>=Y0: land wraps the valley on every side
 const VW=2760,VH=560;                // hand-painted Cedar valley at 0..VW x 0..VH
 const CHUNK=256,SCALE=2;             // chunk size (world px) and paint scale: 1 canvas px = 1 ground texel
 const inValley=(x,y)=>x>=0&&y>=0&&x<VW&&y<VH;
@@ -37,11 +40,13 @@ function fbm(x,y,oct=4){let s=0,amp=.5,f=1;for(let i=0;i<oct;i++){s+=amp*vnoise(
 
 // ------------------------------------------------------------ world shape
 // Land is a union of soft blobs minus carved bays and lakes, roughened by noise.
+// Kame Island: a small round islet out in the southern sea (x, y, radius)
+const KAME=[2150*K,5250*K,330];
 const LAND=[
  [3300,2300,3500,2350],   // main continent (holds the Cedar valley in its north-west)
  [7500,1700,2300,1900],   // eastern highlands
  [7450,4250,1800,1500],   // desert peninsula
- [2150,5250,170,150],     // Kame island
+ [2150,5250,170/K*1.15,150/K*1.15], // Kame island (stays small)
  [4350,5600,330,260],     // southern isle
  [850,4350,460,380],      // western isle
  [6000,5950,260,200],     // reef isle
@@ -50,13 +55,16 @@ const LAND=[
  [-950,700,1250,1750],    // Blossom Hills: rolling meadows west of the valley
  [3400,-900,900,600],     // northern headland
 ];
-const CARVE=[
+const CARVE0=[
  [-300,-1100,520,340],    // Mirror Lake in the north-west
  [2300,-1250,260,180],    // Pine Tarn
  [1720,1000,300,620],     // Kame Bay: opens below Kame Coast
  [4300,2650,420,300],     // Crystal Lake
  [6350,3950,260,520],     // Serpent Strait between highlands and desert
 ];
+for(const b of LAND)for(let i=0;i<4;i++)b[i]*=K;
+// Kame Bay stays where the valley's coast opens: a long inlet running south; the south road rounds its tip
+const CARVE=CARVE0.map((b,i)=>i===2?[1720,4800,600,4400]:b.map(v=>v*K));
 function elevation(x,y,f,land=LAND,carve=CARVE){
  let e=-1;
  // (sqrt instead of Math.hypot: this runs for every ground pixel)
@@ -76,6 +84,8 @@ const ROADS=[
  [[2150,3350],[2900,3150],[3650,3000],[4000,3000],[4700,3150],[5400,3350],[5900,3650],[6500,4050],[7150,4400],[7700,4700]],   // lake road to the desert
  [[3700,760],[3900,1500],[4050,2250]],   // north shore of Crystal Lake
 ];
+for(const road of ROADS)for(let i=0;i<road.length;i++)if(!(i===0&&(road[0][1]===270||road[0][1]===560)))road[i]=[road[i][0]*K,road[i][1]*K];
+ROADS[1]=[[352,560],[700,2600],[820,5200],[880,8000],[1500,9800],[2500,10000],[3800,9300],[5375,8375],[6000,9750],[6375,11000]];
 const SEGS=[];
 for(const road of ROADS)for(let i=1;i<road.length;i++)SEGS.push([...road[i-1],...road[i]]);
 function nearRoad(x,y,segs=SEGS){
@@ -112,15 +122,15 @@ function fields(x,y){return [fbm(x/900,y/900,4),fbm(x/700+40,y/700+40,3),fbm(x/1
 function sample(x,y,f,near){
  const e=near?elevation(x,y,f,near.land,near.carve):elevation(x,y,f);
  if(e<-.18)return {biome:'deep',e};
- if(e<-.04)return {biome:'sea',e};
+ if(e<-.03)return {biome:'sea',e};
  if(e<0)return {biome:'shallow',e};
- if(e<.045)return {biome:'beach',e};
+ if(e<.024)return {biome:'beach',e};
  const n=f?f[1]:fbm(x/700+40,y/700+40,3);
  if(nearRoad(x,y,near?near.segs:SEGS)<9)return {biome:'road',e};
  // Kame Island: a sandy islet with a little grass around the house
- {const dx=x-2150,dy=y-5250;if(dx*dx+dy*dy<300*300){const r=105+vnoise(x/38,y/38)*55;return {biome:dx*dx+(dy+20)*(dy+20)<r*r?'grass':'beach',e}}}
+ {const dx=x-KAME[0],dy=y-KAME[1];if(dx*dx+dy*dy<KAME[2]*KAME[2]){const r=150+vnoise(x/38,y/38)*60;return {biome:dx*dx+(dy+20)*(dy+20)<r*r?'grass':'beach',e}}}
  // regions, with domain-warped borders so they meet in natural curves
- const wx=x+((f?f[2]:fbm(x/1300+11,y/1300+3,3))-.5)*1500,wy=y+((f?f[3]:fbm(x/1300+71,y/1300+29,3))-.5)*1500;
+ const wx=(x+((f?f[2]:fbm(x/1300+11,y/1300+3,3))-.5)*2400)/K,wy=(y+((f?f[3]:fbm(x/1300+71,y/1300+29,3))-.5)*2400)/K;
  if(wx>6400&&wy<3100&&e>.16)return {biome:e>.4&&n>.45?'snow':'rock',e};
  if(wx>6100&&wy>3300)return {biome:'desert',e};
  if(wy<-150&&wx<5200)return {biome:n>.4?'pinewood':'grass',e};
@@ -176,7 +186,7 @@ function slopeFactor(x,y,dx,dy){
 }
 
 // ------------------------------------------------------------ places
-const PLACES=[
+const PLACES0=[
  {name:'Kame Bay',x:1720,y:1000,r:650,music:'coast'},
  {name:'Kame Island',x:2150,y:5250,r:260,music:'coast'},
  {name:'Crystal Lake',x:4300,y:2650,r:520,music:'coast'},
@@ -187,21 +197,22 @@ const PLACES=[
  {name:'Mirror Lake',x:-300,y:-1100,r:600,music:'coast'},
  {name:'Pine Tarn',x:2300,y:-1250,r:320,music:'coast'},
 ];
+const PLACES=PLACES0.map(p=>p.name==='Kame Bay'?{...p,x:1720,y:4800,r:1300}:{...p,x:p.x*K,y:p.y*K,r:p.r*K});
 function region(x,y){
  if(inValley(x,y))return null;
  for(const p of PLACES)if(Math.hypot(x-p.x,y-p.y)<p.r)return p.name;
  let {biome}=sample(x,y);
  if(isRoad(biome))biome=sample(x+24,y+24).biome==='road'?sample(x-30,y+30).biome:sample(x+24,y+24).biome;
  if(isRoad(biome))return 'Highway';
- if(isWater(biome))return y>4700?'Southern Sea':y<-200?'Northern Sea':x<900?'Western Sea':'Open Sea';
+ if(isWater(biome))return y>4700*K?'Southern Sea':y<-200?'Northern Sea':x<900*K?'Western Sea':'Open Sea';
  if(biome==='pinewood')return 'Misty Pines';
  if(biome==='meadow'||biome==='blossom')return 'Blossom Hills';
- if(biome==='snow'||biome==='rock'&&x>6400)return 'Northern Peaks';
+ if(biome==='snow'||biome==='rock'&&x>6400*K)return 'Northern Peaks';
  if(biome==='desert')return 'Sunscar Desert';
  if(biome==='waste'||biome==='rock')return 'Red Wasteland';
  if(biome==='forest')return 'Deepwood';
  if(biome==='beach')return 'Coastline';
- return y<-150?'Misty Pines':x<-120?'Blossom Hills':y<1800?'Cedar Plains':'Southern Plains';
+ return y<-150?'Misty Pines':x<-120?'Blossom Hills':y<1800*K?'Cedar Plains':'Southern Plains';
 }
 function music(x,y){
  if(inValley(x,y))return null;
@@ -412,7 +423,7 @@ function paintChunk(cx,cy){
   // shore plants: reeds by lakes and the sea, palms on warm beaches
   if(s.e<.07&&(bio==='grass'||bio==='forest'||bio==='meadow'||bio==='pinewood')&&roll<.35)kind='reeds';
   if(bio==='beach'&&y>1400&&roll<.12)kind='palm';
-  if(bio==='beach'&&Math.hypot(x-2150,y-5250)<300&&roll<.3)kind=roll<.22?'palm':'rocks';
+  if(bio==='beach'&&Math.hypot(x-KAME[0],y-KAME[1])<KAME[2]&&roll<.3)kind=roll<.22?'palm':'rocks';
   if(!kind)continue;
   if(kind==='mesa'&&s.e<.12)continue;
   if(RESERVED.some(([rx,ry,rr])=>Math.hypot(x-rx,y-ry)<rr))continue;
@@ -618,6 +629,6 @@ function mapImage(valley,vw,vh){
  return mapCanvas;
 }
 
-root.KiWorld={windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
+root.KiWorld={K,kame:KAME,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
  stats:()=>({chunks:chunks.size,queued:queue.length})};
 })(typeof window!=='undefined'?window:globalThis);

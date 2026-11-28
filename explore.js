@@ -96,6 +96,14 @@ const BOSSES=[
  {id:'boss-sand',name:'Sand King',site:'oasis',kind:'bandit',variant:'sand-reaver',level:12,hpScale:5.5,xp:600,item:'sand_crown',dy:-90},
  {id:'boss-pirate',name:'Captain Barnacle',site:'reef',kind:'thug',variant:'reef-pirate',level:10,hpScale:2.8,xp:480,item:'pirate_compass',at:[6000,5950]},
 ];
+// Layout above is at 1x; the overworld spreads everything by KiWorld.K.
+{const K=root.KiWorld?.K||1;
+ for(const st of SITES){st.x*=K;st.y*=K}
+ const kame=SITES.find(st=>st.id==='kame-house'),k=root.KiWorld?.kame;if(kame&&k){kame.x=k[0];kame.y=k[1]-15}
+ BALLS.forEach((b,i)=>BALLS[i]=[b[0]*K,b[1]*K]);
+ CAMPS.forEach(c=>{c[0]*=K;c[1]*=K});
+ for(const b of BOSSES)if(b.at)b.at=[b.at[0]*K,b.at[1]*K];
+}
 const camps=[];
 let clock=0,placed=false;
 
