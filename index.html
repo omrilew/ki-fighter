@@ -65,9 +65,14 @@
 #kfg .power-row .power{display:grid;place-content:center;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid #b9c7dc;background:radial-gradient(circle at 35% 25%,#2d4a6e,#122038);box-shadow:inset 0 0 0 2px #0b1628,0 2px 0 #091321;color:#eef4fc;font:800 11px/1 Verdana,system-ui;letter-spacing:.02em;cursor:pointer;pointer-events:auto}
 #kfg .power-row .power small{font-size:7px;opacity:.75;margin-top:2px}
 #kfg .power-row .power[data-a=fly][aria-pressed=true]{border-color:#9dd9ff;background:radial-gradient(circle at 35% 25%,#3e8fc4,#163a5e);box-shadow:inset 0 0 0 2px #0b1628,0 0 10px #6dd6fb88}
-#kfg .power-row .power[data-a=surge]{border-color:#f2d27a;background:radial-gradient(circle at 35% 25%,#8a6a1e,#2e2310)}
+#kfg .power-row .power[data-a=surge]{--hyper:0;border-color:transparent;background:radial-gradient(circle at 35% 25%,#8a6a1e,#2e2310) padding-box,conic-gradient(#ffd35a calc(var(--hyper)*360deg),#5a4a28 0) border-box}
+#kfg .power-row .power[data-a=surge].ready{box-shadow:inset 0 0 0 2px #0b1628,0 0 10px #ffd35a88}
 #kfg .power-row .power[data-a=surge][aria-pressed=true]{background:radial-gradient(circle at 35% 25%,#f6c841,#8a5a10);color:#2a1a04;box-shadow:inset 0 0 0 2px #0b1628,0 0 12px #ffd35a99}
 #kfg .power-row .power:disabled{opacity:.45;cursor:not-allowed}
+#kfg .power-row .power.senzu{position:relative;border-color:#8fdc6a;background:radial-gradient(circle at 35% 25%,#3a6a2a,#14260e)}
+#kfg .power-row .power.senzu[hidden]{display:none}
+#kfg .power-row .power.senzu img{width:24px;height:24px;image-rendering:pixelated}
+#kfg .power-row .power.senzu b{position:absolute;right:-4px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#ffd35a;color:#1a1204;font:800 10px/16px Verdana,system-ui}
 #kfg .power-row .power:active:not(:disabled){transform:translateY(2px) scale(.94)}
 @media (pointer:fine) and (hover:hover){#kfg .power-row .power{width:46px;height:46px}}
 #kfg .controls{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;width:min(calc(100% - 24px),1060px);transform:translateX(-50%);display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
@@ -404,6 +409,34 @@
 #kfg #kf-inventory .inventory-item{padding:9px 0;border-top:1px solid #536c89}
 #kfg #kf-inventory button{min-height:44px;margin-top:8px;padding:6px 12px;color:#f8e7c0}
 #kfg #kf-inventory .inventory-close{display:block;margin:18px 0 0 auto}
+#kfg #kf-inventory{width:min(560px,calc(100vw - 20px))}
+#kfg #kf-inventory h3{margin:14px 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9fb3cc}
+#kfg .inv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#kfg .inv-chip{padding:3px 8px;border:1px solid #3c5272;border-radius:3px;background:#0c1628;font-size:12px;color:#c9d4e2}
+#kfg .inv-chip.up{color:#8ff0a4;border-color:#3a7a4a}#kfg .inv-chip.down{color:#ff9a86;border-color:#7a3a34}
+#kfg .inv-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#kfg .inv-slot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px dashed #3c5272;border-radius:4px;background:#0c1628;font-size:12px;text-align:center;min-height:86px}
+#kfg .inv-slot.filled{border-style:solid;border-color:#d3b16e}
+#kfg .inv-slot small{color:#9fb3cc;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+#kfg .inv-empty{color:#5d7090;margin-top:14px}
+#kfg .inv-icon{width:32px;height:32px;image-rendering:pixelated;flex:none}
+#kfg #kf-inventory .inventory-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #2a3c58;border-left:3px solid var(--rarity,#536c89);border-radius:3px;margin-top:6px;background:#0f1a2e}
+#kfg #kf-inventory .inventory-item.equipped{background:#18283f;border-color:#d3b16e}
+#kfg #kf-inventory .inventory-item button{margin:0 0 0 auto;flex:none}
+#kfg .inv-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+#kfg .inv-rarity{font-size:11px;color:#9fb3cc}
+#kfg .inv-stats{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+#kfg .inv-stats .good{color:#8ff0a4}#kfg .inv-stats .bad{color:#ff9a86}
+#kfg .inv-desc{font-size:11px;color:#a9b8cc;font-style:italic}
+#kfg .item-toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(180deg,#1d2c49,#121e35);border:2px solid var(--rarity,#d3b16e);border-radius:4px;box-shadow:0 0 18px #0009,0 0 12px color-mix(in srgb,var(--rarity,#d3b16e) 40%,transparent);color:#eef4fc;pointer-events:none;font:13px Verdana,system-ui}
+#kfg .item-toast[hidden]{display:none}
+#kfg .item-toast div{display:flex;flex-direction:column}
+#kfg .item-toast small{font-size:10px;letter-spacing:.14em;color:#ffe3a3}
+#kfg .item-toast strong{font-size:15px}
+#kfg .item-toast span{font-size:11px;color:#9fb3cc}
+#kfg .item-toast.show{animation:kf-toast 2.8s ease both}
+@keyframes kf-toast{0%{opacity:0;transform:translate(-50%,-10px) scale(.9)}8%{opacity:1;transform:translate(-50%,0) scale(1.04)}14%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
+@media (prefers-reduced-motion:reduce){#kfg .item-toast.show{animation:none}}
 #kfg .modal{justify-content:safe center;overflow:auto;touch-action:pan-y}
 #kfg .title-actions button{color:#f2e5c6}
 #kfg .title-actions button:disabled{color:#9eabc0}
@@ -483,7 +516,8 @@
     <div class="action-col">
     <div class="power-row" aria-label="Powers">
       <button data-a="fly" class="power" aria-pressed="false" aria-label="Fly (F)" title="Fly (F)">Fly<small>F</small></button>
-      <button data-a="surge" class="power" aria-pressed="false" disabled aria-label="Super Saiyan surge (L)" title="Fill the yellow Hyper bar by holding Charge at 100 Ki">SSJ<small>L</small></button>
+      <button id="kfsenzu" class="power senzu" type="button" aria-label="Eat a Senzu Bean (H)" title="Senzu Bean: full health and ki (H)" hidden><img alt=""><b>0</b></button>
+      <button data-a="surge" class="power" aria-pressed="false" aria-label="Super Saiyan (L)" title="Super Saiyan: tap at full ki to power up and transform">SSJ<small>L</small></button>
     </div>
     <div class="acts">
       <button data-a="dash">Dash</button>
@@ -568,7 +602,7 @@
     <label><input id="kfsetting-audio" type="checkbox"> Music and sound</label>
   </section>
 </dialog>
-<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=1"></script><script src="assets/ground-textures.js?v=1"></script><script src="overworld.js?v=21"></script><script src="explore.js?v=6"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=6"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=1"></script><script src="assets/ground-textures.js?v=1"></script><script src="overworld.js?v=21"></script><script src="explore.js?v=7"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=6"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(130+(r.width-390)*.155,130,170):lim(170+(r.width-650)*.062,170,212));/* narrow phones zoom in more */H=lim(Math.round(W*r.height/r.width),108,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -833,9 +867,55 @@ function groundFx(p,fromX,fromY,dt,charging){
 }
 // a ring of dust rushing outward along the ground
 function landingFx(x,y,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd(-.1,.1),sp=rnd(26,44);fx.push({dust:true,x:x+Math.cos(a)*4,y:y+Math.sin(a)*2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.4,time:rnd(.35,.55),max:.5,r:rnd(1.6,2.8)})}}
+// ---- loot dropped by defeated enemies: drifts to Goku when he is close
+let loot=[];
+function dropLoot(e){
+  if(e.kind==='dummy')return;
+  const at=(kind)=>loot.push({kind,x:e.x+rnd(-8,8),y:e.y+rnd(-3,5),t:0,bob:rnd(0,6)});
+  if(e.boss){at('senzu');at('hp');at('ki');return}
+  const r=Math.random();
+  if(r<.22)at('hp');else if(r<.40)at('ki');
+  if(Math.random()<.03)at('senzu');
+  const missing=GEAR_DROPS.filter(id=>!inventory.has(id));
+  if(missing.length&&Math.random()<.035*(e.level||1)/3)at(missing[Math.floor(Math.random()*missing.length)]);
+}
+function updateLoot(dt){
+  if(!player)return;
+  for(const l of loot){
+    l.t+=dt;
+    const dx=player.x-l.x,dy=player.y-l.y,d=Math.hypot(dx,dy);
+    if(d<46&&l.t>.35){const k=Math.min(1,dt*(6+120/Math.max(8,d)));l.x+=dx*k;l.y+=dy*k}
+    if(d<9&&l.t>.35){
+      l.taken=true;
+      if(l.kind==='hp'){player.hp=Math.min(player.max,player.hp+player.max*.25);fx.push({popup:true,x:player.x,y:player.y-36,vx:0,vy:0,text:'+HP',time:.8,max:.8,crit:false,color:'#8ff0a4'});window.KiAudio?.sfx('blip')}
+      else if(l.kind==='ki'){player.ki=Math.min(player.mki,player.ki+player.mki*.35);fx.push({popup:true,x:player.x,y:player.y-36,vx:0,vy:0,text:'+KI',time:.8,max:.8,crit:false,color:'#8fe8ff'});window.KiAudio?.sfx('blip')}
+      else if(l.kind==='senzu')addConsumable('senzu',1);
+      else collectItem(l.kind);
+    }
+  }
+  loot=loot.filter(l=>!l.taken&&l.t<30);
+}
+function drawLoot(l){
+  const b=Math.sin(storyClock*4+l.bob)*1.2,fade=l.t>26?Math.max(0,(30-l.t)/4)*(Math.sin(storyClock*20)>0?1:.4):1;
+  c.save();c.globalAlpha=fade;
+  c.fillStyle='#0d160f55';c.beginPath();c.ellipse(l.x,l.y+1,3.5,1.3,0,0,Math.PI*2);c.fill();
+  const y=l.y-5+b;
+  if(l.kind==='hp'||l.kind==='ki'){
+    const col=l.kind==='hp'?'120,240,140':'120,220,255';
+    const gr=c.createRadialGradient(l.x,y,0,l.x,y,6);gr.addColorStop(0,`rgba(${col},.9)`);gr.addColorStop(1,`rgba(${col},0)`);
+    c.fillStyle=gr;c.fillRect(l.x-6,y-6,12,12);c.fillStyle='#ffffff';c.fillRect(l.x-1,y-1,2,2);
+  }else{
+    const im=lootImages[l.kind]||(lootImages[l.kind]=Object.assign(new Image(),{src:itemIcon(l.kind)}));
+    const rc=RARITY[(itemCatalog[l.kind]||consumableCatalog[l.kind])?.rarity||'common'].color;
+    c.fillStyle=rc;c.globalAlpha=fade*(.35+.25*Math.sin(storyClock*5));c.beginPath();c.arc(l.x,y,6,0,Math.PI*2);c.fill();c.globalAlpha=fade;
+    c.imageSmoothingEnabled=false;if(im.complete)c.drawImage(im,l.x-4,y-4,8,8);
+  }
+  c.restore();
+}
+const lootImages={};
 function dustFx(x,y,n=6,dir=0){for(let i=0;i<n;i++)fx.push({dust:true,x:x+rnd(-5,5),y:y+rnd(-1,2),vx:rnd(-14,14)-dir*18,vy:rnd(-6,-1),time:rnd(.3,.5),max:.45,r:rnd(1.6,3)})}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++)fx.push({x,y,vx:rnd(-65,65),vy:rnd(-72,25),time:rnd(.22,.55),color})}function notice(s){msg=s;messageTimer=1.5}
-function start(){summaryCharacter.hidden=true;resetScenery();resetStick();stopKi();setPowers(false);player={x:154,y:298,hp:100,max:100,healDelay:0,kiDelay:0,rechargeVisual:0,blastPose:0,hurt:0,facing:1,faceAngle:Math.PI/2,stride:0,gait:0,ki:100,mki:100,level:1,xp:0,str:1,kistat:1,dex:1,points:0,vx:0,vy:0,beam:0,beamCharge:null,beamAge:0,fx:0,fy:1,walking:false,attack:0,cd:0,combo:0,link:0,inv:0,dash:0,dashCD:0,fly:false,surge:false,surgeFlare:0,hyper:0,hyperReady:false,hyperWave:0,charge:0};enemies=[];fallen=[];balls=[];enemyShots=[];fx=[];kills=0;mode='play';modal.style.display='none';held.clear();resetParty();loadJourney();spawnJourneyEnemies();notice('CEDAR VILLAGE');window.KiAudio?.music('village')}
+function start(){summaryCharacter.hidden=true;resetScenery();resetStick();stopKi();setPowers(false);player={x:154,y:298,hp:100,max:100,healDelay:0,kiDelay:0,rechargeVisual:0,blastPose:0,hurt:0,facing:1,faceAngle:Math.PI/2,stride:0,gait:0,ki:100,mki:100,level:1,xp:0,str:1,kistat:1,dex:1,points:0,vx:0,vy:0,beam:0,beamCharge:null,beamAge:0,fx:0,fy:1,walking:false,attack:0,cd:0,combo:0,link:0,inv:0,dash:0,dashCD:0,fly:false,surge:false,surgeFlare:0,hyper:0,hyperReady:false,hyperWave:0,charge:0};enemies=[];fallen=[];balls=[];enemyShots=[];fx=[];kills=0;mode='play';modal.style.display='none';held.clear();resetParty();loadJourney();loot=[];refreshSenzu();spawnJourneyEnemies();notice('CEDAR VILLAGE');window.KiAudio?.music('village')}
 function end(win){if(!win)player.fallStarted=now;summaryCharacter.hidden=false;resetStick();stopKi();resetBeam(player);setPowers(false);mode='end';title.textContent=win?'VICTORY!':'GAME OVER';desc.textContent=win?'The forest guardian is defeated. '+kills+' enemies defeated!':'Return to Cedar Village and continue your journey.';playButton.textContent='↻ RETRY JOURNEY';playButton.disabled=false;modal.style.display='flex'}const playButton=root.querySelector('#kfplay'),newButton=root.querySelector('#kfnew'),titleOptions=root.querySelector('#kftitle-options');
 function hasJourneySave(){try{const data=JSON.parse(localStorage.getItem(journeyKey));return !!data&&journeySteps.includes(data.step)}catch{return false}}
 function refreshTitleActions(){playButton.disabled=!hasJourneySave();playButton.textContent=hasJourneySave()?'Continue':'Continue — No Save'}
@@ -876,38 +956,63 @@ refreshTitleActions();
 const shardIds=['crossing','ridge','cedars'];
 const persistentStats=['level','xp','str','kistat','dex','points'];
 let journeyStep='meet',clearedCamps=new Set(),mentorGestureUntil=0,storyAction=null;
-// Invisible equipment: data-only stat modifiers; never alter fighter sprites.
+// Equipment and consumables: data-only stat modifiers (never alter fighter sprites).
+// Stats are multipliers: speed (movement), xp, power (damage dealt),
+// defense (damage taken: below 1 is better) and ki (ki regeneration and charging).
+const ITEM_SLOTS=['training','charm','gear'];
+const RARITY={common:{label:'Common',color:'#c9d4e2'},rare:{label:'Rare',color:'#6fc2ff'},epic:{label:'Epic',color:'#c98cff'},legendary:{label:'Legendary',color:'#ffc44d'}};
 const itemCatalog=Object.freeze({
- training_weights:{name:'Training Weights',slot:'training',speed:.80,xp:1.30},
- iron_weights:{name:'Iron Weights',slot:'training',speed:.67,xp:1.55},
- wind_charm:{name:'Wind Charm',slot:'charm',speed:1.12,xp:1},
- scholar_charm:{name:'Scholar Charm',slot:'charm',speed:1,xp:1.12},
- cedar_token:{name:'Cedar Token',slot:null,speed:1,xp:1},
- capsule_band:{name:'Capsule Band',slot:'training',speed:.9,xp:1.2},
- weighted_cape:{name:'Weighted Cape',slot:'training',speed:.75,xp:1.45},
- saiyan_scouter:{name:'Saiyan Scouter',slot:'charm',speed:1.05,xp:1.15},
- warlord_band:{name:"Warlord's Band",slot:'training',speed:.72,xp:1.65},
- frost_core:{name:'Frost Core',slot:'charm',speed:1.1,xp:1.2},
- sand_crown:{name:'Sand Crown',slot:'charm',speed:1.15,xp:1.15},
- pirate_compass:{name:'Pirate Compass',slot:'charm',speed:1.2,xp:1.05},
- turtle_shell:{name:'Turtle Shell',slot:'training',speed:.7,xp:1.6},
- summit_band:{name:'Summit Band',slot:'charm',speed:1,xp:1.2},
- sage_beads:{name:'Sage Beads',slot:'charm',speed:1.08,xp:1.08},
- dragon_gi:{name:'Dragon Gi',slot:'charm',speed:1.12,xp:1.25}
+ training_weights:{name:'Training Weights',slot:'training',rarity:'common',icon:'weights',speed:.80,xp:1.30,desc:'Heavy bands from Master Sora. Slower, but every fight teaches more.'},
+ iron_weights:{name:'Iron Weights',slot:'training',rarity:'rare',icon:'weights',tint:'#8a9aa8',speed:.67,xp:1.55,desc:'Solid iron. Only for the stubborn.'},
+ capsule_band:{name:'Capsule Band',slot:'training',rarity:'common',icon:'band',tint:'#7ab8e0',speed:.9,xp:1.2,desc:'A light training band from a capsule kit.'},
+ weighted_cape:{name:'Weighted Cape',slot:'training',rarity:'rare',icon:'cape',speed:.75,xp:1.45,desc:'A cape sewn with lead thread.'},
+ turtle_shell:{name:'Turtle Shell',slot:'training',rarity:'epic',icon:'shell',speed:.7,xp:1.6,power:1.05,desc:'The Turtle School classic. Carry it everywhere.'},
+ warlord_band:{name:"Warlord's Band",slot:'training',rarity:'epic',icon:'band',tint:'#c0563a',speed:.72,xp:1.65,power:1.1,desc:'Taken from the Red Cliff Warlord. It still feels angry.'},
+ wind_charm:{name:'Wind Charm',slot:'charm',rarity:'common',icon:'charm',tint:'#8ad4c0',speed:1.12,desc:'A feather charm that makes your steps lighter.'},
+ scholar_charm:{name:'Scholar Charm',slot:'charm',rarity:'common',icon:'charm',tint:'#e0c070',xp:1.12,desc:'Helps you remember every lesson.'},
+ saiyan_scouter:{name:'Saiyan Scouter',slot:'charm',rarity:'epic',icon:'scouter',speed:1.05,xp:1.15,power:1.05,desc:'Reads power levels. Raditz will not need it any more.'},
+ frost_core:{name:'Frost Core',slot:'charm',rarity:'epic',icon:'orb',tint:'#9fdcff',speed:1.05,ki:1.3,desc:'Cold energy from the Frost Titan. Ki returns faster.'},
+ sand_crown:{name:'Sand Crown',slot:'charm',rarity:'epic',icon:'crown',speed:1.1,defense:.85,desc:"The Sand King's crown. Blows glance off you."},
+ pirate_compass:{name:'Pirate Compass',slot:'charm',rarity:'rare',icon:'compass',speed:1.2,desc:'Always points to the next fight.'},
+ summit_band:{name:'Summit Band',slot:'charm',rarity:'rare',icon:'band',tint:'#e8eef6',xp:1.2,ki:1.1,desc:'Frosted headband from the watchtower.'},
+ sage_beads:{name:'Sage Beads',slot:'charm',rarity:'rare',icon:'beads',speed:1.08,ki:1.25,desc:'Prayer beads that steady your breathing.'},
+ battle_gloves:{name:'Battle Gloves',slot:'gear',rarity:'rare',icon:'gloves',power:1.15,desc:'Worn leather. Every punch lands harder.'},
+ iron_wristbands:{name:'Iron Wristbands',slot:'gear',rarity:'rare',icon:'wristbands',defense:.88,desc:'Block with these and you barely feel it.'},
+ speed_boots:{name:'Speed Boots',slot:'gear',rarity:'rare',icon:'boots',speed:1.15,desc:'Light boots for fast footwork.'},
+ dragon_gi:{name:'Dragon Gi',slot:'gear',rarity:'legendary',icon:'gi',speed:1.12,xp:1.25,power:1.1,defense:.9,desc:'Granted by the Eternal Dragon.'},
+ cedar_token:{name:'Cedar Token',slot:null,rarity:'common',icon:'token',desc:'Proof you passed the Cedar Dojo trial.'}
 });
-let inventory=new Set(),equipment={training:null,charm:null};
+// Consumables are counted, not owned once. Senzu: full health and ki.
+const consumableCatalog=Object.freeze({
+ senzu:{name:'Senzu Bean',rarity:'legendary',icon:'senzu',desc:'Restores all health and ki instantly.'}
+});
+const GEAR_DROPS=['battle_gloves','iron_wristbands','speed_boots'];
+let inventory=new Set(),equipment={training:null,charm:null,gear:null},consumables={senzu:0};
+let effectsCache=null;
 function itemEffects(){
- let speed=1,xp=1;
- for(const id of Object.values(equipment)){const item=itemCatalog[id];if(item){speed*=item.speed;xp*=item.xp}}
- return {speed:Math.max(.55,Math.min(1.5,speed)),xp:Math.min(1.8,xp)};
+ if(effectsCache)return effectsCache;
+ let speed=1,xp=1,power=1,defense=1,ki=1;
+ for(const id of Object.values(equipment)){const item=itemCatalog[id];if(item){speed*=item.speed??1;xp*=item.xp??1;power*=item.power??1;defense*=item.defense??1;ki*=item.ki??1}}
+ return effectsCache={speed:Math.max(.55,Math.min(1.5,speed)),xp:Math.min(1.8,xp),power:Math.min(1.5,power),defense:Math.max(.6,defense),ki:Math.min(1.6,ki)};
 }
 function collectItem(id){
  if(!itemCatalog[id]||inventory.has(id))return false;
- inventory.add(id);notice('ITEM FOUND · '+itemCatalog[id].name);saveJourney();return true;
+ inventory.add(id);itemToast(id);saveJourney();if(inventoryPanel.open)renderInventory();return true;
+}
+function addConsumable(id,n=1){
+ if(!consumableCatalog[id])return false;
+ consumables[id]=Math.min(9,(consumables[id]||0)+n);itemToast(id,n);saveJourney();refreshSenzu();if(inventoryPanel.open)renderInventory();return true;
+}
+function useSenzu(){
+ if(!player||!(consumables.senzu>0)||mode!=='play')return false;
+ if(player.hp>=player.max&&player.ki>=player.mki){notice('ALREADY AT FULL STRENGTH');return false}
+ consumables.senzu--;player.hp=player.max;player.ki=player.mki;player.hurt=0;
+ fx.push({levelUp:true,x:player.x,y:player.y,vx:0,vy:0,time:.9,max:.9});
+ notice('SENZU BEAN · FULLY RESTORED');window.KiAudio?.sfx('pickup');saveJourney();refreshSenzu();if(inventoryPanel.open)renderInventory();return true;
 }
 function equipItem(id){
  const item=itemCatalog[id];if(!item||!item.slot||!inventory.has(id))return false;
- equipment[item.slot]=equipment[item.slot]===id?null:id;
+ equipment[item.slot]=equipment[item.slot]===id?null:id;effectsCache=null;
  notice((equipment[item.slot]?'EQUIPPED · ':'UNEQUIPPED · ')+item.name);
  saveJourney();renderInventory();return true;
 }
@@ -923,26 +1028,110 @@ const inventoryPanel=document.createElement('dialog');
 inventoryPanel.id='kf-inventory';
 inventoryPanel.setAttribute('aria-labelledby','kf-inventory-heading');
 root.appendChild(inventoryPanel);
+// ---- 16x16 pixel-art item icons, drawn once and cached as images
+const iconCache={};
+function itemIcon(id){
+ const item=itemCatalog[id]||consumableCatalog[id];if(!item)return '';
+ const key=id;if(iconCache[key])return iconCache[key];
+ const cv=document.createElement('canvas');cv.width=cv.height=16;const g=cv.getContext('2d');
+ const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const t=item.tint;
+ switch(item.icon){
+  case 'weights':{const m=t||'#7a5a3a';px(1,6,3,5,'#2a1c14');px(12,6,3,5,'#2a1c14');px(2,7,2,3,m);px(12,7,2,3,m);px(4,8,8,1,'#3a2a20');px(4,7,8,1,'#8a8a90');px(2,7,1,1,'#d8c8a8');px(12,7,1,1,'#d8c8a8');break}
+  case 'band':{const m=t||'#c84a3a';px(2,6,12,4,'#2a1414');px(3,7,10,2,m);px(3,7,10,1,'#ffffff55');px(10,9,3,4,m);px(12,10,2,4,'#2a1414');break}
+  case 'cape':{px(4,2,8,2,'#2a1a14');px(3,4,10,10,'#2a1a14');px(4,4,8,9,'#7a3a2a');px(5,4,3,9,'#9a4a34');px(4,13,8,1,'#5a2a1e');break}
+  case 'shell':{px(3,3,10,10,'#1e3a1a');px(4,4,8,8,'#4a8a3a');px(6,4,4,8,'#5aa046');px(4,7,8,1,'#2e5a26');px(7,4,1,8,'#2e5a26');px(5,5,2,2,'#7ac25a');break}
+  case 'charm':{const m=t||'#8ad4c0';px(7,1,2,3,'#c8a060');px(5,4,6,8,'#1e2a2a');px(6,5,4,6,m);px(6,5,2,2,'#ffffffaa');px(7,12,2,3,'#c8a060');break}
+  case 'scouter':{px(2,5,9,6,'#2a1a14');px(3,6,7,4,'#4a7a3a');px(4,6,5,3,'#7ad04a');px(4,6,2,1,'#d8ffb8');px(10,7,4,3,'#2a1a14');px(11,8,3,1,'#c8c8c0');break}
+  case 'orb':{const m=t||'#9fdcff';px(4,3,8,10,'#1a2a3a');px(3,4,10,8,'#1a2a3a');px(4,4,8,8,m);px(5,5,3,3,'#ffffff');px(9,9,2,2,'#5a8ab0');break}
+  case 'crown':{px(2,6,12,7,'#3a2a10');px(3,8,10,4,'#e8b43a');px(3,6,2,3,'#e8b43a');px(7,5,2,4,'#e8b43a');px(11,6,2,3,'#e8b43a');px(7,9,2,2,'#d83a3a');px(4,9,1,1,'#3a8ad8');px(11,9,1,1,'#3a8ad8');px(3,8,10,1,'#fff0a8');break}
+  case 'compass':{px(3,3,10,10,'#3a2a14');px(4,4,8,8,'#c8a05a');px(5,5,6,6,'#f0e6cc');px(7,5,2,3,'#d83a3a');px(7,8,2,3,'#3a4a5a');break}
+  case 'beads':{for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.round(7.5+Math.cos(a)*5),y=Math.round(7.5+Math.sin(a)*5);px(x-1,y-1,3,3,'#2a1a14');px(x,y,2,2,'#8a5a3a');px(x,y,1,1,'#c89a6a')}px(7,12,2,3,'#d83a3a');break}
+  case 'gloves':{px(2,4,6,9,'#2a1414');px(3,5,4,7,'#c84a3a');px(9,4,6,9,'#2a1414');px(10,5,4,7,'#c84a3a');px(3,5,4,1,'#f07a5a');px(10,5,4,1,'#f07a5a');px(3,10,4,2,'#ffffff');px(10,10,4,2,'#ffffff');break}
+  case 'wristbands':{px(2,5,5,7,'#1a2026');px(3,6,3,5,'#8a9aaa');px(9,5,5,7,'#1a2026');px(10,6,3,5,'#8a9aaa');px(3,6,3,1,'#dde6ee');px(10,6,3,1,'#dde6ee');break}
+  case 'boots':{px(4,2,5,10,'#1a1a2a');px(5,3,3,8,'#3a5ab8');px(4,10,9,4,'#1a1a2a');px(5,11,7,2,'#3a5ab8');px(5,3,1,8,'#6a8ae0');px(5,12,7,1,'#d83a3a');break}
+  case 'gi':{px(3,2,10,12,'#2a1408');px(4,3,8,10,'#f07a1e');px(7,3,2,10,'#d8601a');px(4,7,8,2,'#2a3a8a');px(6,4,4,2,'#2a3a8a');px(5,10,1,3,'#ffb05a');break}
+  case 'token':{px(4,3,8,10,'#3a2a14');px(5,4,6,8,'#c8964a');px(7,5,2,6,'#7a5a2a');px(6,7,4,2,'#7a5a2a');break}
+  case 'senzu':{px(5,3,6,10,'#1e3a14');px(4,4,8,8,'#1e3a14');px(5,4,6,8,'#6ac04a');px(5,4,2,3,'#b8f08a');px(7,6,1,5,'#3a8a2a');break}
+  default:px(4,4,8,8,'#888')
+ }
+ return iconCache[key]=cv.toDataURL();
+}
+function statLines(item){
+ const out=[],pct=(v,good)=>{const d=Math.round((v-1)*100);return {t:(d>0?'+':'')+d+'%',good:good?d>0:d<0}};
+ if(item.speed&&item.speed!==1){const r=pct(item.speed,true);out.push(['Movement',r])}
+ if(item.xp&&item.xp!==1)out.push(['XP',pct(item.xp,true)]);
+ if(item.power&&item.power!==1)out.push(['Power',pct(item.power,true)]);
+ if(item.defense&&item.defense!==1){const d=Math.round((1-item.defense)*100);out.push(['Damage taken',{t:'-'+d+'%',good:true}])}
+ if(item.ki&&item.ki!==1)out.push(['Ki regen',pct(item.ki,true)]);
+ return out;
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function iconEl(id){const im=document.createElement('img');im.src=itemIcon(id);im.alt='';im.className='inv-icon';im.width=32;im.height=32;return im}
 function renderInventory(){
  inventoryPanel.replaceChildren();
- const heading=document.createElement('h2');heading.id='kf-inventory-heading';heading.textContent='Inventory';inventoryPanel.appendChild(heading);
- const effects=itemEffects(),stats=document.createElement('p');
- stats.textContent='Movement '+Math.round(effects.speed*100)+'% · XP '+Math.round(effects.xp*100)+'%';
- inventoryPanel.appendChild(stats);
- const list=document.createElement('div');
- for(const id of inventory){
-  const item=itemCatalog[id],line=document.createElement('div');
-  line.className='inventory-item';
-  const name=document.createElement('strong');name.textContent=item.name;line.appendChild(name);
-  const description=document.createElement('div');
-  description.textContent=(item.slot?'Speed '+Math.round(item.speed*100)+'% · XP '+Math.round(item.xp*100)+'%':'Quest item');
-  line.appendChild(description);
-  if(item.slot){const button=document.createElement('button');button.type='button';button.textContent=equipment[item.slot]===id?'Unequip':'Equip';button.onclick=()=>equipItem(id);line.appendChild(button)}
-  list.appendChild(line);
+ const heading=el('h2',null,'Inventory');heading.id='kf-inventory-heading';inventoryPanel.appendChild(heading);
+ // totals
+ const e=itemEffects(),chips=el('div','inv-chips');
+ for(const [label,v,inv] of [['Movement',e.speed],['XP',e.xp],['Power',e.power],['Defense',2-e.defense],['Ki regen',e.ki]]){
+  const c=el('span','inv-chip'+(v>1.001?' up':v<.999?' down':''),label+' '+Math.round(v*100)+'%');chips.appendChild(c);
  }
- if(!inventory.size)list.textContent='No items yet. Defeat enemies and complete the dojo trial.';
- inventoryPanel.appendChild(list);
- const close=document.createElement('button');close.className='inventory-close';close.textContent='Close';close.onclick=()=>inventoryPanel.close();inventoryPanel.appendChild(close);
+ inventoryPanel.appendChild(chips);
+ // equipped slots
+ const slots=el('div','inv-slots');
+ for(const slot of ITEM_SLOTS){
+  const id=equipment[slot],box=el('div','inv-slot'+(id?' filled':''));
+  box.appendChild(el('small',null,slot==='training'?'Training':slot==='charm'?'Charm':'Gear'));
+  if(id){box.appendChild(iconEl(id));const n=el('span',null,itemCatalog[id].name);n.style.color=RARITY[itemCatalog[id].rarity].color;box.appendChild(n)}
+  else box.appendChild(el('span','inv-empty','Empty'));
+  slots.appendChild(box);
+ }
+ inventoryPanel.appendChild(slots);
+ // consumables
+ const cons=el('div','inv-section');cons.appendChild(el('h3',null,'Consumables'));
+ const senzu=el('div','inventory-item consumable');senzu.appendChild(iconEl('senzu'));
+ const sb=el('div','inv-body');sb.appendChild(el('strong',null,'Senzu Bean ×'+(consumables.senzu||0)));sb.appendChild(el('div','inv-desc',consumableCatalog.senzu.desc));senzu.appendChild(sb);
+ const use=el('button',null,'Use');use.type='button';use.disabled=!(consumables.senzu>0);use.onclick=()=>useSenzu();senzu.appendChild(use);
+ cons.appendChild(senzu);inventoryPanel.appendChild(cons);
+ // equipment owned, grouped by slot
+ const groups=[['training','Training gear'],['charm','Charms'],['gear','Gear'],[null,'Quest items']];
+ let any=false;
+ for(const [slot,title] of groups){
+  const ids=[...inventory].filter(id=>itemCatalog[id]&&(itemCatalog[id].slot||null)===slot);
+  if(!ids.length)continue;any=true;
+  const sec=el('div','inv-section');sec.appendChild(el('h3',null,title));
+  for(const id of ids){
+   const item=itemCatalog[id],line=el('div','inventory-item'+(equipment[item.slot]===id?' equipped':''));
+   line.style.setProperty('--rarity',RARITY[item.rarity].color);
+   line.appendChild(iconEl(id));
+   const body=el('div','inv-body');
+   const name=el('strong',null,item.name);name.style.color=RARITY[item.rarity].color;body.appendChild(name);
+   body.appendChild(el('span','inv-rarity',RARITY[item.rarity].label+(equipment[item.slot]===id?' · Equipped':'')));
+   const st=el('div','inv-stats');for(const [label,r] of statLines(item)){const sp=el('span',r.good?'good':'bad',label+' '+r.t);st.appendChild(sp)}
+   if(!item.slot)st.appendChild(el('span',null,'Quest item'));
+   body.appendChild(st);body.appendChild(el('div','inv-desc',item.desc||''));
+   line.appendChild(body);
+   if(item.slot){const button=el('button',null,equipment[item.slot]===id?'Unequip':'Equip');button.type='button';button.onclick=()=>equipItem(id);line.appendChild(button)}
+   sec.appendChild(line);
+  }
+  inventoryPanel.appendChild(sec);
+ }
+ if(!any)inventoryPanel.appendChild(el('p',null,'No equipment yet. Defeat enemies, explore landmarks and complete the dojo trial.'));
+ const close=el('button','inventory-close','Close');close.onclick=()=>inventoryPanel.close();inventoryPanel.appendChild(close);
+}
+// "item found" card: icon, name, rarity
+const itemToastEl=document.createElement('div');itemToastEl.className='item-toast';itemToastEl.hidden=true;itemToastEl.setAttribute('role','status');
+root.appendChild(itemToastEl);
+let itemToastTimer=0;
+function itemToast(id,n=1){
+ const item=itemCatalog[id]||consumableCatalog[id];if(!item)return;
+ itemToastEl.replaceChildren();itemToastEl.style.setProperty('--rarity',RARITY[item.rarity].color);
+ itemToastEl.appendChild(iconEl(id));
+ const b=el('div');b.appendChild(el('small',null,consumableCatalog[id]?'FOUND':'ITEM FOUND'));const nm=el('strong',null,item.name+(n>1?' ×'+n:''));nm.style.color=RARITY[item.rarity].color;b.appendChild(nm);
+ b.appendChild(el('span',null,RARITY[item.rarity].label));itemToastEl.appendChild(b);
+ itemToastEl.hidden=false;itemToastEl.classList.remove('show');void itemToastEl.offsetWidth;itemToastEl.classList.add('show');
+ clearTimeout(itemToastTimer);itemToastTimer=setTimeout(()=>{itemToastEl.hidden=true},2800);
+ window.KiAudio?.sfx('pickup');
 }
 function toggleInventory(){if(mode!=='play')return;if(inventoryPanel.open){inventoryPanel.close();return}renderInventory();inventoryPanel.showModal()}
 inventoryButton.onclick=toggleInventory;
@@ -951,7 +1140,7 @@ document.addEventListener('keydown',event=>{if(event.code==='KeyI'&&!event.repea
 function saveJourney(){
   try{
     localStorage.setItem(journeyKey,JSON.stringify({
-      version:3,step:journeyStep,cleared:[...clearedCamps],items:[...inventory],equipment:{...equipment},discipline,activeFighter:fighterIndex,party:(captureParty(),partyStats),
+      version:3,step:journeyStep,cleared:[...clearedCamps],items:[...inventory],equipment:{...equipment},consumables:{...consumables},discipline,activeFighter:fighterIndex,party:(captureParty(),partyStats),
       stats:Object.fromEntries(persistentStats.map(key=>[key,player[key]])),story:window.KiStory?.save(),explore:window.KiExplore?.save()
     }));
   }catch{}
@@ -959,14 +1148,16 @@ function saveJourney(){
 function loadJourney(){
   journeyStep='meet';
   discipline='balanced';
-  clearedCamps=new Set();inventory=new Set();equipment={training:null,charm:null};
+  clearedCamps=new Set();inventory=new Set();equipment={training:null,charm:null,gear:null};consumables={senzu:1};effectsCache=null;
   window.KiStory?.load(null);window.KiExplore?.load(null);
   try{
     const data=JSON.parse(localStorage.getItem(journeyKey));
     if(!data)return;
     window.KiStory?.load(data.story);window.KiExplore?.load(data.explore);
     if(Array.isArray(data.items))inventory=new Set(data.items.filter(id=>Object.hasOwn(itemCatalog,id)));
-    for(const slot of ['training','charm']){const id=data.equipment?.[slot];if(inventory.has(id)&&itemCatalog[id]?.slot===slot)equipment[slot]=id}
+    for(const slot of ITEM_SLOTS){const id=data.equipment?.[slot];if(inventory.has(id)&&itemCatalog[id]?.slot===slot)equipment[slot]=id}
+    if(data.consumables&&Number.isInteger(data.consumables.senzu))consumables.senzu=Math.max(0,Math.min(9,data.consumables.senzu));
+    effectsCache=null;
     if(Object.hasOwn(disciplines,data.discipline))discipline=data.discipline;
     if(journeySteps.includes(data.step))journeyStep=data.step;
     if(Array.isArray(data.cleared)){
@@ -1184,6 +1375,7 @@ window.KiGame={
   },
   shake:s=>{shake=Math.max(shake,s)},
   removeEnemy:id=>{enemies=enemies.filter(e=>e.id!==id)},
+  addConsumable:(id,n)=>addConsumable(id,n),
   // area attacks from story/explore code: damages Goku if he is not dodging (dash, flight i-frames)
   hurt:(amount,dx=0,dy=0)=>{if(player&&!(player.inv>0)&&!(player.dash>0)){damagePlayer(amount,dx,dy);return true}return false},
   dust:(x,y,n)=>landingFx(x,y,n)
@@ -1254,7 +1446,7 @@ function punch(){
 }
 function meleeHit(p){
   const strike=strikes[p.strike],edge=Math.cos(strike.arc);
-  const damage=(p.combo===3?28:13)*(1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0];
+  const damage=(p.combo===3?28:13)*(1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0]*itemEffects().power;
   for(const e of enemies){
     if(e.hp<=0)continue;
     const dx=e.x-p.x,dy=e.y-p.y,d=hyp(dx,dy);
@@ -1285,7 +1477,7 @@ function fire(){
     ? {x:p.x+(direction?(direction<0?9:-5):13.5*poseSide(p)),y:p.y-(direction?18:16)}
     : energyOrigin(p,'blast');
   const {x,y}=origin;
-  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*(1+(p.kistat-1)*.24)*disciplines[discipline][1],time:kiBlast.range/kiBlast.speed});
+  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power,time:kiBlast.range/kiBlast.speed});
   kiPulse(x,y,5,false,true);
 }
 // The Kamehameha must reach past the farthest visible screen corner, even when
@@ -1546,7 +1738,7 @@ function beamHit(dt){
   // The enemy that stops the beam is hit as soon as the head arrives, even
   // when it stands off-centre where the tapered tip is thin.
   const arrived=blocker&&free.body+free.tip>=reach;
-  const damage=dt*beam.damage*(1+(p.kistat-1)*.24)*disciplines[discipline][1];
+  const damage=dt*beam.damage*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power;
   for(const e of enemies){
     if(e.hp<=0)continue;
     if(!(arrived&&e===blocker)&&!insideBeam(e.x-origin.x,e.y+poseHeight(-15)-origin.y,dx,dy,shape,e.boss?11:8))continue;
@@ -1977,7 +2169,7 @@ function renderBeamCharge(p){
  }
  c.restore();
 }
-function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!p.beam&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(p.surge){p.surge=false;p.hyper=0;notice('SUPER SAIYAN OFF')}else notice('HOLD CHARGE AT FULL KI TO TRANSFORM')}if(a==='fly'&&down){if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12)}}else if(p.ki>=10){p.fly=true;notice('FLIGHT MODE')}}}
+function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!p.beam&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12)}}else if(p.ki>=10){p.fly=true;notice('FLIGHT MODE')}}}
 const stick=root.querySelector('.stick'),knob=stick.querySelector('.stick-knob');
 let stickPointer=null,stickX=0,stickY=0,stickLastEvent=0;
 function resetStick(){
@@ -2175,6 +2367,14 @@ for(const btn of btns){
   btn.addEventListener('click',e=>{if(e.detail===0)act(action,true)});
 }
 const powerButtons=Array.from(root.querySelectorAll('.power-row [data-a]'));
+const senzuButton=root.querySelector('#kfsenzu');
+senzuButton.addEventListener('click',()=>useSenzu());
+function refreshSenzu(){
+  const n=consumables.senzu||0;senzuButton.hidden=n<=0;
+  senzuButton.querySelector('b').textContent=n;
+  const img=senzuButton.querySelector('img');if(!img.src)img.src=itemIcon('senzu');
+}
+document.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();useSenzu()}});
 const pauseButton=root.querySelector('#kfpause');
 // Fly and Surge are small round buttons above the actions; this keeps their lit state current.
 function setPowers(){
@@ -2360,10 +2560,14 @@ function hyperTransform(p){
   }
 }
 function updateKi(p,dt){
+  if(p.autoCharge){
+    if(p.surge||p.beam||p.attack>0||p.dash>0){p.autoCharge=false;held.delete('charge')}
+    else held.add('charge');
+  }
   if(p.beam){spendKi(p,beam.drain*dt);return}
   if(held.has('charge')&&!p.surge&&p.beamCharge===null){
     const before=p.ki;
-    p.ki=Math.min(p.mki,p.ki+34*dt);
+    p.ki=Math.min(p.mki,p.ki+34*dt*itemEffects().ki);
     if(before>=p.mki-.01){
       p.hyper=Math.min(1,(p.hyper||0)+dt/hyperChargeSeconds);
       if(p.hyper>=1)hyperTransform(p);
@@ -2374,7 +2578,7 @@ function updateKi(p,dt){
     return;
   }else if(p.beamCharge===null){
     const recoveryTime=Math.max(0,dt-p.kiDelay);
-    p.ki=Math.min(p.mki,p.ki+healingRate*recoveryTime);
+    p.ki=Math.min(p.mki,p.ki+healingRate*recoveryTime*itemEffects().ki);
     if(!p.surge&&p.hyper>0)p.hyper=Math.max(0,p.hyper-dt*.10);
   }
   p.kiDelay=Math.max(0,p.kiDelay-dt);
@@ -2555,6 +2759,7 @@ function hurtReaction(fighter,dx,dy){
   fighter.hurtY=dy/distance;
 }
 function damagePlayer(amount,dx=0,dy=0){
+  amount*=itemEffects().defense;
   if(!(player.inv>0)){window.KiAudio?.sfx('hurt');hurtFx(player.x,player.y-26,amount)}
   player.hp=Math.max(0,player.hp-amount);
   player.healDelay=healingDelay;
@@ -2567,7 +2772,7 @@ function damagePlayer(amount,dx=0,dy=0){
 function update(dt){now+=dt;
   if(stickPointer!==null&&performance.now()-stickLastEvent>8000)resetStick();
   if(mode!=='play'&&stickPointer!==null)resetStick();
-  partySwitchCooldown=Math.max(0,partySwitchCooldown-dt);if(player?.hyperWave>0)player.hyperWave=Math.max(0,player.hyperWave-dt);if(messageTimer>0)messageTimer-=dt;shake=Math.max(0,shake-dt);for(let f of fx){if(f.popup){f.x+=f.vx*dt;f.y-=22*dt*(f.time/f.max+.2)}else if(f.levelUp){if(player){f.x=player.x;f.y=player.y}}else if(f.pebble){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy*=1-dt*.9;if(f.time<.25)f.vy+=160*dt}else if(f.dust){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-dt*3}else if(!f.pulse&&!f.beamTrace&&!f.spark){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=125*dt;if(f.debris)f.rotation+=f.spin*dt}f.time-=dt}fx=fx.filter(f=>f.time>0);if(mode==='cinematic'){window.KiStory?.cinematic(dt);return}if(mode!=='play')return;storyClock+=dt;if(mode==='play')dayClock+=dt;updateAfterimages(dt);
+  partySwitchCooldown=Math.max(0,partySwitchCooldown-dt);if(player?.hyperWave>0)player.hyperWave=Math.max(0,player.hyperWave-dt);if(messageTimer>0)messageTimer-=dt;shake=Math.max(0,shake-dt);for(let f of fx){if(f.popup){f.x+=f.vx*dt;f.y-=22*dt*(f.time/f.max+.2)}else if(f.levelUp){if(player){f.x=player.x;f.y=player.y}}else if(f.pebble){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy*=1-dt*.9;if(f.time<.25)f.vy+=160*dt}else if(f.dust){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-dt*3}else if(!f.pulse&&!f.beamTrace&&!f.spark){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=125*dt;if(f.debris)f.rotation+=f.spin*dt}f.time-=dt}fx=fx.filter(f=>f.time>0);if(mode==='cinematic'){window.KiStory?.cinematic(dt);return}if(mode!=='play')return;storyClock+=dt;if(mode==='play')dayClock+=dt;updateAfterimages(dt);updateLoot(dt);
 for(const enemy of fallen)enemy.koTime-=dt;
 fallen=fallen.filter(enemy=>enemy.koTime>0);
 for(const prop of breakableProps){
@@ -2580,7 +2785,7 @@ const animatingCharge=rechargeTarget||(fighterIndex===0&&p.surgeFlare>0);
 p.rechargeElapsed=animatingCharge?(p.rechargeElapsed??0)+dt:0;
 p.rechargeVisual=animationDamp(p.rechargeVisual,rechargeTarget,dt,rechargeTarget?18:12);
 recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);p.walking=m>0;if(p.walking&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=(p.dash>0?225:p.fly?150:p.surge?85:67)*(1+(p.dex-1)*.07)*itemEffects().speed;if(p.beamCharge!==null||held.has('charge'))speed*=.32;
-if(staggered||p.beam){speed=0;p.vx=0;p.vy=0;}p.vx+=(dx*speed-p.vx)*Math.min(1,dt*15);p.vy+=(dy*speed-p.vy)*Math.min(1,dt*15);const fromX=p.x,fromY=p.y;
+if(staggered||p.beam){speed=0;p.vx=0;p.vy=0;}if(p.autoCharge&&(dx||dy)){p.autoCharge=false;held.delete('charge')}p.vx+=(dx*speed-p.vx)*Math.min(1,dt*15);p.vy+=(dy*speed-p.vy)*Math.min(1,dt*15);const fromX=p.x,fromY=p.y;
 move(p,p.vx*dt,p.vy*dt);
 groundFx(p,fromX,fromY,dt,rechargeTarget);
 // Over open water only flight keeps you up: remember the last shore, and if
@@ -2617,7 +2822,7 @@ for(const enemy of enemies){
 }
 window.KiStory?.update(dt);window.KiExplore?.update(dt);
 const defeated=enemies.filter(e=>e.hp<=0);
-for(let e of defeated){fallen.push({...e,walking:false,attack:null,koTime:.29});kills++;{const xp=grantExperience(Math.round(enemyExperience[e.kind]*(e.xpScale||1)));dustFx(e.x,e.y,9);if(xp>0)fx.push({popup:true,x:e.x,y:e.y-34,vx:0,vy:0,text:'+'+xp+' XP',time:1.2,max:1.2,crit:false,color:'#8fe8ff'})}updateJourneyDefeat(e);window.KiStory?.onDefeat(e);window.KiExplore?.onDefeat(e);
+for(let e of defeated){fallen.push({...e,walking:false,attack:null,koTime:.29});kills++;dropLoot(e);{const xp=grantExperience(Math.round(enemyExperience[e.kind]*(e.xpScale||1)));dustFx(e.x,e.y,9);if(xp>0)fx.push({popup:true,x:e.x,y:e.y-34,vx:0,vy:0,text:'+'+xp+' XP',time:1.2,max:1.2,crit:false,color:'#8fe8ff'})}updateJourneyDefeat(e);window.KiStory?.onDefeat(e);window.KiExplore?.onDefeat(e);
  if(e.id==='ridge')collectItem('wind_charm');
  if(e.id==='watch')collectItem('scholar_charm');
  if(e.id==='trial-three')collectItem('iron_weights');if(!e.defeatedByMelee)burst(e.x,e.y-16,'#ffe588',15)}enemies=enemies.filter(e=>e.hp>0);for(let q of enemyShots){q.x+=q.dx*90*dt;q.y+=q.dy*90*dt;q.time-=dt;if(q.time>0&&sceneryProjectile(q,9)){q.time=0;continue}if(hyp(q.x-p.x,q.y-p.y+12)<12&&!p.inv){damagePlayer(Math.round(4*(q.power||1)),q.dx,q.dy);q.time=0;kiPulse(p.x,p.y-12,8,true);if(p.hp<=0)end(false)}}enemyShots=enemyShots.filter(q=>q.time>0);applyLevelUps(p);if(defeated.some(e=>e.id))saveJourney()}
@@ -4804,7 +5009,7 @@ function watchQuality(dt){
 const CAMERA_LIFT=14;   // the view centres on Goku's body, where blasts leave from
 function cameraX(px){return indoor?lim(px-W/2,DOJO_ROOM.x-24,DOJO_ROOM.x+DOJO_ROOM.w+24-W):lim(px-W/2,MX0,MW-W)}
 function cameraY(py){return indoor?lim(py-H*.66,DOJO_ROOM.y-18,DOJO_ROOM.y+DOJO_ROOM.h+18-H):lim(py-H/2,MY0,MH-H)}
-function render(){const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawPackedHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
+function render(){const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawPackedHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
 const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','ki','xp','region','ko','notice'].map(key=>[key,root.querySelector('#kf'+key)]));
 function renderHUD(){
   root.classList.toggle('is-title',mode==='title'||mode==='title-options'||mode==='end');
@@ -4817,7 +5022,7 @@ function renderHUD(){
   hud['hyper-meter'].style.transform=`scaleX(${player?.hyper||0})`;
   root.classList.toggle('hyper-charging',!!player&&player.ki>=player.mki-.01&&!player.surge);
   root.classList.toggle('super-saiyan',!!player?.surge);
-  const surgeControl=root.querySelector('[data-a="surge"]');if(surgeControl){const ready=!!player?.surge;if(surgeControl.disabled===ready){surgeControl.disabled=!ready;surgeControl.title=ready?'Power down (L)':'Fill the yellow Hyper bar by holding Charge at 100 Ki'}}
+  const surgeControl=root.querySelector('[data-a="surge"]');if(surgeControl){const h=player?.surge?1:(player?.hyper||0);const v=h.toFixed(2);if(surgeControl.style.getPropertyValue('--hyper')!==v)surgeControl.style.setProperty('--hyper',v);surgeControl.classList.toggle('ready',!!player&&!player.surge&&player.ki>=player.mki-.5)}
   setPowers();
   const required=xpRequired(player?.level??1),xp=player?.xp??0;
   hud['xp-meter'].style.transform=`scaleX(${xp/required})`;

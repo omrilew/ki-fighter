@@ -34,7 +34,7 @@ const SITES=[
   'A note is pinned to the door: “Gone fishing. Help yourself to the training shell by the steps. — The Master.”',
   'You find a heavy turtle shell pack. Wearing it will slow you down, but every fight will teach you more.']},
  {id:'capsule-village',name:'Capsule Village',x:2700,y:1480,radius:300,
-  build:[['dome-home',0,0],['dome-hut',-120,40],['dome-hut',115,55]],spot:[0,30],reward:{xp:90},lines:[
+  build:[['dome-home',0,0],['dome-hut',-120,40],['dome-hut',115,55]],spot:[0,30],reward:{xp:90,senzu:2},lines:[
   'Capsule homes stand in a ring around a well. A traveler can pop one open anywhere and live in it.',
   'A posted notice reads: “Raiders seen on the east road. Travelers, stick together past the red cliffs.”',
   'Someone left a basket of fresh peaches by the well for passing fighters. You take one and feel your strength return.'],heal:true},
@@ -292,7 +292,7 @@ function interact(){
    if(s.heal){const p=g.player;p.hp=p.max??p.hp;p.ki=p.mki??p.ki}
    if(!first){if(s.heal)g.notice('RESTED · HEALTH AND KI RESTORED');return}
    state.seen.add(s.id);root.KiAudio?.sfx('quest');
-   g.grantExperience(s.reward.xp);if(s.reward.item)g.collectItem(s.reward.item);
+   g.grantExperience(s.reward.xp);if(s.reward.item)g.collectItem(s.reward.item);if(s.reward.senzu)g.addConsumable?.('senzu',s.reward.senzu);
    g.notice(`DISCOVERED · ${s.name.toUpperCase()} · +${s.reward.xp} XP`);
    g.save();
   });
@@ -311,7 +311,7 @@ function interact(){
  return false;
 }
 function wish(kind){
- const g=G();state.wish=true;g.closeDialog();
+ const g=G();state.wish=true;g.closeDialog();g.addConsumable?.('senzu',3);
  if(kind==='power'){g.grantExperience(700);g.notice('WISH GRANTED · +700 XP')}
  else{g.collectItem('dragon_gi');g.grantExperience(200);g.notice('WISH GRANTED · DRAGON GI')}
  g.shake?.(.3);root.KiAudio?.sfx('quest');
