@@ -219,6 +219,15 @@ function blitRaditz(c,frame,x,y,alpha=1,flash=0){
 // Boss rendering, called by the engine for enemies of kind 'raditz'.
 function drawRaditz(c,o){
  const direction=dir4(o.faceAngle??Math.atan2(o.fy||0,o.fx||-1));
+ if(root.KiCast?.has('raditz')){
+  // cartoon Raditz (partial pack): one pose per direction with procedural motion
+  const opt={dir:direction,t:clock+(o.phase||0),flash:o.flash||0};
+  if(o.koTime)opt.fall=1-o.koTime/.29;
+  else if(o.hurt){opt.lean=-.12;opt.flash=Math.max(opt.flash,.6)}
+  else if(o.attack){const {time,windup}=o.attack;opt.lean=time<windup?-.1*time/windup:.22;if(time<windup)opt.flash=.25*Math.sin(time*40)**2}
+  else if(o.stride>.15)opt.walk=true;
+  if(root.KiCast.draw(c,'raditz',o.x,o.y,opt))return true;
+ }
  let frame;
  if(o.koTime)frame=raditzFrame('knockdown',direction,0,Math.min(.99,1-o.koTime/.29));
  else if(o.hurt)frame=raditzFrame('hurt',direction,0,.5);
@@ -242,12 +251,15 @@ function drawNpc(c,n){
   if(state.stage==='victory'){
    // he stays down where the fight ended
    const at=state.raditzAt||raditzHome;
-   blitRaditz(c,raditzFrame('knockdown','right',0,.99),at[0]??at.x,at[1]??at.y);
+   if(!root.KiCast?.draw(c,'raditz',at[0]??at.x,at[1]??at.y,{dir:'right',fall:1,t:clock}))blitRaditz(c,raditzFrame('knockdown','right',0,.99),at[0]??at.x,at[1]??at.y);
    return;
   }
   if(stageAtLeast('fight'))return;
   const dir=!p?'left':dir4(Math.atan2(p.y-n.y,p.x-n.x));
-  blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
+  if(!root.KiCast?.draw(c,'raditz',n.x,n.y,{dir,talk:talking===n,t:clock}))blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
+ }else if(root.KiCast?.has(n.actor)){
+  const dir=!p?'down':root.KiCast.dirTo(n.x,n.y,p.x,p.y);
+  root.KiCast.draw(c,n.actor,n.x,n.y,{dir,talk:talking===n,t:clock,cry:n.cry});
  }else{
   const sprite=root.KFCampaignCast?.getSprite(n.actor);
   if(!sprite||!ready(art.npcs))return;
@@ -259,7 +271,7 @@ function drawNpc(c,n){
   c.drawImage(art.npcs,sx,sy,w,h,-frame.feet[0]*scale,-frame.feet[1]*scale,w*scale,h*scale);c.restore();
  }
  if(n.actor==='raditz'&&state.stage==='victory')return;
- const top=n.y-(n.actor==='raditz'?60:54);
+ const top=n.y-(root.KiCast?.has(n.actor)?root.KiCast.height(n.actor)+12:(n.actor==='raditz'?60:54));
  label(c,n.name,n.x,top);
  const m=marker(n);if(m)bang(c,m,n.x,top+11);
 }
@@ -506,6 +518,7 @@ function drawSceneActors(c){
  if(!scene)return;
  const t=scene.t,{side,raditz:r}=scene;
  const dir=side>0?'right':'left';
+ if(root.KiCast?.draw(c,'raditz',r.x,r.y,{dir,t,cry:t<2.5,flash:t>2.4&&t<2.8?1:0,fall:t<2.6?0:Math.min(1,(t-2.6)/1.2)}))return;
  const frame=t<2.5?raditzFrame('restrained',dir,t):raditzFrame('knockdown',dir,0,Math.max(0,Math.min(.99,(t-2.6)/1.2)));
  blitRaditz(c,frame,r.x,r.y,1,t>2.4&&t<2.8?1:0);
 }
