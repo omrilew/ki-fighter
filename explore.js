@@ -17,12 +17,12 @@ const img=src=>{const i=new Image();i.src=src;return i};
 const buildingsArt=img('assets/campaign-buildings.png?v=3');
 const ready=i=>i.complete&&i.naturalWidth>0;
 const BUILDING={
- 'dome-home':{frame:0,w:105,h:97,solidW:88,solidH:28},
- 'dome-hut':{frame:1,w:81,h:78,solidW:68,solidH:24},
- 'sea-house':{frame:2,w:113,h:108,solidW:94,solidH:30},
- 'round-tower':{frame:3,w:62,h:111,solidW:40,solidH:18},
- 'crag':{frame:4,w:96,h:88,solidW:78,solidH:26},
- 'pod':{frame:5,w:64,h:62,solidW:48,solidH:16},
+ 'dome-home':{frame:0,w:105,h:97,solidW:106,solidH:34},
+ 'dome-hut':{frame:1,w:81,h:78,solidW:82,solidH:29},
+ 'sea-house':{frame:2,w:113,h:108,solidW:113,solidH:36},
+ 'round-tower':{frame:3,w:62,h:111,solidW:48,solidH:22},
+ 'crag':{frame:4,w:96,h:88,solidW:94,solidH:31},
+ 'pod':{frame:5,w:64,h:62,solidW:58,solidH:19},
 };
 
 // ------------------------------------------------------------ landmarks
@@ -141,7 +141,9 @@ function place(){
 // ------------------------------------------------------------ drawing
 function shadow(c,w,k){c.fillStyle='#0d160f55';c.beginPath();c.ellipse(0,0,w*.48,w*k,0,0,Math.PI*2);c.fill()}
 function drawBuilding(c,kind,x,y){
- const b=BUILDING[kind];if(!ready(buildingsArt))return;
+ const b=BUILDING[kind];
+ if(root.KiToonBuildings?.draw(c,kind,x,y+(kind==='pod'?8:0),b.w*1.2))return;   // cartoon art when available
+ if(!ready(buildingsArt))return;
  c.save();c.translate(x,y);c.imageSmoothingEnabled=false;shadow(c,b.w,.09);
  const h=b.h*224/200;
  c.drawImage(buildingsArt,b.frame*224,0,224,224,-b.w/2,-h+4+(kind==='pod'?8:0),b.w,h);
@@ -204,6 +206,7 @@ function drawPalmFallback(c,x,y,flip){
  c.restore();
 }
 function drawShrine(c,x,y){
+ if(root.KiToonBuildings?.draw(c,'shrine',x,y+4,70))return;
  c.save();c.translate(x,y);
  c.fillStyle='#0d160f55';c.beginPath();c.ellipse(0,0,30,8,0,0,Math.PI*2);c.fill();
  c.fillStyle='#8c8a80';c.fillRect(-26,-6,52,6);c.fillStyle='#b5b2a6';c.fillRect(-26,-6,52,2);

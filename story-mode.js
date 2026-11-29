@@ -31,11 +31,11 @@ const ready=i=>i.complete&&i.naturalWidth>0;
 
 // ------------------------------------------------------------- world layout
 const buildings=[
- {kind:'sea-house',frame:2,x:1575,y:214,w:113,h:108,solidW:94,solidH:30},
- {kind:'dome-hut',frame:1,x:1890,y:196,w:81,h:78,solidW:68,solidH:26},
- {kind:'round-tower',frame:3,x:2735,y:170,w:62,h:111,solidW:40,solidH:18},
+ {kind:'sea-house',frame:2,x:1575,y:214,w:113,h:108,solidW:113,solidH:36},
+ {kind:'dome-hut',frame:1,x:1890,y:196,w:81,h:78,solidW:82,solidH:31},
+ {kind:'round-tower',frame:3,x:2735,y:170,w:62,h:111,solidW:48,solidH:22},
 ];
-const pod={x:2170,y:196,w:64,h:62,solidW:48,solidH:16,frame:5};
+const pod={x:2170,y:196,w:64,h:62,solidW:58,solidH:19,frame:5};
 const npcs=[
  {id:'bulma',actor:'bulma',x:1660,y:258,name:'Bulma'},
  {id:'piccolo',actor:'piccolo',x:2470,y:236,name:'Piccolo'},
@@ -167,6 +167,7 @@ function drawRocks(c,o){
  c.restore();
 }
 function drawBuilding(c,b){
+ if(root.KiToonBuildings?.draw(c,b.kind||'pod',b.x,b.y+(b.sink||0),b.w*1.2))return;   // cartoon art when available
  if(!ready(art.buildings))return;
  c.save();c.translate(b.x,b.y);c.imageSmoothingEnabled=false;shadow(c,b.w,.09);
  const h=b.h*224/200;
