@@ -511,7 +511,7 @@
       <span><kbd>Right click</kbd> Tap blast / hold beam</span>
       <span><kbd>Shift</kbd> Dash</span>
       <span><kbd>R</kbd> Charge</span>
-      <span><kbd>G</kbd> Kaio-ken · <kbd>Shift</kbd>+<kbd>G</kbd> off</span>
+      <span><kbd>G</kbd> Kaio-ken · <kbd>X</kbd> off</span>
       <span><kbd>E</kbd> Interact</span>
       <span><kbd>M</kbd> Map</span>
       <span><kbd>C</kbd> Character</span>
@@ -522,7 +522,7 @@
       <button data-a="fly" class="power" aria-pressed="false" aria-label="Fly (F)" title="Fly (F)">Fly<small>F</small></button>
       <button id="kfsenzu" class="power senzu" type="button" aria-label="Eat a Senzu Bean (H)" title="Senzu Bean: full health and ki (H)" hidden><img alt=""><b>0</b></button>
       <button data-a="surge" class="power" aria-pressed="false" aria-label="Super Saiyan (L)" title="Super Saiyan: tap at full ki to power up and transform">SSJ<small>L</small></button>
-      <button id="kfkaioken" class="power kaioken" type="button" aria-pressed="false" aria-label="Kaio-ken (G): tap to start or raise, hold to stop" title="Kaio-ken: tap to start at x2 and raise (x3, x4, x10, x20), hold to stop (G / Shift+G)">Kaio<small>G</small></button>
+      <button id="kfkaioken" class="power kaioken" type="button" aria-pressed="false" aria-label="Kaio-ken (G): tap to start or raise, hold to stop" title="Kaio-ken: tap to start at x2 and raise (x3, x4, x10, x20), hold to stop (G, hold G or X to stop)">Kaio<small>G</small></button>
     </div>
     <div class="acts">
       <button data-a="dash">Dash</button>
@@ -5155,7 +5155,7 @@ function drawKaiokenAura(p){
   const sw=64*packedHeroScale*k,sh=96*packedHeroHeightScale*k;
   c.save();
   c.translate(p.x,p.y+3-(p.flightLift??0));
-  c.imageSmoothingEnabled=false;
+  c.imageSmoothingEnabled=true;  /* soft flames next to the smooth cartoon hero */
   c.globalAlpha*=.8+.04*level;
   c.drawImage(art,frame*64,0,64,96,-32/64*sw,-86/96*sh,sw,sh);
   c.restore();
@@ -5256,14 +5256,14 @@ if(kaiokenButton){
   kaiokenButton.addEventListener('click',e=>{if(e.detail===0)kaiokenStep(player)});
   kaiokenButton.addEventListener('contextmenu',e=>e.preventDefault());
 }
-/* G: tap steps up; Shift+G (or holding G for half a second) turns it off.
+/* G: tap steps up; X (or holding G for half a second) turns it off. Shift is dash, so no Shift+G.
  * K stays the ki-blast key. */
 let kaiokenKeyTimer=null;
 window.addEventListener('keydown',e=>{
+  if(e.code==='KeyX'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){kaiokenOff(player);return}
   if(e.code!=='KeyG'||e.ctrlKey||e.metaKey||e.altKey||mode!=='play')return;
   e.preventDefault();
   if(e.repeat)return;
-  if(e.shiftKey){kaiokenOff(player);return}
   clearTimeout(kaiokenKeyTimer);
   kaiokenKeyTimer=setTimeout(()=>{kaiokenKeyTimer=null;kaiokenOff(player)},kaiokenHoldTime*1000);
 });

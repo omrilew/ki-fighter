@@ -1,7 +1,7 @@
 'use strict';
 // Kaio-ken end-to-end checks: activation, step-up to x20, stat scaling, HP
 // drain, auto-end at 10% HP with exhaustion, SSJ mutual exclusion, the power
-// button label, long-press / Shift+G off, K still firing ki, no persistence,
+// button label, long-press / X off, K still firing ki, no persistence,
 // screenshots at x2 and x20, desktop and mobile (390x844), no page errors.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -163,9 +163,9 @@ async function run(name,opts){
    assert.match(await label(),/^Kaio/);
   });
 
-  await check('Shift+G turns it off; K still fires a ki blast',async()=>{
+  await check('X turns it off; K still fires a ki blast',async()=>{
    await page.evaluate(()=>{window.__kk.reset();window.__kk.step()});
-   await page.keyboard.down('Shift');await page.keyboard.press('g');await page.keyboard.up('Shift');
+   await page.keyboard.press('x');
    assert.equal(await kk(),0);
    await page.evaluate(()=>{window.__kk.reset()});
    await page.keyboard.press('k');
