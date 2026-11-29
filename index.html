@@ -4101,7 +4101,10 @@ function drawPackedHero(p){
     const [x,y,w,h]=frame.rect,[footX,footY]=frame.feet;
     c.translate(0,packedSnap(3-lift,'y'));
     c.scale(flip,1);
-    const aura=frame.aura;
+    // Base-form charging shows no aura (pebbles and dust only); the gold
+    // aura belongs to Super Saiyan. Manifest recharge frames carry an aura
+    // entry for both forms, so the form gate lives here.
+    const aura=p.surge?frame.aura:null;
     if(aura&&aura.alpha>0&&atlasReady(packedChargeAura)){
       // Charge aura is a separate effect layer behind the body; it fades and
       // grows from the feet during the charge intro and outro.
