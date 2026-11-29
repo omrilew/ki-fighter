@@ -127,6 +127,15 @@ function sample(x,y,f,near){
  if(e<.024)return {biome:'beach',e};
  const n=f?f[1]:fbm(x/700+40,y/700+40,3);
  if(nearRoad(x,y,near?near.segs:SEGS)<9)return {biome:'road',e};
+ // village plazas: cobbled rounds with a slightly wobbly edge
+ for(let k=0;k<PLAZAS.length;k++){
+  const [px,py,pr,ground]=PLAZAS[k],dx=x-px,dy=(y-py)*1.25,d2=dx*dx+dy*dy;
+  if(d2>pr*pr*14)continue;
+  const wob=1+Math.sin(Math.atan2(dy,dx)*5+px)*.07;
+  if(d2<pr*pr*wob*wob)return {biome:'road',e};
+  // the village's own ground (lawn or sand) around the plaza, fading into the region
+  if(ground&&d2<pr*pr*(3.4*wob)**2)return {biome:ground,e};
+ }
  // Kame Island: a sandy islet with a little grass around the house
  {const dx=x-KAME[0],dy=y-KAME[1];if(dx*dx+dy*dy<KAME[2]*KAME[2]){const r=150+vnoise(x/38,y/38)*60;return {biome:dx*dx+(dy+20)*(dy+20)<r*r?'grass':'beach',e}}}
  // regions, with domain-warped borders so they meet in natural curves
@@ -226,7 +235,8 @@ function music(x,y){
 
 // ------------------------------------------------------------ chunk painting
 // Spots kept free of trees and rocks (landmarks, Dragon Balls); see explore.js.
-const RESERVED=[];
+const RESERVED=[],PLAZAS=[];
+function plaza(x,y,r,ground){PLAZAS.push([x,y,r,ground||null]);chunks.clear()}
 function reserve(x,y,r){RESERVED.push([x,y,r]);chunks.clear()}
 const chunks=new Map();     // key -> {canvas, objects, solids}
 const queue=[];
@@ -264,7 +274,7 @@ const MOSSY=new Set(['grass','forest','pinewood','meadow','blossom']);
 // Each canvas pixel is one ground texel (2 per world px). The cell colour (region colour,
 // hillshade, roads, foam) is multiplied by the tile's detail (texel / tile mean), and
 // borders between ground types are dithered pixel by pixel instead of blurred.
-const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=toon-1';
+const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=toon-2';
 let groundData=null;
 groundArt.onload=()=>{chunks.clear();queue.length=0};          // repaint with textures once loaded
 function groundTextures(){
@@ -692,6 +702,6 @@ function mapImage(valley,vw,vh){
  return mapCanvas;
 }
 
-root.KiWorld={K,kame:KAME,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
+root.KiWorld={K,kame:KAME,plaza,drawKind:(c,kind,x,y,scale=1,flip=false)=>drawScenery(c,{x,y,kind,scale,flip}),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
  stats:()=>({chunks:chunks.size,queued:queue.length})};
 })(typeof window!=='undefined'?window:globalThis);
