@@ -155,7 +155,7 @@ const isRoad=b=>b==='road';
 // rugged, terraced cliffs. The same functions drive drawing and physics, so a
 // cliff you can see is a cliff you cannot walk up; gaps in it are ramps.
 const LEVELS=5;
-const FACE=8;                                    // cliff face height in 2 px cells (16 world px)
+const FACE=18;                                   // cliff face height in 2 px cells (36 world px)
 // rock colours per region: foot shadow, dark, mid, light, sunlit rim
 const ROCK={
  grass:[[58,54,50],[86,80,72],[112,104,92],[140,130,114],[176,166,146]],
@@ -171,7 +171,7 @@ function heightAt(x,y){
  return base*.75+ridge*.25;
 }
 const levelAt=(x,y)=>Math.floor(heightAt(x,y)*LEVELS*1.6);
-const RUGGED={rock:1,snow:.9,waste:.8,pinewood:.55,meadow:.45,blossom:.4,desert:.45,forest:.25,grass:.2};
+const RUGGED={rock:1,snow:.9,waste:.8,pinewood:.6,meadow:.5,blossom:.45,desert:.45,forest:.45,grass:.42};   // share of terrace edges that are cliffs (the rest are ramps)
 function cliffy(x,y,biome){
  if(inValley(x,y)||x>-260&&y>-260&&x<VW+260&&y<VH+260)return false;     // valley exits stay open
  const r=RUGGED[biome];if(!r)return false;
@@ -277,6 +277,17 @@ const MOSSY=new Set(['grass','forest','pinewood','meadow','blossom']);
 const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=toon-2';
 let groundData=null;
 groundArt.onload=()=>{chunks.clear();queue.length=0};          // repaint with textures once loaded
+// cliff art (scripts/build-terrain-art.py): seamless rock wall and grassy lip strips
+const cliffWall=new Image(),cliffLip=new Image();cliffWall.src='assets/terrain/cliff-wall.png?v=1';cliffLip.src='assets/terrain/cliff-lip.png?v=1';
+let cliffData=null;
+cliffWall.onload=()=>{cliffData=null;chunks.clear();queue.length=0};
+function cliffPixels(){
+ if(cliffData)return cliffData;
+ if(!ready(cliffWall)||typeof document==='undefined')return null;
+ const cv=document.createElement('canvas');cv.width=cliffWall.naturalWidth;cv.height=cliffWall.naturalHeight;
+ const g=cv.getContext('2d');g.drawImage(cliffWall,0,0);
+ try{return cliffData={px:g.getImageData(0,0,cv.width,cv.height).data,w:cv.width,h:cv.height}}catch{return null}
+}
 function groundTextures(){
  if(groundData)return groundData;
  const meta=root.KiGroundTextures;if(!meta||!ready(groundArt)||typeof document==='undefined')return null;
@@ -294,8 +305,8 @@ function groundTextures(){
  const jitter=new Int8Array(4096);for(let i=0;i<4096;i++){const h=Math.sin(i*12.9898)*43758.5453,f=h-Math.floor(h);jitter[i]=f<.18?-1:f>.82?1:0}
  return groundData={px,W:cv.width,T,index,mean,jitter,toon:meta.style==='toon'};
 }
-function paintTextured(g,cell,biomeGrid,N,x0,y0,tex){
- if(tex.toon)return paintSmooth(g,cell,biomeGrid,N,x0,y0,tex);
+function paintTextured(g,cell,biomeGrid,N,x0,y0,tex,faceD){
+ if(tex.toon)return paintSmooth(g,cell,biomeGrid,N,x0,y0,tex,faceD);
  const S=CHUNK*SCALE,out=g.createImageData(S,S),o8=out.data,{px,W,T,index,mean,jitter}=tex;
  const tid=new Int16Array(N*N);
  for(let k=0;k<N*N;k++){const b=biomeGrid[k];tid[k]=index[b]??index.grass}
@@ -314,7 +325,7 @@ function paintTextured(g,cell,biomeGrid,N,x0,y0,tex){
 }
 // Cartoon ground: each pixel blends the four nearest 2 px cells (colour and
 // tile), so borders between ground types are smooth curves, not pixel steps.
-function paintSmooth(g,cell,biomeGrid,N,x0,y0,tex){
+function paintSmooth(g,cell,biomeGrid,N,x0,y0,tex,faceD){
  const S=CHUNK*SCALE,out=g.createImageData(S,S),o8=out.data,{px,W,T,index,mean}=tex;
  const tid=new Int16Array(N*N),inv=new Float32Array(N*N*3);
  for(let k=0;k<N*N;k++){const t=index[biomeGrid[k]]??index.grass,m=mean[t];tid[k]=t;inv[k*3]=cell[k*4]/m[0];inv[k*3+1]=cell[k*4+1]/m[1];inv[k*3+2]=cell[k*4+2]/m[2]}
@@ -346,11 +357,34 @@ function paintSmooth(g,cell,biomeGrid,N,x0,y0,tex){
    o8[o+3]=255;
   }
  }
+ // cliff faces: the rock wall texture, mapped from the lip (top) to the foot
+ const wall=faceD&&cliffPixels();
+ if(wall){
+  for(let Y=0;Y<S;Y++){
+   const j=Y>>2,fy=(Y&3)/4;
+   for(let X=0;X<S;X++){
+    const d=faceD[j*N+(X>>2)];if(!d)continue;
+    const v=Math.min(wall.h-1,Math.floor((FACE-d+fy)/FACE*wall.h)),u=((x0*2+X)%wall.w+wall.w)%wall.w;
+    const t=(v*wall.w+u)*4,a=wall.px[t+3]/255,o=(Y*S+X)*4;
+    o8[o]=o8[o]*(1-a)+wall.px[t]*a;o8[o+1]=o8[o+1]*(1-a)+wall.px[t+1]*a;o8[o+2]=o8[o+2]*(1-a)+wall.px[t+2]*a;
+   }
+  }
+ }
  g.putImageData(out,0,0);
 }
 // Cartoon cliffs: smooth outlined rock ribbons (ink outline, sunlit lip, mid
 // face, darker foot) drawn as overlapping discs so slopes have no pixel steps.
-function drawFacesToon(g,faces){
+function drawLips(g,faces,x0){
+ // grassy overhang along the cliff top, and a soft shadow on the ground at the foot
+ const lw=cliffLip.naturalWidth;
+ for(let k=0;k<faces.length;k+=4){
+  const i=faces[k],j=faces[k+1],d=faces[k+2];
+  if(d===FACE){const u=((x0+i*2)*2%lw+lw)%lw;g.drawImage(cliffLip,u,0,Math.min(4,lw-u),cliffLip.naturalHeight,i*2,j*2-3.5,2,6)}
+  else if(d===1){g.fillStyle='rgba(20,14,10,.2)';g.fillRect(i*2,j*2+2,2,3)}
+ }
+}
+function drawFacesToon(g,faces,x0){
+ if(cliffPixels()&&ready(cliffLip))return drawLips(g,faces,x0);
  const tone=(pal,d)=>{const t=d===FACE?4:d<=1?1:d<=3?2:3;const c=pal[t];return `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`};
  g.fillStyle='#34221e';
  for(let k=0;k<faces.length;k+=4){const i=faces[k],j=faces[k+1],d=faces[k+2];if(d===FACE||d<=1){g.beginPath();g.arc(i*2+1,j*2+(d===FACE?.4:1.6),1.75,0,Math.PI*2);g.fill()}}
@@ -436,13 +470,13 @@ function paintChunk(cx,cy){
   const dry=s.biome==='waste'||s.biome==='desert'||s.biome==='rock';
   const k=Math.min(1,Math.max(0,(broad-.3)*(dry?2.2:1.6)+(fine-.5)*(dry?.5:.25)));
   let r=b.base[0]+(b.alt[0]-b.base[0])*k,g=b.base[1]+(b.alt[1]-b.base[1])*k,bl=b.base[2]+(b.alt[2]-b.base[2])*k;
-  if(s.biome==='shallow'){const f=1-Math.min(1,-s.e/.04);r+=f*60;g+=f*55;bl+=f*40}           // lighter near the shore
-  if(s.biome==='beach'&&s.e<.012){r=236;g=240;bl=228}                                          // foam line
+  if(s.biome==='shallow'){const f=1-Math.min(1,-s.e/.03);r+=f*22;g+=f*26;bl+=f*18}           // a little lighter near the shore
+  if(s.biome==='beach'&&s.e<.0025){r=246;g=250;bl=244}                                         // thin foam line
   if(s.biome==='road'){const d=nearRoad(x,y,near.segs);if(d>6){r*=.72;g*=.7;bl*=.68}else if(fine>.7){r+=18;g+=16;bl+=12}}
   if(!isWater(s.biome)){
    // hillshading from the heightfield, lit from the north-west
    const h=hAt(i,j),hx=hAt(i+3,j)-h,hy=hAt(i,j+3)-h;
-   const lit=Math.max(-.22,Math.min(.22,(-hx*.6-hy*.8)*26));
+   const lit=Math.max(-.08,Math.min(.1,(-hx*.6-hy*.8)*14));   // gentle hillshade (cartoon look)
    r*=1+lit;g*=1+lit;bl*=1+lit*.8;
    // terraced cliffs: the south face of a higher terrace is a low rock wall (3/4 view).
    // Here only a base colour goes in; the face itself is drawn crisp below.
@@ -460,10 +494,12 @@ function paintChunk(cx,cy){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=CHUNK*SCALE;
  const g=canvas.getContext('2d');
  const textured=groundTextures();
- if(textured)paintTextured(g,img.data,biomeGrid,N,x0,y0,textured);
+ let faceD=null;
+ if(faces.length){faceD=new Int8Array(N*N);for(let k=0;k<faces.length;k+=4)faceD[faces[k+1]*N+faces[k]]=faces[k+2]}
+ if(textured)paintTextured(g,img.data,biomeGrid,N,x0,y0,textured,faceD);
  else{sctx.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(small,0,0,canvas.width,canvas.height)}
  g.scale(SCALE,SCALE);
- if(textured?.toon)drawFacesToon(g,faces);else drawFaces(g,faces,sides,x0,y0,lv);drawSides(g,sides,lv);
+ if(textured?.toon)drawFacesToon(g,faces,x0);else{drawFaces(g,faces,sides,x0,y0,lv);drawSides(g,sides,lv)}
  const rnd=mulberry(cx*7919+cy*104729+17);
  // grass blades and specks on land, wave glints on water (fallback look; textures carry this detail)
  for(let n=0;n<(textured?0:420);n++){
@@ -494,7 +530,7 @@ function paintChunk(cx,cy){
   const roll=rnd();
   let kind=pick(SCENERY_MIX[bio],roll);
   // shore plants: reeds by lakes and the sea, palms on warm beaches
-  if(s.e<.07&&(bio==='grass'||bio==='forest'||bio==='meadow'||bio==='pinewood')&&roll<.35)kind='reeds';
+  if(s.e<.03&&(bio==='grass'||bio==='forest'||bio==='meadow'||bio==='pinewood')&&roll<.18)kind='reeds';
   if(bio==='beach'&&y>1400&&roll<.12)kind=roll<.05?'palm-a':roll<.09?'palm-b':'palm';
   if(bio==='beach'&&Math.hypot(x-KAME[0],y-KAME[1])<KAME[2]&&roll<.3)kind=roll<.12?'palm-a':roll<.22?'palm-b':'rocks-c';
   if(!kind)continue;
