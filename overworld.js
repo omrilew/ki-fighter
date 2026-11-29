@@ -254,7 +254,7 @@ const MOSSY=new Set(['grass','forest','pinewood','meadow','blossom']);
 // Each canvas pixel is one ground texel (2 per world px). The cell colour (region colour,
 // hillshade, roads, foam) is multiplied by the tile's detail (texel / tile mean), and
 // borders between ground types are dithered pixel by pixel instead of blurred.
-const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=2';
+const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=toon-1';
 let groundData=null;
 groundArt.onload=()=>{chunks.clear();queue.length=0};          // repaint with textures once loaded
 function groundTextures(){
@@ -268,11 +268,14 @@ function groundTextures(){
   index[name]=k;let r=0,gg=0,b=0;
   for(let y=0;y<T;y++)for(let x=0;x<T;x++){const o=(y*cv.width+k*T+x)*4;r+=px[o];gg+=px[o+1];b+=px[o+2]}
   const n=T*T;mean.push([r/n,gg/n,b/n]);
+  // cartoon tiles carry their own colour: use it as the region colour
+  if(meta.style==='toon'&&BIOMES[name]){const m=mean[k];BIOMES[name].base=m.slice();BIOMES[name].alt=m.map(v=>v*.93)}
  });
  const jitter=new Int8Array(4096);for(let i=0;i<4096;i++){const h=Math.sin(i*12.9898)*43758.5453,f=h-Math.floor(h);jitter[i]=f<.18?-1:f>.82?1:0}
- return groundData={px,W:cv.width,T,index,mean,jitter};
+ return groundData={px,W:cv.width,T,index,mean,jitter,toon:meta.style==='toon'};
 }
 function paintTextured(g,cell,biomeGrid,N,x0,y0,tex){
+ if(tex.toon)return paintSmooth(g,cell,biomeGrid,N,x0,y0,tex);
  const S=CHUNK*SCALE,out=g.createImageData(S,S),o8=out.data,{px,W,T,index,mean,jitter}=tex;
  const tid=new Int16Array(N*N);
  for(let k=0;k<N*N;k++){const b=biomeGrid[k];tid[k]=index[b]??index.grass}
@@ -288,6 +291,56 @@ function paintTextured(g,cell,biomeGrid,N,x0,y0,tex){
   }
  }
  g.putImageData(out,0,0);
+}
+// Cartoon ground: each pixel blends the four nearest 2 px cells (colour and
+// tile), so borders between ground types are smooth curves, not pixel steps.
+function paintSmooth(g,cell,biomeGrid,N,x0,y0,tex){
+ const S=CHUNK*SCALE,out=g.createImageData(S,S),o8=out.data,{px,W,T,index,mean}=tex;
+ const tid=new Int16Array(N*N),inv=new Float32Array(N*N*3);
+ for(let k=0;k<N*N;k++){const t=index[biomeGrid[k]]??index.grass,m=mean[t];tid[k]=t;inv[k*3]=cell[k*4]/m[0];inv[k*3+1]=cell[k*4+1]/m[1];inv[k*3+2]=cell[k*4+2]/m[2]}
+ const ox=((x0*2)%T+T)%T,oy=((y0*2)%T+T)%T;
+ // per-column cell indices and weights (4 canvas px per cell)
+ const I0=new Int16Array(S),I1=new Int16Array(S),WX=new Float32Array(S),U=new Int32Array(S);
+ for(let X=0;X<S;X++){const fx=(X+.5)/4-.5,i0=Math.max(0,Math.min(N-1,Math.floor(fx)));I0[X]=i0;I1[X]=Math.min(N-1,i0+1);WX[X]=Math.max(0,Math.min(1,fx-i0));U[X]=(ox+X)%T}
+ for(let Y=0;Y<S;Y++){
+  const fy=(Y+.5)/4-.5,j0=Math.max(0,Math.min(N-1,Math.floor(fy))),j1=Math.min(N-1,j0+1),wy=Math.max(0,Math.min(1,fy-j0));
+  const row=((oy+Y)%T)*W,A=j0*N,B=j1*N;
+  for(let X=0;X<S;X++){
+   const wx=WX[X],c00=A+I0[X],c10=A+I1[X],c01=B+I0[X],c11=B+I1[X],o=(Y*S+X)*4;
+   const w00=(1-wx)*(1-wy),w10=wx*(1-wy),w01=(1-wx)*wy,w11=wx*wy,t=tid[c00];
+   if(t===tid[c10]&&t===tid[c01]&&t===tid[c11]){
+    // one ground type: blend the colour factors, sample the tile once
+    const to=(row+t*T+U[X])*4;
+    o8[o]=(inv[c00*3]*w00+inv[c10*3]*w10+inv[c01*3]*w01+inv[c11*3]*w11)*px[to];
+    o8[o+1]=(inv[c00*3+1]*w00+inv[c10*3+1]*w10+inv[c01*3+1]*w01+inv[c11*3+1]*w11)*px[to+1];
+    o8[o+2]=(inv[c00*3+2]*w00+inv[c10*3+2]*w10+inv[c01*3+2]*w01+inv[c11*3+2]*w11)*px[to+2];
+   }else{
+    // border between ground types: blend each cell with its own tile
+    let r=0,gg=0,b=0;
+    for(const [c,w] of [[c00,w00],[c10,w10],[c01,w01],[c11,w11]]){
+     if(w<=0)continue;const to=(row+tid[c]*T+U[X])*4;
+     r+=w*inv[c*3]*px[to];gg+=w*inv[c*3+1]*px[to+1];b+=w*inv[c*3+2]*px[to+2];
+    }
+    o8[o]=r;o8[o+1]=gg;o8[o+2]=b;
+   }
+   o8[o+3]=255;
+  }
+ }
+ g.putImageData(out,0,0);
+}
+// Cartoon cliffs: smooth outlined rock ribbons (ink outline, sunlit lip, mid
+// face, darker foot) drawn as overlapping discs so slopes have no pixel steps.
+function drawFacesToon(g,faces){
+ const tone=(pal,d)=>{const t=d===FACE?4:d<=1?1:d<=3?2:3;const c=pal[t];return `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`};
+ g.fillStyle='#34221e';
+ for(let k=0;k<faces.length;k+=4){const i=faces[k],j=faces[k+1],d=faces[k+2];if(d===FACE||d<=1){g.beginPath();g.arc(i*2+1,j*2+(d===FACE?.4:1.6),1.75,0,Math.PI*2);g.fill()}}
+ for(let k=0;k<faces.length;k+=4){
+  const i=faces[k],j=faces[k+1],d=faces[k+2],bio=faces[k+3],pal=ROCK[bio]||ROCK.grass;
+  g.fillStyle=tone(pal,d);g.beginPath();g.arc(i*2+1,j*2+1,1.45,0,Math.PI*2);g.fill();
+ }
+ // soft contact shadow below the foot
+ g.fillStyle='rgba(20,14,10,.18)';
+ for(let k=0;k<faces.length;k+=4){const i=faces[k],j=faces[k+1],d=faces[k+2];if(d===1){g.beginPath();g.arc(i*2+1,j*2+3.4,1.8,0,Math.PI*2);g.fill()}}
 }
 function drawFaces(g,faces,sides,x0,y0,lv){
  const col=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
@@ -390,7 +443,7 @@ function paintChunk(cx,cy){
  if(textured)paintTextured(g,img.data,biomeGrid,N,x0,y0,textured);
  else{sctx.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(small,0,0,canvas.width,canvas.height)}
  g.scale(SCALE,SCALE);
- drawFaces(g,faces,sides,x0,y0,lv);drawSides(g,sides,lv);
+ if(textured?.toon)drawFacesToon(g,faces);else drawFaces(g,faces,sides,x0,y0,lv);drawSides(g,sides,lv);
  const rnd=mulberry(cx*7919+cy*104729+17);
  // grass blades and specks on land, wave glints on water (fallback look; textures carry this detail)
  for(let n=0;n<(textured?0:420);n++){
@@ -514,8 +567,8 @@ function drawWaves(c,waves,ox,oy,vx,vy,w,h){
 // ------------------------------------------------------------ scenery art
 const forest=new Image();forest.src='assets/forest-detail.webp';
 // Generated pixel-art scenery (scripts/build-scenery-atlas.py)
-const sceneryArt=new Image();sceneryArt.src='assets/scenery-atlas.png?v=1';
-const SCN=root.KiSceneryAtlas?.sprites||{},SCN_PX=root.KiSceneryAtlas?.px||4;
+const sceneryArt=new Image();sceneryArt.src='assets/scenery-atlas.png?v=toon-1';
+const SCN=root.KiSceneryAtlas?.sprites||{},SCN_PX=root.KiSceneryAtlas?.px||4,SCN_TOON=root.KiSceneryAtlas?.style==='toon';
 const ready=i=>i.complete&&i.naturalWidth>0;
 const CELL={oak:[0,224,224,42,46],pine:[226,224,224,33,53],bush:[452,100,80,20,16],rock:[554,75,55,15,11],
  tuft:[631,50,45,10,9],flowers:[745,50,40,10,8],log:[797,100,50,20,10]};
@@ -540,7 +593,7 @@ function drawScenery(c,o){
  const m=SCN[o.kind];if(!m||!ready(sceneryArt))return;
  const [sx,sy,sw,sh]=m.rect,w=sw/SCN_PX,h=sh/SCN_PX;
  c.save();
- if(hides(o,w,h))c.globalAlpha=.45;c.translate(Math.round(o.x),Math.round(o.y));c.scale(o.scale,o.scale);c.imageSmoothingEnabled=false;
+ if(hides(o,w,h))c.globalAlpha=.45;c.translate(Math.round(o.x),Math.round(o.y));c.scale(o.scale,o.scale);c.imageSmoothingEnabled=SCN_TOON;
  if(m.solid||w>14)shadow(c,Math.min(w,m.solid*4+16));
  const sway=SWAY[o.kind];
  if(sway)c.transform(1,0,windAt(o.x,o.y)*sway,1,0,0);
