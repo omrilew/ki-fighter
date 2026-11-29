@@ -30,9 +30,10 @@ async function run(browser,name,options){
   const waitForAsset=asset=>page.waitForFunction(asset=>__draws.some(draw=>draw.asset===asset),asset);
   const clearDraws=()=>page.evaluate(()=>__draws.length=0);
   const waitForClip=(form,action,facing,side=1)=>page.waitForFunction(({form,action,facing,side})=>{
-   const frames=KiHeroManifest.clips[form][action][facing].frames;
-   return frames.some(({rect:[x,y]})=>__draws.some(draw=>
-    draw.asset==='body-atlas.png'&&draw.x===x&&draw.y===y&&draw.side===side
+   const manifest=window.KiHeroToonManifest||KiHeroManifest;   // the active hero art
+   const frames=manifest.clips[form][action][facing].frames;
+   return frames.some(({sheet,rect:[x,y]})=>__draws.some(draw=>
+    draw.asset===sheet.split('/').at(-1)&&draw.x===x&&draw.y===y&&draw.side===side
    ));
   },{form,action,facing,side});
 
@@ -54,7 +55,7 @@ async function run(browser,name,options){
    await page.keyboard.up('KeyB');
    await clearDraws();
    await page.keyboard.down('KeyR');
-   await waitForAsset('transformation-fit.png');
+   await waitForAsset(await page.evaluate(()=>(window.KiHeroToonManifest||KiHeroManifest).special.ssjTransformation.frames[0].sheet.split('/').at(-1)));
    await page.keyboard.up('KeyR');
    await page.waitForFunction(()=>document.querySelector('#kfki').textContent.includes('SSJ'));
    await page.keyboard.down('KeyD');

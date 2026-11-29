@@ -602,7 +602,7 @@
     <label><input id="kfsetting-audio" type="checkbox"> Music and sound</label>
   </section>
 </dialog>
-<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=1"></script><script src="assets/ground-textures.js?v=1"></script><script src="overworld.js?v=22"></script><script src="explore.js?v=8"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=6"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=1"></script><script src="assets/ground-textures.js?v=1"></script><script src="overworld.js?v=22"></script><script src="explore.js?v=8"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=6"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=2"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(130+(r.width-390)*.155,130,170):lim(170+(r.width-650)*.062,170,212));/* narrow phones zoom in more */H=lim(Math.round(W*r.height/r.width),108,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -2856,11 +2856,12 @@ function updateCharacterScreen(){
   const ink=portrait.getContext('2d');
   ink.clearRect(0,0,portrait.width,portrait.height);
   if(fighterIndex===0){
-    if(atlasReady(packedHeroAtlas)){
-      const {rect:[x,y,w,h]}=window.KiHeroManifest.clips[p.surge?'ssj':'normal'].idle.down.frames[0];
+    const idle=heroManifest().clips[p.surge?'ssj':'normal'].idle.down.frames[0],sheet=heroSheet(idle.sheet);
+    if(atlasReady(sheet)){
+      const {rect:[x,y,w,h]}=idle;
       const scale=Math.min(portrait.width/w,portrait.height/(h*packedHeroHeightRatio));
-      ink.imageSmoothingEnabled=false;
-      ink.drawImage(packedHeroAtlas,x,y,w,h,(portrait.width-w*scale)/2,0,w*scale,h*scale*packedHeroHeightRatio);
+      ink.imageSmoothingEnabled=!!idle.scale;
+      ink.drawImage(sheet,x,y,w,h,(portrait.width-w*scale)/2,0,w*scale,h*scale*packedHeroHeightRatio);
     }
   }else if(combatAtlas.complete&&combatAtlas.naturalWidth){
     const art=p.surge&&surgeCombatArt?surgeCombatArt:combatAtlas;
@@ -3817,6 +3818,23 @@ function drawDetailedSsj(o){
   c.imageSmoothingEnabled=false;
   c.drawImage(art,source.x+(frame%4)*cellW,source.y+Math.floor(frame/4)*cellH,cellW,cellH,-size/2,4-size-bob,size,size);
 }
+// Hero art: the cartoon Goku (assets/goku-toon, scripts/build-goku-toon.py). The legacy
+// pixel manifest is only a load-failure fallback until it is retired.
+function heroManifest(){return window.KiHeroToonManifest||window.KiHeroManifest}
+const heroSheets={};
+function heroSheet(name){
+  if(name==='transformation-fit.png')return packedTransformationAtlas;
+  if(!name||name==='body-atlas.png')return packedHeroAtlas;
+  if(!heroSheets[name]){const im=new Image();im.src='assets/'+name+'?v=1';heroSheets[name]=im}
+  return heroSheets[name];
+}
+// warm the cartoon sheets so the first walk or punch never draws an empty frame
+if(window.KiHeroToonManifest){
+  const names=new Set();
+  const scan=clips=>{for(const form of Object.values(clips))for(const action of Object.values(form))for(const dir of Object.values(action))for(const f of dir.frames)names.add(f.sheet)};
+  scan(window.KiHeroToonManifest.clips);window.KiHeroToonManifest.special.ssjTransformation.frames.forEach(f=>names.add(f.sheet));
+  names.forEach(heroSheet);
+}
 const packedHeroAtlas=new Image();
 packedHeroAtlas.src='assets/hero-animation/body-atlas.png?v=clean-2';
 const packedTransformationAtlas=new Image();
@@ -3855,11 +3873,11 @@ function packedCardinal(angle,previous){
 }
 
 function packedHeroClip(p,action,angle){
-  const clips=window.KiHeroManifest.clips[p.surge?'ssj':'normal'][action];
+  const clips=heroManifest().clips[p.surge?'ssj':'normal'][action];
   if(!clips)return null;
   const sector=(Math.round(angle/(Math.PI/4))+8)%8;
   const facing=packedHeroFacings[sector];
-  const mirrors=window.KiHeroManifest.renderPolicy.mirrorDirections;
+  const mirrors=heroManifest().renderPolicy.mirrorDirections;
   const side=Math.cos(angle)<0?-1:1;
   const cardinal=angle===p.faceAngle&&p.cardinal?p.cardinal:packedCardinal(angle);
   const canonical=mirrors[facing]||facing;
@@ -3876,7 +3894,7 @@ function packedBeamHoldOrigin(p){
 }
 
 function packedIntroSeconds(p){
-  const clip=window.KiHeroManifest?.clips[p.surge?'ssj':'normal']?.recharge?.shared;
+  const clip=heroManifest()?.clips[p.surge?'ssj':'normal']?.recharge?.shared;
   if(!clip)return 0;
   return packedFrameDuration(clip.frames.slice(0,clip.loopStart??0))/1000;
 }
@@ -3884,7 +3902,7 @@ function packedIntroSeconds(p){
 // Called once per update for the main hero: walk settling, charge outro and
 // direction hysteresis. Keeps all animation bookkeeping out of the renderer.
 function updatePackedHeroMotion(p,dt,travel,charging){
-  if(!window.KiHeroManifest)return;
+  if(!heroManifest())return;
   p.cardinal=packedCardinal(p.faceAngle,p.cardinal);
   if(p.walking){
     p.walkDistance=(p.walkDistance??0)+travel;
@@ -3921,7 +3939,7 @@ function samplePackedFrames(frames,elapsed){
 }
 
 function packedHeroPose(p,launch=false){
-  const manifest=window.KiHeroManifest;
+  const manifest=heroManifest();
   let action='idle',progress,elapsed=storyClock*1000,angle=p.faceAngle;
   if(launch){
     action='kiBlast';angle=p.blastAngle;
@@ -4010,8 +4028,8 @@ function packedHeroOrigin(p,pose){
   if(!pose.frame?.muzzle)pose=packedHeroPose({...p,hp:1,hurt:0,surgeFlare:0});
   const {frame,flip}=pose;
   const [x,y]=frame.muzzle;
-  const [footX,footY]=frame.feet;
-  return {x:p.x+(x-footX)*packedHeroScale*flip,y:p.y+(y-footY)*packedHeroHeightScale+3-(p.flightLift??0)};
+  const [footX,footY]=frame.feet,k=frame.scale||1;
+  return {x:p.x+(x-footX)*packedHeroScale*k*flip,y:p.y+(y-footY)*packedHeroHeightScale*k+3-(p.flightLift??0)};
 }
 
 // Device-pixel snapping keeps hard pixel edges steady while the hero moves.
@@ -4047,9 +4065,10 @@ function drawPackedHero(p){
     c.ellipse(0,3,8-lift*.35,3-lift*.15,0,0,Math.PI*2);
     c.fill();
   }
-  c.imageSmoothingEnabled=false;
   const {frame,flip}=pose;
-  const atlas=frame.sheet==='transformation-fit.png'?packedTransformationAtlas:packedHeroAtlas;
+  const atlas=heroSheet(frame.sheet),k=frame.scale||1;
+  /* cartoon sheets are drawn smoothed (high-res art scaled down); pixel sheets stay crisp */
+  c.imageSmoothingEnabled=k!==1;if(k!==1)c.imageSmoothingQuality='high';
   if(atlasReady(atlas)){
     const [x,y,w,h]=frame.rect,[footX,footY]=frame.feet;
     c.translate(0,packedSnap(3-lift,'y'));
@@ -4066,8 +4085,8 @@ function drawPackedHero(p){
         aw*packedHeroScale*k,ah*packedHeroHeightScale*k);
       c.restore();
     }
-    const dx=packedSnap(-footX*packedHeroScale,'x'),dy=packedSnap(-footY*packedHeroHeightScale,'y');
-    const dw=w*packedHeroScale,dh=h*packedHeroHeightScale;
+    const dx=packedSnap(-footX*packedHeroScale*k,'x'),dy=packedSnap(-footY*packedHeroHeightScale*k,'y');
+    const dw=w*packedHeroScale*k,dh=h*packedHeroHeightScale*k;
     let flash=0;
     if(p.surge&&p.surgeFlare>0)flash=1-(1-p.surgeFlare/surgeIgnitionTime)/.12;
     if(p.surgeEndedAt!==undefined)flash=Math.max(flash,1-(now-p.surgeEndedAt)/.12);
