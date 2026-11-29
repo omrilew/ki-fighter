@@ -88,6 +88,28 @@ for(const road of ROADS)for(let i=0;i<road.length;i++)if(!(i===0&&(road[0][1]===
 ROADS[1]=[[352,560],[700,2600],[820,5200],[880,8000],[1500,9800],[2500,10000],[3800,9300],[5375,8375],[6000,9750],[6375,11000]];
 const SEGS=[];
 for(const road of ROADS)for(let i=1;i<road.length;i++)SEGS.push([...road[i-1],...road[i]]);
+// Rivers (world coordinates): highlands to the sea, meandering more than roads.
+const RIVERS=[
+ {w:30,pts:[[12600,1700],[11300,2500],[10200,3300],[8900,3700],[7700,4200],[6500,5000],[5200,5600],[3900,6100],[2700,6500],[2150,6800]]},   // Long River into Kame Bay
+ {w:24,pts:[[10750,7150],[10350,8100],[10900,9200],[10300,10300],[10700,11300],[10500,12100]]},                                              // Crystal Lake to the southern sea
+ {w:20,pts:[[5750,-2900],[6500,-3500],[6100,-4300],[6600,-5000]]},                                                                            // Pine Tarn to the north sea
+ {w:22,pts:[[16800,3800],[16000,4700],[15200,5300],[14100,5700],[13300,6600],[12600,7400],[11600,7800],[10900,7000]]},                       // Peaks river into Crystal Lake
+];
+const RSEGS=[];
+for(const r of RIVERS)for(let i=1;i<r.pts.length;i++)RSEGS.push([...r.pts[i-1],...r.pts[i],r.w]);
+function nearRiver(x,y,segs=RSEGS){
+ if(!segs.length)return 1e9;
+ // meanders: warp the query point with smooth noise, so bends stay continuous across segments
+ const wx=x+(vnoise(x/260,y/260)-.5)*150,wy=y+(vnoise(x/260+50,y/260+9)-.5)*150;
+ let best=1e9;
+ for(const [ax,ay,bx,by,rw] of segs){
+  if(wx<Math.min(ax,bx)-60||wx>Math.max(ax,bx)+60||wy<Math.min(ay,by)-60||wy>Math.max(ay,by)+60)continue;
+  const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((wx-ax)*dx+(wy-ay)*dy)/(dx*dx+dy*dy)));
+  const qx=wx-ax-t*dx,qy=wy-ay-t*dy,d=Math.sqrt(qx*qx+qy*qy)-rw;
+  if(d<best)best=d;
+ }
+ return best;      // < 0 inside the river
+}
 function nearRoad(x,y,segs=SEGS){
  let best=1e9;
  for(const [ax,ay,bx,by] of segs){
@@ -125,8 +147,9 @@ function sample(x,y,f,near){
  if(e<-.03)return {biome:'sea',e};
  if(e<0)return {biome:'shallow',e};
  if(e<.024)return {biome:'beach',e};
- const n=f?f[1]:fbm(x/700+40,y/700+40,3);
+ let n=f?f[1]:fbm(x/700+40,y/700+40,3);
  if(nearRoad(x,y,near?near.segs:SEGS)<9)return {biome:'road',e};
+ {const rd=nearRiver(x,y,near?near.rsegs:RSEGS);if(rd<0)return {biome:rd<-10?'sea':'shallow',e:-.01+rd*.002,river:true};if(rd<4)return {biome:'beach',e:.01}}
  // village plazas: cobbled rounds with a slightly wobbly edge
  for(let k=0;k<PLAZAS.length;k++){
   const [px,py,pr,ground]=PLAZAS[k],dx=x-px,dy=(y-py)*1.25,d2=dx*dx+dy*dy;
@@ -139,12 +162,16 @@ function sample(x,y,f,near){
  // Kame Island: a sandy islet with a little grass around the house
  {const dx=x-KAME[0],dy=y-KAME[1];if(dx*dx+dy*dy<KAME[2]*KAME[2]){const r=150+vnoise(x/38,y/38)*60;return {biome:dx*dx+(dy+20)*(dy+20)<r*r?'grass':'beach',e}}}
  // regions, with domain-warped borders so they meet in natural curves
- const wx=(x+((f?f[2]:fbm(x/1300+11,y/1300+3,3))-.5)*2400)/K,wy=(y+((f?f[3]:fbm(x/1300+71,y/1300+29,3))-.5)*2400)/K;
+ // plus a fine wobble, so borders become a patchy transition zone instead of one smooth line
+ const jx=(vnoise(x/70+3,y/70+11)-.5)*300+(vnoise(x/26,y/26)-.5)*280,jy=(vnoise(x/70+41,y/70+5)-.5)*300+(vnoise(x/26+9,y/26+4)-.5)*280;
+ const wx=(x+jx+((f?f[2]:fbm(x/1300+11,y/1300+3,3))-.5)*2400)/K,wy=(y+jy+((f?f[3]:fbm(x/1300+71,y/1300+29,3))-.5)*2400)/K;
+ // patchy edges between the sub-types too (pine/grass, forest/meadow)
+ n+=(vnoise(x/34+5,y/34+17)-.5)*.16;
  if(wx>6400&&wy<3100&&e>.16)return {biome:e>.4&&n>.45?'snow':'rock',e};
  if(wx>6100&&wy>3300)return {biome:'desert',e};
  if(wy<-150&&wx<5200)return {biome:n>.4?'pinewood':'grass',e};
  if(wx<-120&&wy<3200)return {biome:n>.66?'forest':n>.5?'blossom':'meadow',e};
- if(wx>4500&&wx<6700&&wy>600&&wy<3700)return {biome:n>.63?'rock':'waste',e};
+ if(wx>4500&&wx<6700&&wy>600&&wy<3700)return {biome:'waste',e};
  return {biome:n>.56?'forest':'grass',e};
 }
 const isWater=b=>b==='deep'||b==='sea'||b==='shallow';
@@ -170,14 +197,55 @@ function heightAt(x,y){
  const ridge=1-Math.abs(fbm(x/1500+90,y/1500+40,3)*2-1);          // long ridgelines
  return base*.75+ridge*.25;
 }
-const levelAt=(x,y)=>Math.floor(heightAt(x,y)*LEVELS*1.6);
-const RUGGED={rock:1,snow:.9,waste:.8,pinewood:.6,meadow:.5,blossom:.45,desert:.45,forest:.45,grass:.42};   // share of terrace edges that are cliffs (the rest are ramps)
+// ---- plateaus: raised mesas with a cliff wall on their south side, like a
+// hand-built map. Placed on a coarse grid (one candidate per cell), kept off
+// roads, rivers, villages and landmarks; a staircase cuts the south wall.
+const PCELL=720;
+const PLATEAU_CHANCE={rock:.7,snow:.55,waste:.6,pinewood:.55,forest:.45,meadow:.4,grass:.42,blossom:.3,desert:.35};
+const plateauCache=new Map();
+function plateauCell(gx,gy){
+ const k=gx+','+gy;let p=plateauCache.get(k);
+ if(p!==undefined)return p;
+ p=null;
+ const h=(a,b)=>{let v=Math.imul(gx*73856093^gy*19349663^a,2654435761)^b;v=Math.imul(v^v>>>15,2246822519);return ((v^v>>>13)>>>0)/4294967296};
+ const cx=(gx+.2+h(1,7)*.6)*PCELL,cy=(gy+.2+h(2,9)*.6)*PCELL,rx=150+h(3,5)*190,ry=rx*(.62+h(4,3)*.25);
+ const s=sample(cx,cy),chance=PLATEAU_CHANCE[s.biome]||0;
+ const clear=r=>nearRoad(cx,cy)>r+60&&nearRiver(cx,cy)>r+70&&!RESERVED.some(([qx,qy,qr])=>Math.hypot(cx-qx,cy-qy)<qr+r+40)
+  &&!(cx>-500&&cy>-500&&cx<VW+500&&cy<VH+500)&&sample(cx,cy+ry+20).biome!=='road';
+ if(h(5,1)<chance&&s.e>.06&&clear(Math.max(rx,ry))){
+  p={cx,cy,rx,ry,tier:h(6,2)<.3?{cx:cx+(h(7,4)-.5)*rx*.5,cy:cy-ry*.15,rx:rx*.45,ry:ry*.42}:null,seed:h(8,8)*100};
+ }
+ plateauCache.set(k,p);return p;
+}
+// river sources: a small spring plateau the river pours off as a waterfall
+const SPRINGS=RIVERS.map(r=>{const [ax,ay]=r.pts[0],[bx,by]=r.pts[1],L=Math.hypot(bx-ax,by-ay);
+ return by-ay>Math.abs(bx-ax)*.4?{cx:ax-(bx-ax)/L*30,cy:ay-(by-ay)/L*30,rx:170,ry:120,tier:null,seed:ax%97,spring:true}:null}).filter(Boolean);
+function inBlob(p,x,y,scale=1){
+ const dx=(x-p.cx)/(p.rx*scale),dy=(y-p.cy)/(p.ry*scale),a=Math.atan2(dy,dx);
+ const wob=1+.12*Math.sin(a*3+p.seed)+.07*Math.sin(a*5+p.seed*1.7)+.05*(vnoise(x/40,y/40)-.5);
+ return dx*dx+dy*dy<wob*wob;
+}
+function plateauAt(x,y){
+ const gx=Math.floor(x/PCELL),gy=Math.floor(y/PCELL);
+ for(let j=gy-1;j<=gy+1;j++)for(let i=gx-1;i<=gx+1;i++){
+  const p=plateauCell(i,j);
+  if(p&&Math.abs(x-p.cx)<p.rx*1.3&&Math.abs(y-p.cy)<p.ry*1.3&&inBlob(p,x,y))return p;
+ }
+ for(const p of SPRINGS)if(Math.abs(x-p.cx)<p.rx*1.3&&Math.abs(y-p.cy)<p.ry*1.3&&inBlob(p,x,y))return p;
+ return null;
+}
+function levelAt(x,y){
+ if(inValley(x,y))return 0;
+ const p=plateauAt(x,y);if(!p)return 0;
+ return p.tier&&inBlob(p.tier,x,y)?2:1;
+}
+// the staircase: a gap in the south wall, centred below the plateau
+function stairAt(x,y){
+ const p=plateauAt(x,y-FACE*2)||plateauAt(x,y);
+ return !!p&&!p.spring&&Math.abs(x-p.cx)<14&&y>p.cy;
+}
 function cliffy(x,y,biome){
- if(inValley(x,y)||x>-260&&y>-260&&x<VW+260&&y<VH+260)return false;     // valley exits stay open
- const r=RUGGED[biome];if(!r)return false;
- if(nearRoad(x,y)<34)return false;                                       // roads cut through
- if(RESERVED.some(([rx,ry,rr])=>Math.hypot(x-rx,y-ry)<rr+30))return false;
- return vnoise(x/110+7,y/110+3)<r*.95;                                   // otherwise a ramp
+ return !stairAt(x,y);
 }
 // Moving from (x0,y0) to (x1,y1) climbs a cliff?
 function climbBlocked(x0,y0,x1,y1){
@@ -237,7 +305,7 @@ function music(x,y){
 // Spots kept free of trees and rocks (landmarks, Dragon Balls); see explore.js.
 const RESERVED=[],PLAZAS=[];
 function plaza(x,y,r,ground){PLAZAS.push([x,y,r,ground||null]);chunks.clear()}
-function reserve(x,y,r){RESERVED.push([x,y,r]);chunks.clear()}
+function reserve(x,y,r){RESERVED.push([x,y,r]);plateauCache.clear();chunks.clear()}
 const chunks=new Map();     // key -> {canvas, objects, solids}
 const queue=[];
 const MAX_CHUNKS=48;
@@ -257,7 +325,7 @@ const SCENERY_MIX={   // per-chunk try weights (probabilities per try; 90 tries 
   ['bush-pink',.04],['bush-orange',.03],['grass-a',.06],['grass-d',.05],['grass-e',.04],['rock-xs',.02],['pebbles',.015],['menhir',.004]],
  blossom:[['cherry-big',.08],['cherry',.05],['cherry2',.04],['willow',.02],['bush-pink',.06],['bush-white',.04],['flowers',.06],['flower-plant',.04],
   ['grass-a',.04],['grass-d',.03],['stone-lantern',.005],['rocks-moss',.008],['pond',.002]],
- waste:[['rocks-big',.02],['rocks-pile',.025],['rocks-c',.02],['rock-m',.03],['rock-s',.04],['rock-xs',.04],['deadtree',.03],['deadtree2',.025],
+ waste:[['rocks-big',.008],['rocks-pile',.01],['rocks-c',.008],['rock-m',.015],['rock-s',.02],['rock-xs',.02],['deadtree',.012],['deadtree2',.01],['grass-c',.02],
   ['shrub',.04],['pebbles',.04],['cliff-a',.004],['cliff-c',.004],['ruins',.003],['pillar',.004],['log',.02]],
  rock:[['rocks-big',.04],['rocks-pile',.04],['rocks-c',.03],['rocks-flat',.03],['rock-m',.05],['rock-s',.05],['fir',.05],['spruce',.03],
   ['pebbles',.04],['grass-c',.03],['menhir',.012],['crystal',.008],['cliff-b',.003],['cliff-d',.003]],
@@ -274,7 +342,7 @@ const MOSSY=new Set(['grass','forest','pinewood','meadow','blossom']);
 // Each canvas pixel is one ground texel (2 per world px). The cell colour (region colour,
 // hillshade, roads, foam) is multiplied by the tile's detail (texel / tile mean), and
 // borders between ground types are dithered pixel by pixel instead of blurred.
-const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=toon-2';
+const groundArt=new Image();groundArt.src='assets/ground-textures.png?v=toon-5';
 let groundData=null;
 groundArt.onload=()=>{chunks.clear();queue.length=0};          // repaint with textures once loaded
 // cliff art (scripts/build-terrain-art.py): seamless rock wall and grassy lip strips
@@ -374,7 +442,9 @@ function paintSmooth(g,cell,biomeGrid,N,x0,y0,tex,faceD){
 }
 // Cartoon cliffs: smooth outlined rock ribbons (ink outline, sunlit lip, mid
 // face, darker foot) drawn as overlapping discs so slopes have no pixel steps.
-function drawLips(g,faces,x0){
+function drawLips(g,faces,x0,sides){
+ // plateau rims: a dark grassy outline on the north and side edges
+ if(sides){g.fillStyle='rgba(255,255,230,.10)';for(let k=0;k<sides.length;k+=4)g.fillRect(sides[k]*2,sides[k+1]*2,2,2)}   // faint sunlit rim
  // grassy overhang along the cliff top, and a soft shadow on the ground at the foot
  const lw=cliffLip.naturalWidth;
  for(let k=0;k<faces.length;k+=4){
@@ -383,8 +453,8 @@ function drawLips(g,faces,x0){
   else if(d===1){g.fillStyle='rgba(20,14,10,.2)';g.fillRect(i*2,j*2+2,2,3)}
  }
 }
-function drawFacesToon(g,faces,x0){
- if(cliffPixels()&&ready(cliffLip))return drawLips(g,faces,x0);
+function drawFacesToon(g,faces,x0,sides){
+ if(cliffPixels()&&ready(cliffLip))return drawLips(g,faces,x0,sides);
  const tone=(pal,d)=>{const t=d===FACE?4:d<=1?1:d<=3?2:3;const c=pal[t];return `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`};
  g.fillStyle='#34221e';
  for(let k=0;k<faces.length;k+=4){const i=faces[k],j=faces[k+1],d=faces[k+2];if(d===FACE||d<=1){g.beginPath();g.arc(i*2+1,j*2+(d===FACE?.4:1.6),1.75,0,Math.PI*2);g.fill()}}
@@ -439,17 +509,19 @@ function paintChunk(cx,cy){
  const small=document.createElement('canvas');small.width=small.height=N;
  const sctx=small.getContext('2d');
  const img=sctx.createImageData(N,N);
- const biomeGrid=new Array(N*N);
+ const biomeGrid=new Array(N*N),riverGrid=new Uint8Array(N*N);
  const faces=[];                                   // cliff cells: i, j, cells to the foot, biome
- const sides=[];                                   // terrace side edges: i, j, which side drops, biome
+ const sides=[],stairs=[];                                   // terrace side edges: i, j, which side drops, biome
  // heights on the same 2 px grid, with a margin, so relief lookups are array reads
  const M=16,NN=N+2*M,HG=new Float32Array(NN*NN);
  for(let j=0;j<NN;j++)for(let i=0;i<NN;i++)HG[j*NN+i]=heightAt(x0+(i-M)*2+1,y0+(j-M)*2+1);
- const hAt=(i,j)=>HG[(j+M)*NN+i+M],lv=(i,j)=>Math.floor(hAt(i,j)*LEVELS*1.6);
+ const LG=new Int8Array(NN*NN);for(let j=0;j<NN;j++)for(let i=0;i<NN;i++)LG[j*NN+i]=levelAt(x0+(i-M)*2+1,y0+(j-M)*2+1);
+ const hAt=(i,j)=>HG[(j+M)*NN+i+M],lv=(i,j)=>LG[(j+M)*NN+i+M];
  // coarse 16 px grid of the smooth fields, bilinearly interpolated per pixel
  // only the roads and land shapes that can reach this chunk
  const pad=120,near={
   segs:SEGS.filter(([ax,ay,bx,by])=>Math.max(ax,bx)>x0-pad&&Math.min(ax,bx)<x0+CHUNK+pad&&Math.max(ay,by)>y0-pad&&Math.min(ay,by)<y0+CHUNK+pad),
+  rsegs:RSEGS.filter(([ax,ay,bx,by])=>Math.max(ax,bx)>x0-pad-140&&Math.min(ax,bx)<x0+CHUNK+pad+140&&Math.max(ay,by)>y0-pad-140&&Math.min(ay,by)<y0+CHUNK+pad+140),
   land:LAND.filter(([cx,cy,rx,ry])=>{const u=Math.max(0,Math.abs(cx-(x0+CHUNK/2))-CHUNK/2)/rx,v=Math.max(0,Math.abs(cy-(y0+CHUNK/2))-CHUNK/2)/ry;return u*u+v*v<2.6}),
   carve:CARVE.filter(([cx,cy,rx,ry])=>{const u=Math.max(0,Math.abs(cx-(x0+CHUNK/2))-CHUNK/2)/rx,v=Math.max(0,Math.abs(cy-(y0+CHUNK/2))-CHUNK/2)/ry;return u*u+v*v<1.2}),
  };
@@ -465,7 +537,7 @@ function paintChunk(cx,cy){
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   const x=x0+i*2+1,y=y0+j*2+1;
   const s=sample(x,y,fAt(x,y),near),b=BIOMES[s.biome];
-  biomeGrid[j*N+i]=s.biome;
+  biomeGrid[j*N+i]=s.biome;if(s.river)riverGrid[j*N+i]=1;
   const broad=fbm(x/90,y/90,2),fine=vnoise(x/9,y/9);
   const dry=s.biome==='waste'||s.biome==='desert'||s.biome==='rock';
   const k=Math.min(1,Math.max(0,(broad-.3)*(dry?2.2:1.6)+(fine-.5)*(dry?.5:.25)));
@@ -482,12 +554,14 @@ function paintChunk(cx,cy){
    // Here only a base colour goes in; the face itself is drawn crisp below.
    const L=lv(i,j);
    // a face only where the edge runs roughly east-west; steep north-south edges are terrace sides
-   if(L>lv(i,j+FACE)&&lv(i-2,j)>=L&&lv(i+2,j)>=L&&cliffy(x,y,s.biome)){
+   if(L>0&&!isWater(s.biome))r*=1.035,g*=1.04,bl*=1.02;                    // plateau tops catch a little more light
+   if(L>lv(i,j+FACE)&&!isWater(s.biome)&&!cliffy(x,y,s.biome))stairs.push(i,j);
+   if(L>lv(i,j+FACE)&&!isWater(s.biome)&&cliffy(x,y,s.biome)){
     let d=1;while(d<FACE&&lv(i,j+d)>=L)d++;                                  // cells down to the cliff foot
     const pal=ROCK[s.biome]||ROCK.grass;
     r=pal[2][0];g=pal[2][1];bl=pal[2][2];
     faces.push(i,j,d,s.biome);
-   }else if((L>lv(i+1,j)||L>lv(i-1,j))&&cliffy(x,y,s.biome))sides.push(i,j,L>lv(i+1,j)?1:-1,s.biome);   // terrace side edge
+   }else if(L>0&&(L>lv(i,j-1)||L>lv(i+1,j)||L>lv(i-1,j)))sides.push(i,j,0,s.biome);   // plateau rim (outlined)
   }
   const o=(j*N+i)*4;img.data[o]=r;img.data[o+1]=g;img.data[o+2]=bl;img.data[o+3]=255;
  }
@@ -499,7 +573,7 @@ function paintChunk(cx,cy){
  if(textured)paintTextured(g,img.data,biomeGrid,N,x0,y0,textured,faceD);
  else{sctx.putImageData(img,0,0);g.imageSmoothingEnabled=true;g.drawImage(small,0,0,canvas.width,canvas.height)}
  g.scale(SCALE,SCALE);
- if(textured?.toon)drawFacesToon(g,faces,x0);else{drawFaces(g,faces,sides,x0,y0,lv);drawSides(g,sides,lv)}
+ if(textured?.toon)drawFacesToon(g,faces,x0,sides);else{drawFaces(g,faces,sides,x0,y0,lv);drawSides(g,sides,lv)}
  const rnd=mulberry(cx*7919+cy*104729+17);
  // grass blades and specks on land, wave glints on water (fallback look; textures carry this detail)
  for(let n=0;n<(textured?0:420);n++){
@@ -549,7 +623,38 @@ function paintChunk(cx,cy){
   if(!shore&&rnd()<.45)continue;                                                // open water: sparser
   waves.push(i*2+1+jx,j*2+1+jy,shore?2:b==='shallow'?1:0,rnd()*6.283);
  }
- return {canvas,objects,waves};
+  // waterfalls: river cells on the lip of a terrace drop, grouped into falls that span the river
+ const lips=[];
+ for(let j=0;j<N-1;j++)for(let i=0;i<N;i++)if(riverGrid[j*N+i]&&riverGrid[Math.min(N-1,j+2)*N+i]&&lv(i,j)>lv(i,j+1))lips.push([i,j]);
+ const falls=[],used=new Uint8Array(lips.length);
+ for(let k=0;k<lips.length;k++){
+  if(used[k])continue;
+  const group=[k];used[k]=1;
+  for(let g=0;g<group.length;g++){const [gi,gj]=lips[group[g]];for(let m=0;m<lips.length;m++)if(!used[m]&&Math.abs(lips[m][0]-gi)<=5&&Math.abs(lips[m][1]-gj)<=5){used[m]=1;group.push(m)}}
+  if(group.length<4)continue;
+  let i0=1e9,i1=-1e9,j0=1e9;for(const m of group){i0=Math.min(i0,lips[m][0]);i1=Math.max(i1,lips[m][0]);j0=Math.min(j0,lips[m][1])}
+  const cx=x0+(i0+i1+1),cy=y0+j0*2;
+  // only where the banks beside it are cliffs (reads as a gorge), never on open ramps
+  let walls=0;
+  if(faceD)for(let jj=Math.max(0,j0-2);jj<Math.min(N,j0+FACE);jj++)for(let ii=Math.max(0,i0-10);ii<Math.min(N,i1+11);ii++)if(faceD[jj*N+ii])walls++;
+  if(walls<6)continue;
+  // clip to the river's own water over the drop, so the fall follows the channel
+  const runs=[];let a0=1e9,a1=-1e9;
+  for(let jj=j0;jj<Math.min(N,j0+FACE);jj++){
+   let r=-1;
+   for(let ii=Math.max(0,i0-12);ii<=Math.min(N,i1+13);ii++){
+    const w=ii<N&&riverGrid[jj*N+ii];
+    if(w&&r<0)r=ii;
+    if(!w&&r>=0){runs.push([x0+r*2,y0+jj*2,(ii-r)*2]);a0=Math.min(a0,x0+r*2);a1=Math.max(a1,x0+ii*2);r=-1}
+   }
+  }
+  if(!runs.length)continue;
+  falls.push({x:cx,y:cy,x0:a0,x1:a1,runs});
+ }
+ // staircase object where the south wall has its gap
+ if(stairs.length){let i0=1e9,i1=-1e9,j1=-1e9;for(let k=0;k<stairs.length;k+=2){i0=Math.min(i0,stairs[k]);i1=Math.max(i1,stairs[k]);j1=Math.max(j1,stairs[k+1])}
+  objects.push({x:x0+(i0+i1+1),y:y0+j1*2+2,kind:'stairs',w:(i1-i0+1)*2+6})}
+ return {canvas,objects,waves,falls};
 }
 function getChunk(cx,cy,force){
  const k=key(cx,cy);
@@ -665,7 +770,9 @@ function windAt(x,y){
  const gust=.5+.5*Math.sin(t*.35+x*.0016-y*.0011);                    // gusts sweep across the land
  return (Math.sin(t*1.6+x*.031+y*.017)*.6+Math.sin(t*2.7+x*.07)*.25)*.035*(.35+gust);
 }
+const stairsArt=new Image();stairsArt.src='assets/terrain/stairs.png?v=1';
 function drawObject(c,o){
+ if(o.kind==='stairs'){if(ready(stairsArt)){const h=FACE*2+3;c.save();c.imageSmoothingEnabled=true;c.drawImage(stairsArt,o.x-o.w/2,o.y-h,o.w,h);c.restore()}return}
  if(SCN[o.kind])return drawScenery(c,o);
  if(!ready(forest))return;
  c.save();c.translate(Math.round(o.x),Math.round(o.y));c.scale(o.scale,o.scale);c.imageSmoothingEnabled=false;
@@ -688,12 +795,31 @@ function drawObject(c,o){
  }
  c.restore();
 }
+const fallArt=new Image();fallArt.src='assets/terrain/waterfall.png?v=2';
+// Animated waterfall: the falling-water art scrolled down over the cliff drop, foam at the foot.
+function drawFall(c,f){
+ const h=FACE*2,t=performance.now()/1000,w=f.x1-f.x0;
+ c.save();
+ c.beginPath();for(const [rx,ry,rw] of f.runs)c.rect(rx,ry,rw,2.05);c.clip();
+ if(ready(fallArt)){
+  const iw=fallArt.naturalWidth,ih=fallArt.naturalHeight,tileW=Math.max(20,h*iw/ih),off=(t*1.4%1)*h;
+  c.imageSmoothingEnabled=true;
+  for(let x=f.x0;x<f.x1;x+=tileW)for(let y=f.y-off;y<f.y+h;y+=h)c.drawImage(fallArt,0,0,iw,ih,x,y,tileW,h);
+ }else{c.fillStyle='#7fd0f0';c.fillRect(f.x0,f.y,w,h)}
+ c.restore();
+ // foam where the water lands
+ const foot=f.runs.filter(r=>r[1]>=f.y+h-4);
+ c.save();c.fillStyle='rgba(255,255,255,.85)';
+ for(const [rx,ry,rw] of foot)for(let k=0;k<rw/3;k++){const px=rx+((k*7.3+t*9)%rw),py=ry+1+Math.sin(t*6+k)*1,r=1.2+Math.abs(Math.sin(t*4+k*1.7))*1.3;c.beginPath();c.arc(px,py,r,0,Math.PI*2);c.fill()}
+ c.restore();
+}
 function objects(vx,vy,w,h){
  const out=[];
  for(const [cx,cy] of visibleChunks(vx,vy,w,h,64)){
   if(allValley(cx,cy))continue;
   const ch=chunks.get(key(cx,cy));if(!ch)continue;
   for(const o of ch.objects)out.push({x:o.x,y:o.y,storyDraw:c=>drawObject(c,o)});
+  for(const f of ch.falls||[])out.push({x:f.x,y:f.y+FACE*2,storyDraw:c=>drawFall(c,f)});
  }
  return out;
 }
@@ -738,6 +864,6 @@ function mapImage(valley,vw,vh){
  return mapCanvas;
 }
 
-root.KiWorld={K,kame:KAME,plaza,drawKind:(c,kind,x,y,scale=1,flip=false)=>drawScenery(c,{x,y,kind,scale,flip}),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
+root.KiWorld={K,kame:KAME,plateauAt,plaza,drawKind:(c,kind,x,y,scale=1,flip=false)=>drawScenery(c,{x,y,kind,scale,flip}),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
  stats:()=>({chunks:chunks.size,queued:queue.length})};
 })(typeof window!=='undefined'?window:globalThis);
