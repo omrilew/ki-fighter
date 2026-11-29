@@ -607,7 +607,7 @@
     <label><input id="kfsetting-audio" type="checkbox"> Music and sound</label>
   </section>
 </dialog>
-<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=toon-1"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=24"></script><script src="assets/buildings-toon/manifest.js?v=1"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=9"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=7"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=2"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=toon-1"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=25"></script><script src="assets/buildings-toon/manifest.js?v=1"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=9"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=7"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=2"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(130+(r.width-390)*.155,130,170):lim(170+(r.width-650)*.062,170,212));/* narrow phones zoom in more */H=lim(Math.round(W*r.height/r.width),108,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -694,10 +694,8 @@ map.width=VW*mapScale;
 map.height=VH*mapScale;
 const bg=map.getContext('2d');
 bg.scale(mapScale,mapScale);
-const grass=bg.createLinearGradient(0,0,VW,VH);
-grass.addColorStop(0,'#182d2c');
-grass.addColorStop(.50,'#4b5934');
-grass.addColorStop(1,'#253936');
+// Cartoon lawn (matches the overworld's grass tile): bright, soft and clean.
+const grass='#74b94a';
 bg.fillStyle=grass;
 bg.fillRect(0,0,VW,VH);
 
@@ -711,24 +709,24 @@ const terrainBetween=(a,b)=>a+(b-a)*terrainRandom();
 for(let i=0;i<105*WORLD_SCALE;i++){
   const x=terrainBetween(0,VW),y=terrainBetween(0,VH),r=terrainBetween(15,90);
   const tuft=bg.createRadialGradient(x,y,0,x,y,r);
-  tuft.addColorStop(0,i%3===0?'#8ea25370':i%3===1?'#183d3e80':'#b5a76b38');
-  tuft.addColorStop(1,'#697d4300');
+  tuft.addColorStop(0,i%3===0?'#9ad06a38':i%3===1?'#4f9a3a30':'#b6dc7a26');
+  tuft.addColorStop(1,'#74b94a00');
   bg.fillStyle=tuft;
   bg.fillRect(x-r,y-r,r*2,r*2);
 }
 for(let i=0;i<2100*WORLD_SCALE;i++){
   const x=terrainBetween(0,VW),y=terrainBetween(0,VH),h=terrainBetween(1,4);
-  bg.strokeStyle=i%3===0?'#b9bf7855':'#142f2d4d';
-  bg.lineWidth=terrainBetween(.22,.62);
-  bg.beginPath();
-  bg.moveTo(x,y);
-  bg.quadraticCurveTo(x+.2,y-h*.7,x+terrainBetween(-1.7,1.7),y-h);
-  bg.stroke();
+  if(i%5)continue;   /* sparse cartoon tufts: a dark V with a light tip */
+  bg.strokeStyle='#4c9a37';bg.lineWidth=.55;bg.lineCap='round';
+  bg.beginPath();bg.moveTo(x-1.1,y-h*.7);bg.lineTo(x,y);bg.lineTo(x+1.2,y-h*.8);bg.stroke();
+  bg.strokeStyle='#a6dc72';bg.lineWidth=.35;
+  bg.beginPath();bg.moveTo(x+.1,y-.3);bg.lineTo(x+.15,y-h*.55);bg.stroke();
 }
 for(let i=0;i<3500*WORLD_SCALE;i++){
   const x=terrainBetween(0,VW),y=terrainBetween(0,VH);
   const size=terrainBetween(.5,2);
-  fill(x,y,size,terrainBetween(.5,1.45),i%3===0?'#c2ad7935':i%2===0?'#17382e4b':'#80905132',bg);
+  if(i%9)continue;   /* little white and yellow flowers */
+  bg.fillStyle=i%2?'#fffbe8':'#ffe066';bg.beginPath();bg.arc(x,y,.45+size*.12,0,Math.PI*2);bg.fill();
 }
 window.KiStory?.paintGround(bg);
 const mainTrail=new Path2D('M -20 279 C 220 267 390 282 540 270 S 826 276 1460 268 C 1700 262 1900 284 2100 276 S 2500 262 2780 270');
@@ -736,7 +734,7 @@ const northTrail=new Path2D('M 357 -20 C 335 200 376 330 350 580');
 const branchTrails=new Path2D('M 151 278 Q 130 321 113 365 M 157 274 Q 202 259 211 216 M 421 275 Q 436 240 462 219 M 620 272 Q 628 228 645 206 M 758 270 Q 742 313 767 349 M 802 274 Q 815 214 825 175');
 
 bg.lineCap='round';
-for(const [width,color] of [[34,'#22332b'],[30,'#5b5140'],[24,'#806951'],[18,'#a48c69']]){
+for(const [width,color] of [[30,'#34221e'],[28,'#b59b74'],[24,'#cbb795'],[20,'#d9c8a6']]){
   bg.strokeStyle=color;
   bg.lineWidth=width*.8;
   bg.stroke(northTrail);
@@ -751,10 +749,11 @@ for(let i=0;i<640;i++){
   const y=horizontal?terrainBetween(263,290):terrainBetween(0,VH);
   const near=horizontal?275+Math.sin(x/VW*Math.PI)*2:351+Math.sin(y/VH*Math.PI*2)*3;
   if(Math.abs((horizontal?y:x)-near)>8)continue;
-  bg.fillStyle=i%4?'#705c434f':'#efe0b87d';
-  bg.beginPath();
-  bg.ellipse(x,y,terrainBetween(.3,1.3),terrainBetween(.2,.8),.2,0,Math.PI*2);
-  bg.fill();
+  /* rounded cobbles: outline, stone, highlight */
+  const rx=terrainBetween(1.2,2.2),ry=rx*.7;
+  bg.fillStyle='#9c8a70';bg.beginPath();bg.ellipse(x,y,rx+.35,ry+.35,0,0,Math.PI*2);bg.fill();
+  bg.fillStyle=i%3?'#e6dcc6':'#d8ccb2';bg.beginPath();bg.ellipse(x,y,rx,ry,0,0,Math.PI*2);bg.fill();
+  bg.fillStyle='#fff8e8';bg.beginPath();bg.ellipse(x-rx*.3,y-ry*.35,rx*.35,ry*.25,0,0,Math.PI*2);bg.fill();
 }
 function pondLayer(growth,color){
   bg.fillStyle=color;
@@ -762,13 +761,13 @@ function pondLayer(growth,color){
   bg.ellipse(pond.x,pond.y,pond.rx+growth,pond.ry+growth,0,0,Math.PI*2);
   bg.fill();
 }
-pondLayer(7,'#183331');
-pondLayer(4,'#576749');
-pondLayer(1,'#688473');
+pondLayer(6,'#34221e');
+pondLayer(4.6,'#e6d29c');
+pondLayer(1.8,'#7fd6d0');
 const water=bg.createLinearGradient(0,pond.y-pond.ry,0,pond.y+pond.ry);
-water.addColorStop(0,'#67887b');
-water.addColorStop(.35,'#3e737a');
-water.addColorStop(1,'#1a3c51');
+water.addColorStop(0,'#5fc4d0');
+water.addColorStop(.5,'#3a9fc4');
+water.addColorStop(1,'#2d7fb0');
 pondLayer(0,water);
 bg.save();
 bg.beginPath();
@@ -777,7 +776,7 @@ bg.clip();
 for(let i=0;i<53;i++){
   const x=terrainBetween(pond.x-pond.rx,pond.x+pond.rx);
   const y=terrainBetween(pond.y-pond.ry,pond.y+pond.ry);
-  bg.strokeStyle=i%4?'#b4e1d23d':'#daf7ee67';
+  bg.strokeStyle=i%4?'#d8f6f566':'#ffffffa0';
   bg.lineWidth=terrainBetween(.24,.58);
   bg.beginPath();
   bg.moveTo(x,y);
@@ -803,9 +802,8 @@ for(const {x,y} of rocks){
   bg.stroke();
 }
 const ambientShade=bg.createLinearGradient(0,0,0,VH);
-ambientShade.addColorStop(0,'#101e313b');
-ambientShade.addColorStop(.45,'#101e3100');
-ambientShade.addColorStop(1,'#101e314a');
+ambientShade.addColorStop(0,'#101e3100');
+ambientShade.addColorStop(1,'#101e3100');
 bg.fillStyle=ambientShade;
 bg.fillRect(0,0,VW,VH);
 // Walkable eastern dojo court, connected by the existing eastward trail.
@@ -3253,10 +3251,18 @@ function drawForestProp(obj){
     // same wind as the open world: bend from the base, small plants more than trees
     c.transform(1,0,KiWorld.windAt(obj.x,obj.y)*(width>25?.55:1.3),1,0,0);
   }
+  const toon=window.KiWorld?.scenery?.();
+  if(toon){
+    /* cartoon scenery atlas (same art as the open world); trees vary in colour by position */
+    const pick=VALLEY_TOON[variant],name=Array.isArray(pick)?pick[Math.abs(Math.round(obj.x*7+obj.y*13))%pick.length]:pick,m=toon.sprites[name];
+    if(m){const [sx,sy,sw,sh]=m.rect;c.imageSmoothingEnabled=true;c.drawImage(toon.img,sx,sy,sw,sh,-m.foot[0]/toon.px,-sh/toon.px+1,sw/toon.px,sh/toon.px);c.restore();return}
+  }
   c.drawImage(forestAtlas,sourceX,0,sourceWidth,sourceHeight,
     -width*.5,-height+2,width,height);
   c.restore();
 }
+// valley prop variants -> cartoon scenery atlas kinds
+const VALLEY_TOON=[['oak','maple2','birch','oak','maple','cherry2','birch2'],['spruce','pine','fir'],['shrub','bush'],'boulder','tuft','fern','flowers','stump'];
 function drawGuardFrame(o,frame,ink){
   const art=o.surge&&surgeCombatArt?surgeCombatArt:combatAtlas;
 

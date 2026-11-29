@@ -682,6 +682,6 @@ function mapImage(valley,vw,vh){
  return mapCanvas;
 }
 
-root.KiWorld={K,kame:KAME,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
+root.KiWorld={K,kame:KAME,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
  stats:()=>({chunks:chunks.size,queued:queue.length})};
 })(typeof window!=='undefined'?window:globalThis);
