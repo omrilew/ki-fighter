@@ -14,7 +14,7 @@ real clips arrive. Hand/muzzle anchors are measured from the artwork.
 
 Usage: python3 scripts/build-goku-toon.py <master library root>
 """
-import json, os, shutil, sys
+import json, os, shutil, subprocess, sys
 import numpy as np
 from PIL import Image
 
@@ -146,8 +146,19 @@ def main():
     S['kiBlast'] = directional('goku-ssj-walk.png', [1, 2, 2, 3], [60, 90, 70, 80], loop=False, launchFrame=1, anchors=True)
     S['beamGather'] = directional('goku-ssj-idle.png', [0, 1], [200, 200], anchors=True)
     S['beamRelease'] = directional('goku-ssj-walk.png', [2, 3], [120, 160], loop=False, holdFrame=0, anchors=True)
-    S['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=2,
-                                    frames=frames('goku-powerup.png', [0, 1, 2, 3], 'down', [110, 110, 140, 140], row=1))}
+    # SSJ power-up keeps the gold charge aura (a separate effect layer, charge-aura.png):
+    # reuse the legacy clip's per-frame aura timing so it fades in and loops
+    legacy = json.loads(subprocess.check_output(['node', '-e',
+        "global.window={};require('./assets/hero-animation/manifest.js');"
+        "process.stdout.write(JSON.stringify(window.KiHeroManifest.clips.ssj.recharge.shared))"]))
+    lf = legacy['frames']; ls = legacy.get('loopStart', 0)
+    body = [0, 1] + [2, 3] * ((len(lf) - ls + 1) // 2)
+    intro = [lf[min(len(lf) - 1, round(i * (ls - 1)))]['aura'] for i in (0, 1)]
+    loop_auras = [f['aura'] for f in lf[ls:]]
+    ssj_frames = frames('goku-powerup.png', body[:2 + len(loop_auras)], 'down', 100, row=1)
+    for i, f in enumerate(ssj_frames):
+        f['aura'] = intro[i] if i < 2 else loop_auras[i - 2]
+    S['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=2, frames=ssj_frames)}
     stand_ins += ['ssj.' + k + ' <- SSJ walk/idle frames' for k in ('dash', 'flight', 'punch', 'kick', 'punchFollowUp', 'kickFollowUp', 'kiBlast', 'beamGather', 'beamRelease')]
     stand_ins.append('ssj.recharge <- transformation end frames')
 

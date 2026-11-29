@@ -20,14 +20,14 @@ const bridge=`
  const mainCtx=c;
  const bodies=new Map();
  const add=(name,img)=>{if(img)bodies.set(img,name)};
- add('packed-body',packedHeroAtlas);add('packed-transformation',packedTransformationAtlas);add('packed-flash',packedFlashCanvas);
+ add('packed-body',packedHeroAtlas);for(const im of Object.values(heroSheets))add('toon-body',im);add('packed-transformation',packedTransformationAtlas);add('packed-flash',packedFlashCanvas);
  add('normal-movement',normalMovementAtlas);add('ssj-cohesive',ssjCohesiveAtlas);add('ssj-unified',ssjUnifiedAtlas);
  add('ssj-actions',ssjGameplayActionsAtlas);add('ssj-clean',ssjGameplayCleanAtlas);add('approved-hero',approvedHero);
  add('polished-hero',polishedHero);add('legacy-sprite',spr);add('combat',combatAtlas);add('story-motion',storyMotionAtlas);
  add('storyboard',storyboardAtlas);add('charge-normal',chargeAtlases.normal);add('charge-ssj',chargeAtlases.ssj);
  const auras=new Map([[packedChargeAura,'charge-aura'],[transformationChargeAuras.gold,'gold-aura'],[transformationChargeAuras.blue,'blue-aura'],[cinematicChargeEnergy,'charge-energy']]);
  const muzzles=new Map();
- const manifest=window.KiHeroManifest;
+ const manifest=heroManifest();   // the active hero art
  const index=frame=>{if(frame?.rect)muzzles.set(frame.sheet+'|'+frame.rect.slice(0,2).join(','),frame.muzzle||null)};
  for(const form of Object.values(manifest.clips))for(const clip of Object.values(form))for(const dir of Object.values(clip))(dir.frames||[]).forEach(index);
  manifest.special.ssjTransformation.frames.forEach(index);
@@ -41,7 +41,7 @@ const bridge=`
     const entry={body,alpha:this.globalAlpha};
     if(a.length===8){
      const [sx,sy,sw,sh,dx,dy,dw,dh]=a;
-     const sheet=img===packedHeroAtlas?'body-atlas.png':img===packedTransformationAtlas?'transformation-fit.png':null;
+     const sheet=img===packedHeroAtlas?'body-atlas.png':img===packedTransformationAtlas?'transformation-fit.png':Object.keys(heroSheets).find(k=>heroSheets[k]===img)||null;
      const muzzle=sheet&&muzzles.get(sheet+'|'+sx+','+sy);
      if(muzzle)entry.muzzle=toCanvas(this,dx+muzzle[0]*dw/sw,dy+muzzle[1]*dh/sh);
     }
