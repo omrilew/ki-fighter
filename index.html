@@ -3975,7 +3975,9 @@ function packedHeroPose(p,launch=false){
   }
   else if(p.hp<=0){
     action='knockdown';progress=(now-(p.fallStarted??now))/.32;
-  }else if(p.hurt>0){
+  }else if(p.hurt>0&&!p.beam&&p.beamCharge===null){
+    // A flinch never replaces the Kamehameha gather/release pose: the orb and
+    // beam are anchored to that pose's hands (hurt frames have no muzzle).
     action='hurt';progress=1-p.hurt/hitStagger;
   }else if(p.surge&&p.surgeFlare>0){
     const frames=manifest.special.ssjTransformation.frames;

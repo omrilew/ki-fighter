@@ -91,13 +91,17 @@ const bridge=`
    return out;
   },
   punch(surge){this.reset(surge);const out=[];for(let hit=0;hit<3;hit++){punch();for(let i=0;i<14;i++){tick(1);out.push(this.frame())}}return out},
-  beam(surge,sector){
+  // hit: take a hit while gathering and again while firing.
+  beam(surge,sector,hit){
    this.reset(surge);
    const a=sector*Math.PI/4;
    Object.assign(player,{fx:Math.cos(a),fy:Math.sin(a),faceAngle:a});
    beginBeam(player,'test');
    const out=[];
-   for(let i=0;i<70;i++){tick(1);out.push(this.frame())}
+   for(let i=0;i<70;i++){
+    if(hit&&(i===15||i===50)){player.inv=0;damagePlayer(1,-Math.cos(a),-Math.sin(a))}
+    tick(1);out.push({...this.frame(),hurt:player.hurt>0});
+   }
    resetBeam(player);
    return out;
   },
@@ -153,13 +157,18 @@ async function run(name,opts){
   assert.ok(transform.some(f=>f.bodies[0].body==='packed-transformation'||f.bodies[0].body==='packed-flash'),'transformation sheet in use');
 
   let beamFrames=0,orbFrames=0,worst=0;
-  for(const surge of [false,true]){
+  let hurtFrames=0;
+  for(const hit of [false,true])for(const surge of [false,true]){
    for(let sector=0;sector<8;sector++){
-    const label=`beam ${surge?'SSJ':'base'} facing ${sector*45}deg`;
-    const frames=await hero('beam',surge,sector);
+    const label=`beam ${surge?'SSJ':'base'} facing ${sector*45}deg${hit?' hit mid-cast':''}`;
+    const frames=await hero('beam',surge,sector,hit);
     record(label,frames);
     const firing=frames.filter(f=>f.beam);
     assert.ok(firing.length>10,label+': beam fired');
+    if(hit){
+     assert.ok(frames.some(f=>f.hurt&&f.beam)&&frames.some(f=>f.hurt&&f.charging!==null),label+': hit landed while gathering and firing');
+     hurtFrames+=frames.filter(f=>f.hurt).length;
+    }
     for(const f of frames){
      const muzzle=f.bodies[0].muzzle;
      for(const [kind,list] of [['beam',f.beams],['charge orb',f.orbs]]){
@@ -178,7 +187,7 @@ async function run(name,opts){
     }
    }
   }
-  assert.ok(beamFrames>=16*10&&orbFrames>=16*5,'beam and charge orb frames measured');
+  assert.ok(beamFrames>=32*10&&orbFrames>=32*5&&hurtFrames>=32*4,'beam, charge orb and mid-cast hit frames measured');
 
   // Visual record of base charge (no aura) vs SSJ charge (gold aura).
   for(const surge of [false,true]){
@@ -189,7 +198,7 @@ async function run(name,opts){
   }
   assert.deepEqual(errors,[]);
   console.log(`${name}: one hero body per frame across ${Object.values(counts).reduce((a,b)=>a+b,0)} frames; base charge draws no aura, SSJ keeps gold; `+
-   `beam (${beamFrames} frames) and charge orb (${orbFrames}) within ${worst.toFixed(2)}px of the drawn hand anchor in 8 facings, base and SSJ`);
+   `beam (${beamFrames} frames) and charge orb (${orbFrames}) within ${worst.toFixed(2)}px of the drawn hand anchor in 8 facings, base and SSJ, including ${hurtFrames} frames hit mid-cast`);
  }finally{await browser.close()}
 }
 
