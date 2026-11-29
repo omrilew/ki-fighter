@@ -179,13 +179,12 @@ function drawPool(c,x,y){
  c.fillStyle='#d8f4ee';for(let i=0;i<5;i++){const t=clock*.6+i*1.3;c.fillRect(-30+((i*23+t*6)%56),-6+i*3,6,1)}
  c.restore();
 }
-// palms use the pixel-art scenery atlas when it is loaded (scripts/build-scenery-atlas.py)
-const sceneryArt=img('assets/scenery-atlas.png?v=1');
+// palms use the shared cartoon scenery atlas (KiWorld.scenery(), scripts/build-world-art.py)
 function drawPalm(c,x,y,flip){
- const m=root.KiSceneryAtlas?.sprites?.palm,px=root.KiSceneryAtlas?.px||4;
- if(m&&ready(sceneryArt)){
+ const atlas=root.KiWorld?.scenery?.(),m=atlas?.sprites['palm-a']||atlas?.sprites.palm,px=atlas?.px||4,sceneryArt=atlas?.img;
+ if(m&&sceneryArt){
   const [sx,sy,sw,sh]=m.rect,w=sw/px,h=sh/px;
-  c.save();c.translate(x,y);c.imageSmoothingEnabled=false;
+  c.save();c.translate(x,y);c.imageSmoothingEnabled=true;
   c.fillStyle='#0d160f44';c.beginPath();c.ellipse(0,0,10,3,0,0,Math.PI*2);c.fill();
   const wind=root.KiWorld?.windAt?root.KiWorld.windAt(x,y)*1.2:0;c.transform(1,0,wind,1,0,0);
   if(flip)c.scale(-1,1);
