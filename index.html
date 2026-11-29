@@ -4,7 +4,7 @@
 #kfg .minimap canvas{width:100%;height:auto;border-radius:4px;aspect-ratio:13/7}
 @media(max-height:420px){#kfg .minimap{width:106px}}
 @media(max-width:640px){#kfg .world-objective{top:125px;max-width:calc(100% - 150px)}}
-#kfg #kfg:has(.world-interact:not([hidden])) .notice{translate:0 -56px}#kfg .boss-bar{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(56%,360px);z-index:3;padding:5px 9px 7px;border:2px solid var(--ui-edge);border-radius:2px;background:linear-gradient(180deg,#3a1d24,#1d0e14);box-shadow:inset 0 0 0 2px #5a2a33,2px 3px 0 #0b1420;color:#ffe3c2;font:700 11px Verdana,system-ui;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}#kfg .boss-bar[hidden]{display:none}#kfg .boss-meter{margin-top:4px;height:8px;border:1px solid #c9a46a;background:#140a0e}#kfg .boss-meter i{display:block;height:100%;background:linear-gradient(180deg,#ff8a6a,#c22d2d);transform-origin:left;transition:transform .15s}.world-interact{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);z-index:3;padding:.62rem .95rem;color:#ffecd1;background:#38493b;border-color:#b99a6b;box-shadow:0 3px 12px #0008}
+#kfg .boss-bar{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(56%,360px);z-index:3;padding:5px 9px 7px;border:2px solid var(--ui-edge);border-radius:2px;background:linear-gradient(180deg,#3a1d24,#1d0e14);box-shadow:inset 0 0 0 2px #5a2a33,2px 3px 0 #0b1420;color:#ffe3c2;font:700 11px Verdana,system-ui;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}#kfg .boss-bar[hidden]{display:none}#kfg .boss-meter{margin-top:4px;height:8px;border:1px solid #c9a46a;background:#140a0e}#kfg .boss-meter i{display:block;height:100%;background:linear-gradient(180deg,#ff8a6a,#c22d2d);transform-origin:left;transition:transform .15s}.world-interact{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);z-index:3;padding:.62rem .95rem;color:#ffecd1;background:#38493b;border-color:#b99a6b;box-shadow:0 3px 12px #0008}
 #kfg .world-interact[hidden],#kfg .world-objective[hidden],#kfg #kfdojo-shortcut[hidden]{display:none!important}
 #kfstory{max-width:min(410px,calc(100% - 32px));box-sizing:border-box;padding:22px;border:1px solid #a38a58;border-radius:12px;color:#f7e6ca;background:#202d2b;box-shadow:0 14px 50px #000b}
 #kfstory::backdrop{background:#0c1616ad}
@@ -2171,10 +2171,11 @@ function renderBeamCharge(p){
 }
 function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!p.beam&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12)}}else if(p.ki>=10){p.fly=true;notice('FLIGHT MODE')}}}
 const stick=root.querySelector('.stick'),knob=stick.querySelector('.stick-knob');
-let stickPointer=null,stickX=0,stickY=0,stickLastEvent=0;
+let stickPointer=null,stickPointerType='',stickX=0,stickY=0,stickLastEvent=0;
 function resetStick(){
   const pointer=stickPointer;
   stickPointer=null;
+  stickPointerType='';
   stickX=stickY=0;
   stickLastEvent=0;
   knob.style.transform='';
@@ -2197,9 +2198,13 @@ function updateStick(e){
   knob.style.transform=`translate(${angleX*Math.min(distance,radius)}px,${angleY*Math.min(distance,radius)}px)`;
 }
 stick.addEventListener('pointerdown',e=>{
-  if(mode!=='play'||stickPointer!==null||e.button!==0)return;
+  if(mode!=='play'||e.button!==0)return;
   e.preventDefault();
+  /* A new finger on the stick takes over, so a pointer whose release was never
+     delivered can not lock the stick out. */
+  if(stickPointer!==null&&stickPointer!==e.pointerId)resetStick();
   stickPointer=e.pointerId;
+  stickPointerType=e.pointerType;
   try{stick.setPointerCapture(e.pointerId)}catch{}
   stick.classList.add('active');
   updateStick(e);
@@ -2210,7 +2215,18 @@ window.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)resetStick
 window.addEventListener('pointercancel',e=>{if(e.pointerId===stickPointer)resetStick()});
 window.addEventListener('blur',resetStick);
 window.addEventListener('pagehide',resetStick);
-window.addEventListener('touchcancel',resetStick,{passive:true});
+// Some mobile browsers end or cancel a touch without a matching pointerup or
+// pointercancel. A touch event lists the fingers still down; release any touch
+// control none of them started on. Fingers on other buttons never release it.
+const touchReleases=[];
+function releaseLostTouches(e){
+  const alive=Array.from(e.touches||[],t=>t.target);
+  const touching=el=>alive.some(t=>t instanceof Node&&el.contains(t));
+  if(stickPointer!==null&&stickPointerType==='touch'&&!touching(stick))resetStick();
+  for(const release of touchReleases)release(touching,e.type==='touchend');
+}
+window.addEventListener('touchend',releaseLostTouches,{passive:true,capture:true});
+window.addEventListener('touchcancel',releaseLostTouches,{passive:true,capture:true});
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
   stick.addEventListener(event,e=>{if(e.pointerId===stickPointer)resetStick()});
 }
@@ -2272,7 +2288,7 @@ window.addEventListener('blur',()=>{
   resetBeam(player);
 });
 const kiButton=root.querySelector('[data-a=ki]');
-let kiPointer=null,kiTimer=null,kiHeld=false;
+let kiPointer=null,kiTimer=null,kiHeld=false,kiTouch=false;
 function beginKi(pointer){
   kiPointer=pointer;
   kiButton.classList.add('down');
@@ -2296,7 +2312,9 @@ kiButton.addEventListener('pointerdown',e=>{
   e.preventDefault();
   kiButton.setPointerCapture(e.pointerId);
   beginKi(e.pointerId);
+  kiTouch=e.pointerType==='touch';
 });
+touchReleases.push((touching,ended)=>{if(kiTouch&&kiPointer!==null&&kiPointer!=='mouse'&&!touching(kiButton))stopKi(ended)});
 kiButton.addEventListener('pointerup',e=>{if(e.pointerId===kiPointer)stopKi(true)});
 for(const event of ['pointercancel','lostpointercapture']){
   kiButton.addEventListener(event,e=>{if(e.pointerId===kiPointer)stopKi()});
@@ -2346,24 +2364,26 @@ for(const btn of btns){
     btn.addEventListener('click',()=>{act(action,true);setPowers()});
     continue;
   }
-  let pointer=null;
+  let pointer=null,touch=false;
+  const release=()=>{
+    pointer=null;
+    held.delete(action);
+    btn.classList.remove('down');
+  };
   btn.addEventListener('pointerdown',e=>{
     if(mode!=='play'||pointer!==null||e.button!==0)return;
     e.preventDefault();
     btn.setPointerCapture(e.pointerId);
     pointer=e.pointerId;
+    touch=e.pointerType==='touch';
     held.add(action);
     act(action,true);
     btn.classList.add('down');
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
-    btn.addEventListener(event,e=>{
-      if(e.pointerId!==pointer)return;
-      pointer=null;
-      held.delete(action);
-      btn.classList.remove('down');
-    });
+    btn.addEventListener(event,e=>{if(e.pointerId===pointer)release()});
   }
+  touchReleases.push(touching=>{if(pointer!==null&&touch&&!touching(btn))release()});
   btn.addEventListener('click',e=>{if(e.detail===0)act(action,true)});
 }
 const powerButtons=Array.from(root.querySelectorAll('.power-row [data-a]'));
@@ -2373,6 +2393,33 @@ function refreshSenzu(){
   const n=consumables.senzu||0;senzuButton.hidden=n<=0;
   senzuButton.querySelector('b').textContent=n;
   const img=senzuButton.querySelector('img');if(!img.src)img.src=itemIcon('senzu');
+}
+// The centred notice and Interact button float above the touch controls.
+// On narrow or short screens their CSS position can land on the power row or
+// action buttons, so lift each one above any touch control it would cover.
+const actionColumn=root.querySelector('.action-col');
+let floatingHudKey='';
+function placeFloatingHud(){
+  const noticeBox=root.querySelector('#kfnotice');
+  const key=[innerWidth,innerHeight,interactButton.hidden,noticeBox.hidden,noticeBox.textContent,senzuButton.hidden].join('|');
+  if(key===floatingHudKey)return;
+  floatingHudKey=key;
+  const obstacles=[stick,actionColumn].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+  let ceiling=Infinity;
+  for(const el of [interactButton,noticeBox]){
+    el.style.bottom='';
+    if(el.hidden)continue;
+    const box=el.getBoundingClientRect(),parent=(el.offsetParent||root).getBoundingClientRect();
+    let bottom=Math.min(box.bottom,ceiling-8);
+    for(let moved=true,guard=0;moved&&guard<4;guard++){
+      moved=false;
+      for(const r of obstacles){
+        if(box.left<r.right&&r.left<box.right&&bottom-box.height<r.bottom&&r.top<bottom){bottom=r.top-8;moved=true}
+      }
+    }
+    if(bottom!==box.bottom)el.style.bottom=`${Math.round(parent.bottom-bottom)}px`;
+    ceiling=bottom-box.height;
+  }
 }
 document.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();useSenzu()}});
 const pauseButton=root.querySelector('#kfpause');
@@ -5043,6 +5090,7 @@ function renderHUD(){
   objective.hidden=!player||mode==='title';
   interactButton.hidden=mode!=='play'||!(nearbyLandmark()||window.KiStory?.nearby()||window.KiExplore?.nearby());
   hud.notice.hidden=messageTimer<=0;
+  placeFloatingHud();
   const points=player?.points??0;
   pointBadge.hidden=points===0;
   if(points&&pointBadge.textContent!==String(points))pointBadge.textContent=points;
