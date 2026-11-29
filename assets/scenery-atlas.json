@@ -628,5 +628,1769 @@
   ],
   "solid": 4,
   "painted": false
+ },
+ "tree-big": {
+  "rect": [
+   485,
+   508,
+   265,
+   241
+  ],
+  "world": [
+   66.25,
+   60.25
+  ],
+  "foot": [
+   132,
+   241
+  ],
+  "solid": 5,
+  "painted": true
+ },
+ "cherry-big": {
+  "rect": [
+   752,
+   508,
+   248,
+   247
+  ],
+  "world": [
+   62.0,
+   61.75
+  ],
+  "foot": [
+   124,
+   247
+  ],
+  "solid": 5,
+  "painted": true
+ },
+ "autumn-big": {
+  "rect": [
+   1002,
+   508,
+   239,
+   240
+  ],
+  "world": [
+   59.75,
+   60.0
+  ],
+  "foot": [
+   119,
+   240
+  ],
+  "solid": 5,
+  "painted": true
+ },
+ "palm-a": {
+  "rect": [
+   1243,
+   508,
+   228,
+   271
+  ],
+  "world": [
+   57.0,
+   67.75
+  ],
+  "foot": [
+   114,
+   271
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "palm-b": {
+  "rect": [
+   1473,
+   508,
+   188,
+   265
+  ],
+  "world": [
+   47.0,
+   66.25
+  ],
+  "foot": [
+   94,
+   265
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "bamboo": {
+  "rect": [
+   1663,
+   508,
+   120,
+   184
+  ],
+  "world": [
+   30.0,
+   46.0
+  ],
+  "foot": [
+   60,
+   184
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "grass-a": {
+  "rect": [
+   1785,
+   508,
+   36,
+   43
+  ],
+  "world": [
+   9.0,
+   10.75
+  ],
+  "foot": [
+   18,
+   43
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bamboo-b": {
+  "rect": [
+   1823,
+   508,
+   117,
+   170
+  ],
+  "world": [
+   29.25,
+   42.5
+  ],
+  "foot": [
+   58,
+   170
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "grass-b": {
+  "rect": [
+   1942,
+   508,
+   60,
+   50
+  ],
+  "world": [
+   15.0,
+   12.5
+  ],
+  "foot": [
+   30,
+   50
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "tree-c": {
+  "rect": [
+   0,
+   781,
+   174,
+   170
+  ],
+  "world": [
+   43.5,
+   42.5
+  ],
+  "foot": [
+   87,
+   170
+  ],
+  "solid": 5,
+  "painted": true
+ },
+ "leafy": {
+  "rect": [
+   176,
+   781,
+   93,
+   79
+  ],
+  "world": [
+   23.25,
+   19.75
+  ],
+  "foot": [
+   46,
+   79
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "tree-small": {
+  "rect": [
+   271,
+   781,
+   149,
+   155
+  ],
+  "world": [
+   37.25,
+   38.75
+  ],
+  "foot": [
+   74,
+   155
+  ],
+  "solid": 4,
+  "painted": true
+ },
+ "bush-berry": {
+  "rect": [
+   422,
+   781,
+   100,
+   87
+  ],
+  "world": [
+   25.0,
+   21.75
+  ],
+  "foot": [
+   50,
+   87
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-round": {
+  "rect": [
+   524,
+   781,
+   104,
+   81
+  ],
+  "world": [
+   26.0,
+   20.25
+  ],
+  "foot": [
+   52,
+   81
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "grass-c": {
+  "rect": [
+   630,
+   781,
+   45,
+   45
+  ],
+  "world": [
+   11.25,
+   11.25
+  ],
+  "foot": [
+   22,
+   45
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-white": {
+  "rect": [
+   677,
+   781,
+   81,
+   65
+  ],
+  "world": [
+   20.25,
+   16.25
+  ],
+  "foot": [
+   40,
+   65
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "rocks-moss": {
+  "rect": [
+   760,
+   781,
+   375,
+   215
+  ],
+  "world": [
+   93.75,
+   53.75
+  ],
+  "foot": [
+   187,
+   215
+  ],
+  "solid": 9,
+  "painted": true
+ },
+ "leafy-b": {
+  "rect": [
+   1137,
+   781,
+   67,
+   54
+  ],
+  "world": [
+   16.75,
+   13.5
+  ],
+  "foot": [
+   33,
+   54
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-double": {
+  "rect": [
+   1206,
+   781,
+   76,
+   80
+  ],
+  "world": [
+   19.0,
+   20.0
+  ],
+  "foot": [
+   38,
+   80
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "rock-m": {
+  "rect": [
+   1284,
+   781,
+   77,
+   65
+  ],
+  "world": [
+   19.25,
+   16.25
+  ],
+  "foot": [
+   38,
+   65
+  ],
+  "solid": 6,
+  "painted": true
+ },
+ "bush-pink": {
+  "rect": [
+   1363,
+   781,
+   80,
+   67
+  ],
+  "world": [
+   20.0,
+   16.75
+  ],
+  "foot": [
+   40,
+   67
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-orange": {
+  "rect": [
+   1445,
+   781,
+   65,
+   59
+  ],
+  "world": [
+   16.25,
+   14.75
+  ],
+  "foot": [
+   32,
+   59
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-b": {
+  "rect": [
+   1512,
+   781,
+   87,
+   71
+  ],
+  "world": [
+   21.75,
+   17.75
+  ],
+  "foot": [
+   43,
+   71
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "rock-s": {
+  "rect": [
+   1601,
+   781,
+   58,
+   45
+  ],
+  "world": [
+   14.5,
+   11.25
+  ],
+  "foot": [
+   29,
+   45
+  ],
+  "solid": 4,
+  "painted": true
+ },
+ "stump-b": {
+  "rect": [
+   1661,
+   781,
+   60,
+   47
+  ],
+  "world": [
+   15.0,
+   11.75
+  ],
+  "foot": [
+   30,
+   47
+  ],
+  "solid": 4,
+  "painted": true
+ },
+ "rock-xs": {
+  "rect": [
+   1723,
+   781,
+   46,
+   35
+  ],
+  "world": [
+   11.5,
+   8.75
+  ],
+  "foot": [
+   23,
+   35
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "shrooms": {
+  "rect": [
+   1771,
+   781,
+   47,
+   36
+  ],
+  "world": [
+   11.75,
+   9.0
+  ],
+  "foot": [
+   23,
+   36
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-s": {
+  "rect": [
+   1820,
+   781,
+   53,
+   46
+  ],
+  "world": [
+   13.25,
+   11.5
+  ],
+  "foot": [
+   26,
+   46
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "grass-d": {
+  "rect": [
+   1875,
+   781,
+   35,
+   33
+  ],
+  "world": [
+   8.75,
+   8.25
+  ],
+  "foot": [
+   17,
+   33
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "grass-e": {
+  "rect": [
+   1912,
+   781,
+   49,
+   37
+  ],
+  "world": [
+   12.25,
+   9.25
+  ],
+  "foot": [
+   24,
+   37
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "bush-leafy": {
+  "rect": [
+   1963,
+   781,
+   63,
+   47
+  ],
+  "world": [
+   15.75,
+   11.75
+  ],
+  "foot": [
+   31,
+   47
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "pebbles": {
+  "rect": [
+   0,
+   998,
+   40,
+   28
+  ],
+  "world": [
+   10.0,
+   7.0
+  ],
+  "foot": [
+   20,
+   28
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "sign-board": {
+  "rect": [
+   42,
+   998,
+   86,
+   111
+  ],
+  "world": [
+   21.5,
+   27.75
+  ],
+  "foot": [
+   43,
+   111
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "pond": {
+  "rect": [
+   130,
+   998,
+   321,
+   263
+  ],
+  "world": [
+   80.25,
+   65.75
+  ],
+  "foot": [
+   160,
+   263
+  ],
+  "solid": 14,
+  "painted": true
+ },
+ "sign-post": {
+  "rect": [
+   453,
+   998,
+   86,
+   98
+  ],
+  "world": [
+   21.5,
+   24.5
+  ],
+  "foot": [
+   43,
+   98
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "fence-rope": {
+  "rect": [
+   541,
+   998,
+   226,
+   71
+  ],
+  "world": [
+   56.5,
+   17.75
+  ],
+  "foot": [
+   113,
+   71
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "fence-rope-b": {
+  "rect": [
+   769,
+   998,
+   133,
+   67
+  ],
+  "world": [
+   33.25,
+   16.75
+  ],
+  "foot": [
+   66,
+   67
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "fence-short": {
+  "rect": [
+   904,
+   998,
+   153,
+   59
+  ],
+  "world": [
+   38.25,
+   14.75
+  ],
+  "foot": [
+   76,
+   59
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "barrel": {
+  "rect": [
+   1059,
+   998,
+   56,
+   68
+  ],
+  "world": [
+   14.0,
+   17.0
+  ],
+  "foot": [
+   28,
+   68
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "barrel-b": {
+  "rect": [
+   1117,
+   998,
+   53,
+   65
+  ],
+  "world": [
+   13.25,
+   16.25
+  ],
+  "foot": [
+   26,
+   65
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "vase": {
+  "rect": [
+   1172,
+   998,
+   46,
+   54
+  ],
+  "world": [
+   11.5,
+   13.5
+  ],
+  "foot": [
+   23,
+   54
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "tree-young": {
+  "rect": [
+   1220,
+   998,
+   210,
+   243
+  ],
+  "world": [
+   52.5,
+   60.75
+  ],
+  "foot": [
+   105,
+   243
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "fence-wood": {
+  "rect": [
+   1432,
+   998,
+   135,
+   80
+  ],
+  "world": [
+   33.75,
+   20.0
+  ],
+  "foot": [
+   67,
+   80
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "crate": {
+  "rect": [
+   1569,
+   998,
+   76,
+   75
+  ],
+  "world": [
+   19.0,
+   18.75
+  ],
+  "foot": [
+   38,
+   75
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "pot": {
+  "rect": [
+   1647,
+   998,
+   41,
+   46
+  ],
+  "world": [
+   10.25,
+   11.5
+  ],
+  "foot": [
+   20,
+   46
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "crate-s": {
+  "rect": [
+   1690,
+   998,
+   41,
+   47
+  ],
+  "world": [
+   10.25,
+   11.75
+  ],
+  "foot": [
+   20,
+   47
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "stone-lantern": {
+  "rect": [
+   1733,
+   998,
+   89,
+   127
+  ],
+  "world": [
+   22.25,
+   31.75
+  ],
+  "foot": [
+   44,
+   127
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "crates": {
+  "rect": [
+   1824,
+   998,
+   160,
+   136
+  ],
+  "world": [
+   40.0,
+   34.0
+  ],
+  "foot": [
+   80,
+   136
+  ],
+  "solid": 6,
+  "painted": true
+ },
+ "cart": {
+  "rect": [
+   0,
+   1263,
+   171,
+   104
+  ],
+  "world": [
+   42.75,
+   26.0
+  ],
+  "foot": [
+   85,
+   104
+  ],
+  "solid": 6,
+  "painted": true
+ },
+ "log-end": {
+  "rect": [
+   173,
+   1263,
+   71,
+   52
+  ],
+  "world": [
+   17.75,
+   13.0
+  ],
+  "foot": [
+   35,
+   52
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "rocks-pile": {
+  "rect": [
+   246,
+   1263,
+   336,
+   250
+  ],
+  "world": [
+   84.0,
+   62.5
+  ],
+  "foot": [
+   168,
+   250
+  ],
+  "solid": 10,
+  "painted": true
+ },
+ "well-b": {
+  "rect": [
+   584,
+   1263,
+   181,
+   191
+  ],
+  "world": [
+   45.25,
+   47.75
+  ],
+  "foot": [
+   90,
+   191
+  ],
+  "solid": 8,
+  "painted": true
+ },
+ "ruins": {
+  "rect": [
+   767,
+   1263,
+   241,
+   191
+  ],
+  "world": [
+   60.25,
+   47.75
+  ],
+  "foot": [
+   120,
+   191
+  ],
+  "solid": 10,
+  "painted": true
+ },
+ "rocks-moss-b": {
+  "rect": [
+   1010,
+   1263,
+   222,
+   157
+  ],
+  "world": [
+   55.5,
+   39.25
+  ],
+  "foot": [
+   111,
+   157
+  ],
+  "solid": 10,
+  "painted": true
+ },
+ "pillar": {
+  "rect": [
+   1234,
+   1263,
+   95,
+   170
+  ],
+  "world": [
+   23.75,
+   42.5
+  ],
+  "foot": [
+   47,
+   170
+  ],
+  "solid": 4,
+  "painted": true
+ },
+ "plant-s": {
+  "rect": [
+   1331,
+   1263,
+   42,
+   37
+  ],
+  "world": [
+   10.5,
+   9.25
+  ],
+  "foot": [
+   21,
+   37
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "rocks-big": {
+  "rect": [
+   1375,
+   1263,
+   223,
+   182
+  ],
+  "world": [
+   55.75,
+   45.5
+  ],
+  "foot": [
+   111,
+   182
+  ],
+  "solid": 12,
+  "painted": true
+ },
+ "rocks-flat": {
+  "rect": [
+   1600,
+   1263,
+   248,
+   130
+  ],
+  "world": [
+   62.0,
+   32.5
+  ],
+  "foot": [
+   124,
+   130
+  ],
+  "solid": 8,
+  "painted": true
+ },
+ "flower-plant": {
+  "rect": [
+   1850,
+   1263,
+   67,
+   63
+  ],
+  "world": [
+   16.75,
+   15.75
+  ],
+  "foot": [
+   33,
+   63
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "rocks-c": {
+  "rect": [
+   0,
+   1515,
+   193,
+   110
+  ],
+  "world": [
+   48.25,
+   27.5
+  ],
+  "foot": [
+   96,
+   110
+  ],
+  "solid": 9,
+  "painted": true
+ },
+ "fern-b": {
+  "rect": [
+   195,
+   1515,
+   52,
+   54
+  ],
+  "world": [
+   13.0,
+   13.5
+  ],
+  "foot": [
+   26,
+   54
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "cliff-a": {
+  "rect": [
+   249,
+   1515,
+   310,
+   394
+  ],
+  "world": [
+   77.5,
+   98.5
+  ],
+  "foot": [
+   155,
+   394
+  ],
+  "solid": 12,
+  "painted": true
+ },
+ "cliff-b": {
+  "rect": [
+   561,
+   1515,
+   359,
+   275
+  ],
+  "world": [
+   89.75,
+   68.75
+  ],
+  "foot": [
+   179,
+   275
+  ],
+  "solid": 18,
+  "painted": true
+ },
+ "cliff-c": {
+  "rect": [
+   922,
+   1515,
+   147,
+   277
+  ],
+  "world": [
+   36.75,
+   69.25
+  ],
+  "foot": [
+   73,
+   277
+  ],
+  "solid": 12,
+  "painted": true
+ },
+ "cliff-d": {
+  "rect": [
+   1071,
+   1515,
+   218,
+   271
+  ],
+  "world": [
+   54.5,
+   67.75
+  ],
+  "foot": [
+   109,
+   271
+  ],
+  "solid": 16,
+  "painted": true
+ },
+ "pagoda": {
+  "rect": [
+   1291,
+   1515,
+   417,
+   356
+  ],
+  "world": [
+   104.25,
+   89.0
+  ],
+  "foot": [
+   208,
+   356
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "thatch-house": {
+  "rect": [
+   0,
+   1911,
+   396,
+   353
+  ],
+  "world": [
+   99.0,
+   88.25
+  ],
+  "foot": [
+   198,
+   353
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "stall": {
+  "rect": [
+   398,
+   1911,
+   358,
+   331
+  ],
+  "world": [
+   89.5,
+   82.75
+  ],
+  "foot": [
+   179,
+   331
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "tower-dome": {
+  "rect": [
+   758,
+   1911,
+   203,
+   334
+  ],
+  "world": [
+   50.75,
+   83.5
+  ],
+  "foot": [
+   101,
+   334
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "gazebo": {
+  "rect": [
+   963,
+   1911,
+   260,
+   295
+  ],
+  "world": [
+   65.0,
+   73.75
+  ],
+  "foot": [
+   130,
+   295
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "arena-dome": {
+  "rect": [
+   1225,
+   1911,
+   520,
+   295
+  ],
+  "world": [
+   130.0,
+   73.75
+  ],
+  "foot": [
+   260,
+   295
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "saucer-house": {
+  "rect": [
+   1747,
+   1911,
+   242,
+   271
+  ],
+  "world": [
+   60.5,
+   67.75
+  ],
+  "foot": [
+   121,
+   271
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "punch-bag": {
+  "rect": [
+   0,
+   2266,
+   121,
+   246
+  ],
+  "world": [
+   30.25,
+   61.5
+  ],
+  "foot": [
+   60,
+   246
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "dummy": {
+  "rect": [
+   123,
+   2266,
+   114,
+   236
+  ],
+  "world": [
+   28.5,
+   59.0
+  ],
+  "foot": [
+   57,
+   236
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "target": {
+  "rect": [
+   239,
+   2266,
+   101,
+   112
+  ],
+  "world": [
+   25.25,
+   28.0
+  ],
+  "foot": [
+   50,
+   112
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "well": {
+  "rect": [
+   342,
+   2266,
+   187,
+   202
+  ],
+  "world": [
+   46.75,
+   50.5
+  ],
+  "foot": [
+   93,
+   202
+  ],
+  "solid": 8,
+  "painted": true
+ },
+ "silo": {
+  "rect": [
+   531,
+   2266,
+   84,
+   163
+  ],
+  "world": [
+   21.0,
+   40.75
+  ],
+  "foot": [
+   42,
+   163
+  ],
+  "solid": 5,
+  "painted": true
+ },
+ "ring": {
+  "rect": [
+   617,
+   2266,
+   214,
+   116
+  ],
+  "world": [
+   53.5,
+   29.0
+  ],
+  "foot": [
+   107,
+   116
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "banner-blue": {
+  "rect": [
+   833,
+   2266,
+   76,
+   172
+  ],
+  "world": [
+   19.0,
+   43.0
+  ],
+  "foot": [
+   38,
+   172
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "banner-yellow": {
+  "rect": [
+   911,
+   2266,
+   87,
+   172
+  ],
+  "world": [
+   21.75,
+   43.0
+  ],
+  "foot": [
+   43,
+   172
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "hang-sign": {
+  "rect": [
+   1000,
+   2266,
+   116,
+   166
+  ],
+  "world": [
+   29.0,
+   41.5
+  ],
+  "foot": [
+   58,
+   166
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "fence-gold": {
+  "rect": [
+   1118,
+   2266,
+   172,
+   70
+  ],
+  "world": [
+   43.0,
+   17.5
+  ],
+  "foot": [
+   86,
+   70
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "wall-stone": {
+  "rect": [
+   1292,
+   2266,
+   155,
+   67
+  ],
+  "world": [
+   38.75,
+   16.75
+  ],
+  "foot": [
+   77,
+   67
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "hang-sign-b": {
+  "rect": [
+   1449,
+   2266,
+   114,
+   154
+  ],
+  "world": [
+   28.5,
+   38.5
+  ],
+  "foot": [
+   57,
+   154
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "fence-a": {
+  "rect": [
+   1565,
+   2266,
+   139,
+   67
+  ],
+  "world": [
+   34.75,
+   16.75
+  ],
+  "foot": [
+   69,
+   67
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "fence-b": {
+  "rect": [
+   1706,
+   2266,
+   187,
+   67
+  ],
+  "world": [
+   46.75,
+   16.75
+  ],
+  "foot": [
+   93,
+   67
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "wall-stone-b": {
+  "rect": [
+   1895,
+   2266,
+   149,
+   64
+  ],
+  "world": [
+   37.25,
+   16.0
+  ],
+  "foot": [
+   74,
+   64
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "hedge": {
+  "rect": [
+   0,
+   2514,
+   99,
+   64
+  ],
+  "world": [
+   24.75,
+   16.0
+  ],
+  "foot": [
+   49,
+   64
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "banner-red": {
+  "rect": [
+   101,
+   2514,
+   62,
+   141
+  ],
+  "world": [
+   15.5,
+   35.25
+  ],
+  "foot": [
+   31,
+   141
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "flowerbox": {
+  "rect": [
+   165,
+   2514,
+   75,
+   64
+  ],
+  "world": [
+   18.75,
+   16.0
+  ],
+  "foot": [
+   37,
+   64
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "hedge-long": {
+  "rect": [
+   242,
+   2514,
+   188,
+   79
+  ],
+  "world": [
+   47.0,
+   19.75
+  ],
+  "foot": [
+   94,
+   79
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "fence-c": {
+  "rect": [
+   432,
+   2514,
+   163,
+   65
+  ],
+  "world": [
+   40.75,
+   16.25
+  ],
+  "foot": [
+   81,
+   65
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "fence-d": {
+  "rect": [
+   597,
+   2514,
+   203,
+   64
+  ],
+  "world": [
+   50.75,
+   16.0
+  ],
+  "foot": [
+   101,
+   64
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "planter": {
+  "rect": [
+   802,
+   2514,
+   54,
+   54
+  ],
+  "world": [
+   13.5,
+   13.5
+  ],
+  "foot": [
+   27,
+   54
+  ],
+  "solid": 0,
+  "painted": true
+ },
+ "barrel-c": {
+  "rect": [
+   858,
+   2514,
+   53,
+   57
+  ],
+  "world": [
+   13.25,
+   14.25
+  ],
+  "foot": [
+   26,
+   57
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "crate-c": {
+  "rect": [
+   913,
+   2514,
+   76,
+   68
+  ],
+  "world": [
+   19.0,
+   17.0
+  ],
+  "foot": [
+   38,
+   68
+  ],
+  "solid": 3,
+  "painted": true
+ },
+ "pot-b": {
+  "rect": [
+   991,
+   2514,
+   59,
+   53
+  ],
+  "world": [
+   14.75,
+   13.25
+  ],
+  "foot": [
+   29,
+   53
+  ],
+  "solid": 2,
+  "painted": true
+ },
+ "sack": {
+  "rect": [
+   1052,
+   2514,
+   58,
+   47
+  ],
+  "world": [
+   14.5,
+   11.75
+  ],
+  "foot": [
+   29,
+   47
+  ],
+  "solid": 2,
+  "painted": true
  }
 }

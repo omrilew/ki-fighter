@@ -233,17 +233,27 @@ const queue=[];
 const MAX_CHUNKS=48;
 const key=(cx,cy)=>cx+','+cy;
 // What grows where: [kind, chance] lists, rolled in order (the rest stays open ground).
-const SCENERY_MIX={
- grass:[['oak',.09],['birch',.03],['maple',.025],['pine',.04],['bush',.12],['tuft',.14],['flowers',.07],['boulder',.015],['mossboulder',.01],['stump',.015],['mushrooms',.012],['menhir',.004]],
- forest:[['oak',.22],['spruce',.1],['fir',.1],['birch',.06],['pine',.08],['bush',.1],['fern',.08],['mossboulder',.02],['mushrooms',.03],['stump',.02]],
- pinewood:[['spruce',.24],['fir',.2],['poplar',.04],['fern',.12],['mossboulder',.04],['menhir',.012],['stump',.03],['mushrooms',.03],['bush',.04]],
- meadow:[['cherry',.04],['cherry2',.03],['birch',.04],['poplar',.02],['flowers',.16],['sunflowers',.05],['tuft',.14],['bush',.05],['boulder',.01],['menhir',.006]],
- blossom:[['cherry',.14],['cherry2',.12],['willow',.03],['flowers',.12],['tuft',.08],['mossboulder',.02]],
- waste:[['boulder',.025],['rocks',.15],['deadtree',.04],['deadtree2',.03],['shrub',.08],['log',.05]],
- rock:[['rocks',.28],['boulder',.06],['fir',.08],['menhir',.015],['crystal',.008]],
- snow:[['snowfir',.36],['icerock',.08],['rocks',.1],['crystal',.015]],
- desert:[['cactus',.07],['hoodoo',.012],['sandstone',.07],['shrub',.1],['tuft',.04]],
- beach:[['rocks',.07],['boulder',.01]],
+const SCENERY_MIX={   // per-chunk try weights (probabilities per try; 90 tries per chunk)
+ grass:[['oak',.04],['tree-big',.03],['tree-c',.025],['maple2',.02],['tree-small',.02],['autumn-big',.012],['tree-young',.015],['birch',.012],
+  ['bush-round',.04],['bush-berry',.025],['bush-white',.02],['bush-pink',.015],['bush-orange',.012],['bush-double',.02],['bush-leafy',.02],['bush-s',.03],
+  ['grass-a',.05],['grass-b',.03],['grass-c',.04],['grass-d',.04],['grass-e',.03],['flowers',.03],['flower-plant',.015],['leafy',.012],
+  ['rock-m',.012],['rock-s',.018],['rock-xs',.02],['pebbles',.015],['rocks-moss',.006],['stump-b',.008],['shrooms',.01]],
+ forest:[['oak',.08],['tree-big',.08],['tree-c',.07],['maple2',.05],['spruce',.05],['fir',.04],['tree-small',.04],['autumn-big',.02],
+  ['bush-round',.05],['bush-leafy',.04],['bush-b',.03],['fern',.04],['fern-b',.03],['leafy-b',.03],['grass-a',.03],['shrooms',.03],
+  ['mushrooms',.02],['stump-b',.02],['rocks-moss',.012],['log-end',.008],['rock-s',.015]],
+ pinewood:[['spruce',.14],['fir',.12],['pine',.06],['tree-c',.03],['bamboo',.02],['fern',.06],['fern-b',.04],['grass-c',.04],['bush-b',.03],
+  ['rocks-moss',.02],['rocks-moss-b',.01],['menhir',.006],['stump-b',.02],['shrooms',.03],['stone-lantern',.002]],
+ meadow:[['cherry-big',.02],['tree-young',.03],['tree-small',.02],['birch',.015],['flowers',.08],['flower-plant',.05],['sunflowers',.03],['bush-white',.04],
+  ['bush-pink',.04],['bush-orange',.03],['grass-a',.06],['grass-d',.05],['grass-e',.04],['rock-xs',.02],['pebbles',.015],['menhir',.004]],
+ blossom:[['cherry-big',.08],['cherry',.05],['cherry2',.04],['willow',.02],['bush-pink',.06],['bush-white',.04],['flowers',.06],['flower-plant',.04],
+  ['grass-a',.04],['grass-d',.03],['stone-lantern',.005],['rocks-moss',.008],['pond',.002]],
+ waste:[['rocks-big',.02],['rocks-pile',.025],['rocks-c',.02],['rock-m',.03],['rock-s',.04],['rock-xs',.04],['deadtree',.03],['deadtree2',.025],
+  ['shrub',.04],['pebbles',.04],['cliff-a',.004],['cliff-c',.004],['ruins',.003],['pillar',.004],['log',.02]],
+ rock:[['rocks-big',.04],['rocks-pile',.04],['rocks-c',.03],['rocks-flat',.03],['rock-m',.05],['rock-s',.05],['fir',.05],['spruce',.03],
+  ['pebbles',.04],['grass-c',.03],['menhir',.012],['crystal',.008],['cliff-b',.003],['cliff-d',.003]],
+ snow:[['snowfir',.3],['icerock',.08],['rocks-pile',.03],['rock-s',.04],['crystal',.015]],
+ desert:[['cactus',.07],['hoodoo',.015],['sandstone',.06],['shrub',.06],['rocks-c',.012],['rock-s',.03],['pebbles',.03],['deadtree2',.01],['palm-b',.008],['pillar',.003],['ruins',.002]],
+ beach:[['palm-a',.025],['palm-b',.02],['palm',.015],['rocks-c',.015],['rock-s',.03],['rock-xs',.03],['pebbles',.03],['grass-c',.015]],
 };
 // Cliff faces, pixel-crisp at 1 world px: horizontal rock strata that wave a
 // little, darker toward the foot, a sunlit rim at the top with the grass edge
@@ -467,7 +477,7 @@ function paintChunk(cx,cy){
  // scenery for this chunk
  const objects=[];
  const tries=bioDensity=>bioDensity;
- for(let n=0;n<48;n++){
+ for(let n=0;n<90;n++){
   const x=x0+rnd()*CHUNK,y=y0+rnd()*CHUNK;
   if(inValley(x,y))continue;
   const s=sample(x,y),bio=s.biome;
@@ -475,8 +485,8 @@ function paintChunk(cx,cy){
   let kind=pick(SCENERY_MIX[bio],roll);
   // shore plants: reeds by lakes and the sea, palms on warm beaches
   if(s.e<.07&&(bio==='grass'||bio==='forest'||bio==='meadow'||bio==='pinewood')&&roll<.35)kind='reeds';
-  if(bio==='beach'&&y>1400&&roll<.12)kind='palm';
-  if(bio==='beach'&&Math.hypot(x-KAME[0],y-KAME[1])<KAME[2]&&roll<.3)kind=roll<.22?'palm':'rocks';
+  if(bio==='beach'&&y>1400&&roll<.12)kind=roll<.05?'palm-a':roll<.09?'palm-b':'palm';
+  if(bio==='beach'&&Math.hypot(x-KAME[0],y-KAME[1])<KAME[2]&&roll<.3)kind=roll<.12?'palm-a':roll<.22?'palm-b':'rocks-c';
   if(!kind)continue;
   if(kind==='mesa'&&s.e<.12)continue;
   if(RESERVED.some(([rx,ry,rr])=>Math.hypot(x-rx,y-ry)<rr))continue;
@@ -567,7 +577,7 @@ function drawWaves(c,waves,ox,oy,vx,vy,w,h){
 // ------------------------------------------------------------ scenery art
 const forest=new Image();forest.src='assets/forest-detail.webp';
 // Generated pixel-art scenery (scripts/build-scenery-atlas.py)
-const sceneryArt=new Image();sceneryArt.src='assets/scenery-atlas.png?v=toon-1';
+const sceneryArt=new Image();sceneryArt.src='assets/scenery-atlas.webp?v=toon-3';
 const SCN=root.KiSceneryAtlas?.sprites||{},SCN_PX=root.KiSceneryAtlas?.px||4,SCN_TOON=root.KiSceneryAtlas?.style==='toon';
 const ready=i=>i.complete&&i.naturalWidth>0;
 const CELL={oak:[0,224,224,42,46],pine:[226,224,224,33,53],bush:[452,100,80,20,16],rock:[554,75,55,15,11],
