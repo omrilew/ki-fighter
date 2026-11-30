@@ -860,10 +860,21 @@ function groundFx(p,fromX,fromY,dt,charging){
   if(p.fly||indoor)return;
   p.stepAcc=(p.stepAcc||0)+hyp(p.x-fromX,p.y-fromY);
   if(p.stepAcc>15){p.stepAcc=0;for(let i=0;i<2;i++)fx.push({dust:true,x:p.x+rnd(-3,3),y:p.y+rnd(0,1.5),vx:rnd(-6,6)-(p.vx||0)*.15,vy:rnd(-3,-1),time:.32,max:.32,r:rnd(1,1.7)})}
-  if(!charging)return;
+  if(!charging){p.chargeSurgeIdx=-1;p.auraPhase=0;return}
+  const heldT=p.rechargeHeld??0,power=chargePower(heldT);
+  p.auraPhase=(p.auraPhase||0)+dt*(1+1.3*power);
+  const sg=chargeSurge(heldT);
+  if(sg.index>(p.chargeSurgeIdx??-1)){
+    // power surge: shockwave ring, rock and dust burst, a very small screen shake
+    p.chargeSurgeIdx=sg.index;
+    fx.push({ring:true,x:p.x,y:p.y+2,time:.6,max:.6,form:p.surge?'ssj':'normal'});
+    for(let i=0;i<12;i++){const a=(i%2?0:Math.PI)+rnd(-1.1,1.1),d=rnd(8,18);fx.push({pebble:true,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d*.45,vx:Math.cos(a)*rnd(14,32),vy:-rnd(26,50),time:rnd(.7,1.1),max:1.1,size:rnd(1.2,2.8),shade:rnd(0,1)})}
+    landingFx(p.x,p.y+1,12);
+    shake=Math.max(shake,.05);
+  }
   p.pebbleT=(p.pebbleT||0)-dt;
   if(p.pebbleT>0)return;
-  p.pebbleT=.08;
+  p.pebbleT=(.24-.18*power)*rnd(.7,1.3);   // rocks rise more often the longer it is held
   // to the hero's sides, so rising rocks never cross the body
   const a=(Math.random()<.5?0:Math.PI)+rnd(-.75,.75),d=rnd(13,24);
   fx.push({pebble:true,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d*.45,vx:rnd(-2,2),vy:-rnd(12,26),time:rnd(.8,1.2),max:1.1,size:rnd(1.1,2.6),shade:rnd(0,1)});
@@ -2826,7 +2837,7 @@ function damagePlayer(amount,dx=0,dy=0){
 function update(dt){now+=dt;
   if(stickPointer!==null&&performance.now()-stickLastEvent>8000)resetStick();
   if(mode!=='play'&&stickPointer!==null)resetStick();
-  partySwitchCooldown=Math.max(0,partySwitchCooldown-dt);if(player?.hyperWave>0)player.hyperWave=Math.max(0,player.hyperWave-dt);if(messageTimer>0)messageTimer-=dt;shake=Math.max(0,shake-dt);for(let f of fx){if(f.popup){f.x+=f.vx*dt;f.y-=22*dt*(f.time/f.max+.2)}else if(f.levelUp){if(player){f.x=player.x;f.y=player.y}}else if(f.pebble){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy*=1-dt*.9;if(f.time<.25)f.vy+=160*dt}else if(f.dust){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-dt*3}else if(!f.pulse&&!f.beamTrace&&!f.spark){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=125*dt;if(f.debris)f.rotation+=f.spin*dt}f.time-=dt}fx=fx.filter(f=>f.time>0);if(mode==='cinematic'){window.KiStory?.cinematic(dt);return}if(mode!=='play')return;storyClock+=dt;if(mode==='play')dayClock+=dt;updateAfterimages(dt);updateLoot(dt);
+  partySwitchCooldown=Math.max(0,partySwitchCooldown-dt);if(player?.hyperWave>0)player.hyperWave=Math.max(0,player.hyperWave-dt);if(messageTimer>0)messageTimer-=dt;shake=Math.max(0,shake-dt);for(let f of fx){if(f.popup){f.x+=f.vx*dt;f.y-=22*dt*(f.time/f.max+.2)}else if(f.levelUp){if(player){f.x=player.x;f.y=player.y}}else if(f.pebble){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy*=1-dt*.9;if(f.time<.25)f.vy+=160*dt}else if(f.dust){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-dt*3}else if(!f.pulse&&!f.beamTrace&&!f.spark&&!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=125*dt;if(f.debris)f.rotation+=f.spin*dt}f.time-=dt}fx=fx.filter(f=>f.time>0);if(mode==='cinematic'){window.KiStory?.cinematic(dt);return}if(mode!=='play')return;storyClock+=dt;if(mode==='play')dayClock+=dt;updateAfterimages(dt);updateLoot(dt);
 for(const enemy of fallen)enemy.koTime-=dt;
 fallen=fallen.filter(enemy=>enemy.koTime>0);
 for(const prop of breakableProps){
@@ -4003,7 +4014,7 @@ function samplePackedFrames(frames,elapsed){
 
 function packedHeroPose(p,launch=false){
   const manifest=heroManifest();
-  let action='idle',progress,elapsed=storyClock*1000,angle=p.faceAngle;
+  let action='idle',progress,elapsed=storyClock*1000,angle=p.faceAngle,chargeT;
   if(launch){
     action='kiBlast';angle=p.blastAngle;
   }
@@ -4034,6 +4045,7 @@ function packedHeroPose(p,launch=false){
     action='dash';progress=1-p.dash/.19;
   }else if(held.has('charge')){
     action='recharge';elapsed=(p.rechargeElapsed??0)*1000;
+    if(!(p.surgeFlare>0))chargeT=(p.rechargeHeld>0?p.rechargeHeld:p.rechargeElapsed)??0;
   }else if(p.fly){
     action='flight';
   }else if(p.walking||p.walkSettle>0){
@@ -4059,6 +4071,10 @@ function packedHeroPose(p,launch=false){
       return {frame:samplePackedFrames(idle.clip.frames,elapsed%packedFrameDuration(idle.clip.frames)),flip:idle.flip,idle:true};
     }
     frame=sample.frame;
+  }else if(action==='recharge'&&chargeT!==undefined){
+    // held charge: non-periodic pose sequence over the four art columns
+    const cols=clip._chargeCols||(clip._chargeCols=[...new Map(frames.map(f=>[f.rect.join(),f])).values()].sort((a,b)=>a.rect[0]-b.rect[0]));
+    frame=cols[Math.min(chargeColumn(chargeT),cols.length-1)];
   }else if(launch||action==='kiBlast'){
     const release=frames.slice(clip.launchFrame);
     frame=samplePackedFrames(release,lim(progress??0,0,1)*packedFrameDuration(release));
@@ -4130,8 +4146,37 @@ const TOON_AURA_LAYERS={
   ssj:[[1,'255,190,40',.42],[.84,'255,222,80',.46],[.66,'255,248,196',.42]],
   normal:[[1,'96,176,255',.3],[.84,'170,222,255',.34],[.66,'240,250,255',.36]],
 };
-function drawToonAura(fxa,alpha,form='ssj'){
-  const H=96*packedHeroHeightScale*.74*fxa.grow,t=storyClock;
+// ---- charge sequencing: deterministic from the held time, never a short loop
+const chargeHash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const chargePower=t=>lim((t||0)/3,0,1);
+// power surges every 1.2 to 2.8 s (varying); index -1 until the first one
+function chargeSurge(t){
+  let s=.9+chargeHash(77)*.7,k=0;
+  if(t<s)return {index:-1,age:Infinity};
+  for(;;){const next=s+1.2+chargeHash(k+100)*1.6;if(next>t)return {index:k,age:t-s};s=next;k++}
+}
+// art column (0 settle, 1 tense, 2 shout, 3 grit) at charge time t: weighted
+// random holds of 140-640 ms, never repeating the previous pose, leaning to
+// shout/grit as the power builds; a surge snaps to the shout pose.
+function chargeColumn(t){
+  if(t<.16)return 0;
+  const sg=chargeSurge(t);
+  if(sg.age<.32)return 2;
+  const power=chargePower(t);
+  const w=[.18-.1*power,.32-.06*power,.18+.1*power,.32+.06*power];
+  let time=.16,prev=0;
+  for(let i=0;i<4000;i++){
+    let r=chargeHash(i*2+1)*(w[0]+w[1]+w[2]+w[3]-w[prev]),col=0;
+    for(let j=0;j<4;j++){if(j===prev)continue;if(r<w[j]){col=j;break}r-=w[j];col=j}
+    const dur=(.14+Math.pow(chargeHash(i*2+2),1.6)*.5)*(1-.3*power);
+    if(t<time+Math.max(.14,dur))return col;
+    time+=Math.max(.14,dur);prev=col;
+  }
+  return 1;
+}
+const AURA_STREAK={ssj:'255,176,36',normal:'86,168,255'};
+function drawToonAura(fxa,alpha,form='ssj',power=0,flare=0,phase){
+  const H=96*packedHeroHeightScale*.74*fxa.grow*(1+.3*power+.22*flare),t=phase??storyClock;
   const layers=TOON_AURA_LAYERS[form];
   c.save();c.imageSmoothingEnabled=true;
   for(const [k,rgb,a] of layers){
@@ -4149,8 +4194,37 @@ function drawToonAura(fxa,alpha,form='ssj'){
       if(i===0)c.moveTo(x,Math.min(y,0));else c.lineTo(x,Math.min(y,0));
     }
     c.closePath();
-    c.globalAlpha=alpha*a;c.fillStyle=`rgb(${rgb})`;c.fill();
+    c.globalAlpha=Math.min(1,alpha*a*(1+.55*power+.9*flare));c.fillStyle=`rgb(${rgb})`;c.fill();
   }
+  // rising ki: soft streaks and little four-point sparkles inside the flames
+  const n=Math.round(6+10*power+8*flare),col=AURA_STREAK[form]||AURA_STREAK.ssj;
+  c.lineCap='round';
+  for(let i=0;i<n;i++){
+    const sd=chargeHash(i*3+5),rate=.5+chargeHash(i*3+6)*.7+power*.5;
+    const u=(t*rate*.9+sd*7)%1,x=(chargeHash(i*3+7)-.5)*H*.5*(1-u*.35)+Math.sin(t*3+i)*H*.02;
+    const y=-H*.06-u*H*(.55+.4*sd),fade=Math.sin(u*Math.PI);
+    c.globalAlpha=Math.min(1,alpha*fade*.85);
+    if(i%3===2){
+      const r=H*(.018+.02*sd)*(1+.5*power);
+      c.fillStyle=`rgb(${col})`;c.beginPath();
+      for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2,rr=k%2?r*.4:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}
+      c.closePath();c.fill();
+    }else{
+      const len=H*(.06+.08*sd)*(1+.6*power);
+      c.strokeStyle=`rgb(${col})`;c.lineWidth=H*(.016+.012*sd);
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(t*2+i)*H*.01,y+len);c.stroke();
+    }
+  }
+  c.restore();
+}
+// cartoon shockwave ring on the ground: dark outline with a coloured inner stroke
+function renderChargeRing(f){
+  const k=1-f.time/f.max,e=1-Math.pow(1-k,2.2),rx=5+e*36,ry=rx*.4;
+  const col=f.form==='ssj'?'255,214,80':'150,214,255';
+  c.save();c.globalAlpha=Math.min(1,(1-k)*1.6);c.lineJoin='round';
+  c.beginPath();c.ellipse(f.x,f.y,rx,ry,0,0,Math.PI*2);
+  c.strokeStyle='#34221e';c.lineWidth=2.4*(1-k)+.7;c.stroke();
+  c.strokeStyle=`rgb(${col})`;c.lineWidth=1.2*(1-k)+.35;c.stroke();
   c.restore();
 }
 function drawPackedHero(p){
@@ -4187,9 +4261,12 @@ function drawPackedHero(p){
       else if(p.chargeOutro>0)alpha=lim(p.chargeOutro/.3,0,1);
       if(p.surge&&p.surgeFlare>0){const phase=lim(1-p.surgeFlare/surgeIgnitionTime,0,1);alpha=Math.max(alpha,lim((phase-.5)/.35,0,1))}
       if(p.kaioken&&!p.surge)alpha=0;
-      if(alpha>0)drawToonAura(toonAura,alpha,p.surge?'ssj':'normal');
+      const heldT=(p.rechargeHeld??0)>0&&!(p.surgeFlare>0)?p.rechargeHeld:0,power=chargePower(heldT);
+      const sa=heldT>0?chargeSurge(heldT).age:Infinity;
+      const flare=sa<.08?sa/.08:sa<.6?Math.exp(-(sa-.08)*7):0;   // bigger and brighter, then settles
+      if(alpha>0)drawToonAura(toonAura,alpha,p.surge?'ssj':'normal',power,flare,p.auraPhase||undefined);
       // power tremble while charging: the body shivers, it never sits still
-      if(alpha>0&&!(p.surgeFlare>0)){const amp=.38*alpha;c.translate(Math.sin(now*57)*amp+Math.sin(now*93)*amp*.5,Math.sin(now*71)*amp*.35)}
+      if(alpha>0&&!(p.surgeFlare>0)){const amp=.38*alpha*(1+.9*power+1.4*flare);c.translate(Math.sin(now*57)*amp+Math.sin(now*93)*amp*.5,Math.sin(now*71)*amp*.35)}
     }else if(aura&&aura.alpha>0&&atlasReady(packedChargeAura)){
       // Charge aura is a separate effect layer behind the body; it fades and
       // grows from the feet during the charge intro and outro.
@@ -5157,7 +5234,7 @@ function watchQuality(dt){
 const CAMERA_LIFT=14;   // the view centres on Goku's body, where blasts leave from
 function cameraX(px){return indoor?lim(px-W/2,DOJO_ROOM.x-24,DOJO_ROOM.x+DOJO_ROOM.w+24-W):lim(px-W/2,MX0,MW-W)}
 function cameraY(py){return indoor?lim(py-H*.66,DOJO_ROOM.y-18,DOJO_ROOM.y+DOJO_ROOM.h+18-H):lim(py-H/2,MY0,MH-H)}
-function render(){const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],window.KiVillages?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawKaiokenHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
+function render(){const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],window.KiVillages?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawKaiokenHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.ring)renderChargeRing(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
 const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','ki','xp','region','ko','notice'].map(key=>[key,root.querySelector('#kf'+key)]));
 function renderHUD(){
   root.classList.toggle('is-title',mode==='title'||mode==='title-options'||mode==='end');
