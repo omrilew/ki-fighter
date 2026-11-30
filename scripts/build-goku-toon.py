@@ -119,6 +119,39 @@ def frames(sheet, cols, direction, ms, row=None, anchors=False):
 
 
 DIRS = ('down', 'up', 'left', 'right')
+# The library's SSJ idle/walk hair is a pale lemon yellow; every pack SSJ sheet
+# uses a deeper gold. Re-shade the library hair to the pack's palette by
+# luminance rank (shadows stay shadows, highlights stay highlights).
+HAIR_REF = ['goku-ssj-charge.png', 'goku-ssj-punch.png', 'goku-ssj-kishot.png']
+HAIR_FIX = ['goku-ssj-idle.png', 'goku-ssj-walk.png']
+
+
+def hair_mask(a):
+    rgb = a[..., :3].astype(float) / 255
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1e-6)
+    hue = np.zeros_like(mx)
+    m = (mx - mn) > 1e-6
+    hue[m] = ((rgb[..., 1] - rgb[..., 2])[m] / (mx - mn)[m]) % 6 * 60
+    return (a[..., 3] > 128) & (sat > .55) & (hue > 36) & (hue < 70) & (mx > .35)
+
+
+def match_hair():
+    lum = lambda x: x @ [.299, .587, .114]
+    ref = np.concatenate([np.array(Image.open(os.path.join(OUT, f)).convert('RGBA')).reshape(-1, 4) for f in HAIR_REF])
+    pal = ref[hair_mask(ref[None])[0]][:, :3].astype(float)
+    pal = pal[np.argsort(lum(pal))]
+    cs = np.cumsum(np.vstack([np.zeros(3), pal]), 0)
+    k = max(1, len(pal) // 400)
+    for f in HAIR_FIX:
+        a = np.array(Image.open(os.path.join(OUT, f)).convert('RGBA'))
+        m = hair_mask(a)
+        src = a[m][:, :3].astype(float)
+        rank = np.argsort(np.argsort(lum(src))) / max(1, len(src) - 1)
+        idx = (rank * (len(pal) - 1)).astype(int)
+        lo, hi = np.clip(idx - k, 0, len(pal) - 1), np.clip(idx + k, 0, len(pal) - 1) + 1
+        a[m, :3] = np.clip((cs[hi] - cs[lo]) / (hi - lo)[:, None], 0, 255).astype(np.uint8)
+        Image.fromarray(a).save(os.path.join(OUT, f), optimize=True)
 
 
 def directional(sheet, cols, ms, dirs=DIRS, anchors=False, **extra):
@@ -140,6 +173,7 @@ def main():
     for name, rel in SHEETS.items():
         if rel.startswith('pack:') and name != 'goku-transform.png':
             SIZE_FROM[name] = 'goku-ssj-punch.png' if 'ssj' in name else 'goku-punch.png'
+    match_hair()
     meta = json.load(open(os.path.join(PACK, 'animation_manifest.json')))
     for name in SHEETS:
         for f in meta.get(name, {}).get('frames', []):
@@ -208,8 +242,10 @@ def main():
         f['scale'] = round(SCALE * (a + (b - a) * t), 4)
     manifest = {'schema': 1, 'subject': 'main-character', 'style': 'toon', 'cell': [CW, CH],
                 'renderPolicy': {'bodyDrawsPerFrame': 1, 'renderer': 'manifest only', 'legacyFallback': False,
-                                 'smoothing': True,
+                                 'smoothing': True, 'flash': False,
                                  'mirrorDirections': {'downLeft': 'downRight', 'upLeft': 'upRight'}},
+                # SSJ aura: the game's gold flame sheet drawn smoothly behind the body
+                'effects': {'ssjAura': {'source': 'charge-aura', 'fps': 12, 'grow': 1.08}},
                 'special': special, 'standIns': stand_ins, 'sizeCorrection': size_k,
                 'clips': {'normal': N, 'ssj': S}}
     with open(os.path.join(OUT, 'manifest.js'), 'w') as f:
