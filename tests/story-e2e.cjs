@@ -37,10 +37,24 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     }
     const bye = () => page.locator('#kfstory-choices button', {hasText: 'Goodbye'}).click();
 
-    // Kame Coast: region, Bulma's briefing, two side quests
+    // Opening: Gohan follows Goku to Kame House; Roshi's reunion leads to the kidnapping
+    assert.equal((await state()).stage, 'journey');
+    assert.match((await state()).objective, /Kame House/);
+    const kame = await page.evaluate(() => KiExplore.sites().find(s => s.id === 'kame-house'));
+    await tp(kame.x - 30, kame.y + 62);
+    await page.waitForTimeout(300);
+    await talk();
+    await page.waitForFunction(() => KiStory.kidnap === 'talk', null, {timeout: 6000});
+    for (let i = 0; i < 12; i++) {
+      const list = await choices();
+      const next = list.find(t => t === 'Next' || t === 'Continue');
+      if (!next) break;
+      await page.locator('#kfstory-choices button', {hasText: next}).first().click();
+    }
+    await page.waitForFunction(() => KiStory.stage === 'investigate', null, {timeout: 8000});
+    // Kame Coast: Bulma tracks the pod and offers two side quests
     await tp(1600, 275);
     await page.waitForFunction(() => document.querySelector('#kfregion').textContent === 'Kame Coast');
-    assert.match((await state()).objective, /Bulma/);
     await tp(1652, 268);
     const menu = await talk(['Need anything', 'Anything else']);
     assert.ok(menu.includes('Goodbye') && menu.some(t => t.includes('plating')) && menu.some(t => t.includes('raiders')));
@@ -102,9 +116,10 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     await phone.reload();
     await phone.getByRole('button', {name: /New Game/i}).first().tap();
     await phone.waitForFunction(() => window.KiGame?.player);
-    await phone.evaluate(() => Object.assign(KiGame.player, {x: 1652, y: 268}));
+    await phone.evaluate(() => { const k = KiExplore.sites().find(s => s.id === 'kame-house'); Object.assign(KiGame.player, {x: k.x - 30, y: k.y + 62}); });
+    await phone.waitForTimeout(300);
     await phone.getByRole('button', {name: 'Interact'}).tap();
-    await phone.waitForFunction(() => document.querySelector('#kfstory-title').textContent === 'Bulma');
-    console.log('Story mode: regions, conversations, quests, training, camps and the Raditz fight work on desktop and phone.');
+    await phone.waitForFunction(() => document.querySelector('#kfstory-title').textContent === 'Master Roshi');
+    console.log('Story mode: the Kame House opening and kidnapping, regions, conversations, quests, training, camps and the Raditz fight work on desktop and phone.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
