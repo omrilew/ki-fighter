@@ -40,7 +40,13 @@ const npcs=[
  {id:'bulma',actor:'bulma',x:1660,y:258,name:'Bulma'},
  {id:'piccolo',actor:'piccolo',x:2470,y:236,name:'Piccolo'},
  {id:'raditz',actor:'raditz',x:2668,y:270,name:'Raditz'},
+ // the opening at Kame House (positions follow the island, see placeCast)
+ {id:'roshi',actor:'roshi',x:0,y:0,name:'Master Roshi'},
+ {id:'krillin',actor:'krillin',x:0,y:0,name:'Krillin'},
+ {id:'gohan',actor:'gohan',x:0,y:0,name:'Gohan'},
 ];
+const npc=id=>npcs.find(n=>n.id===id);
+const BULMA_HOME={x:1660,y:258};
 const places=[
  {id:'inspect-pod',name:'Impact site',x:2170,y:226},
  {id:'ridge-lookout',name:'Ridge lookout',x:2545,y:392,quest:'ki-focus',training:true},
@@ -68,7 +74,7 @@ const shore=x=>440+Math.sin(x/53)*9+Math.sin(x/19)*3;
 const inCoast=x=>x>=1480&&x<1960;
 
 // ------------------------------------------------------------- state
-const state={stage:'briefing',seen:new Set(),quests:{},collected:new Set(),rewards:new Set(),meditate:0,meditateReady:0};
+const state={stage:'journey',seen:new Set(),quests:{},collected:new Set(),rewards:new Set(),meditate:0,meditateReady:0};
 const respawn={};      // camp/dummy id -> time when it may come back
 let clock=0,lastRegion=null,raditzDown=false;
 const storyState=()=>({stage:state.stage,quests:state.quests});
@@ -76,7 +82,9 @@ const G=()=>root.KiGame;
 
 const VALLEY_H=560;   // story regions are the east end of the Cedar valley strip
 function regionAt(x,y=0){return y>=0&&y<VALLEY_H?REGIONS.find(r=>x>=r.from&&x<r.to)||null:null}
-function inStory(){const p=G()?.player;return !!p&&p.x>STORY_START}
+function inStory(){const p=G()?.player;return !!p&&(p.x>STORY_START||state.stage==='journey'||stageAtLeast('victory')||nearKame(p))}
+function kameSite(){const s=root.KiExplore?.sites().find(s=>s.id==='kame-house');return s?{x:s.x,y:s.y}:null}
+function nearKame(p){const k=kameSite();return !!k&&Math.hypot(p.x-k.x,p.y-k.y)<700}
 function stageAtLeast(stage){return Talk.stages.indexOf(state.stage)>=Talk.stages.indexOf(stage)}
 
 // ------------------------------------------------------------- painting
@@ -259,7 +267,7 @@ function drawNpc(c,n){
   if(!root.KiCast?.draw(c,'raditz',n.x,n.y,{dir,talk:talking===n,t:clock}))blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
  }else if(root.KiCast?.has(n.actor)){
   const dir=!p?'down':root.KiCast.dirTo(n.x,n.y,p.x,p.y);
-  root.KiCast.draw(c,n.actor,n.x,n.y,{dir,talk:talking===n,t:clock,cry:n.cry});
+  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n,walk:n.walking,lift:n.lift||0,t:clock,cry:n.cry});
  }else{
   const sprite=root.KFCampaignCast?.getSprite(n.actor);
   if(!sprite||!ready(art.npcs))return;
@@ -271,6 +279,7 @@ function drawNpc(c,n){
   c.drawImage(art.npcs,sx,sy,w,h,-frame.feet[0]*scale,-frame.feet[1]*scale,w*scale,h*scale);c.restore();
  }
  if(n.actor==='raditz'&&state.stage==='victory')return;
+ if(n.id==='gohan'&&!n.cry)return;          // the follower needs no name tag
  const top=n.y-(root.KiCast?.has(n.actor)?root.KiCast.height(n.actor)+12:(n.actor==='raditz'?60:54));
  label(c,n.name,n.x,top);
  const m=marker(n);if(m)bang(c,m,n.x,top+11);
@@ -320,7 +329,8 @@ function objects(){
  for(const b of buildings)list.push({x:b.x,y:b.y,storyDraw:c=>drawBuilding(c,b)});
  list.push({x:pod.x,y:pod.y,storyDraw:c=>drawBuilding(c,{...pod,sink:8})});
  for(const [x,y,s,layout] of rocks)list.push({x,y,storyDraw:c=>drawRocks(c,{x,y,s,layout})});
- for(const n of npcs)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
+ for(const n of npcs)if(!n.hidden)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
+ if(kid)list.push({x:kid.r.x,y:kid.r.y,storyDraw:drawKidnap});
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id))list.push({x:o.x,y:o.y,storyDraw:c=>drawPickup(c,o)});
  if(scene){
@@ -335,7 +345,7 @@ let talking=null;
 const near=(o,r)=>{const p=G().player;return Math.hypot(p.x-o.x,p.y-o.y)<r};
 function nearby(){
  if(!G()?.player||!inStory())return null;
- for(const n of npcs){if(n.actor==='raditz'&&stageAtLeast('fight'))continue;if(near(n,30))return n}
+ for(const n of npcs){if(n.hidden||(n.actor==='raditz'&&stageAtLeast('fight')))continue;if(near(n,30))return n}
  for(const o of places)if(near(o,26)&&(placeAvailable(o)||o.sign||o.training))return o;
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id)&&near(o,18))return o;
  return null;
@@ -378,7 +388,7 @@ function playTopic(n,topic){
  state.seen.add(topic.id);
  playLines(Talk.characters[n.actor].name,topic.lines,()=>{
   applyEffects(topic);
-  if(topic.fight){G().closeDialog();talking=null;return}
+  if(topic.fight||topic.kidnap){G().closeDialog();talking=null;return}
   topicMenu(n);
  });
 }
@@ -389,7 +399,7 @@ const REWARDS={
 };
 function applyEffects(e){
  const g=G();
- if(e.next){state.stage=e.next;root.KiAudio?.sfx('quest');g.notice('NEW OBJECTIVE · '+objective().toUpperCase())}
+ if(e.next&&!e.kidnap){state.stage=e.next;root.KiAudio?.sfx('quest');g.notice('NEW OBJECTIVE · '+objective().toUpperCase())}
  if(e.start){state.quests[e.start]={count:0};root.KiAudio?.sfx('quest');g.notice('NEW QUEST · '+Talk.quests[e.start].title.toUpperCase())}
  if(e.finish){
   state.quests[e.finish].done=true;
@@ -399,6 +409,7 @@ function applyEffects(e){
   g.notice('QUEST COMPLETE · +'+(r?.xp||0)+' XP'+(r?.item?' · '+r.text.toUpperCase():''));
  }
  if(e.fight)startFight();
+ if(e.kidnap){g.closeDialog();talking=null;startKidnap();return}
  g.save();
 }
 function openPlace(o){
@@ -459,6 +470,7 @@ function beginFinisher(e){
  root.KiAudio?.music(null);
 }
 function cinematic(dt){
+ if(kid){kidnapStep(dt);return}
  if(!scene)return;
  scene.t+=dt;
  const t=scene.t,g=G();
@@ -544,6 +556,7 @@ function update(dt){
  const g=G();
  if(!g?.player)return;
  const p=g.player;
+ placeCast(dt);
  // music follows the region (battle while Raditz is up)
  const region=regionAt(p.x,p.y);
  const theme=state.stage==='fight'&&g.enemies().some(e=>e.id==='raditz')&&region?.id==='ridge'?'battle':region?region.music:root.KiWorld?.music(p.x,p.y)||'village';
@@ -580,24 +593,87 @@ function update(dt){
  }else state.meditate=Math.max(0,state.meditate-dt*2);
 }
 
+// ------------------------------------------------------------- the opening cast
+// Roshi and Krillin live at Kame House; Bulma is there for the reunion, then
+// tracks the pod from Kame Coast. Gohan follows Goku until Raditz takes him,
+// waits by Raditz on the ridge, and follows Goku again once he is saved.
+function placeCast(dt){
+ const k=kameSite(),p=G().player;
+ const ro=npc('roshi'),kr=npc('krillin'),bu=npc('bulma'),go=npc('gohan');
+ if(k){Object.assign(ro,{x:k.x-30,y:k.y+40});Object.assign(kr,{x:k.x+28,y:k.y+46})}
+ ro.hidden=kr.hidden=!k;
+ if(state.stage==='journey'&&k)Object.assign(bu,{x:k.x+66,y:k.y+34});else Object.assign(bu,BULMA_HOME);
+ if(kid)return;                                       // the cutscene moves Gohan
+ const kidnapped=stageAtLeast('investigate')&&!stageAtLeast('victory');
+ go.hidden=kidnapped&&!stageAtLeast('confront');      // locked in the pod until the standoff
+ go.cry=kidnapped;
+ if(kidnapped){Object.assign(go,{x:raditzHome.x+26,y:raditzHome.y-8,lift:0,walking:false,dir:'left'});return}
+ // follower: trails Goku, flies with him, catches up if left far behind
+ const tx=p.x-(p.fx||0)*22-8,ty=p.y-(p.fy||0)*16+4,dx=tx-go.x,dy=ty-go.y,d=Math.hypot(dx,dy);
+ if(!go.x&&!go.y||d>420){go.x=tx;go.y=ty}
+ else if(d>6){const sp=Math.min(d,Math.max(40,d*3.2)*dt);go.x+=dx/d*sp;go.y+=dy/d*sp}
+ go.walking=d>8;go.dir=d>8?root.KiCast?.dirTo(0,0,dx,dy):undefined;
+ go.lift+=((p.fly?Math.max(10,(p.flightLift||0)):0)-(go.lift||0))*Math.min(1,dt*5);
+}
+// ------------------------------------------------------------- the kidnapping
+let kid=null;
+function startKidnap(){
+ const g=G(),go=npc('gohan');
+ kid={phase:'land',t:0,r:{x:go.x+46,y:go.y+6,lift:160},go:{x:go.x,y:go.y}};
+ g.cinematic(true);root.KiAudio?.music(null);
+ g.notice('A HUGE ENERGY IS COMING...');g.shake(.3);
+}
+function kidnapStep(dt){
+ const g=G(),go=npc('gohan');
+ kid.t+=dt;
+ if(kid.phase==='land'){
+  kid.r.lift=Math.max(0,160*(1-kid.t/1.4));
+  if(kid.t>=1.4){g.shake(.35);root.KiAudio?.sfx('hit');kid.phase='talk';
+   // the conversation (talk mode pauses the cutscene clock until it ends)
+   const lines=Talk.scenes.kidnap;let i=0;
+   const next=()=>{const [who,line]=lines[i],last=i===lines.length-1;
+    G().dialog(who,line,[{label:last?'Continue':'Next',primary:true,run:()=>{if(last){G().closeDialog();kid.phase='grab';kid.t=0;G().cinematic(true)}else{i++;next()}}}])};
+   next();
+  }
+ }else if(kid.phase==='grab'){
+  const k=Math.min(1,kid.t/.45);
+  go.x=kid.go.x+(kid.r.x-8-kid.go.x)*k;go.y=kid.go.y+(kid.r.y-kid.go.y)*k;go.cry=true;go.walking=false;
+  if(kid.t>=.6){kid.phase='fly';kid.t=0;root.KiAudio?.sfx('dash');g.notice('GOHAN!')}
+ }else if(kid.phase==='fly'){
+  const k=kid.t/2;
+  kid.r.lift=Math.min(220,k*k*240);kid.r.x+=dt*160*k;kid.r.y-=dt*90*k;
+  go.x=kid.r.x-8;go.y=kid.r.y;go.lift=kid.r.lift+6;
+  if(kid.t>=2.2){
+   kid=null;state.stage='investigate';state.seen.add('roshi-reunion');
+   g.cinematic(false);root.KiAudio?.sfx('quest');
+   g.notice('RADITZ TOOK GOHAN! · FOLLOW HIM TO LANDING RAVINE');g.save();
+  }
+ }
+}
+function drawKidnap(c){
+ if(!kid)return;
+ const p=G().player,dir=kid.phase==='fly'?'right':root.KiCast?.dirTo(kid.r.x,kid.r.y,p.x,p.y);
+ if(kid.r.lift>4){c.save();c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(kid.r.x-8+i*5,kid.r.y-kid.r.lift-48);c.lineTo(kid.r.x-8+i*5-(kid.phase==='fly'?14:0),kid.r.y-kid.r.lift-48+(kid.phase==='fly'?6:-18));c.stroke()}c.restore()}
+ root.KiCast?.draw(c,'raditz',kid.r.x,kid.r.y,{dir,lift:kid.r.lift,talk:kid.phase==='talk',t:clock});
+}
+
 // ------------------------------------------------------------- HUD hooks
 const OBJECTIVES={
- briefing:'Head east past the dojo to Kame Coast. Bulma is waiting by the road.',
- investigate:'Follow the road east to Landing Ravine and inspect the impact site.',
+ journey:'Take Gohan to Kame House, on a little island far across the southern sea. Press F to fly. Talk to Master Roshi.',
+ investigate:'Raditz took Gohan! Find his pod in Landing Ravine, east of the Cedar dojo.',
  'meet-piccolo':'Continue east to Standoff Ridge and find Piccolo.',
  confront:'Approach the traveler on Standoff Ridge.',
  challenge:'Talk to Raditz. Recommended level 5: train at the coast and ravine first.',
  fight:'Defeat Raditz on Standoff Ridge.',
- victory:'Chapter One complete! Talk to Piccolo and Bulma, or keep training.',
+ victory:'Chapter One complete! Gohan is safe. Take him home, or keep training.',
 };
 function objective(){
  if(!G()?.player)return null;
- if(!inStory()&&state.stage==='briefing')return null;
  return OBJECTIVES[state.stage];
 }
 function targets(){
  const s=state.stage;
- if(s==='briefing')return [npcs[0]];
+ if(s==='journey')return [npc('roshi')];
  if(s==='investigate')return [places[0]];
  if(s==='meet-piccolo')return [npcs[1]];
  if(s==='confront'||s==='challenge')return [npcs[2]];
@@ -609,7 +685,8 @@ function region(x,y=0){return regionAt(x,y)?.name||null}
 // ------------------------------------------------------------- save / load
 function save(){return {raditzAt:state.raditzAt,stage:state.stage,seen:[...state.seen],quests:state.quests,collected:[...state.collected],rewards:[...state.rewards]}}
 function load(data){
- state.stage=Talk.stages.includes(data?.stage)?data.stage:'briefing';
+ state.stage=data?.stage==='briefing'?'journey':Talk.stages.includes(data?.stage)?data.stage:'journey';
+ kid=null;
  state.seen=new Set(Array.isArray(data?.seen)?data.seen:[]);
  state.collected=new Set(Array.isArray(data?.collected)?data.collected:[]);
  state.rewards=new Set(Array.isArray(data?.rewards)?data.rewards:[]);
@@ -622,5 +699,5 @@ function load(data){
 }
 
 root.KiStory={cinematic,drawRaditz,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,region,save,load,
- get stage(){return state.stage}, regions:REGIONS};
+ get stage(){return state.stage}, get kidnap(){return kid?kid.phase:null}, regions:REGIONS};
 })(typeof window!=='undefined'?window:globalThis);

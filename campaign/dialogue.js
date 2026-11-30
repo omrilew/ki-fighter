@@ -15,7 +15,7 @@
  */
 (function(root){
 'use strict';
-const stages=['briefing','investigate','meet-piccolo','confront','challenge','fight','victory'];
+const stages=['journey','investigate','meet-piccolo','confront','challenge','fight','victory'];
 
 const quests={
  'pod-scrap':{title:'Plating from the sky',goal:3,
@@ -29,19 +29,16 @@ const quests={
 const characters={
  bulma:{name:'Bulma',role:'Inventor · Capsule tracker',
   greeting:{
-   briefing:['Goku! Over here!'],
-   investigate:['Did you find it yet? The ravine is just east of here.'],
+   journey:['Goku! You made it! And you brought Gohan, he’s gotten so big!'],
+   investigate:['My tracker has him: that pod came down in Landing Ravine, east of the Cedar dojo. Hurry, Goku!'],
    default:['Still in one piece? Good. Tell me everything when you get back.']},
   topics:[
-   {id:'bulma-briefing',main:true,when:{from:'briefing',to:'briefing'},next:'investigate',label:'What happened?',lines:[
-    'Goku! You felt that too, right? Something came down out of the sky a few minutes ago.',
-    'My tracker followed it inland, then the signal just stopped, right at the ravine.',
-    'Here’s the weird part: it slowed down before it hit. Meteors don’t brake.',
-    'Go take a look before anyone wanders over there. Follow the trail east.']},
-   {id:'bulma-reunion',when:{from:'briefing',to:'confront'},label:'Why are you out here?',lines:[
-    'Everyone’s at the house for the reunion. Krillin, Master Roshi, the whole crowd.',
-    'I was showing off my new tracker when it started beeping like crazy.',
-    'Gohan’s inside with them. Don’t worry, nobody’s letting him near a crater.']},
+   {id:'bulma-reunion',when:{from:'journey',to:'journey'},label:'How have you been?',lines:[
+    'Busy! I built a tracker that can find anything that falls out of the sky. Dragon Balls, meteors, you name it.',
+    'Go say hi to Master Roshi. He’s been bragging about you all morning.']},
+   {id:'bulma-tracker',when:{from:'investigate',to:'confront'},label:'Where did he take Gohan?',lines:[
+    'That pod he came in landed in Landing Ravine, east of the Cedar dojo. That’s where he’ll go.',
+    'I’m staying on the coast with my tracker. Bring Gohan home, Goku.']},
    {id:'bulma-signal',when:{from:'investigate',to:'victory'},label:'About the signal',lines:[
     'The reading doesn’t look like metal. It looks like energy, a lot of it, packed into something small.',
     'If it’s a ship, somebody built it to cross a very long distance. Alone.']},
@@ -70,14 +67,14 @@ const characters={
   ]},
  piccolo:{name:'Piccolo',role:'Rival · Watching the ridge',
   greeting:{
-   briefing:['...'],investigate:['...'],
+   journey:['...'],investigate:['...'],
    'meet-piccolo':['Took you long enough.'],
    default:['Stop wasting time talking to me.']},
   topics:[
-   {id:'piccolo-witness',main:true,when:{from:'meet-piccolo',to:'meet-piccolo'},next:'confront',label:'You saw it land?',lines:[
+   {id:'piccolo-witness',main:true,when:{from:'meet-piccolo',to:'meet-piccolo'},next:'confront',label:'You saw him?',lines:[
     'Don’t get the wrong idea, Goku. I’m not here to help you.',
-    'That traveler crossed the ravine like the ground meant nothing to him. His energy is enormous.',
-    'He’s waiting further along the ridge. Find out what he wants. I’ll hold the edge.']},
+    'That Saiyan beat me in one move. He’s waiting further along the ridge with your brat.',
+    'Alone, neither of us can win. Together... we might. Just this once.']},
    {id:'piccolo-why',when:{from:'meet-piccolo',to:'victory'},label:'Why are you here?',lines:[
     'This planet is mine to conquer. I won’t let some outsider take it first.',
     'When this is over, you and I still have a score to settle. Don’t forget it.']},
@@ -99,9 +96,40 @@ const characters={
     'Brother... So you aren’t from this world either. That explains a few things.',
     'Family or not, he didn’t cross space to talk. Get ready.']}
   ]},
+ roshi:{name:'Master Roshi',role:'The Turtle Hermit',
+  greeting:{journey:['Goku, my boy! Come in, come in!'],default:['Go, Goku! Bring the boy home!'],victory:['Ho ho! You did it! Now, about that training...']},
+  topics:[
+   {id:'roshi-reunion',main:true,when:{from:'journey',to:'journey'},next:'investigate',kidnap:true,label:'Master Roshi!',lines:[
+    'Ho ho! Goku! It’s been five years! And who is this little fellow hiding behind your leg?',
+    'Gohan, you say? Named after your grandpa... he would be proud.',
+    'Wait. Do you feel that? Something huge is coming. Fast.']},
+   {id:'roshi-advice',when:{from:'investigate',to:'fight'},label:'What do I do?',lines:[
+    'That man is far stronger than anyone you have fought. Don’t go in alone.',
+    'Train on the way. Every fight makes you stronger. And Goku... come back.']}
+  ]},
+ krillin:{name:'Krillin',role:'Best friend',
+  greeting:{journey:['Goku! Long time no see!'],investigate:['That guy... I couldn’t even move. Go get him, Goku!'],default:['We’re all counting on you!']},
+  topics:[
+   {id:'krillin-hello',when:{from:'journey',to:'journey'},label:'Krillin!',lines:[
+    'You have a kid?! Since when?! And you named him after your grandpa? That’s sweet.',
+    'He’s not much of a fighter though, huh? Chi-Chi makes him study all day.']},
+   {id:'krillin-after',when:{from:'investigate',to:'confront'},label:'Did you see where he went?',lines:[
+    'East, toward the mainland. Past the Cedar dojo, I think. Where that thing crashed.',
+    'Bulma says it’s called a pod. I’m coming as soon as I can stand up straight.']}
+  ]},
+ gohan:{name:'Gohan',role:'Goku’s son',
+  greeting:{journey:['Daddy, is Kame House really on an island in the sea?'],default:['Daddy!'],victory:['Daddy! I knew you would come!']},
+  topics:[
+   {id:'gohan-trip',when:{from:'journey',to:'journey'},label:'Ready, Gohan?',lines:[
+    'Mommy said I have to be home before dinner. And I can’t get my hat wet.',
+    'Can we fly the whole way? I’ll hold on tight!']},
+   {id:'gohan-saved',when:{from:'victory',to:'victory'},label:'Are you okay?',lines:[
+    'I was scared, but then I got really angry and... I don’t remember what happened.',
+    'Can we go home now? I’ll study extra hard, I promise.']}
+  ]},
  raditz:{name:'Raditz',role:'Traveler from space',
   greeting:{
-   briefing:['He watches the horizon and ignores you.'],
+   journey:['He watches the horizon and ignores you.'],
    investigate:['He watches the horizon and ignores you.'],
    'meet-piccolo':['He glances at you, then smirks, as if he already knows your name.'],
    default:['Well? I’m waiting, little brother.']},
@@ -110,24 +138,36 @@ const characters={
     'So this is where you’ve been hiding, Kakarot. This planet has made you soft.',
     'You don’t remember? You were sent here as a baby to clear this world for our people.',
     'I am Raditz, your elder brother. We are Saiyans, and there is work waiting for warriors like us.',
-    'Leave this planet with me, and the people here can stay out of it.']},
+    'Your boy is in my pod. Bring me a hundred Earthlings by tomorrow, or fight me for him.']},
    {id:'raditz-name',when:{from:'challenge',to:'challenge'},label:'Why call me Kakarot?',lines:[
     'It’s the name you were born with. “Goku” is something these Earthlings gave you.',
     'A Saiyan’s strength, and you spent it farming and playing with children.']},
    {id:'raditz-saiyans',when:{from:'challenge',to:'challenge'},label:'What happened to our people?',lines:[
     'Our home world is gone. Only a handful of Saiyans are left, and every one of them is needed.',
     'You should be grateful I came all this way for you.']},
-   {id:'raditz-refuse',when:{from:'challenge',to:'challenge'},next:'fight',fight:true,label:'I’m not going anywhere (fight)',lines:[
+   {id:'raditz-refuse',when:{from:'challenge',to:'challenge'},next:'fight',fight:true,label:'Give me back my son! (fight)',lines:[
     'Then you leave me no choice.',
     'Let’s see what this planet taught you, Kakarot!']}
   ]}
 };
 
+// The kidnapping at Kame House (played by story-mode.js after Roshi's reunion beat).
+const scenes={
+ kidnap:[
+  ['Raditz','So this is where you’re hiding, Kakarot. You’ve grown.'],
+  ['Krillin','Goku, who is this guy? His energy is crazy!'],
+  ['Raditz','You don’t even recognise your own brother? Your mission was to clear this planet. Did you forget?'],
+  ['Goku','I don’t know what you’re talking about. Get out of here!'],
+  ['Raditz','Hmph. Then I’ll take a little insurance. The boy comes with me.'],
+  ['Gohan','Daddy! DADDY!'],
+  ['Raditz','If you want him back, find my pod. I’ll be waiting, little brother.']
+ ]
+};
 // Places (non-character points) with short narration.
 const places={
  'inspect-pod':{main:true,next:'meet-piccolo',lines:[
   'A round pod sits at the bottom of a fresh crater, its hatch wide open.',
-  'It’s empty. Footprints lead out of the crater and up toward the ridge.']},
+  'Gohan’s little hat lies in the dirt beside it. Footprints lead up toward the ridge.']},
  'ridge-lookout':{quest:'ki-focus',lines:[
   'You close your eyes and slow your breathing.',
   'Far along the ridge, an energy waits, heavy and cold. Behind you, Piccolo’s: sharp and steady.']},
@@ -159,5 +199,5 @@ function questLines(state){
   .map(id=>questState(state,id)==='ready'?quests[id].ready:quests[id].hint(state.quests[id].count));
 }
 
-root.KFDialogue={stages,quests,characters,places,topicsFor,greetingFor,questState,questLines};
+root.KFDialogue={stages,quests,characters,places,scenes,topicsFor,greetingFor,questState,questLines};
 })(typeof window!=='undefined'?window:globalThis);
