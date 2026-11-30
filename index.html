@@ -607,7 +607,7 @@
     <label><input id="kfsetting-audio" type="checkbox"> Music and sound</label>
   </section>
 </dialog>
-<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=43"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=10"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=2"></script><script src="story-mode.js?v=12"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=5"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=43"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=10"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=2"></script><script src="story-mode.js?v=12"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=6"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(130+(r.width-390)*.155,130,170):lim(170+(r.width-650)*.062,170,212));/* narrow phones zoom in more */H=lim(Math.round(W*r.height/r.width),108,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -864,7 +864,8 @@ function groundFx(p,fromX,fromY,dt,charging){
   p.pebbleT=(p.pebbleT||0)-dt;
   if(p.pebbleT>0)return;
   p.pebbleT=.08;
-  const a=rnd(0,Math.PI*2),d=rnd(9,22);
+  // to the hero's sides, so rising rocks never cross the body
+  const a=(Math.random()<.5?0:Math.PI)+rnd(-.75,.75),d=rnd(13,24);
   fx.push({pebble:true,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d*.45,vx:rnd(-2,2),vy:-rnd(12,26),time:rnd(.8,1.2),max:1.1,size:rnd(1.1,2.6),shade:rnd(0,1)});
   if(Math.random()<.35)fx.push({dust:true,x:p.x+Math.cos(a)*d*1.2,y:p.y+Math.sin(a)*d*.5,vx:Math.cos(a)*16,vy:Math.sin(a)*5,time:.4,max:.4,r:rnd(1.4,2.4)});
 }
@@ -2581,7 +2582,7 @@ const hyperShockwaveRadius=118;
 function hyperTransform(p){
   if(p.surge||p.hyper<1)return;
   window.KiAudio?.sfx('transform');
-  if(player&&!player.fly&&!indoor){landingFx(player.x,player.y,26);for(let i=0;i<14;i++){const a=rnd(0,Math.PI*2),d=rnd(6,16);fx.push({pebble:true,x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d*.45,vx:Math.cos(a)*rnd(10,24),vy:-rnd(30,55),time:rnd(.7,1),max:1,size:rnd(1.2,2.8),shade:rnd(0,1)})}}
+  if(player&&!player.fly&&!indoor){landingFx(player.x,player.y,26);for(let i=0;i<10;i++){const a=(i%2?0:Math.PI)+rnd(-.7,.7),d=rnd(14,22);fx.push({pebble:true,x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d*.45,vx:Math.cos(a)*rnd(18,34),vy:-rnd(26,44),time:rnd(.7,1),max:1,size:rnd(1.2,2.8),shade:rnd(0,1)})}}
   p.hyper=1;p.hyperReady=true;p.surge=true;p.surgeFlare=surgeIgnitionTime;
   const mainHero=fighterIndex===0;
   p.hyperWave=.7;shake=mainHero?.12:.34;
@@ -4119,6 +4120,17 @@ function drawPackedFlash(atlas,x,y,w,h,dx,dy,dw,dh,amount){
   f.fillRect(0,0,w,h);
   c.drawImage(packedFlashCanvas,0,0,w,h,dx,dy,dw,dh);
 }
+// Cartoon SSJ aura: the gold flame sheet (the same art the Kaio-ken aura is
+// recoloured from), drawn smoothly behind the body, anchored at the feet.
+function drawToonAura(fxa,alpha){
+  if(!atlasReady(packedChargeAura))return;
+  const frame=Math.floor(storyClock*fxa.fps)%8,k=fxa.grow*(1+.025*Math.sin(storyClock*13));
+  const sw=64*packedHeroScale*k,sh=96*packedHeroHeightScale*k;
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.globalAlpha*=alpha*.88;
+  c.drawImage(packedChargeAura,frame*64,96,64,96,-32/64*sw,-86/96*sh,sw,sh);
+  c.restore();
+}
 function drawPackedHero(p){
   const pose=packedHeroPose(p);
   const landing=p.hp<=0?animationEase(lim((now-(p.fallStarted??now))/.24,0,1)):0;
@@ -4143,7 +4155,14 @@ function drawPackedHero(p){
     // aura belongs to Super Saiyan. Manifest recharge frames carry an aura
     // entry for both forms, so the form gate lives here.
     const aura=p.surge?frame.aura:null;
-    if(aura&&aura.alpha>0&&atlasReady(packedChargeAura)){
+    const toonAura=heroManifest().effects?.ssjAura;
+    if(toonAura){
+      // Cartoon SSJ aura: an animated flame layer behind the body while
+      // Super Saiyan charges, and rising as the transformation completes.
+      let alpha=aura?aura.alpha:0;
+      if(p.surge&&p.surgeFlare>0){const phase=lim(1-p.surgeFlare/surgeIgnitionTime,0,1);alpha=Math.max(alpha,lim((phase-.5)/.35,0,1))}
+      if(alpha>0)drawToonAura(toonAura,alpha);
+    }else if(aura&&aura.alpha>0&&atlasReady(packedChargeAura)){
       // Charge aura is a separate effect layer behind the body; it fades and
       // grows from the feet during the charge intro and outro.
       const [ax,ay,aw,ah]=aura.rect,[afx,afy]=aura.feet,k=aura.scale;
@@ -4157,8 +4176,10 @@ function drawPackedHero(p){
     const dx=packedSnap(-footX*packedHeroScale*k,'x'),dy=packedSnap(-footY*packedHeroHeightScale*k,'y');
     const dw=w*packedHeroScale*k,dh=h*packedHeroHeightScale*k;
     let flash=0;
-    if(p.surge&&p.surgeFlare>0)flash=1-(1-p.surgeFlare/surgeIgnitionTime)/.12;
-    if(p.surgeEndedAt!==undefined)flash=Math.max(flash,1-(now-p.surgeEndedAt)/.12);
+    if(heroManifest().renderPolicy.flash!==false){
+      if(p.surge&&p.surgeFlare>0)flash=1-(1-p.surgeFlare/surgeIgnitionTime)/.12;
+      if(p.surgeEndedAt!==undefined)flash=Math.max(flash,1-(now-p.surgeEndedAt)/.12);
+    }
     if(flash>0)drawPackedFlash(atlas,x,y,w,h,dx,dy,dw,dh,flash*.85);
     else c.drawImage(atlas,x,y,w,h,dx,dy,dw,dh);
   }
@@ -4490,8 +4511,11 @@ function renderSceneryDebris(f){
   c.globalAlpha=Math.min(1,f.time*6);
   c.translate(f.x,f.y);
   c.rotate(f.rotation);
-  c.fillStyle=f.color;
-  c.fillRect(-f.size*.5,-f.size*.3,f.size,f.size*.63);
+  // outlined cartoon chip (rounded), matching the toon scenery it broke off
+  const w=f.size,h=f.size*.63,r=Math.min(w,h)*.35;
+  c.beginPath();c.roundRect?c.roundRect(-w*.5,-h*.5,w,h,r):c.rect(-w*.5,-h*.5,w,h);
+  c.fillStyle=f.color;c.fill();
+  c.lineWidth=Math.max(.3,f.size*.14);c.strokeStyle='#34221e';c.stroke();
   c.restore();
 }
 const worldProps=new Image();
@@ -4625,7 +4649,13 @@ function drawHyperWave(p){
   c.save();c.translate(p.x,p.y);c.imageSmoothingEnabled=false;
   const mainHero=fighterIndex===0;
   const size=mainHero?24+44*animationEase(progress):38+hyperShockwaveRadius*2*progress;
-  if(atlasReady(hyperWaveArt)){const frame=Math.min(7,Math.floor(progress*8));c.globalAlpha=(mainHero?.62:1)*(1-progress*.85);c.drawImage(hyperWaveArt,frame*128,0,128,128,-size/2,-size*.48,size,size*.96)}
+  if(mainHero&&heroManifest()?.style==='toon'){
+    // cartoon shockwave: a gold ring with a dark outline
+    const r=size/2,a=1-progress;
+    c.imageSmoothingEnabled=true;c.globalAlpha=a;c.lineWidth=2.2*(1-progress*.5);c.strokeStyle='#34221e';
+    c.beginPath();c.ellipse(0,0,r,r*.4,0,0,Math.PI*2);c.stroke();
+    c.lineWidth=1.3*(1-progress*.5);c.strokeStyle='#ffd23f';c.stroke();
+  }else if(atlasReady(hyperWaveArt)){const frame=Math.min(7,Math.floor(progress*8));c.globalAlpha=(mainHero?.62:1)*(1-progress*.85);c.drawImage(hyperWaveArt,frame*128,0,128,128,-size/2,-size*.48,size,size*.96)}
   else{c.strokeStyle='#ffdd72';c.lineWidth=4;c.beginPath();c.ellipse(0,0,size/2,size*.22,0,0,Math.PI*2);c.stroke()}
   c.restore();
 }
@@ -5054,11 +5084,13 @@ function renderLevelUp(f){
   c.restore();
 }
 function renderPebble(f){
-  const s=f.size,v=f.shade;
-  c.save();c.globalAlpha=Math.min(1,f.time*4);
-  c.fillStyle='#2a221c';c.fillRect(f.x-s/2-.3,f.y-s/2-.3,s+.6,s+.6);
-  c.fillStyle=v<.5?'#8a7a66':'#6d6256';c.fillRect(f.x-s/2,f.y-s/2,s,s);
-  c.fillStyle='#c7b79c';c.fillRect(f.x-s/2,f.y-s/2,s*.5,s*.4);
+  // a little cartoon rock: rounded, outlined, lit from the top-left
+  const s=f.size*.62,v=f.shade;
+  c.save();c.globalAlpha=Math.min(1,f.time*4);c.translate(f.x,f.y);c.rotate((f.spin??(f.spin=v*6))+f.time*2);
+  c.beginPath();c.ellipse(0,0,s*1.15,s*.9,0,0,Math.PI*2);
+  c.fillStyle=v<.5?'#a8977c':'#8f8270';c.fill();
+  c.lineWidth=Math.max(.32,s*.28);c.strokeStyle='#34221e';c.stroke();
+  c.fillStyle='rgba(255,246,222,.75)';c.beginPath();c.ellipse(-s*.35,-s*.3,s*.42,s*.28,-.5,0,Math.PI*2);c.fill();
   c.restore();
 }
 function renderDust(f){

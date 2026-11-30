@@ -42,6 +42,7 @@ const bridge=`
     if(a.length===8){
      const [sx,sy,sw,sh,dx,dy,dw,dh]=a;
      const sheet=img===packedHeroAtlas?'body-atlas.png':img===packedTransformationAtlas?'transformation-fit.png':Object.keys(heroSheets).find(k=>heroSheets[k]===img)||null;
+     entry.sheet=sheet;
      const muzzle=sheet&&muzzles.get(sheet+'|'+sx+','+sy);
      if(muzzle)entry.muzzle=toCanvas(this,dx+muzzle[0]*dw/sw,dy+muzzle[1]*dh/sh);
     }
@@ -154,7 +155,7 @@ async function run(name,opts){
   assert.ok(transform.some(f=>f.flare>0&&f.surge),'transformation frames were rendered');
   assert.ok(transform.some(f=>!f.surge&&f.auras.length===0&&f.pebbles>0),'base power-up before the transformation draws no aura');
   assert.ok(transform.at(-1).surge===false,'reverted to base form');
-  assert.ok(transform.some(f=>f.bodies[0].body==='packed-transformation'||f.bodies[0].body==='packed-flash'),'transformation sheet in use');
+  assert.ok(transform.some(f=>f.bodies[0].body==='packed-transformation'||f.bodies[0].body==='packed-flash'||/transform/.test(f.bodies[0].sheet||'')),'transformation sheet in use');
 
   let beamFrames=0,orbFrames=0,worst=0;
   let hurtFrames=0;
