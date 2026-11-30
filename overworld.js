@@ -308,7 +308,7 @@ function plaza(x,y,r,ground){PLAZAS.push([x,y,r,ground||null]);chunks.clear()}
 function reserve(x,y,r){RESERVED.push([x,y,r]);plateauCache.clear();chunks.clear()}
 const chunks=new Map();     // key -> {canvas, objects, solids}
 const queue=[];
-const MAX_CHUNKS=48;
+const MAX_CHUNKS=64;
 const key=(cx,cy)=>cx+','+cy;
 // What grows where: [kind, chance] lists, rolled in order (the rest stays open ground).
 const SCENERY_MIX={   // per-chunk try weights (probabilities per try; 90 tries per chunk)
