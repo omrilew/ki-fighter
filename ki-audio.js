@@ -18,6 +18,7 @@
  *                                       chargeLoop() adds a "hnnn... HAAAA!" scream.
  *   KiAudio.voiceStop(name)             cut a running voice (cancelled beam charge)
  *   KiAudio.setEnabled(bool), KiAudio.enabled, KiAudio.onChange(fn)
+ *   KiAudio.setVolume('music'|'sfx', 0..1), KiAudio.volume(kind)   ('sfx' also scales the voice)
  *
  * Everything is synthesised with the Web Audio API, no recordings: layered
  * effects (transient + body + tail), filtered and modulated noise, FM and
@@ -44,7 +45,9 @@
 const KEY='ki-fighter-audio-v1';
 const MUSIC_LEVEL=.19,SFX_LEVEL=.82,VOICE_LEVEL=.95;
 let enabled=true;
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean')enabled=saved.enabled}catch{}
+const vol={music:1,sfx:1};          // player volume sliders, stored with the on/off choice
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean')enabled=saved.enabled;for(const k in vol)if(Number.isFinite(saved?.[k]))vol[k]=Math.min(1,Math.max(0,saved[k]))}catch{}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({enabled,...vol}))}catch{}};
 let A=null;                       // the audio graph (live, or an offline one while rendering)
 let live=null;                    // the live graph
 let rig=null,wanted=null,fileMusic=null,charge=null,chargePing=0;
@@ -187,20 +190,20 @@ function buildGraph(c,offline){
  g.hall=verb({seconds:3,rt:2.6,pre:.018,early:16,damp:1.4,bright:.85},.9,200);
  g.room=verb({seconds:.9,rt:.55,pre:.006,early:10,damp:4,bright:.95},.8,140);
  // music: level -> duck (effects push it down) -> gentle top roll-off
- g.music=c.createGain();g.music.gain.value=MUSIC_LEVEL;
+ g.music=c.createGain();g.music.gain.value=MUSIC_LEVEL*(offline?1:vol.music);
  g.duck=c.createGain();g.vduck=c.createGain();   // duck: under effects; vduck: under the voice
  const shelf=c.createBiquadFilter();shelf.type='highshelf';shelf.frequency.value=6500;shelf.gain.value=-3;
  g.music.connect(g.duck);g.duck.connect(g.vduck);g.vduck.connect(shelf);shelf.connect(g.sum);
  const mSend=c.createGain();mSend.gain.value=.32;g.music.connect(mSend);mSend.connect(g.hall);
  // effects
- g.sfx=c.createGain();g.sfx.gain.value=SFX_LEVEL;
+ g.sfx=c.createGain();g.sfx.gain.value=SFX_LEVEL*(offline?1:vol.sfx);
  g.sfxDuck=c.createGain();g.sfx.connect(g.sfxDuck);g.sfxDuck.connect(g.sum);   // effects dip slightly under the voice
- g.sfxHall=c.createGain();g.sfxHall.gain.value=SFX_LEVEL;g.sfxHall.connect(g.hall);
- g.sfxRoom=c.createGain();g.sfxRoom.gain.value=SFX_LEVEL;g.sfxRoom.connect(g.room);
+ g.sfxHall=c.createGain();g.sfxHall.gain.value=SFX_LEVEL*(offline?1:vol.sfx);g.sfxHall.connect(g.hall);
+ g.sfxRoom=c.createGain();g.sfxRoom.gain.value=SFX_LEVEL*(offline?1:vol.sfx);g.sfxRoom.connect(g.room);
  // hero voice: rumble cut -> presence lift -> level compression, then a dry
  // centre, two slowly modulated short-delay doubles (anime shout thickness)
  // and a short room; screams also send to the hall
- g.voice=c.createGain();g.voice.gain.value=VOICE_LEVEL;
+ g.voice=c.createGain();g.voice.gain.value=VOICE_LEVEL*(offline?1:vol.sfx);
  const vhp=c.createBiquadFilter();vhp.type='highpass';vhp.frequency.value=90;vhp.Q.value=.7;
  const vpres=c.createBiquadFilter();vpres.type='peaking';vpres.frequency.value=2800;vpres.Q.value=.8;vpres.gain.value=3;
  const vcomp=c.createDynamicsCompressor();vcomp.threshold.value=-14;vcomp.knee.value=8;vcomp.ratio.value=2.5;vcomp.attack.value=.003;vcomp.release.value=.15;
@@ -213,7 +216,7 @@ function buildGraph(c,offline){
  }
  const vroom=c.createConvolver();vroom.buffer=impulseBuffer(c,{seconds:.7,rt:.42,pre:.004,early:12,damp:5,bright:.9});
  const vrw=c.createGain();vrw.gain.value=.24;vout.connect(vroom);vroom.connect(vrw);vrw.connect(g.sum);
- g.voiceHall=c.createGain();g.voiceHall.gain.value=VOICE_LEVEL;g.voiceHall.connect(g.hall);
+ g.voiceHall=c.createGain();g.voiceHall.gain.value=VOICE_LEVEL*(offline?1:vol.sfx);g.voiceHall.connect(g.hall);
  g.noise={white:noiseBuffer(c,'white'),pink:noiseBuffer(c,'pink'),brown:noiseBuffer(c,'brown')};
  g.noise.crackle=crackleBuffer(c);
  g.drums=drumBuffers(c);
@@ -1063,9 +1066,17 @@ async function render(kind,name,seconds,opts={}){
  return {sampleRate:sr,channels:Array.from({length:buf.numberOfChannels},(_,i)=>buf.getChannelData(i))};
 }
 
+function setVolume(kind,v){
+ if(!(kind in vol)||!Number.isFinite(+v))return;
+ vol[kind]=Math.min(1,Math.max(0,+v));persist();
+ if(!live)return;
+ const t=live.ctx.currentTime,set=(node,level)=>{node.gain.cancelScheduledValues(t);node.gain.setTargetAtTime(level*vol[kind],t,.03)};
+ if(kind==='music')set(live.music,MUSIC_LEVEL);
+ else{for(const n of [live.sfx,live.sfxHall,live.sfxRoom])set(n,SFX_LEVEL);for(const n of [live.voice,live.voiceHall])set(n,VOICE_LEVEL)}
+}
 function setEnabled(on){
  enabled=!!on;
- try{localStorage.setItem(KEY,JSON.stringify({enabled}))}catch{}
+ persist();
  if(!enabled)stopCharge();
  if(live){
   const t=live.ctx.currentTime;
@@ -1074,5 +1085,5 @@ function setEnabled(on){
  }
  for(const fn of listeners)fn(enabled);
 }
-root.KiAudio={music,sfx,voice,voiceStop,chargeLoop,setEnabled,render,voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+root.KiAudio={music,sfx,voice,voiceStop,chargeLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);
