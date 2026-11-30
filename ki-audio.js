@@ -4,9 +4,19 @@
  *   KiAudio.sfx('blip' | 'select' | 'confirm' | 'denied' | 'quest' | 'pickup' |
  *               'portal' | 'door' | 'punch' | 'kick' | 'hit' | 'dash' | 'kiBlast' |
  *               'charge' | 'beam' | 'hurt' | 'levelUp' | 'transform')
- *   KiAudio.chargeLoop(on, intensity)   held ki charge: call every frame while
+ *   KiAudio.chargeLoop(on, intensity, {voice})  held ki charge ({voice:false}: no scream): call every frame while
  *                                       charging (intensity 0..1); it fades out
  *                                       on its own when the calls stop
+ *   KiAudio.voice(name, opts)          the hero's voice: 'attack' ({finisher:true}
+ *                                       for the heavy combo shout), 'kiBlast', 'dash',
+ *                                       'hurt', 'ko', 'kaioken' ({level}), 'transform',
+ *                                       'kamehameha' ({charge: seconds} chants
+ *                                       "Ka-me-ha-me" over the charge, {release:true}
+ *                                       shouts "HAAAA!"). Barks are gated by chance,
+ *                                       cooldown and priority (ko > kamehameha =
+ *                                       transform > kaioken > hurt > charge > attack).
+ *                                       chargeLoop() adds a "hnnn... HAAAA!" scream.
+ *   KiAudio.voiceStop(name)             cut a running voice (cancelled beam charge)
  *   KiAudio.setEnabled(bool), KiAudio.enabled, KiAudio.onChange(fn)
  *
  * Everything is synthesised with the Web Audio API, no recordings: layered
@@ -22,7 +32,9 @@
  *    "music": {"coast": "music/coast.mp3"}}
  * Paths are relative to assets/audio/. A listed file replaces the synthesised
  * sound or track; anything not listed keeps the built-in one. "chargeLoop"
- * may name a seamless loop for the held charge.
+ * may name a seamless loop for the held charge. A "voice" section replaces
+ * synthesised voice lines, e.g. {"voice": {"attack": ["voice/hah1.mp3",
+ * "voice/hyah.mp3"], "kamehameha": "voice/kamehameha.mp3"}} (arrays: random pick).
  *
  * Audio starts on the first user gesture (browser autoplay rules). The on/off
  * choice is stored in localStorage and shared by every page of the game.
@@ -30,7 +42,7 @@
 (function(root){
 'use strict';
 const KEY='ki-fighter-audio-v1';
-const MUSIC_LEVEL=.19,SFX_LEVEL=.82;
+const MUSIC_LEVEL=.19,SFX_LEVEL=.82,VOICE_LEVEL=.95;
 let enabled=true;
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean')enabled=saved.enabled}catch{}
 let A=null;                       // the audio graph (live, or an offline one while rendering)
@@ -39,15 +51,16 @@ let rig=null,wanted=null,fileMusic=null,charge=null,chargePing=0;
 const listeners=new Set();
 
 // ---------------------------------------------------------------- user files
-const files={sfx:{},music:{}},buffers=new Map();
+const files={sfx:{},music:{},voice:{}},buffers=new Map();
+const voicePaths=()=>Object.values(files.voice).flat();
 let manifestLoaded=false;
 function loadManifest(){
  if(manifestLoaded||typeof fetch!=='function')return;
  manifestLoaded=true;
  fetch('assets/audio/audio.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{
   if(!m)return;
-  Object.assign(files.sfx,m.sfx||{});Object.assign(files.music,m.music||{});
-  if(live)for(const p of Object.values(files.sfx))decode(p);
+  Object.assign(files.sfx,m.sfx||{});Object.assign(files.music,m.music||{});Object.assign(files.voice,m.voice||{});
+  if(live)for(const p of [...Object.values(files.sfx),...voicePaths()])decode(p);
   if(rig&&files.music[rig.name]){const t=rig.name;stopMusic();startMusic(t)}
  }).catch(()=>{});
 }
@@ -175,14 +188,32 @@ function buildGraph(c,offline){
  g.room=verb({seconds:.9,rt:.55,pre:.006,early:10,damp:4,bright:.95},.8,140);
  // music: level -> duck (effects push it down) -> gentle top roll-off
  g.music=c.createGain();g.music.gain.value=MUSIC_LEVEL;
- g.duck=c.createGain();
+ g.duck=c.createGain();g.vduck=c.createGain();   // duck: under effects; vduck: under the voice
  const shelf=c.createBiquadFilter();shelf.type='highshelf';shelf.frequency.value=6500;shelf.gain.value=-3;
- g.music.connect(g.duck);g.duck.connect(shelf);shelf.connect(g.sum);
+ g.music.connect(g.duck);g.duck.connect(g.vduck);g.vduck.connect(shelf);shelf.connect(g.sum);
  const mSend=c.createGain();mSend.gain.value=.32;g.music.connect(mSend);mSend.connect(g.hall);
  // effects
- g.sfx=c.createGain();g.sfx.gain.value=SFX_LEVEL;g.sfx.connect(g.sum);
+ g.sfx=c.createGain();g.sfx.gain.value=SFX_LEVEL;
+ g.sfxDuck=c.createGain();g.sfx.connect(g.sfxDuck);g.sfxDuck.connect(g.sum);   // effects dip slightly under the voice
  g.sfxHall=c.createGain();g.sfxHall.gain.value=SFX_LEVEL;g.sfxHall.connect(g.hall);
  g.sfxRoom=c.createGain();g.sfxRoom.gain.value=SFX_LEVEL;g.sfxRoom.connect(g.room);
+ // hero voice: rumble cut -> presence lift -> level compression, then a dry
+ // centre, two slowly modulated short-delay doubles (anime shout thickness)
+ // and a short room; screams also send to the hall
+ g.voice=c.createGain();g.voice.gain.value=VOICE_LEVEL;
+ const vhp=c.createBiquadFilter();vhp.type='highpass';vhp.frequency.value=90;vhp.Q.value=.7;
+ const vpres=c.createBiquadFilter();vpres.type='peaking';vpres.frequency.value=2800;vpres.Q.value=.8;vpres.gain.value=3;
+ const vcomp=c.createDynamicsCompressor();vcomp.threshold.value=-14;vcomp.knee.value=8;vcomp.ratio.value=2.5;vcomp.attack.value=.003;vcomp.release.value=.15;
+ const vout=c.createGain();vout.gain.value=.55;   // the compressor adds make-up gain
+ g.voice.connect(vhp);vhp.connect(vpres);vpres.connect(vcomp);vcomp.connect(vout);vout.connect(g.sum);
+ for(const [d,rate,pan] of [[.017,.8,-.45],[.026,1.3,.45]]){
+  const dl=c.createDelay(.05),w=c.createGain(),p=c.createStereoPanner(),l=c.createOscillator(),lg=c.createGain();
+  dl.delayTime.value=d;l.frequency.value=rate;lg.gain.value=.0009;l.connect(lg);lg.connect(dl.delayTime);l.start();
+  w.gain.value=.3;p.pan.value=pan;vout.connect(dl);dl.connect(w);w.connect(p);p.connect(g.sum);
+ }
+ const vroom=c.createConvolver();vroom.buffer=impulseBuffer(c,{seconds:.7,rt:.42,pre:.004,early:12,damp:5,bright:.9});
+ const vrw=c.createGain();vrw.gain.value=.24;vout.connect(vroom);vroom.connect(vrw);vrw.connect(g.sum);
+ g.voiceHall=c.createGain();g.voiceHall.gain.value=VOICE_LEVEL;g.voiceHall.connect(g.hall);
  g.noise={white:noiseBuffer(c,'white'),pink:noiseBuffer(c,'pink'),brown:noiseBuffer(c,'brown')};
  g.noise.crackle=crackleBuffer(c);
  g.drums=drumBuffers(c);
@@ -195,7 +226,8 @@ function ensure(){
  if(!AC)return null;
  live=A=buildGraph(new AC({latencyHint:'interactive'}),false);
  loadManifest();
- for(const p of Object.values(files.sfx))decode(p);
+ for(const p of [...Object.values(files.sfx),...voicePaths()])decode(p);
+ for(const [k,o] of [['attack',{}],['heavy',{}],['hurt',{}],['kiBlast',{}],['dash',{}],['kamehameha',{charge:.55}],['kamehamehaFire',{}],['charge',{n:0,intensity:.65}],['charge',{n:1,intensity:.65}],['transform',{}],['kaioken',{}],['ko',{}]])voicePrefill(voiceCacheKey(k,o),k,o);
  return live.ctx;
 }
 function unlock(){
@@ -585,8 +617,8 @@ function sfx(name){
 // A sustained, evolving energy loop: a detuned drone through a resonant
 // filter, an FM hum, a stereo air rush, crackle and a sub. It swells in,
 // slowly rises while held, surges now and then, and fades on release.
-function makeCharge(intensity){
- const c=A.ctx,t0=c.currentTime,cr={sources:[],intensity,nextSurge:t0+rr(.8,1.4),stopped:false};
+function makeCharge(intensity,voiced=true){
+ const c=A.ctx,t0=c.currentTime,cr={sources:[],intensity,nextSurge:t0+rr(.8,1.4),stopped:false,voiced,voices:[],vNext:t0+.05,vCount:0};
  const keep=s=>{cr.sources.push(s);s.start(t0);return s};
  const lfo=(rate,depth,target,type)=>{const l=c.createOscillator(),g=c.createGain();l.frequency.value=rate;if(type)l.type=type;g.gain.value=depth;l.connect(g);g.connect(target);keep(l)};
  cr.out=c.createGain();cr.out.gain.setValueAtTime(0,t0);cr.out.gain.setTargetAtTime(1,t0,.3);
@@ -648,6 +680,7 @@ function chargeSurges(cr,horizon){
 }
 function releaseCharge(cr,at){
  if(cr.stopped)return;cr.stopped=true;
+ for(const v of cr.voices)if(v.end>at)cutVoice(v,at);
  const p=cr.out.gain;
  if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(at);else p.cancelScheduledValues(at);
  p.setTargetAtTime(0,at,.09);
@@ -659,7 +692,7 @@ function stopCharge(){
  if(live)releaseCharge(cr,live.ctx.currentTime);
  setTimeout(()=>{try{cr.level.disconnect()}catch{}},1500);
 }
-function chargeLoop(on,intensity=1){
+function chargeLoop(on,intensity=1,o={}){
  if(!on||!enabled){stopCharge();return}
  if(!live||live.ctx.state!=='running')return;
  chargePing=Date.now();
@@ -669,29 +702,363 @@ function chargeLoop(on,intensity=1){
   return;
  }
  A=live;
- const cr=makeCharge(intensity);charge=cr;
+ const cr=makeCharge(intensity,o.voice!==false);charge=cr;
+ chargeVoice(cr,live.ctx.currentTime+.4);
  // the game calls every frame while charging; when the calls stop (release,
  // pause, menu, hidden tab) the loop fades out by itself
  cr.timer=setInterval(()=>{
   if(charge!==cr)return;
   if(Date.now()-chargePing>220||!enabled||live.ctx.state!=='running'){stopCharge();return}
-  A=live;chargeSurges(cr,live.ctx.currentTime+.4);
+  A=live;chargeVoice(cr,live.ctx.currentTime+.4);chargeSurges(cr,live.ctx.currentTime+.4);
  },90);
+}
+
+// ---------------------------------------------------------------- hero voice: formant synthesis
+// An original synthetic voice (no recordings): a source-filter model of a
+// young adult male shouting. The source is a Rosenberg glottal pulse
+// (differentiated, so lip radiation is included) with per-period jitter and
+// shimmer, breath noise gated by the glottis, and for shouts a pressed,
+// sharper closure, period-doubling (subharmonic rasp) and a low growl. It runs
+// through a Klatt-style cascade of five formant resonators that glide between
+// vowel targets; consonants add bursts (k, t, g, d), aspiration (h) and
+// fricatives (s, sh), nasals (m, n) use a damped murmur. Each phrase is
+// rendered to a buffer, softly saturated by effort and played through a voice
+// bus with doubling and a short room.
+const FORM={
+ a:[730,1160,2500,3450,4300],A:[640,1200,2400,3400,4300],e:[500,1800,2500,3450,4300],
+ i:[290,2250,3000,3600,4400],o:[550,880,2450,3400,4300],u:[330,900,2300,3300,4300],
+ m:[270,1050,2250,3300,4300],n:[270,1450,2450,3300,4300]
+};
+const FBW={m:[110,420,700,950,1100],n:[110,350,650,950,1100],def:[80,95,140,220,300]};
+const NASAL={m:.5,n:.55};
+// expand stops into closure + burst (+ aspiration) and give every segment a formant target
+function expandSegs(segs){
+ const out=[];
+ for(const s of segs){
+  const P=s.p;
+  if(P==='k'||P==='t'||P==='g'||P==='d'){
+   const voiced=P==='g'||P==='d',velar=P==='k'||P==='g';
+   out.push({p:'_',d:voiced?.018:.026,vbar:voiced?.1:0});
+   out.push({p:'burst',d:voiced?.009:.013,velar,bf:4300,bw:velar?1100:2800,g:s.g??(voiced?.45:.8)});
+   if(!voiced)out.push({p:'h',d:velar?.03:.022,g:.32});
+  }else if(P==='?')out.push({...s,p:'_'});
+  else out.push({...s});
+ }
+ for(let i=0;i<out.length;i++){
+  const s=out[i];if(FORM[s.p]){s.v=s.p;continue}
+  let j=i+1;while(j<out.length&&!FORM[out[j].p])j++;
+  if(j<out.length)s.v=out[j].p;else{j=i-1;while(j>=0&&!FORM[out[j].p])j--;s.v=j>=0?out[j].p:'A'}
+  if(s.velar)s.bf=FORM[s.v][1]*1.15+350;   // k/g burst sits near the next vowel's F2
+ }
+ return out;
+}
+const pair=(v,d)=>v==null?[d,d]:Array.isArray(v)?v:[v,v];
+// render one phrase to samples. ph: {segs, k (pitch scale), fs (formant scale),
+// effort, rasp, breath, vib, vibRate, drift, wander, peak, tail}
+function synthVoice(sr,ph){
+ const segs=expandSegs(ph.segs);
+ let prevF=null;
+ for(const s of segs)if(s.f!=null)s.f=pair(s.f);
+ for(let i=0;i<segs.length;i++){
+  const s=segs[i];
+  if(!s.f){let nf=null;for(let j=i+1;j<segs.length&&nf==null;j++)if(segs[j].f)nf=segs[j].f[0];const v=prevF??nf??170;s.f=[v,v]}
+  prevF=s.f[1];
+  s.g=pair(s.g,1);s.e=pair(s.e,ph.effort??.5);s.r=s.r??ph.rasp??.3;
+ }
+ const total=segs.reduce((a,s)=>a+s.d,0)+(ph.tail??.07);
+ const N=Math.ceil(total*sr),CR=32,K=Math.ceil(N/CR)+2;
+ const F0=new Float32Array(K),AV=new Float32Array(K),AH=new Float32Array(K),AF=new Float32Array(K),FF=new Float32Array(K),FB=new Float32Array(K),EF=new Float32Array(K),RS=new Float32Array(K);
+ const FM=[0,1,2,3,4].map(()=>new Float32Array(K)),BM=[0,1,2,3,4].map(()=>new Float32Array(K));
+ const k0=ph.k??1,fs=ph.fs??1,breath=ph.breath??.05,vib=ph.vib??.004,vibRate=ph.vibRate??5.6,drift=ph.drift??.006,wander=ph.wander??.015;
+ const sm=(tau)=>1-Math.exp(-CR/(sr*tau));
+ const aF0=sm(.016),aAmp=sm(.005),aFr=sm(.002),aForm=sm(.013),aE=sm(.03);
+ let si=0,start=0,cf=k0*segs[0].f[0],cav=0,cah=0,caf=0,cff=3000,cfb=1500,ce=segs[0].e[0],cr=segs[0].r;
+ const cF=FORM[segs[0].v].map(x=>x*fs),cB=FBW.def.slice();
+ let dr=0,drv=0;const wd=[0,0,0,0,0];
+ for(let k=0;k<K;k++){
+  const t=k*CR/sr;
+  while(si<segs.length&&t>=start+segs[si].d){start+=segs[si].d;si++}
+  const s=segs[Math.min(si,segs.length-1)],past=si>=segs.length,u=past?1:clamp((t-start)/s.d,0,1);
+  const lerp=(p)=>p[0]+(p[1]-p[0])*u;
+  const g=past?0:lerp(s.g),e=lerp(s.e),voiced=!!FORM[s.p];
+  // pitch: contour, slow drift (random walk), vibrato/tremor
+  drv+=(R()*2-1)*.02;drv*=.985;dr+=(drv-dr)*.02;
+  const f=lerp(s.f)*k0*(1+dr*(drift+.012*e))*(1+vib*Math.sin(2*Math.PI*vibRate*t));
+  const tav=voiced?g*(NASAL[s.p]??1):s.p==='_'?(s.vbar||0):0;
+  const tah=s.p==='h'?g:voiced?(breath+.03*(1-e))*g:0;
+  let taf=0,tff=cff,tfb=cfb;
+  if(s.p==='burst'){taf=g;tff=s.bf;tfb=s.bw}else if(s.p==='sh'){taf=g*.55;tff=2700;tfb=1300}else if(s.p==='s'){taf=g*.5;tff=6200;tfb=2200}
+  cf+=(f-cf)*aF0;cav+=(tav-cav)*aAmp;cah+=(tah-cah)*aAmp;caf+=(taf-caf)*aFr;cff+=(tff-cff)*.5;cfb+=(tfb-cfb)*.5;
+  ce+=(e-ce)*aE;cr+=(s.r-cr)*aE;
+  const tgt=FORM[s.v],bw=FBW[s.v]||FBW.def;
+  for(let q=0;q<5;q++){
+   wd[q]+=((R()*2-1)*wander-wd[q])*.01;
+   let F=tgt[q]*fs*(1+wd[q]);
+   if(q===0&&!NASAL[s.v]){F*=1+.14*ce;F=Math.max(F,cf*1.12)}   // shouts open the jaw: F1 rises and tracks a high pitch
+   if(q===1&&!NASAL[s.v])F*=1+.04*ce;
+   cF[q]+=(F-cF[q])*aForm;cB[q]+=(bw[q]*(1+breath*2)-cB[q])*aForm;
+   FM[q][k]=cF[q];BM[q][k]=cB[q];
+  }
+  F0[k]=cf;AV[k]=cav;AH[k]=cah;AF[k]=caf;FF[k]=cff;FB[k]=cfb;EF[k]=ce;RS[k]=cr;
+ }
+ // sample loop: glottal source -> cascade formants (+ parallel frication)
+ const out=new Float32Array(N),T=1/sr;
+ const y1=new Float64Array(5),y2=new Float64Array(5),cA=new Float64Array(5),cBq=new Float64Array(5),cC=new Float64Array(5);
+ let ph0=0,cyc=0,pAmp=1,pF=1,prevFlow=0,lpN=0,fy1=0,fy2=0,fA=0,fB=0,fC=0,hpx=0,hpy=0;
+ for(let n=0;n<N;n++){
+  const k=(n/CR)|0;
+  if(n%CR===0){
+   for(let q=0;q<5;q++){
+    const r=Math.exp(-Math.PI*BM[q][k]*T);cC[q]=-r*r;cBq[q]=2*r*Math.cos(2*Math.PI*Math.min(FM[q][k],sr*.45)*T);cA[q]=1-cBq[q]-cC[q];
+   }
+   const r=Math.exp(-Math.PI*FB[k]*T);fC=-r*r;fB=2*r*Math.cos(2*Math.PI*FF[k]*T);fA=(1-r)*1.4;
+  }
+  const E=EF[k],rs=RS[k]*E,f=F0[k]*pF;
+  ph0+=f*T;
+  if(ph0>=1){
+   ph0-=1;cyc++;
+   const alt=cyc&1?1:-1;
+   pAmp=(1+(R()*2-1)*(.05+.1*E))*(1+alt*.5*rs);                 // shimmer + period-doubling rasp
+   pF=(1+(R()*2-1)*(.005+.014*E))*(1+alt*.045*rs);               // jitter
+  }
+  // Rosenberg pulse: pressed (short open phase, sharp closure) when shouting
+  const OQ=.64-.26*E,Tp=OQ*.66,Tn=Math.max(.05,OQ*(.34-.16*E));
+  const x=ph0;
+  const flow=x<Tp?.5*(1-Math.cos(Math.PI*x/Tp)):x<Tp+Tn?Math.cos(Math.PI*(x-Tp)/(2*Tn)):0;
+  let dflow=(flow-prevFlow)/(Math.PI/(2*Tn)*f*T);prevFlow=flow;
+  lpN+=.012*((R()*2-1)-lpN);
+  const growl=1+rs*5*lpN;
+  const open=x<Tp+Tn?1:0;
+  const asp=(R()*2-1)*AH[k]*(AV[k]>.05?(.45+.55*open):1);
+  let v=dflow*AV[k]*pAmp*growl*.5+asp;
+  for(let q=0;q<5;q++){const y=cA[q]*v+cBq[q]*y1[q]+cC[q]*y2[q];y2[q]=y1[q];y1[q]=y;v=y}
+  if(AF[k]>1e-4){const w=(R()*2-1)*AF[k];const y=fA*w+fB*fy1+fC*fy2;fy2=fy1;fy1=y;v+=y}
+  else{fy1*=.9;fy2*=.9}
+  // DC / rumble block
+  hpy=.995*(hpy+v-hpx);hpx=v;
+  out[n]=hpy;
+ }
+ // effort saturation (scream edge), then normalise to the phrase peak
+ let pk=0;for(let n=0;n<N;n++)pk=Math.max(pk,Math.abs(out[n]));
+ if(pk<1e-9)return out;
+ for(let n=0;n<N;n++){const E=EF[(n/CR)|0],dv=1+3.2*E*(ph.drive??1);out[n]=Math.tanh(out[n]/pk*dv)/Math.tanh(dv)}
+ pk=0;for(let n=0;n<N;n++)pk=Math.max(pk,Math.abs(out[n]));
+ const gain=(ph.peak??.75)/pk,fade=Math.floor(sr*.012);
+ for(let n=0;n<N;n++)out[n]*=gain*(n>N-fade?(N-n)/fade:1);
+ return out;
+}
+
+// phrase library: S(phone, seconds, pitch Hz [from,to], gain [from,to], effort [from,to], rasp)
+const S=(p,d,f,g,e,r)=>({p,d,f,g,e,r});
+const VB={
+ // light kiai
+ hah:L=>[S('h',.045,null,.3),S('a',.05*L,[220,236],[.5,1],.55),S('a',.13*L,[236,185],[1,0],.5)],
+ hyah:L=>[S('h',.04,null,.28),S('i',.045,[226,246],[.4,.9],.5),S('a',.06*L,[255,266],1,.62),S('a',.12*L,[266,196],[1,0],.55)],
+ tah:L=>[S('t'),S('a',.05*L,[236,246],[.6,1],.58),S('a',.12*L,[246,190],[1,0],.5)],
+ hut:L=>[S('h',.04,null,.3),S('A',.035,[205,222],[.5,1],.55),S('A',.07*L,[222,205],1,.55),S('?',.03)],
+ sha:L=>[S('sh',.06,null,[.4,.7]),S('a',.04*L,[230,242],[.6,1],.56),S('a',.11*L,[242,190],[1,0],.5)],
+ // heavy finisher
+ HAAH:L=>[S('h',.05,null,.35),S('a',.07*L,[262,335],[.5,1],.85,.5),S('a',.24*L,[335,245],[1,0],[.9,.6],.55)],
+ oryah:L=>[S('o',.08*L,[210,240],[.5,.9],.6),S('_',.016,null,0),S('i',.04,[262,292],.8,.7),S('a',.07*L,[302,334],1,.85,.5),S('a',.22*L,[334,240],[1,0],[.9,.6],.55)],
+ dyah:L=>[S('d'),S('i',.04,[262,292],[.6,.9],.7),S('a',.06*L,[302,342],1,.9,.5),S('a',.24*L,[342,250],[1,0],[.9,.6],.55)],
+ // ki blast
+ ha:L=>[S('h',.035,null,.3),S('a',.03,[250,262],[.6,1],.62),S('a',.1*L,[262,200],[1,0],.6)],
+ tsa:L=>[S('t'),S('s',.035,null,.5),S('a',.03,[244,255],[.6,1],.6),S('a',.1*L,[255,196],[1,0],.6)],
+ dah:L=>[S('d'),S('a',.03,[250,265],[.6,1],.64),S('a',.1*L,[265,200],[1,0],.6)],
+ // hurt
+ ugh:L=>[S('A',.03,[176,182],[.3,1],.7,.6),S('A',.11*L,[182,136],[1,.4],.6,.6),S('?',.03)],
+ guh:L=>[S('g'),S('A',.1*L,[192,150],[1,.3],.6,.5),S('h',.06,null,[.22,0])],
+ ngh:L=>[S('n',.16*L,[205,172],[.7,.6],.85,.7),S('h',.06,null,[.28,0])],
+ ah:L=>[S('a',.03,[300,322],[.4,1],.6,.4),S('a',.13*L,[322,215],[1,0],.5,.4)],
+ oof:L=>[S('o',.04,[192,202],[.5,1],.5),S('u',.1*L,[198,150],[1,0],.4),S('h',.07,null,[.25,0])],
+ // KO cry: a long falling "aaaahh..." that runs out of breath
+ ko:L=>[S('a',.12,[300,372],[.5,1],.8,.6),S('a',.5*L,[372,250],[1,.75],[.85,.6],.6),S('o',.55*L,[250,140],[.75,0],[.5,.2],.4),S('h',.25,null,[.14,0])],
+ // dash: a short exhale
+ hff:L=>[S('h',.13*L,null,[.42,0])],
+ hup:L=>[S('h',.05,null,.38),S('A',.06*L,[192,176],[.45,0],.3)],
+ // "Kaio-KEN!"
+ kaioken:L=>[S('k'),S('a',.09*L,[200,216],[.8,1],.62),S('i',.06*L,[222,228],.9,.62),S('o',.1*L,[228,216],[.9,.8],.6),S('k'),S('e',.07*L,[292,346],1,.9,.6),S('e',.12*L,[346,322],1,.9,.7),S('n',.1,[322,272],[.8,0],.6)],
+ // the transformation scream: rises for 1.5 s to peak on the boom, holds, then breaks
+ transform:()=>[S('h',.06,null,.3),S('a',.44,[170,232],[.4,.7],[.35,.55],.4),S('a',.5,[232,332],[.7,.92],[.55,.85],.7),S('a',.5,[332,472],[.92,1],[.85,1],.9),S('a',.5,[472,442],1,1,1),S('a',.45,[442,320],[1,0],[1,.6],.8)],
+ // "HAAAAA!" when the Kamehameha fires
+ kameFire:L=>[S('h',.035,null,.45),S('a',.08,[272,352],[.7,1],1,.85),S('a',.7*L,[352,402],1,1,.9),S('a',.6*L,[402,422],1,1,.95),S('a',.35,[412,320],[1,0],[1,.7],.8)]
+};
+// "Ka... me... ha... me..." fitted to the beam charge time
+function kameChant(D){
+ const s=Math.max(.11,D/4);
+ return [S('k'),S('a',s-.069,[176,182],[.8,.9],.55,.2),S('m',.045,[182,186],.6,.55),S('e',s-.045,[186,190],[.85,.9],.6,.2),
+  S('h',.035,null,.3),S('a',s-.035,[186,192],[.9,1],.65,.3),S('m',.045,[192,196],.6,.65),S('e',s-.045,[196,208],[.9,.8],.7,.35)];
+}
+// held ki charge: the first breath strains "hnnnn..." and breaks into "HAAAA!";
+// later ones take a breath and scream again, a little higher each time
+function chargePhrase(n){
+ if(n===0){
+  const hn=rr(.75,1),sus=rr(1.6,2.1);
+  return {onset:.06+hn+.03,segs:[S('h',.06,null,.22),S('n',hn*.5,[150,166],[.5,.7],.7,.7),S('n',hn*.5,[166,190],[.7,.85],.85,.8),S('h',.03,null,.4),
+   S('a',.09,[232,322],[.7,1],1,.8),S('a',sus*.5,[322,352],1,1,.85),S('a',sus*.5,[352,382],1,1,.9),S('a',.3,[382,330],[1,0],[1,.7],.8)]};
+ }
+ const sus=rr(1.6,2.3);
+ return {onset:.32+.03,segs:[S('h',.3,null,[.05,.12]),S('_',.02),S('h',.03,null,.4),S('a',.09,[282,362],[.7,1],1,.85),S('a',sus,[362,404],1,1,.92),S('a',.3,[404,340],[1,0],[1,.7],.8)]};
+}
+const lastVariant={};
+function pickVariant(key,list){
+ let v;do v=pick(list);while(list.length>1&&v===lastVariant[key]);
+ lastVariant[key]=v;return v;
+}
+// build a phrase for a bark name, with per-play variation of pitch, length and vowel colour
+function voicePhrase(key,o={}){
+ const L=vary(1,.12),k=vary(1,.055),fs=vary(1.04,.025);
+ const ph={k,fs,effort:.55,rasp:.3,breath:.05,vib:.004,drift:.006,wander:.015,peak:.75,hall:.08};
+ switch(key){
+  case 'attack':ph.segs=VB[pickVariant(key,['hah','hyah','tah','hut','sha'])](L);ph.peak=vary(.72,.08);break;
+  case 'heavy':ph.segs=VB[pickVariant(key,['HAAH','oryah','dyah'])](L);ph.peak=.88;ph.rasp=.5;ph.hall=.14;ph.vib=.008;break;
+  case 'kiBlast':ph.segs=VB[pickVariant(key,['ha','tsa','dah','hah'])](L);ph.peak=vary(.66,.08);break;
+  case 'hurt':ph.segs=VB[pickVariant(key,['ugh','guh','ngh','ah','oof'])](L);ph.peak=vary(.66,.1);ph.k=vary(.97,.06);ph.breath=.07;break;
+  case 'ko':ph.segs=VB.ko(L);ph.peak=.82;ph.vib=.012;ph.vibRate=6.5;ph.drift=.012;ph.hall=.25;ph.breath=.08;break;
+  case 'dash':ph.segs=VB[pickVariant(key,['hff','hup','hff'])](L);ph.peak=vary(.36,.1);ph.breath=.1;break;
+  case 'kaioken':{const lv=clamp(o.level??0,0,4);ph.segs=VB.kaioken(L);ph.k*=1+.045*lv;ph.peak=.86;ph.rasp=.4+.1*lv;ph.hall=.18;break}
+  case 'transform':ph.segs=VB.transform();ph.k=vary(1,.03);ph.peak=.92;ph.vib=.014;ph.vibRate=6.8;ph.drift=.016;ph.wander=.03;ph.hall=.3;break;
+  case 'kamehameha':ph.segs=kameChant(o.charge??.55);ph.k=vary(1,.03);ph.peak=.62;ph.breath=.08;ph.hall=.12;break;
+  case 'kamehamehaFire':ph.segs=VB.kameFire(vary(1,.08));ph.k=vary(1,.03);ph.peak=.94;ph.vib=.013;ph.vibRate=7;ph.drift=.016;ph.wander=.03;ph.hall=.3;break;
+  case 'charge':{const c=chargePhrase(o.n||0);ph.segs=c.segs;ph.onset=c.onset;ph.k=vary(1,.03)*(.93+.1*(o.intensity??1))*(o.n?1.035:1);ph.peak=.84;ph.vib=.014;ph.vibRate=6.5;ph.drift=.018;ph.wander=.03;ph.hall=.25;break}
+  default:return null;
+ }
+ return ph;
+}
+const VOICE_RULES={    // [priority, cooldown s, chance]
+ attack:[1,.42,.38],heavy:[1.5,.3,1],kiBlast:[1,.75,.4],dash:[.5,.9,.55],hurt:[3,.5,.9],ko:[6,0,1],
+ kaioken:[4,.35,1],transform:[5,.8,1],kamehameha:[5,0,1],kamehamehaFire:[5,0,1],charge:[2,0,1]
+};
+let vActive=null,vLast={};const vFailed=new Set();   // voice files that did not load: synthesise instead
+// Phrases are synthesised at 32 kHz (the voice has nothing above 16 kHz) and
+// one fresh variant per kind is kept ready, refilled in idle time, so a bark
+// costs no synthesis at the moment of the hit (a long scream is ~10 ms).
+const VOICE_SR=32000,vCache=new Map(),vQueue=[];let vIdle=0;
+function voiceCacheKey(key,o){
+ if(key==='charge')return 'charge'+(o.n?1:0)+((o.intensity??1)>.8?'h':'l');
+ if(key==='kaioken')return 'kaioken'+(o.level||0);
+ if(key==='kamehameha')return 'kamehameha'+Math.round((o.charge??.55)*100);
+ return key;
+}
+function voiceTake(key,o){
+ const ck=voiceCacheKey(key,o),hit=live&&A===live?vCache.get(ck):null;
+ if(hit)vCache.delete(ck);
+ const ph=hit?null:voicePhrase(key,o);
+ const r=hit||(ph&&{data:synthVoice(VOICE_SR,ph),onset:ph.onset,hall:ph.hall});
+ if(live&&A===live)voicePrefill(ck,key,{...o});
+ return r;
+}
+function voicePrefill(ck,key,o){
+ if(vCache.has(ck)||vQueue.some(q=>q[0]===ck))return;
+ vQueue.push([ck,key,o]);
+ if(vIdle)return;
+ const ric=root.requestIdleCallback?(f=>root.requestIdleCallback(f,{timeout:800})):(f=>setTimeout(f,60));
+ const step=()=>{
+  vIdle=0;const q=vQueue.shift();if(!q)return;
+  const ph=voicePhrase(q[1],q[2]);if(ph)vCache.set(q[0],{data:synthVoice(VOICE_SR,ph),onset:ph.onset,hall:ph.hall});
+  if(vQueue.length)vIdle=ric(step)||1;
+ };
+ vIdle=ric(step)||1;
+}
+function cutVoice(v,at){
+ if(!v)return;
+ try{v.g.gain.cancelScheduledValues(at);v.g.gain.setTargetAtTime(0,Math.max(at,v.start),.018);v.src.stop(Math.max(at,v.start)+.12)}catch{}
+ v.end=Math.min(v.end,at);
+}
+// play a rendered or user-supplied voice buffer on the voice bus
+function voiceBuffer(key,buf,t,{hall=.1,prio=1,rate=1}={}){
+ const c=A.ctx,src=c.createBufferSource(),g=c.createGain(),p=c.createStereoPanner();
+ src.buffer=buf;src.playbackRate.value=rate;g.gain.value=1;p.pan.value=rr(-.06,.06);
+ src.connect(g);g.connect(p);p.connect(A.voice);
+ if(hall){const s=c.createGain();s.gain.value=hall;p.connect(s);s.connect(A.voiceHall)}
+ src.start(t);
+ const v={name:key,prio,start:t,end:t+buf.duration/rate,src,g};
+ if(vActive&&vActive.end>t)cutVoice(vActive,t);
+ vActive=v;
+ // voice sits on top: effects dip slightly, music a little more
+ const sd=A.sfxDuck.gain,md=A.vduck.gain,end=v.end,depth=key==='charge'?.82:.7;
+ for(const [pp,d] of [[sd,depth],[md,.6]]){pp.cancelScheduledValues(t);pp.setTargetAtTime(d,t,.015);pp.setTargetAtTime(1,end,.12)}
+ return v;
+}
+function speak(key,t,o={}){
+ const rule=VOICE_RULES[key];
+ // user recordings first (arrays mean a random pick)
+ let list=files.voice[key]??(key==='heavy'?files.voice.attack:null);
+ if(key==='kamehamehaFire'&&!list&&files.voice.kamehameha)return null;   // a recorded "Kamehameha!" already covers the release
+ if(list){
+  const path=Array.isArray(list)?pick(list):list,buf=buffers.get(path);
+  if(buf instanceof AudioBuffer)return voiceBuffer(key,buf,t,{prio:rule[0],hall:.1});
+  if(live&&!buffers.has(path)&&!vFailed.has(path))decode(path).then(b=>{if(!b)vFailed.add(path)});
+ }
+ const r=voiceTake(key,o);if(!r)return null;
+ const buf=A.ctx.createBuffer(1,r.data.length,VOICE_SR);buf.getChannelData(0).set(r.data);
+ // later charge screams climb a little higher each breath
+ const rate=key==='charge'&&o.n>1?(1+.035*Math.min(o.n,4))/1.035:1;
+ const v=voiceBuffer(key,buf,t,{prio:rule[0],hall:r.hall,rate});
+ if(r.onset!=null)v.onset=r.onset/rate;
+ return v;
+}
+// KiAudio.voice(name, opts): a voice bark, gated by chance, cooldown and priority
+function voice(name,o={}){
+ if(!enabled)return false;
+ if(!ensure()||live.ctx.state!=='running')return false;
+ A=live;
+ let key=name;
+ if(name==='attack'&&o.finisher)key='heavy';
+ if(name==='kamehameha'&&o.release)key='kamehamehaFire';
+ const rule=VOICE_RULES[key];if(!rule)return false;
+ const [prio,cool,chance]=rule,t=now();
+ if(!o.force){
+  if(R()>=chance)return false;
+  if(t<(vLast[key]??-9)+cool)return false;
+  if(vActive&&vActive.end>t&&!(prio>vActive.prio||(prio===vActive.prio&&prio>=3)))return false;
+ }
+ vLast[key]=t;
+ return !!speak(key,t+.005,o);
+}
+// stop a voice that is still running (e.g. the chant when a beam charge is cancelled)
+function voiceStop(name){
+ if(!live||!vActive||vActive.name!==name)return;
+ cutVoice(vActive,live.ctx.currentTime);
+}
+// voice of the held charge: phrases chained while charging, each scream
+// lining up with an energy surge of the charge loop
+function chargeVoice(cr,horizon){
+ if(!cr.voiced||cr.stopped)return;
+ while(cr.vNext<horizon){
+  const t=Math.max(cr.vNext,now());
+  if(vActive&&vActive.end>t&&vActive.prio>2&&vActive.name!=='charge'){cr.vNext=vActive.end+.15;continue}
+  if(files.voice.charge){speak('charge',t);cr.voiced=false;return}
+  const v=speak('charge',t,{n:cr.vCount,intensity:cr.intensity});
+  if(!v){cr.voiced=false;return}
+  cr.voices.push(v);
+  if(v.onset!=null&&cr.filter)cr.nextSurge=t+v.onset+.02;
+  cr.vNext=v.end-.04;cr.vCount++;
+ }
 }
 
 // ---------------------------------------------------------------- offline rendering (checks, previews)
 // KiAudio.render('sfx','beam',3) / render('music','village',15) /
-// render('charge',null,3,{hold:2.2}) -> {sampleRate, channels:[Float32Array, ...]}
+// render('charge',null,3,{hold:2.2,voice:true}) / render('voice','attack',1) /
+// render('voice','kamehameha',3,{full:true,charge:.55}) / render('voice','transform',4,{sfx:'transform'})
+// -> {sampleRate, channels:[Float32Array, ...]}
 async function render(kind,name,seconds,opts={}){
  const OAC=root.OfflineAudioContext||root.webkitOfflineAudioContext;
  const sr=opts.sampleRate||48000,off=new OAC(2,Math.ceil(seconds*sr),sr);
- const saved=A;
+ const saved=A,savedVoice=vActive;
  try{
-  A=buildGraph(off,true);
+  A=buildGraph(off,true);vActive=null;
   if(kind==='sfx')fx[name]();
   else if(kind==='music'){const r=makeRig(name);schedule(r,seconds)}
-  else if(kind==='charge'){const hold=opts.hold??seconds*.75,cr=makeCharge(opts.intensity??1);chargeSurges(cr,hold);releaseCharge(cr,hold)}
- }finally{A=saved}
+  else if(kind==='charge'){const hold=opts.hold??seconds*.75,cr=makeCharge(opts.intensity??1,!!opts.voice);chargeVoice(cr,hold);chargeSurges(cr,hold);releaseCharge(cr,hold)}
+  else if(kind==='voice'){
+   if(opts.sfx)fx[opts.sfx]();
+   let key=name==='finisher'?'heavy':name;
+   if(name==='attack'&&opts.finisher)key='heavy';
+   if(name==='kamehameha'&&opts.full){const D=opts.charge??.55;speak('kamehameha',.02,{charge:D});speak('kamehamehaFire',.02+D)}
+   else speak(key,.02,opts);
+  }
+ }finally{A=saved;vActive=savedVoice}
  const buf=await off.startRendering();
  return {sampleRate:sr,channels:Array.from({length:buf.numberOfChannels},(_,i)=>buf.getChannelData(i))};
 }
@@ -707,5 +1074,5 @@ function setEnabled(on){
  }
  for(const fn of listeners)fn(enabled);
 }
-root.KiAudio={music,sfx,chargeLoop,setEnabled,render,get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+root.KiAudio={music,sfx,voice,voiceStop,chargeLoop,setEnabled,render,voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);
