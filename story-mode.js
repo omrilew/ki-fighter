@@ -360,12 +360,12 @@ function interact(){
  else openPlace(t);
  return true;
 }
-function playLines(name,lines,done){
+function playLines(name,lines,done,speaker){   // speaker: cast id for the dialogue portrait
  let i=0;
  const show=()=>{
   root.KiAudio?.sfx('blip');
   const last=i===lines.length-1;
-  G().dialog(name,lines[i],[{label:last?'Continue':'Next',primary:true,run:()=>{if(last)done();else{i++;show()}}}]);
+  G().dialog(name,lines[i],[{label:last?'Continue':'Next',primary:true,run:()=>{if(last)done();else{i++;show()}}}],speaker);
  };
  show();
 }
@@ -375,14 +375,14 @@ function openConversation(n){
  const due=Talk.topicsFor(n.actor,storyState()).find(t=>t.main&&!state.seen.has(t.id));
  root.KiAudio?.sfx('select');
  if(due)playTopic(n,due);
- else playLines(who.name,Talk.greetingFor(n.actor,storyState()),()=>topicMenu(n));
+ else playLines(who.name,Talk.greetingFor(n.actor,storyState()),()=>topicMenu(n),n.actor);
 }
 function topicMenu(n){
  const who=Talk.characters[n.actor];
  const topics=Talk.topicsFor(n.actor,storyState()).filter(t=>!t.main||!state.seen.has(t.id));
  const buttons=topics.map(t=>({label:(t.start||t.finish?'◆ ':'')+t.label,seen:state.seen.has(t.id)&&!t.main,run:()=>{root.KiAudio?.sfx('confirm');playTopic(n,t)}}));
  buttons.push({label:'Goodbye',close:true});
- G().dialog(who.name,topics.length?'What do you want to talk about?':Talk.greetingFor(n.actor,storyState())[0],buttons);
+ G().dialog(who.name,topics.length?'What do you want to talk about?':Talk.greetingFor(n.actor,storyState())[0],buttons,n.actor);
 }
 function playTopic(n,topic){
  state.seen.add(topic.id);
@@ -390,7 +390,7 @@ function playTopic(n,topic){
   applyEffects(topic);
   if(topic.fight||topic.kidnap){G().closeDialog();talking=null;return}
   topicMenu(n);
- });
+ },n.actor);
 }
 const REWARDS={
  'pod-scrap':{xp:70,item:'capsule_band',text:'Capsule Band'},
