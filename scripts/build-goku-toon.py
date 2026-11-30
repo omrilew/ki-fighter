@@ -119,6 +119,16 @@ def frames(sheet, cols, direction, ms, row=None, anchors=False):
 
 
 DIRS = ('down', 'up', 'left', 'right')
+# charge sheet columns: 0 settle, 1 tense, 2 shout, 3 tense (teeth gritted)
+CHARGE_CYCLE = [(0, 160), (1, 260), (3, 170), (1, 210), (2, 320), (2, 170), (3, 190),
+                (1, 280), (3, 150), (2, 360), (3, 210), (1, 230)]
+
+
+def charge_cycle(sheet):
+    out = []
+    for col, ms in CHARGE_CYCLE:
+        out += frames(sheet, [col], 'down', ms, anchors=True)
+    return out
 # The library's SSJ idle/walk hair is a pale lemon yellow; every pack SSJ sheet
 # uses a deeper gold. Re-shade the library hair to the pack's palette by
 # luminance rank (shadows stay shadows, highlights stay highlights).
@@ -198,9 +208,11 @@ def main():
     N['hurt'] = directional('goku-hurt.png', [0, 1], [90, 130], loop=False)
     N['knockdown'] = directional('goku-ko.png', range(4), [80, 80, 90, 200], loop=False)
     N['getUp'] = directional('goku-ko.png', [3, 2, 1, 0], 90, loop=False)
-    # power-up: settle into the stance once, then loop the tensing and shout (no aura in base form)
+    # power-up: settle into the stance once, then a long uneven cycle of
+    # tensing, settling and shouting (not a two-pose flicker). The aura is a
+    # separate vector effect drawn by the game while charging.
     N['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=1,
-                                    frames=frames('goku-charge.png', [0, 1, 2, 3], 'down', 120, anchors=True))}
+                                    frames=charge_cycle('goku-charge.png'))}
 
     S = {}
     S['idle'] = directional('goku-ssj-idle.png', range(4), [420, 260, 380, 260])
@@ -217,21 +229,8 @@ def main():
     S['hurt'] = directional('goku-ssj-hurt.png', [1, 0], [90, 130], loop=False)   # pack: source order is stagger, recoil
     S['knockdown'] = directional('goku-ssj-ko.png', range(4), [80, 80, 90, 200], loop=False)
     S['getUp'] = directional('goku-ssj-ko.png', [3, 2, 1, 0], 90, loop=False)
-    # SSJ power-up keeps the gold charge aura (a separate effect layer, charge-aura.png):
-    # reuse the legacy clip's per-frame aura timing so it fades in and loops
-    legacy = json.loads(subprocess.check_output(['node', '-e',
-        "global.window={};require('./assets/hero-animation/manifest.js');"
-        "process.stdout.write(JSON.stringify(window.KiHeroManifest.clips.ssj.recharge.shared))"]))
-    lf = legacy['frames']; ls = legacy.get('loopStart', 0)
-    intro = [lf[min(len(lf) - 1, round(i * (ls - 1)))]['aura'] for i in (0, 1)]
-    loop_auras = [f['aura'] for f in lf[ls:]]
-    n = len(loop_auras) // 3 * 3 or 3   # a whole number of 1-2-3 cycles so the loop is seamless
-    loop_auras = (loop_auras * 3)[:n]
-    body = [0, 1] + [1 + i % 3 for i in range(n)]
-    ssj_frames = frames('goku-ssj-charge.png', body, 'down', 100, anchors=True)
-    for i, f in enumerate(ssj_frames):
-        f['aura'] = intro[i] if i < 2 else loop_auras[i - 2]
-    S['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=2, frames=ssj_frames)}
+    S['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=1,
+                                    frames=charge_cycle('goku-ssj-charge.png'))}
 
     special = {'ssjTransformation': {'frames': frames('goku-transform.png', range(12), 'down',
                                                       [120, 110, 110, 100, 100, 110, 90, 90, 100, 100, 110, 140], row=0)}}
@@ -244,8 +243,9 @@ def main():
                 'renderPolicy': {'bodyDrawsPerFrame': 1, 'renderer': 'manifest only', 'legacyFallback': False,
                                  'smoothing': True, 'flash': False,
                                  'mirrorDirections': {'downLeft': 'downRight', 'upLeft': 'upRight'}},
-                # SSJ aura: the game's gold flame sheet drawn smoothly behind the body
-                'effects': {'ssjAura': {'source': 'charge-aura', 'fps': 12, 'grow': 1.08}},
+                # charge aura: vector cartoon flames drawn by the game (white-blue in
+                # base form, gold as Super Saiyan), fading in and out with the charge
+                'effects': {'chargeAura': {'fps': 12, 'grow': 1.08, 'fadeIn': .35}},
                 'special': special, 'standIns': stand_ins, 'sizeCorrection': size_k,
                 'clips': {'normal': N, 'ssj': S}}
     with open(os.path.join(OUT, 'manifest.js'), 'w') as f:

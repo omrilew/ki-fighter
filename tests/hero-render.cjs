@@ -2,7 +2,7 @@
 // Hero rendering contract, measured on the real canvas draw calls:
 //  - exactly one hero body draw per frame (idle, walk, charge, SSJ transform,
 //    beam, punch), so no stacked layers or ghost of the previous form;
-//  - base-form charging draws no aura; Super Saiyan keeps its gold aura;
+//  - charging draws an aura in both forms (white-blue in base, gold as Super Saiyan);
 //  - the Kamehameha (and its charge orb) starts at the muzzle anchor of the
 //    body frame the renderer actually drew, in all 8 facings, base and SSJ.
 const {chromium}=require('playwright');
@@ -146,7 +146,7 @@ async function run(name,opts){
 
   const baseCharge=await hero('charge',false);
   record('charge base',baseCharge);
-  assert.deepEqual([...new Set(baseCharge.flatMap(f=>f.auras))],[],'base-form charge must draw no aura');
+  assert.ok(baseCharge.some(f=>f.auras.includes('charge-aura')),'base-form charge draws its aura');
   assert.ok(baseCharge.some(f=>f.pebbles>0),'base-form charge keeps its rising pebbles');
   const ssjCharge=await hero('charge',true);
   record('charge SSJ',ssjCharge);
@@ -155,7 +155,7 @@ async function run(name,opts){
   const transform=await hero('transform');
   record('SSJ transform and revert',transform);
   assert.ok(transform.some(f=>f.flare>0&&f.surge),'transformation frames were rendered');
-  assert.ok(transform.some(f=>!f.surge&&f.auras.length===0&&f.pebbles>0),'base power-up before the transformation draws no aura');
+  assert.ok(transform.some(f=>!f.surge&&f.auras.includes('charge-aura')&&f.pebbles>0),'base power-up before the transformation draws its aura');
   assert.ok(transform.at(-1).surge===false,'reverted to base form');
   assert.ok(transform.some(f=>f.bodies[0].body==='packed-transformation'||f.bodies[0].body==='packed-flash'||/transform/.test(f.bodies[0].sheet||'')),'transformation sheet in use');
 
@@ -192,7 +192,7 @@ async function run(name,opts){
   }
   assert.ok(beamFrames>=32*10&&orbFrames>=32*5&&hurtFrames>=32*4,'beam, charge orb and mid-cast hit frames measured');
 
-  // Visual record of base charge (no aura) vs SSJ charge (gold aura).
+  // Visual record of base charge (white-blue aura) vs SSJ charge (gold aura).
   for(const surge of [false,true]){
    await page.evaluate(s=>window.__kiHero.reset(s),surge);
    await page.keyboard.down('KeyR');await page.waitForTimeout(1600);
@@ -200,7 +200,7 @@ async function run(name,opts){
    await page.keyboard.up('KeyR');
   }
   assert.deepEqual(errors,[]);
-  console.log(`${name}: one hero body per frame across ${Object.values(counts).reduce((a,b)=>a+b,0)} frames; base charge draws no aura, SSJ keeps gold; `+
+  console.log(`${name}: one hero body per frame across ${Object.values(counts).reduce((a,b)=>a+b,0)} frames; both forms draw a charge aura; `+
    `beam (${beamFrames} frames) and charge orb (${orbFrames}) within ${worst.toFixed(2)}px of the drawn hand anchor in 8 facings, base and SSJ, including ${hurtFrames} frames hit mid-cast`);
  }finally{await browser.close()}
 }
