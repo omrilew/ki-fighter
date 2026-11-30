@@ -25,9 +25,16 @@ and list them in `audio.json`; paths are relative to this folder.
 }
 ```
 
-Effect names: blip, select, confirm, quest, pickup, portal, door, punch, kick,
-kiBlast, charge, beam, hurt, levelUp, transform, denied.
+Effect names: blip, select, confirm, denied, quest, pickup, portal, door,
+punch, kick, hit, dash, kiBlast, charge, beam, hurt, levelUp, transform.
+`chargeLoop` may name a seamless loop for the held ki charge (R); it plays
+while the charge is held and fades out on release.
 Music tracks loop. Anything not listed keeps the built-in sound.
+
+The built-in sounds are synthesised in `ki-audio.js` (no recordings). For
+previews or checks, `KiAudio.render(kind, name, seconds)` renders one offline
+into an AudioBuffer-style result, e.g. `render('sfx', 'beam', 3)`,
+`render('music', 'village', 15)` or `render('charge', null, 3, {hold: 2.4})`.
 
 This repository is published on GitHub Pages, so files committed here are
 public. Keep recordings you don't have the rights to share out of the repo.
