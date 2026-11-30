@@ -43,8 +43,10 @@ SHEETS = {   # runtime name -> source path ('lib:' master library, 'pack:' Goku 
                                 'goku-ssj-charge.png', 'goku-ssj-kishot.png', 'goku-ssj-beamcharge.png',
                                 'goku-ssj-punch.png', 'goku-ssj-kick.png', 'goku-ssj-run.png', 'goku-ssj-fly.png',
                                 'goku-ssj-hurt.png', 'goku-ssj-ko.png']},
-    # the pack's notes prefer the integration revision for sustained SSJ fire
-    'goku-ssj-beamfire.png': 'pack:integration/goku-ssj-beamfire.png',
+    # The pack's main SSJ fire sheet: palms thrust forward in every direction,
+    # matching the base Kamehameha. (Its "integration" revision was rejected
+    # in play: hands cupped at the belly facing down, arms hidden facing up.)
+    'goku-ssj-beamfire.png': 'pack:goku-ssj-beamfire.png',
 }
 EFFECT_META = {}   # sheet -> {(row, col): [x, y]} from the pack's effect_origin
 alpha = {}
@@ -146,6 +148,28 @@ def hair_mask(a):
     return (a[..., 3] > 128) & (sat > .55) & (hue > 36) & (hue < 70) & (mx > .35)
 
 
+# goku-kick.png from the pack carries a white "sticker" border outside the dark
+# outline (no other sheet has it). Peel whitish pixels from the outside in.
+DESTICKER = ['goku-kick.png']
+
+
+def desticker():
+    from scipy import ndimage
+    for f in DESTICKER:
+        a = np.array(Image.open(os.path.join(OUT, f)).convert('RGBA'))
+        rgb = a[..., :3].astype(int)
+        lum = rgb @ [.3, .55, .15]
+        whitish = (lum > 170) & (rgb.max(-1) - rgb.min(-1) < 60)
+        for _ in range(6):
+            clear = a[..., 3] < 30
+            touching = ndimage.binary_dilation(clear) & ~clear
+            peel = touching & whitish
+            if not peel.any():
+                break
+            a[peel, 3] = 0
+        Image.fromarray(a).save(os.path.join(OUT, f), optimize=True)
+
+
 def match_hair():
     lum = lambda x: x @ [.299, .587, .114]
     ref = np.concatenate([np.array(Image.open(os.path.join(OUT, f)).convert('RGBA')).reshape(-1, 4) for f in HAIR_REF])
@@ -184,13 +208,12 @@ def main():
         if rel.startswith('pack:') and name != 'goku-transform.png':
             SIZE_FROM[name] = 'goku-ssj-punch.png' if 'ssj' in name else 'goku-punch.png'
     match_hair()
+    desticker()
     meta = json.load(open(os.path.join(PACK, 'animation_manifest.json')))
     for name in SHEETS:
         for f in meta.get(name, {}).get('frames', []):
             if f.get('effect_origin'):
                 EFFECT_META.setdefault(name, {})[(f['row'], f['column'])] = f['effect_origin']
-    integ = json.load(open(os.path.join(PACK, 'integration/beamfire.json')))
-    EFFECT_META['goku-ssj-beamfire.png'] = {(f['row'], f['column']): f['effect_origin'] for f in integ['frames']}
 
     stand_ins = []
     N = {}
