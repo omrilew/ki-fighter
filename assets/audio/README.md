@@ -1,38 +1,44 @@
-# Your own sound files
+# Game audio
 
-The game synthesises all music and effects by default. To use your own
-recordings instead, put the files in this folder (e.g. `sfx/` and `music/`)
-and list them in `audio.json`; paths are relative to this folder.
+The game ships recorded, CC0-licensed sound: effects in `sfx/`, the hero's
+voice in `voice/` and music in `music/`, listed in `audio.json` (paths are
+relative to this folder). Every file, its source pack, author and licence is
+in [CREDITS.md](CREDITS.md). The synthesised sounds in `ki-audio.js` stay as a
+fallback: one plays only when its file is missing or fails to load.
+
+To change a sound, replace the file or point its entry in `audio.json` at
+another one. A list picks a random file each time (never the same twice in a
+row):
 
 ```json
 {
   "sfx": {
-    "kiBlast": "sfx/ki-blast.mp3",
-    "charge": "sfx/charge.mp3",
-    "beam": "sfx/beam.mp3",
-    "transform": "sfx/transform.mp3",
-    "punch": "sfx/punch.mp3",
-    "kick": "sfx/kick.mp3",
-    "hurt": "sfx/hurt.mp3"
+    "punch": ["sfx/punch-1.mp3", "sfx/punch-2.mp3", "sfx/punch-3.mp3", "sfx/punch-4.mp3"],
+    "beam": "sfx/beam-fire.mp3",
+    "beamLoop": "sfx/beam-loop.mp3",
+    "chargeLoop": "sfx/charge-loop.mp3"
   },
-  "music": {
-    "village": "music/village.mp3",
-    "coast": "music/coast.mp3",
-    "ravine": "music/ravine.mp3",
-    "ridge": "music/ridge.mp3",
-    "battle": "music/battle.mp3"
-  }
+  "voice": {"attack": ["voice/attack-1.mp3", "voice/attack-2.mp3"]},
+  "music": {"village": "music/village.mp3"}
 }
 ```
 
 Effect names: blip, select, confirm, denied, quest, pickup, portal, door,
-punch, kick, hit, dash, kiBlast, charge, beam, hurt, levelUp, transform.
-`chargeLoop` may name a seamless loop for the held ki charge (R); it plays
-while the charge is held and fades out on release.
-Music tracks loop. Anything not listed keeps the built-in sound.
+punch, kick, hit, dash, kiBlast, charge (beam charge), beam (beam launch),
+hurt, levelUp, transform, and the ones added with the recordings: enemyHit
+(a strike lands), kiImpact (a ki blast hits), fall (a KO), land, takeoff
+(flight), surge (a power surge while charging ki).
+Two loops: `chargeLoop` plays while the ki charge (R) is held, swells with
+the charge intensity and fades out on release; `beamLoop` roars for as long as
+the beam is held and fades when it ends. Make both seamless loops.
+Music tracks loop (make them loop cleanly; MP3 padding is skipped). Anything
+not listed keeps the built-in sound. Files are decoded at the first tap or key
+press, so the first hit plays without delay. Levels: effects about -16 LUFS,
+voice about -14 LUFS, music -20 LUFS integrated; the mixer keeps the voice
+above the effects and ducks the music under big moments.
 
-The built-in sounds are synthesised in `ki-audio.js` (no recordings). For
-previews or checks, `KiAudio.render(kind, name, seconds)` renders one offline
+The built-in fallback sounds are synthesised in `ki-audio.js`. For previews
+or checks, `KiAudio.render(kind, name, seconds)` renders one offline
 into an AudioBuffer-style result, e.g. `render('sfx', 'beam', 3)`,
 `render('music', 'village', 15)` or `render('charge', null, 3, {hold: 2.4})`.
 Voices render the same way: `render('voice', 'attack', 1)`,
@@ -41,10 +47,10 @@ Voices render the same way: `render('voice', 'attack', 1)`,
 
 ## Hero voice
 
-Goku's combat voice (kiai shouts, grunts, the Kamehameha chant, the
-transformation scream) is also synthesised: an original formant voice built
-in `ki-audio.js`, no recordings. To use your own voice lines instead, add a
-`voice` section to `audio.json`. A list picks a random file on each play:
+Goku's combat voice (kiai shouts, grunts, screams) is recorded: CC0 voice
+clips listed in the `voice` section of `audio.json` (see CREDITS.md). The
+original formant voice in `ki-audio.js` (with a synthesised "Ka-me-ha-me"
+chant) remains as the fallback. A list picks a random file on each play:
 
 ```json
 {
