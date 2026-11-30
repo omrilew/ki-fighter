@@ -345,7 +345,7 @@ let talking=null;
 const near=(o,r)=>{const p=G().player;return Math.hypot(p.x-o.x,p.y-o.y)<r};
 function nearby(){
  if(!G()?.player||!inStory())return null;
- for(const n of npcs){if(n.hidden||(n.actor==='raditz'&&stageAtLeast('fight')))continue;if(near(n,30))return n}
+ for(const n of npcs){if(n.hidden||(n.actor==='raditz'&&stageAtLeast('fight'))||(n.id==='gohan'&&!n.cry))continue;if(near(n,30))return n}   // a following Gohan never takes over Interact
  for(const o of places)if(near(o,26)&&(placeAvailable(o)||o.sign||o.training))return o;
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id)&&near(o,18))return o;
  return null;
