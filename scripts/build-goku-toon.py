@@ -41,6 +41,32 @@ SHEETS = {   # runtime name -> source path in the library
     'goku-ssj-ko-side.png': '11_partial_clips/goku-ssj-ko-partial.png',
 }
 alpha = {}
+# The library's sheets come from different batches with different proportions
+# (slim transformation, medium idle/walk/run, big-headed combat sheets). All
+# are 150 px tall, so drawn at one scale Goku visibly grows or shrinks when
+# the clip changes. Each sheet gets a size correction toward the idle sheet,
+# measured from head width and body mass; partial (exponent) so the
+# taller/shorter difference never becomes the bigger problem.
+NORMALISE_EXP = 0.4
+SIZE_REF = ('goku-idle.png', 0, 0)
+SIZE_FROM = {'goku-ko-side.png': 'goku-hurt-side.png', 'goku-ssj-ko-side.png': 'goku-ssj-hurt-side.png'}
+size_k = {}
+
+
+def size_metrics(sheet, col=0, row=0):
+    al = load(sheet)[row * CH:row * CH + CH, col * CW:col * CW + CW] > 128
+    ys = np.nonzero(al.any(1))[0]
+    top, bot = int(ys.min()), int(ys.max())
+    head = al[top:top + int((bot - top) * .4)]
+    return max(int(np.count_nonzero(r)) for r in head), int(al.sum())
+
+
+def sheet_scale(sheet):
+    if sheet not in size_k:
+        ref_w, ref_a = size_metrics(*SIZE_REF)
+        w, a = size_metrics(SIZE_FROM.get(sheet, sheet))
+        size_k[sheet] = round(((w / ref_w) * (a / ref_a) ** .5) ** -NORMALISE_EXP, 3)
+    return size_k[sheet]
 
 
 def load(name):
@@ -75,7 +101,7 @@ def frames(sheet, cols, direction, ms, row=None, anchors=False):
     for i, col in enumerate(cols):
         rect = cell(sheet, col, r)
         f = {'sheet': 'goku-toon/' + sheet, 'rect': rect, 'durationMs': ms[i % len(ms)] if isinstance(ms, list) else ms,
-             'feet': FEET, 'scale': SCALE}
+             'feet': FEET, 'scale': round(SCALE * sheet_scale(sheet), 4)}
         if anchors:
             f['muzzle'] = muzzle(sheet, rect, direction)
         out.append(f)
@@ -99,14 +125,6 @@ def main():
         im = Image.open(os.path.join(SRC, rel)).convert('RGBA')
         assert im.width % CW == 0 and im.height % CH == 0, (rel, im.size)
         im.save(os.path.join(OUT, name), optimize=True)
-    # power-up stand-in sheet (row 0: base crouch/clench, row 1: SSJ), cut from the
-    # transformation strip so charging never draws the transformation sheet itself
-    t = Image.open(os.path.join(OUT, 'goku-transform.png'))
-    pu = Image.new('RGBA', (4 * CW, 2 * CH))
-    for i, col in enumerate([0, 1, 2, 3]): pu.paste(t.crop((col * CW, 0, col * CW + CW, CH)), (i * CW, 0))
-    for i, col in enumerate([8, 9, 10, 11]): pu.paste(t.crop((col * CW, 0, col * CW + CW, CH)), (i * CW, CH))
-    pu.save(os.path.join(OUT, 'goku-powerup.png'), optimize=True)
-
     stand_ins = []
     N = {}
     N['idle'] = directional('goku-idle.png', range(4), [420, 260, 380, 260])
@@ -125,10 +143,11 @@ def main():
     N['hurt'] = side('goku-hurt-side.png', [0, 1], [90, 120])
     N['knockdown'] = side('goku-ko-side.png', [0, 1, 2, 3], [80, 80, 90, 200])
     N['getUp'] = side('goku-ko-side.png', [3, 2, 1, 0], 90)
-    # power-up: the transformation's crouch and clench, then loop the clench (no aura in base form)
-    N['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=2,
-                                    frames=frames('goku-powerup.png', [0, 1, 2, 3], 'down', [110, 110, 140, 140], row=0))}
-    stand_ins.append('normal.recharge <- transformation crouch frames')
+    # power-up: the fist-clenched crouch from the punch sheet (same proportions
+    # as the punches and the beam gather), no aura in base form
+    N['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=1,
+                                    frames=frames('goku-punch.png', [1, 0, 2, 0, 2], 'down', [110, 160, 160, 160, 160], row=0, anchors=True))}
+    stand_ins.append('normal.recharge <- punch guard crouch frames')
 
     S = {}
     S['idle'] = directional('goku-ssj-idle.png', range(4), [420, 260, 380, 260])
@@ -152,15 +171,15 @@ def main():
         "global.window={};require('./assets/hero-animation/manifest.js');"
         "process.stdout.write(JSON.stringify(window.KiHeroManifest.clips.ssj.recharge.shared))"]))
     lf = legacy['frames']; ls = legacy.get('loopStart', 0)
-    body = [0, 1] + [2, 3] * ((len(lf) - ls + 1) // 2)
     intro = [lf[min(len(lf) - 1, round(i * (ls - 1)))]['aura'] for i in (0, 1)]
     loop_auras = [f['aura'] for f in lf[ls:]]
-    ssj_frames = frames('goku-powerup.png', body[:2 + len(loop_auras)], 'down', 100, row=1)
+    body = [0, 1] + [i % 4 for i in range(len(loop_auras))]
+    ssj_frames = frames('goku-ssj-idle.png', body, 'down', 100, row=0, anchors=True)
     for i, f in enumerate(ssj_frames):
         f['aura'] = intro[i] if i < 2 else loop_auras[i - 2]
     S['recharge'] = {'shared': dict(loop=True, effectOwnership='separate', loopStart=2, frames=ssj_frames)}
     stand_ins += ['ssj.' + k + ' <- SSJ walk/idle frames' for k in ('dash', 'flight', 'punch', 'kick', 'punchFollowUp', 'kickFollowUp', 'kiBlast', 'beamGather', 'beamRelease')]
-    stand_ins.append('ssj.recharge <- transformation end frames')
+    stand_ins.append('ssj.recharge <- SSJ idle frames')
 
     special = {'ssjTransformation': {'frames': frames('goku-transform.png', range(12), 'down',
                                                       [120, 90, 80, 80, 70, 90, 90, 80, 80, 80, 90, 120], row=0)}}
@@ -168,7 +187,7 @@ def main():
                 'renderPolicy': {'bodyDrawsPerFrame': 1, 'renderer': 'manifest only', 'legacyFallback': False,
                                  'smoothing': True,
                                  'mirrorDirections': {'left': 'right', 'downLeft': 'downRight', 'upLeft': 'upRight'}},
-                'special': special, 'standIns': stand_ins,
+                'special': special, 'standIns': stand_ins, 'sizeCorrection': size_k,
                 'clips': {'normal': N, 'ssj': S}}
     with open(os.path.join(OUT, 'manifest.js'), 'w') as f:
         f.write('// Generated by scripts/build-goku-toon.py. Do not edit by hand.\n')
