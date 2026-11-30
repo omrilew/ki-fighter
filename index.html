@@ -2097,7 +2097,10 @@ beamLayer.kiLayer='beam';  // lets browser tests attribute draws on this layer
 const beamLayerContext=beamLayer.getContext('2d');
 const beamPixelScale=2;
 function drawOnBeamLayer(draw){
-  const lw=W*beamPixelScale,lh=H*beamPixelScale;
+  // cartoon hero: beams render at full screen resolution and smooth, not
+  // on the chunky pixel grid of the old pixel-art style
+  const smooth=heroManifest()?.style==='toon';
+  const lw=smooth?cv.width:W*beamPixelScale,lh=smooth?cv.height:H*beamPixelScale;
   if(beamLayer.width!==lw||beamLayer.height!==lh){beamLayer.width=lw;beamLayer.height=lh}
   const m=c.getTransform(),kx=lw/cv.width,ky=lh/cv.height;
   const layer=beamLayerContext,main=c;
@@ -2105,12 +2108,12 @@ function drawOnBeamLayer(draw){
   layer.clearRect(0,0,lw,lh);
   layer.globalAlpha=1;
   layer.setTransform(m.a*kx,m.b*ky,m.c*kx,m.d*ky,m.e*kx,m.f*ky);
-  layer.imageSmoothingEnabled=false;
+  layer.imageSmoothingEnabled=smooth;
   c=layer;
   try{draw()}finally{c=main}
   c.save();
   c.setTransform(1,0,0,1,0,0);
-  c.imageSmoothingEnabled=false;
+  c.imageSmoothingEnabled=smooth;
   c.drawImage(beamLayer,0,0,lw,lh,0,0,cv.width,cv.height);
   c.restore();
 }
@@ -4120,15 +4123,30 @@ function drawPackedFlash(atlas,x,y,w,h,dx,dy,dw,dh,amount){
   f.fillRect(0,0,w,h);
   c.drawImage(packedFlashCanvas,0,0,w,h,dx,dy,dw,dh);
 }
-// Cartoon SSJ aura: the gold flame sheet (the same art the Kaio-ken aura is
-// recoloured from), drawn smoothly behind the body, anchored at the feet.
+// Cartoon SSJ aura: smooth vector flames (layered gold tongues that flicker
+// and rise), drawn behind the body at the feet origin. Vector, so it stays
+// crisp next to the high-resolution cartoon hero at any zoom.
 function drawToonAura(fxa,alpha){
-  if(!atlasReady(packedChargeAura))return;
-  const frame=Math.floor(storyClock*fxa.fps)%8,k=fxa.grow*(1+.025*Math.sin(storyClock*13));
-  const sw=64*packedHeroScale*k,sh=96*packedHeroHeightScale*k;
-  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.globalAlpha*=alpha*.88;
-  c.drawImage(packedChargeAura,frame*64,96,64,96,-32/64*sw,-86/96*sh,sw,sh);
+  const H=96*packedHeroHeightScale*.74*fxa.grow,t=storyClock;
+  const layers=[[1,'255,190,40',.42],[.84,'255,222,80',.46],[.66,'255,248,196',.42]];
+  c.save();c.imageSmoothingEnabled=true;
+  for(const [k,rgb,a] of layers){
+    const rx=H*.5*k,ry=H*.64*k,cy=-H*.5,n=17;
+    c.beginPath();
+    for(let i=0;i<=n*2;i++){
+      // walk the outline from the left foot, over the head, to the right foot
+      const u=i/(n*2),ang=(Math.PI+.75)-u*(Math.PI+1.5),tip=i%2===1;   // from below the left hip, over the head, to below the right hip
+      const up=Math.max(0,Math.sin(ang));                       // flames grow toward the top
+      const flick=.5+.5*Math.sin(t*fxa.fps*.9+i*1.7+k*3);
+      const out=tip?(.07+.2*up)*(.65+.55*flick):0;
+      const r=1+out;
+      const x=Math.cos(ang)*rx*r+(tip?Math.sin(t*7+i)*H*.012:0);
+      const y=cy-Math.sin(ang)*ry*r-(tip?up*H*.1*flick:0);
+      if(i===0)c.moveTo(x,Math.min(y,0));else c.lineTo(x,Math.min(y,0));
+    }
+    c.closePath();
+    c.globalAlpha=alpha*a;c.fillStyle=`rgb(${rgb})`;c.fill();
+  }
   c.restore();
 }
 function drawPackedHero(p){
