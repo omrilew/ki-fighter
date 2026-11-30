@@ -29,39 +29,44 @@ const BUILDING={
 // x, y: rough spot; placed on the nearest clear dry land when the module starts.
 const SITES=[
  {id:'kame-house',name:'Kame House',x:2150,y:5235,radius:240,
-  build:[['sea-house',0,0]],spot:[0,26],reward:{xp:140,item:'turtle_shell'},lines:[
+  build:[['sea-house',0,0]],spot:[0,26],reward:{xp:140,item:'turtle_shell',items:['turtle_school_pants']},lines:[
   'A pink-roofed house on a tiny island, with a palm tree and a hammock strung by the door.',
   'A note is pinned to the door: “Gone fishing. Help yourself to the training shell by the steps. — The Master.”',
-  'You find a heavy turtle shell pack. Wearing it will slow you down, but every fight will teach you more.']},
+  'You find a heavy turtle shell pack. Wearing it will slow you down, but every fight will teach you more.',
+  'Folded under the shell is a pair of baggy orange training pants with the Turtle School cut.']},
  {id:'capsule-village',name:'Capsule Village',x:2700,y:1480,radius:300,
   build:[['dome-home',0,0],['dome-hut',-120,40],['dome-hut',115,55]],spot:[0,30],reward:{xp:90,senzu:2},lines:[
   'Capsule homes stand in a ring around a well. A traveler can pop one open anywhere and live in it.',
   'A posted notice reads: “Raiders seen on the east road. Travelers, stick together past the red cliffs.”',
   'Someone left a basket of fresh peaches by the well for passing fighters. You take one and feel your strength return.'],heal:true},
  {id:'lake-dock',name:'Crystal Lake Hut',x:3650,y:2420,radius:220,
-  build:[['dome-hut',0,0]],spot:[0,24],reward:{xp:80},lines:[
+  build:[['dome-hut',0,0]],spot:[0,24],reward:{xp:80,item:'kung_fu_shoes'},lines:[
   'A fisherman’s hut on the shore of Crystal Lake. The water is so clear you can see the stones on the bottom.',
-  'Scratched into the doorframe: “Something orange glows in the hills west of here at night. Not a firefly.”']},
+  'Scratched into the doorframe: “Something orange glows in the hills west of here at night. Not a firefly.”',
+  'A pair of soft cloth kung-fu shoes sits by the door with a note: “Too small for my feet now. Take them.”']},
  {id:'red-ruins',name:'Red Cliff Ruins',x:5350,y:1650,radius:280,
-  build:[['crag',-70,0],['crag',85,30]],pillars:[[-20,-30],[20,-34],[-40,40],[40,44]],spot:[0,8],reward:{xp:160},lines:[
+  build:[['crag',-70,0],['crag',85,30]],pillars:[[-20,-30],[20,-34],[-40,40],[40,44]],spot:[0,8],reward:{xp:160,item:'weighted_training_pants'},lines:[
   'Broken pillars stand among the red rock. The carvings show warriors fighting in the sky, trailing light.',
   'One carving shows a single fighter holding back a huge shape with both hands. The stone is scorched around it.',
-  'You trace the carving and feel your own ki stir in answer. Whoever made this knew how to fight.']},
+  'You trace the carving and feel your own ki stir in answer. Whoever made this knew how to fight.',
+  'Behind a pillar lies a pair of old training pants, lead thread sewn into every seam.']},
  {id:'peak-tower',name:'Summit Watchtower',x:7350,y:1650,radius:240,
   build:[['round-tower',0,0]],spot:[0,22],reward:{xp:200,item:'summit_band'},lines:[
   'An old watchtower above the snow line. The stairs inside are worn smooth by centuries of climbers.',
   'At the top, the air is thin and sharp. Below you, the whole continent spreads out to the sea.',
   'A headband hangs on a nail by the window, stiff with frost. Breathing up here feels like training on its own.']},
  {id:'oasis',name:'Mirage Oasis',x:7550,y:4350,radius:260,
-  pool:true,spot:[0,46],reward:{xp:150},heal:true,lines:[
+  pool:true,spot:[0,46],reward:{xp:150,item:'spirit_wristbands'},heal:true,lines:[
   'A real pool of water in the middle of the Sunscar Desert, ringed with palms.',
   'Desert raiders have scratched marks into the trees, counting days. They wait here for travelers.',
-  'You drink and rest in the shade. Your strength comes back.']},
+  'You drink and rest in the shade. Your strength comes back.',
+  'Half buried in the sand by the water: two blue wristbands that hum faintly when you gather ki.']},
  {id:'strange-crater',name:'Strange Crater',x:4350,y:5580,radius:220,
-  build:[['pod',0,0]],crater:true,spot:[0,30],reward:{xp:180},lines:[
+  build:[['pod',0,0]],crater:true,spot:[0,30],reward:{xp:180,item:'saiyan_battle_pants'},lines:[
   'Another round pod, half buried at the bottom of a crater. It’s the same make as the one in the ravine.',
   'This one is old. Moss grows over the hatch, and the glass is cracked from the inside.',
-  'Whoever came in this pod left the island a long time ago. How many of them have come to this planet?']},
+  'Whoever came in this pod left the island a long time ago. How many of them have come to this planet?',
+  'Inside the hatch, a pair of stretchy armored leggings. They stretch to fit you and refuse to tear.']},
  {id:'western-shrine',name:'Western Isle Shrine',x:850,y:4330,radius:220,
   shrine:true,spot:[0,18],reward:{xp:120,item:'sage_beads'},lines:[
   'A stone shrine on a windy hill, its roof patched with driftwood.',
@@ -302,7 +307,7 @@ function interact(){
    if(s.heal){const p=g.player;p.hp=p.max??p.hp;p.ki=p.mki??p.ki}
    if(!first){if(s.heal)g.notice('RESTED · HEALTH AND KI RESTORED');return}
    state.seen.add(s.id);root.KiAudio?.sfx('quest');
-   g.grantExperience(s.reward.xp);if(s.reward.item)g.collectItem(s.reward.item);if(s.reward.senzu)g.addConsumable?.('senzu',s.reward.senzu);
+   g.grantExperience(s.reward.xp);if(s.reward.item)g.collectItem(s.reward.item);for(const id of s.reward.items||[])g.collectItem(id);if(s.reward.senzu)g.addConsumable?.('senzu',s.reward.senzu);
    g.notice(`DISCOVERED · ${s.name.toUpperCase()} · +${s.reward.xp} XP`);
    g.save();
   });
