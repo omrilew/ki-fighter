@@ -4,7 +4,7 @@
 #kfg .minimap canvas{width:100%;height:auto;border-radius:4px;aspect-ratio:13/7}
 @media(max-height:420px){#kfg .minimap{width:106px}}
 @media(max-width:640px){#kfg .world-objective{top:125px;max-width:calc(100% - 150px)}}
-#kfg #kfg:has(.world-interact:not([hidden])) .notice{translate:0 -56px}#kfg .boss-bar{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(56%,360px);z-index:3;padding:5px 9px 7px;border:2px solid var(--ui-edge);border-radius:2px;background:linear-gradient(180deg,#3a1d24,#1d0e14);box-shadow:inset 0 0 0 2px #5a2a33,2px 3px 0 #0b1420;color:#ffe3c2;font:700 11px Verdana,system-ui;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}#kfg .boss-bar[hidden]{display:none}#kfg .boss-meter{margin-top:4px;height:8px;border:1px solid #c9a46a;background:#140a0e}#kfg .boss-meter i{display:block;height:100%;background:linear-gradient(180deg,#ff8a6a,#c22d2d);transform-origin:left;transition:transform .15s}.world-interact{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);z-index:3;padding:.62rem .95rem;color:#ffecd1;background:#38493b;border-color:#b99a6b;box-shadow:0 3px 12px #0008}
+#kfg .boss-bar{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(56%,360px);z-index:3;padding:5px 9px 7px;border:2px solid var(--ui-edge);border-radius:2px;background:linear-gradient(180deg,#3a1d24,#1d0e14);box-shadow:inset 0 0 0 2px #5a2a33,2px 3px 0 #0b1420;color:#ffe3c2;font:700 11px Verdana,system-ui;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}#kfg .boss-bar[hidden]{display:none}#kfg .boss-meter{margin-top:4px;height:8px;border:1px solid #c9a46a;background:#140a0e}#kfg .boss-meter i{display:block;height:100%;background:linear-gradient(180deg,#ff8a6a,#c22d2d);transform-origin:left;transition:transform .15s}.world-interact{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);z-index:3;padding:.62rem .95rem;color:#ffecd1;background:#38493b;border-color:#b99a6b;box-shadow:0 3px 12px #0008}
 #kfg .world-interact[hidden],#kfg .world-objective[hidden],#kfg #kfdojo-shortcut[hidden]{display:none!important}
 #kfstory{max-width:min(410px,calc(100% - 32px));box-sizing:border-box;padding:22px;border:1px solid #a38a58;border-radius:12px;color:#f7e6ca;background:#202d2b;box-shadow:0 14px 50px #000b}
 #kfstory::backdrop{background:#0c1616ad}
@@ -69,6 +69,9 @@
 #kfg .power-row .power[data-a=surge].ready{box-shadow:inset 0 0 0 2px #0b1628,0 0 10px #ffd35a88}
 #kfg .power-row .power[data-a=surge][aria-pressed=true]{background:radial-gradient(circle at 35% 25%,#f6c841,#8a5a10);color:#2a1a04;box-shadow:inset 0 0 0 2px #0b1628,0 0 12px #ffd35a99}
 #kfg .power-row .power:disabled{opacity:.45;cursor:not-allowed}
+#kfg .power-row .power.kaioken{border-color:#e0646a;background:radial-gradient(circle at 35% 25%,#7a2228,#2a0c10);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#kfg .power-row .power.kaioken[aria-pressed=true]{border-color:#ffb0a8;background:radial-gradient(circle at 35% 25%,#ff5a4e,#9a1218);color:#fff6f2;box-shadow:inset 0 0 0 2px #0b1628,0 0 calc(6px + var(--kk,0)*10px) #ff3b30aa}
+#kfg .power-row .power.kaioken.tired{opacity:.55;border-color:#7a5a5c}
 #kfg .power-row .power.senzu{position:relative;border-color:#8fdc6a;background:radial-gradient(circle at 35% 25%,#3a6a2a,#14260e)}
 #kfg .power-row .power.senzu[hidden]{display:none}
 #kfg .power-row .power.senzu img{width:24px;height:24px;image-rendering:pixelated}
@@ -508,6 +511,7 @@
       <span><kbd>Right click</kbd> Tap blast / hold beam</span>
       <span><kbd>Shift</kbd> Dash</span>
       <span><kbd>R</kbd> Charge</span>
+      <span><kbd>G</kbd> Kaio-ken · <kbd>X</kbd> off</span>
       <span><kbd>E</kbd> Interact</span>
       <span><kbd>M</kbd> Map</span>
       <span><kbd>C</kbd> Character</span>
@@ -518,6 +522,7 @@
       <button data-a="fly" class="power" aria-pressed="false" aria-label="Fly (F)" title="Fly (F)">Fly<small>F</small></button>
       <button id="kfsenzu" class="power senzu" type="button" aria-label="Eat a Senzu Bean (H)" title="Senzu Bean: full health and ki (H)" hidden><img alt=""><b>0</b></button>
       <button data-a="surge" class="power" aria-pressed="false" aria-label="Super Saiyan (L)" title="Super Saiyan: tap at full ki to power up and transform">SSJ<small>L</small></button>
+      <button id="kfkaioken" class="power kaioken" type="button" aria-pressed="false" aria-label="Kaio-ken (G): tap to start or raise, hold to stop" title="Kaio-ken: tap to start at x2 and raise (x3, x4, x10, x20), hold to stop (G, hold G or X to stop)">Kaio<small>G</small></button>
     </div>
     <div class="acts">
       <button data-a="dash">Dash</button>
@@ -602,7 +607,7 @@
     <label><input id="kfsetting-audio" type="checkbox"> Music and sound</label>
   </section>
 </dialog>
-<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=1"></script><script src="assets/ground-textures.js?v=1"></script><script src="overworld.js?v=21"></script><script src="explore.js?v=7"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="story-mode.js?v=6"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=2"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=2"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=43"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=10"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=2"></script><script src="story-mode.js?v=8"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=3"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(130+(r.width-390)*.155,130,170):lim(170+(r.width-650)*.062,170,212));/* narrow phones zoom in more */H=lim(Math.round(W*r.height/r.width),108,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -689,10 +694,8 @@ map.width=VW*mapScale;
 map.height=VH*mapScale;
 const bg=map.getContext('2d');
 bg.scale(mapScale,mapScale);
-const grass=bg.createLinearGradient(0,0,VW,VH);
-grass.addColorStop(0,'#182d2c');
-grass.addColorStop(.50,'#4b5934');
-grass.addColorStop(1,'#253936');
+// Cartoon lawn (matches the overworld's grass tile): bright, soft and clean.
+const grass='#74b94a';
 bg.fillStyle=grass;
 bg.fillRect(0,0,VW,VH);
 
@@ -706,24 +709,24 @@ const terrainBetween=(a,b)=>a+(b-a)*terrainRandom();
 for(let i=0;i<105*WORLD_SCALE;i++){
   const x=terrainBetween(0,VW),y=terrainBetween(0,VH),r=terrainBetween(15,90);
   const tuft=bg.createRadialGradient(x,y,0,x,y,r);
-  tuft.addColorStop(0,i%3===0?'#8ea25370':i%3===1?'#183d3e80':'#b5a76b38');
-  tuft.addColorStop(1,'#697d4300');
+  tuft.addColorStop(0,i%3===0?'#9ad06a38':i%3===1?'#4f9a3a30':'#b6dc7a26');
+  tuft.addColorStop(1,'#74b94a00');
   bg.fillStyle=tuft;
   bg.fillRect(x-r,y-r,r*2,r*2);
 }
 for(let i=0;i<2100*WORLD_SCALE;i++){
   const x=terrainBetween(0,VW),y=terrainBetween(0,VH),h=terrainBetween(1,4);
-  bg.strokeStyle=i%3===0?'#b9bf7855':'#142f2d4d';
-  bg.lineWidth=terrainBetween(.22,.62);
-  bg.beginPath();
-  bg.moveTo(x,y);
-  bg.quadraticCurveTo(x+.2,y-h*.7,x+terrainBetween(-1.7,1.7),y-h);
-  bg.stroke();
+  if(i%5)continue;   /* sparse cartoon tufts: a dark V with a light tip */
+  bg.strokeStyle='#4c9a37';bg.lineWidth=.55;bg.lineCap='round';
+  bg.beginPath();bg.moveTo(x-1.1,y-h*.7);bg.lineTo(x,y);bg.lineTo(x+1.2,y-h*.8);bg.stroke();
+  bg.strokeStyle='#a6dc72';bg.lineWidth=.35;
+  bg.beginPath();bg.moveTo(x+.1,y-.3);bg.lineTo(x+.15,y-h*.55);bg.stroke();
 }
 for(let i=0;i<3500*WORLD_SCALE;i++){
   const x=terrainBetween(0,VW),y=terrainBetween(0,VH);
   const size=terrainBetween(.5,2);
-  fill(x,y,size,terrainBetween(.5,1.45),i%3===0?'#c2ad7935':i%2===0?'#17382e4b':'#80905132',bg);
+  if(i%9)continue;   /* little white and yellow flowers */
+  bg.fillStyle=i%2?'#fffbe8':'#ffe066';bg.beginPath();bg.arc(x,y,.45+size*.12,0,Math.PI*2);bg.fill();
 }
 window.KiStory?.paintGround(bg);
 const mainTrail=new Path2D('M -20 279 C 220 267 390 282 540 270 S 826 276 1460 268 C 1700 262 1900 284 2100 276 S 2500 262 2780 270');
@@ -731,7 +734,7 @@ const northTrail=new Path2D('M 357 -20 C 335 200 376 330 350 580');
 const branchTrails=new Path2D('M 151 278 Q 130 321 113 365 M 157 274 Q 202 259 211 216 M 421 275 Q 436 240 462 219 M 620 272 Q 628 228 645 206 M 758 270 Q 742 313 767 349 M 802 274 Q 815 214 825 175');
 
 bg.lineCap='round';
-for(const [width,color] of [[34,'#22332b'],[30,'#5b5140'],[24,'#806951'],[18,'#a48c69']]){
+for(const [width,color] of [[30,'#34221e'],[28,'#b59b74'],[24,'#cbb795'],[20,'#d9c8a6']]){
   bg.strokeStyle=color;
   bg.lineWidth=width*.8;
   bg.stroke(northTrail);
@@ -746,10 +749,11 @@ for(let i=0;i<640;i++){
   const y=horizontal?terrainBetween(263,290):terrainBetween(0,VH);
   const near=horizontal?275+Math.sin(x/VW*Math.PI)*2:351+Math.sin(y/VH*Math.PI*2)*3;
   if(Math.abs((horizontal?y:x)-near)>8)continue;
-  bg.fillStyle=i%4?'#705c434f':'#efe0b87d';
-  bg.beginPath();
-  bg.ellipse(x,y,terrainBetween(.3,1.3),terrainBetween(.2,.8),.2,0,Math.PI*2);
-  bg.fill();
+  /* rounded cobbles: outline, stone, highlight */
+  const rx=terrainBetween(1.2,2.2),ry=rx*.7;
+  bg.fillStyle='#9c8a70';bg.beginPath();bg.ellipse(x,y,rx+.35,ry+.35,0,0,Math.PI*2);bg.fill();
+  bg.fillStyle=i%3?'#e6dcc6':'#d8ccb2';bg.beginPath();bg.ellipse(x,y,rx,ry,0,0,Math.PI*2);bg.fill();
+  bg.fillStyle='#fff8e8';bg.beginPath();bg.ellipse(x-rx*.3,y-ry*.35,rx*.35,ry*.25,0,0,Math.PI*2);bg.fill();
 }
 function pondLayer(growth,color){
   bg.fillStyle=color;
@@ -757,13 +761,13 @@ function pondLayer(growth,color){
   bg.ellipse(pond.x,pond.y,pond.rx+growth,pond.ry+growth,0,0,Math.PI*2);
   bg.fill();
 }
-pondLayer(7,'#183331');
-pondLayer(4,'#576749');
-pondLayer(1,'#688473');
+pondLayer(6,'#34221e');
+pondLayer(4.6,'#e6d29c');
+pondLayer(1.8,'#7fd6d0');
 const water=bg.createLinearGradient(0,pond.y-pond.ry,0,pond.y+pond.ry);
-water.addColorStop(0,'#67887b');
-water.addColorStop(.35,'#3e737a');
-water.addColorStop(1,'#1a3c51');
+water.addColorStop(0,'#5fc4d0');
+water.addColorStop(.5,'#3a9fc4');
+water.addColorStop(1,'#2d7fb0');
 pondLayer(0,water);
 bg.save();
 bg.beginPath();
@@ -772,7 +776,7 @@ bg.clip();
 for(let i=0;i<53;i++){
   const x=terrainBetween(pond.x-pond.rx,pond.x+pond.rx);
   const y=terrainBetween(pond.y-pond.ry,pond.y+pond.ry);
-  bg.strokeStyle=i%4?'#b4e1d23d':'#daf7ee67';
+  bg.strokeStyle=i%4?'#d8f6f566':'#ffffffa0';
   bg.lineWidth=terrainBetween(.24,.58);
   bg.beginPath();
   bg.moveTo(x,y);
@@ -798,9 +802,8 @@ for(const {x,y} of rocks){
   bg.stroke();
 }
 const ambientShade=bg.createLinearGradient(0,0,0,VH);
-ambientShade.addColorStop(0,'#101e313b');
-ambientShade.addColorStop(.45,'#101e3100');
-ambientShade.addColorStop(1,'#101e314a');
+ambientShade.addColorStop(0,'#101e3100');
+ambientShade.addColorStop(1,'#101e3100');
 bg.fillStyle=ambientShade;
 bg.fillRect(0,0,VW,VH);
 // Walkable eastern dojo court, connected by the existing eastward trail.
@@ -829,7 +832,7 @@ bg.fillStyle='#8d512f';bg.fillRect(1257,125,3,24);
 for(const lx of [1136,1388]){bg.fillStyle='#412e2c';bg.fillRect(lx,139,5,23);bg.fillStyle='#e4a855';bg.fillRect(lx-5,145,15,12);bg.fillStyle='#ffe6a6';bg.fillRect(lx-2,147,9,7)}
 for(const lx of [1121,1407]){bg.fillStyle='#435147';bg.fillRect(lx-11,168,22,13);bg.fillStyle='#dfc18c';bg.fillRect(lx-6,173,12,13);bg.fillStyle='#394b51';bg.fillRect(lx-10,169,20,4);bg.fillStyle='#f7db99';bg.fillRect(lx-3,175,6,7)}
 for(const x of [1123,1403])for(const y of [211,350,410]){bg.fillStyle='#284936';bg.beginPath();bg.arc(x,y,terrainBetween(9,15),0,Math.PI*2);bg.fill();bg.fillStyle='#64834b';bg.fillRect(x-5,y-5,7,4)}
-function solid(x,y){if(x<MX0+12||y<MY0+20||x>MW-12||y>MH-10)return true;if(indoor||inDojoRoom(x,y))return dojoRoomSolid(x,y);if(x>1100&&x<1438&&y>100&&y<197)return true;if(window.KiStory?.solid(x,y))return true;if(!(x>=0&&y>=0&&x<VW&&y<VH))return !!(window.KiWorld?.solid(x,y)||window.KiExplore?.solid(x,y));
+function solid(x,y){if(x<MX0+12||y<MY0+20||x>MW-12||y>MH-10)return true;if(indoor||inDojoRoom(x,y))return dojoRoomSolid(x,y);if(x>1100&&x<1438&&y>100&&y<197)return true;if(window.KiStory?.solid(x,y))return true;if(!(x>=0&&y>=0&&x<VW&&y<VH))return !!(window.KiWorld?.solid(x,y)||window.KiExplore?.solid(x,y)||window.KiVillages?.solid(x,y));
   // Keep the shrine-to-dojo corridor walkable even when scenery was seeded nearby.
   if(x>920&&x<1165&&Math.abs(y-276)<39)return false;if(solidStructure(x,y)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<1)return true;return trees.some(t=>{if(t.broken)return false;const dx=(t.x-x)/7.5,dy=(t.y-y+.5)/4.5;return dx*dx+dy*dy<1})}function move(o,x,y){if(o===player&&o.fly&&!indoor){o.x=lim(o.x+x,MX0+12,MW-12);o.y=lim(o.y+y,MY0+20,MH-10);return}const Wd=window.KiWorld,open=Wd&&!indoor&&!(o.x>=0&&o.y>=0&&o.x<VW&&o.y<VH);
   // slopes: uphill slower, downhill a little faster
@@ -1446,7 +1449,7 @@ function punch(){
 }
 function meleeHit(p){
   const strike=strikes[p.strike],edge=Math.cos(strike.arc);
-  const damage=(p.combo===3?28:13)*(1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0]*itemEffects().power;
+  const damage=(p.combo===3?28:13)*(1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0]*itemEffects().power*kaiokenPower(p);
   for(const e of enemies){
     if(e.hp<=0)continue;
     const dx=e.x-p.x,dy=e.y-p.y,d=hyp(dx,dy);
@@ -1477,7 +1480,7 @@ function fire(){
     ? {x:p.x+(direction?(direction<0?9:-5):13.5*poseSide(p)),y:p.y-(direction?18:16)}
     : energyOrigin(p,'blast');
   const {x,y}=origin;
-  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power,time:kiBlast.range/kiBlast.speed});
+  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power*kaiokenPower(p),time:kiBlast.range/kiBlast.speed});
   kiPulse(x,y,5,false,true);
 }
 // The Kamehameha must reach past the farthest visible screen corner, even when
@@ -1738,7 +1741,7 @@ function beamHit(dt){
   // The enemy that stops the beam is hit as soon as the head arrives, even
   // when it stands off-centre where the tapered tip is thin.
   const arrived=blocker&&free.body+free.tip>=reach;
-  const damage=dt*beam.damage*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power;
+  const damage=dt*beam.damage*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power*kaiokenPower(p);
   for(const e of enemies){
     if(e.hp<=0)continue;
     if(!(arrived&&e===blocker)&&!insideBeam(e.x-origin.x,e.y+poseHeight(-15)-origin.y,dx,dy,shape,e.boss?11:8))continue;
@@ -2171,10 +2174,11 @@ function renderBeamCharge(p){
 }
 function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!p.beam&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12)}}else if(p.ki>=10){p.fly=true;notice('FLIGHT MODE')}}}
 const stick=root.querySelector('.stick'),knob=stick.querySelector('.stick-knob');
-let stickPointer=null,stickX=0,stickY=0,stickLastEvent=0;
+let stickPointer=null,stickPointerType='',stickX=0,stickY=0,stickLastEvent=0;
 function resetStick(){
   const pointer=stickPointer;
   stickPointer=null;
+  stickPointerType='';
   stickX=stickY=0;
   stickLastEvent=0;
   knob.style.transform='';
@@ -2197,9 +2201,13 @@ function updateStick(e){
   knob.style.transform=`translate(${angleX*Math.min(distance,radius)}px,${angleY*Math.min(distance,radius)}px)`;
 }
 stick.addEventListener('pointerdown',e=>{
-  if(mode!=='play'||stickPointer!==null||e.button!==0)return;
+  if(mode!=='play'||e.button!==0)return;
   e.preventDefault();
+  /* A new finger on the stick takes over, so a pointer whose release was never
+     delivered can not lock the stick out. */
+  if(stickPointer!==null&&stickPointer!==e.pointerId)resetStick();
   stickPointer=e.pointerId;
+  stickPointerType=e.pointerType;
   try{stick.setPointerCapture(e.pointerId)}catch{}
   stick.classList.add('active');
   updateStick(e);
@@ -2210,7 +2218,18 @@ window.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)resetStick
 window.addEventListener('pointercancel',e=>{if(e.pointerId===stickPointer)resetStick()});
 window.addEventListener('blur',resetStick);
 window.addEventListener('pagehide',resetStick);
-window.addEventListener('touchcancel',resetStick,{passive:true});
+// Some mobile browsers end or cancel a touch without a matching pointerup or
+// pointercancel. A touch event lists the fingers still down; release any touch
+// control none of them started on. Fingers on other buttons never release it.
+const touchReleases=[];
+function releaseLostTouches(e){
+  const alive=Array.from(e.touches||[],t=>t.target);
+  const touching=el=>alive.some(t=>t instanceof Node&&el.contains(t));
+  if(stickPointer!==null&&stickPointerType==='touch'&&!touching(stick))resetStick();
+  for(const release of touchReleases)release(touching,e.type==='touchend');
+}
+window.addEventListener('touchend',releaseLostTouches,{passive:true,capture:true});
+window.addEventListener('touchcancel',releaseLostTouches,{passive:true,capture:true});
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
   stick.addEventListener(event,e=>{if(e.pointerId===stickPointer)resetStick()});
 }
@@ -2272,7 +2291,7 @@ window.addEventListener('blur',()=>{
   resetBeam(player);
 });
 const kiButton=root.querySelector('[data-a=ki]');
-let kiPointer=null,kiTimer=null,kiHeld=false;
+let kiPointer=null,kiTimer=null,kiHeld=false,kiTouch=false;
 function beginKi(pointer){
   kiPointer=pointer;
   kiButton.classList.add('down');
@@ -2296,7 +2315,9 @@ kiButton.addEventListener('pointerdown',e=>{
   e.preventDefault();
   kiButton.setPointerCapture(e.pointerId);
   beginKi(e.pointerId);
+  kiTouch=e.pointerType==='touch';
 });
+touchReleases.push((touching,ended)=>{if(kiTouch&&kiPointer!==null&&kiPointer!=='mouse'&&!touching(kiButton))stopKi(ended)});
 kiButton.addEventListener('pointerup',e=>{if(e.pointerId===kiPointer)stopKi(true)});
 for(const event of ['pointercancel','lostpointercapture']){
   kiButton.addEventListener(event,e=>{if(e.pointerId===kiPointer)stopKi()});
@@ -2346,24 +2367,26 @@ for(const btn of btns){
     btn.addEventListener('click',()=>{act(action,true);setPowers()});
     continue;
   }
-  let pointer=null;
+  let pointer=null,touch=false;
+  const release=()=>{
+    pointer=null;
+    held.delete(action);
+    btn.classList.remove('down');
+  };
   btn.addEventListener('pointerdown',e=>{
     if(mode!=='play'||pointer!==null||e.button!==0)return;
     e.preventDefault();
     btn.setPointerCapture(e.pointerId);
     pointer=e.pointerId;
+    touch=e.pointerType==='touch';
     held.add(action);
     act(action,true);
     btn.classList.add('down');
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture']){
-    btn.addEventListener(event,e=>{
-      if(e.pointerId!==pointer)return;
-      pointer=null;
-      held.delete(action);
-      btn.classList.remove('down');
-    });
+    btn.addEventListener(event,e=>{if(e.pointerId===pointer)release()});
   }
+  touchReleases.push(touching=>{if(pointer!==null&&touch&&!touching(btn))release()});
   btn.addEventListener('click',e=>{if(e.detail===0)act(action,true)});
 }
 const powerButtons=Array.from(root.querySelectorAll('.power-row [data-a]'));
@@ -2373,6 +2396,33 @@ function refreshSenzu(){
   const n=consumables.senzu||0;senzuButton.hidden=n<=0;
   senzuButton.querySelector('b').textContent=n;
   const img=senzuButton.querySelector('img');if(!img.src)img.src=itemIcon('senzu');
+}
+// The centred notice and Interact button float above the touch controls.
+// On narrow or short screens their CSS position can land on the power row or
+// action buttons, so lift each one above any touch control it would cover.
+const actionColumn=root.querySelector('.action-col');
+let floatingHudKey='';
+function placeFloatingHud(){
+  const noticeBox=root.querySelector('#kfnotice');
+  const key=[innerWidth,innerHeight,interactButton.hidden,noticeBox.hidden,noticeBox.textContent,senzuButton.hidden].join('|');
+  if(key===floatingHudKey)return;
+  floatingHudKey=key;
+  const obstacles=[stick,actionColumn].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+  let ceiling=Infinity;
+  for(const el of [interactButton,noticeBox]){
+    el.style.bottom='';
+    if(el.hidden)continue;
+    const box=el.getBoundingClientRect(),parent=(el.offsetParent||root).getBoundingClientRect();
+    let bottom=Math.min(box.bottom,ceiling-8);
+    for(let moved=true,guard=0;moved&&guard<4;guard++){
+      moved=false;
+      for(const r of obstacles){
+        if(box.left<r.right&&r.left<box.right&&bottom-box.height<r.bottom&&r.top<bottom){bottom=r.top-8;moved=true}
+      }
+    }
+    if(bottom!==box.bottom)el.style.bottom=`${Math.round(parent.bottom-bottom)}px`;
+    ceiling=bottom-box.height;
+  }
 }
 document.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();useSenzu()}});
 const pauseButton=root.querySelector('#kfpause');
@@ -2780,11 +2830,12 @@ for(const prop of breakableProps){
   if(prop.fall>0)prop.fall=Math.max(0,prop.fall-dt);
 }
 let p=player;
+updateKaioken(p,dt);
 const rechargeTarget=held.has('charge')&&!p.beam&&p.beamCharge===null?1:0;
 const animatingCharge=rechargeTarget||(fighterIndex===0&&p.surgeFlare>0);
 p.rechargeElapsed=animatingCharge?(p.rechargeElapsed??0)+dt:0;
 p.rechargeVisual=animationDamp(p.rechargeVisual,rechargeTarget,dt,rechargeTarget?18:12);
-recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);p.walking=m>0;if(p.walking&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=(p.dash>0?225:p.fly?150:p.surge?85:67)*(1+(p.dex-1)*.07)*itemEffects().speed;if(p.beamCharge!==null||held.has('charge'))speed*=.32;
+recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);p.walking=m>0;if(p.walking&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=(p.dash>0?225:p.fly?150:p.surge?85:67)*(1+(p.dex-1)*.07)*itemEffects().speed*kaiokenSpeed(p);if(p.beamCharge!==null||held.has('charge'))speed*=.32;
 if(staggered||p.beam){speed=0;p.vx=0;p.vy=0;}if(p.autoCharge&&(dx||dy)){p.autoCharge=false;held.delete('charge')}p.vx+=(dx*speed-p.vx)*Math.min(1,dt*15);p.vy+=(dy*speed-p.vy)*Math.min(1,dt*15);const fromX=p.x,fromY=p.y;
 move(p,p.vx*dt,p.vy*dt);
 groundFx(p,fromX,fromY,dt,rechargeTarget);
@@ -2856,11 +2907,12 @@ function updateCharacterScreen(){
   const ink=portrait.getContext('2d');
   ink.clearRect(0,0,portrait.width,portrait.height);
   if(fighterIndex===0){
-    if(atlasReady(packedHeroAtlas)){
-      const {rect:[x,y,w,h]}=window.KiHeroManifest.clips[p.surge?'ssj':'normal'].idle.down.frames[0];
+    const idle=heroManifest().clips[p.surge?'ssj':'normal'].idle.down.frames[0],sheet=heroSheet(idle.sheet);
+    if(atlasReady(sheet)){
+      const {rect:[x,y,w,h]}=idle;
       const scale=Math.min(portrait.width/w,portrait.height/(h*packedHeroHeightRatio));
-      ink.imageSmoothingEnabled=false;
-      ink.drawImage(packedHeroAtlas,x,y,w,h,(portrait.width-w*scale)/2,0,w*scale,h*scale*packedHeroHeightRatio);
+      ink.imageSmoothingEnabled=!!idle.scale;
+      ink.drawImage(sheet,x,y,w,h,(portrait.width-w*scale)/2,0,w*scale,h*scale*packedHeroHeightRatio);
     }
   }else if(combatAtlas.complete&&combatAtlas.naturalWidth){
     const art=p.surge&&surgeCombatArt?surgeCombatArt:combatAtlas;
@@ -3246,10 +3298,18 @@ function drawForestProp(obj){
     // same wind as the open world: bend from the base, small plants more than trees
     c.transform(1,0,KiWorld.windAt(obj.x,obj.y)*(width>25?.55:1.3),1,0,0);
   }
+  const toon=window.KiWorld?.scenery?.();
+  if(toon){
+    /* cartoon scenery atlas (same art as the open world); trees vary in colour by position */
+    const pick=VALLEY_TOON[variant],name=Array.isArray(pick)?pick[Math.abs(Math.round(obj.x*7+obj.y*13))%pick.length]:pick,m=toon.sprites[name];
+    if(m){const [sx,sy,sw,sh]=m.rect;c.imageSmoothingEnabled=true;c.drawImage(toon.img,sx,sy,sw,sh,-m.foot[0]/toon.px,-sh/toon.px+1,sw/toon.px,sh/toon.px);c.restore();return}
+  }
   c.drawImage(forestAtlas,sourceX,0,sourceWidth,sourceHeight,
     -width*.5,-height+2,width,height);
   c.restore();
 }
+// valley prop variants -> cartoon scenery atlas kinds
+const VALLEY_TOON=[['oak','maple2','birch','oak','maple','cherry2','birch2'],['spruce','pine','fir'],['shrub','bush'],'boulder','tuft','fern','flowers','stump'];
 function drawGuardFrame(o,frame,ink){
   const art=o.surge&&surgeCombatArt?surgeCombatArt:combatAtlas;
 
@@ -3817,6 +3877,23 @@ function drawDetailedSsj(o){
   c.imageSmoothingEnabled=false;
   c.drawImage(art,source.x+(frame%4)*cellW,source.y+Math.floor(frame/4)*cellH,cellW,cellH,-size/2,4-size-bob,size,size);
 }
+// Hero art: the cartoon Goku (assets/goku-toon, scripts/build-goku-toon.py). The legacy
+// pixel manifest is only a load-failure fallback until it is retired.
+function heroManifest(){return window.KiHeroToonManifest||window.KiHeroManifest}
+const heroSheets={};
+function heroSheet(name){
+  if(name==='transformation-fit.png')return packedTransformationAtlas;
+  if(!name||name==='body-atlas.png')return packedHeroAtlas;
+  if(!heroSheets[name]){const im=new Image();im.src='assets/'+name+'?v=1';heroSheets[name]=im}
+  return heroSheets[name];
+}
+// warm the cartoon sheets so the first walk or punch never draws an empty frame
+if(window.KiHeroToonManifest){
+  const names=new Set();
+  const scan=clips=>{for(const form of Object.values(clips))for(const action of Object.values(form))for(const dir of Object.values(action))for(const f of dir.frames)names.add(f.sheet)};
+  scan(window.KiHeroToonManifest.clips);window.KiHeroToonManifest.special.ssjTransformation.frames.forEach(f=>names.add(f.sheet));
+  names.forEach(heroSheet);
+}
 const packedHeroAtlas=new Image();
 packedHeroAtlas.src='assets/hero-animation/body-atlas.png?v=clean-2';
 const packedTransformationAtlas=new Image();
@@ -3855,11 +3932,11 @@ function packedCardinal(angle,previous){
 }
 
 function packedHeroClip(p,action,angle){
-  const clips=window.KiHeroManifest.clips[p.surge?'ssj':'normal'][action];
+  const clips=heroManifest().clips[p.surge?'ssj':'normal'][action];
   if(!clips)return null;
   const sector=(Math.round(angle/(Math.PI/4))+8)%8;
   const facing=packedHeroFacings[sector];
-  const mirrors=window.KiHeroManifest.renderPolicy.mirrorDirections;
+  const mirrors=heroManifest().renderPolicy.mirrorDirections;
   const side=Math.cos(angle)<0?-1:1;
   const cardinal=angle===p.faceAngle&&p.cardinal?p.cardinal:packedCardinal(angle);
   const canonical=mirrors[facing]||facing;
@@ -3876,7 +3953,7 @@ function packedBeamHoldOrigin(p){
 }
 
 function packedIntroSeconds(p){
-  const clip=window.KiHeroManifest?.clips[p.surge?'ssj':'normal']?.recharge?.shared;
+  const clip=heroManifest()?.clips[p.surge?'ssj':'normal']?.recharge?.shared;
   if(!clip)return 0;
   return packedFrameDuration(clip.frames.slice(0,clip.loopStart??0))/1000;
 }
@@ -3884,7 +3961,7 @@ function packedIntroSeconds(p){
 // Called once per update for the main hero: walk settling, charge outro and
 // direction hysteresis. Keeps all animation bookkeeping out of the renderer.
 function updatePackedHeroMotion(p,dt,travel,charging){
-  if(!window.KiHeroManifest)return;
+  if(!heroManifest())return;
   p.cardinal=packedCardinal(p.faceAngle,p.cardinal);
   if(p.walking){
     p.walkDistance=(p.walkDistance??0)+travel;
@@ -3921,14 +3998,16 @@ function samplePackedFrames(frames,elapsed){
 }
 
 function packedHeroPose(p,launch=false){
-  const manifest=window.KiHeroManifest;
+  const manifest=heroManifest();
   let action='idle',progress,elapsed=storyClock*1000,angle=p.faceAngle;
   if(launch){
     action='kiBlast';angle=p.blastAngle;
   }
   else if(p.hp<=0){
     action='knockdown';progress=(now-(p.fallStarted??now))/.32;
-  }else if(p.hurt>0){
+  }else if(p.hurt>0&&!p.beam&&p.beamCharge===null){
+    // A flinch never replaces the Kamehameha gather/release pose: the orb and
+    // beam are anchored to that pose's hands (hurt frames have no muzzle).
     action='hurt';progress=1-p.hurt/hitStagger;
   }else if(p.surge&&p.surgeFlare>0){
     const frames=manifest.special.ssjTransformation.frames;
@@ -4010,8 +4089,8 @@ function packedHeroOrigin(p,pose){
   if(!pose.frame?.muzzle)pose=packedHeroPose({...p,hp:1,hurt:0,surgeFlare:0});
   const {frame,flip}=pose;
   const [x,y]=frame.muzzle;
-  const [footX,footY]=frame.feet;
-  return {x:p.x+(x-footX)*packedHeroScale*flip,y:p.y+(y-footY)*packedHeroHeightScale+3-(p.flightLift??0)};
+  const [footX,footY]=frame.feet,k=frame.scale||1;
+  return {x:p.x+(x-footX)*packedHeroScale*k*flip,y:p.y+(y-footY)*packedHeroHeightScale*k+3-(p.flightLift??0)};
 }
 
 // Device-pixel snapping keeps hard pixel edges steady while the hero moves.
@@ -4047,14 +4126,18 @@ function drawPackedHero(p){
     c.ellipse(0,3,8-lift*.35,3-lift*.15,0,0,Math.PI*2);
     c.fill();
   }
-  c.imageSmoothingEnabled=false;
   const {frame,flip}=pose;
-  const atlas=frame.sheet==='transformation-fit.png'?packedTransformationAtlas:packedHeroAtlas;
+  const atlas=heroSheet(frame.sheet),k=frame.scale||1;
+  /* cartoon sheets are drawn smoothed (high-res art scaled down); pixel sheets stay crisp */
+  c.imageSmoothingEnabled=k!==1;if(k!==1)c.imageSmoothingQuality='high';
   if(atlasReady(atlas)){
     const [x,y,w,h]=frame.rect,[footX,footY]=frame.feet;
     c.translate(0,packedSnap(3-lift,'y'));
     c.scale(flip,1);
-    const aura=frame.aura;
+    // Base-form charging shows no aura (pebbles and dust only); the gold
+    // aura belongs to Super Saiyan. Manifest recharge frames carry an aura
+    // entry for both forms, so the form gate lives here.
+    const aura=p.surge?frame.aura:null;
     if(aura&&aura.alpha>0&&atlasReady(packedChargeAura)){
       // Charge aura is a separate effect layer behind the body; it fades and
       // grows from the feet during the charge intro and outro.
@@ -4066,8 +4149,8 @@ function drawPackedHero(p){
         aw*packedHeroScale*k,ah*packedHeroHeightScale*k);
       c.restore();
     }
-    const dx=packedSnap(-footX*packedHeroScale,'x'),dy=packedSnap(-footY*packedHeroHeightScale,'y');
-    const dw=w*packedHeroScale,dh=h*packedHeroHeightScale;
+    const dx=packedSnap(-footX*packedHeroScale*k,'x'),dy=packedSnap(-footY*packedHeroHeightScale*k,'y');
+    const dw=w*packedHeroScale*k,dh=h*packedHeroHeightScale*k;
     let flash=0;
     if(p.surge&&p.surgeFlare>0)flash=1-(1-p.surgeFlare/surgeIgnitionTime)/.12;
     if(p.surgeEndedAt!==undefined)flash=Math.max(flash,1-(now-p.surgeEndedAt)/.12);
@@ -4867,7 +4950,7 @@ function drawNavigationMap(ink,expanded,viewX,viewY){
     ink.font='bold 8px system-ui';ink.textAlign='center';ink.lineWidth=2.5;ink.lineJoin='round';
     ink.strokeStyle='#14202b';ink.fillStyle='#fff0cf';
     const labels=[['Cedar Valley',900,300],['Kame Coast',1720,380],...(window.KiWorld?.places||[]).map(p=>[p.name,p.x,p.y]),
-      ['Red Wasteland',5500,2100],['Sunscar Desert',7500,4500],['Northern Peaks',7700,1200],['Deepwood',1500,2600],['Southern Sea',3300,5000]];
+      ...[['Red Wasteland',5500,2100],['Sunscar Desert',7500,4500],['Northern Peaks',7700,1200],['Deepwood',1500,2600],['Southern Sea',3300,5000]].map(([n,x,y])=>[n,x*(window.KiWorld?.K||1),y*(window.KiWorld?.K||1)])];
     for(const [label,x,y] of labels){const [lx,ly]=P(x,y);ink.strokeText(label,lx,ly);ink.fillText(label,lx,ly)}
     for(const site of window.KiExplore?.sites()||[]){
       const [sx,sy]=P(site.x,site.y);
@@ -5009,7 +5092,7 @@ function watchQuality(dt){
 const CAMERA_LIFT=14;   // the view centres on Goku's body, where blasts leave from
 function cameraX(px){return indoor?lim(px-W/2,DOJO_ROOM.x-24,DOJO_ROOM.x+DOJO_ROOM.w+24-W):lim(px-W/2,MX0,MW-W)}
 function cameraY(py){return indoor?lim(py-H*.66,DOJO_ROOM.y-18,DOJO_ROOM.y+DOJO_ROOM.h+18-H):lim(py-H/2,MY0,MH-H)}
-function render(){const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawPackedHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
+function render(){const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],window.KiVillages?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawKaiokenHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
 const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','ki','xp','region','ko','notice'].map(key=>[key,root.querySelector('#kf'+key)]));
 function renderHUD(){
   root.classList.toggle('is-title',mode==='title'||mode==='title-options'||mode==='end');
@@ -5023,7 +5106,7 @@ function renderHUD(){
   root.classList.toggle('hyper-charging',!!player&&player.ki>=player.mki-.01&&!player.surge);
   root.classList.toggle('super-saiyan',!!player?.surge);
   const surgeControl=root.querySelector('[data-a="surge"]');if(surgeControl){const h=player?.surge?1:(player?.hyper||0);const v=h.toFixed(2);if(surgeControl.style.getPropertyValue('--hyper')!==v)surgeControl.style.setProperty('--hyper',v);surgeControl.classList.toggle('ready',!!player&&!player.surge&&player.ki>=player.mki-.5)}
-  setPowers();
+  setPowers();refreshKaiokenButton();
   const required=xpRequired(player?.level??1),xp=player?.xp??0;
   hud['xp-meter'].style.transform=`scaleX(${xp/required})`;
   const labels={xp:`${xp} / ${required} XP`,lv:`${fighters[fighterIndex].name} · LV ${player?.level??1}`,ki:`${Math.floor(player?.ki??100)}/${player?.mki??100} Ki${player?.surge?' · SSJ':player?.hyper>0?' · HYPER '+Math.floor(player.hyper*100)+'%':''}`,region:indoor?'Cedar Dojo · Hall':window.KiStory?.region(player?.x??0,player?.y??0)||window.KiExplore?.region(player?.x??0,player?.y??0)||window.KiWorld?.region(player?.x??0,player?.y??0)||(player?.x>1060?'Cedar Dojo':player?.x>843?'Stone Shrine':player?.x>325?'Cedar Forest':'Cedar Village'),ko:`${kills} KO`,notice:msg};
@@ -5043,11 +5126,216 @@ function renderHUD(){
   objective.hidden=!player||mode==='title';
   interactButton.hidden=mode!=='play'||!(nearbyLandmark()||window.KiStory?.nearby()||window.KiExplore?.nearby());
   hud.notice.hidden=messageTimer<=0;
+  placeFloatingHud();
   const points=player?.points??0;
   pointBadge.hidden=points===0;
   if(points&&pointBadge.textContent!==String(points))pointBadge.textContent=points;
   kiButton.classList.toggle('charging',player?.beamCharge!=null);
 }
+/* ---- Kaio-ken: base-form power multiplier for the main hero (fighter 0).
+ * Stats scale softly; HP drains each second but never below 10%.
+ * Visuals are a separate effect layer around the ONE packed hero draw:
+ * a red palette of the illustrated charge aura behind the body, a red
+ * colour overlay in the body's own silhouette, and a short activation ring.
+ * Not saved: start() builds a fresh player with Kaio-ken off. */
+const kaiokenSteps=[2,3,4,10,20];
+/* HP drain in % of max HP per second at each multiplier. */
+const kaiokenDrain={2:1.2,3:1.8,4:2.6,10:4.5,20:7.5};
+const kaiokenFloor=.10,kaiokenTiredTime=2,kaiokenHoldTime=.5;
+function kaiokenPower(p=player){const m=p?.kaioken||0;return m?1+.4*Math.log2(m):1}
+function kaiokenSpeed(p=player){if(!p)return 1;const m=p.kaioken||0;return (m?1+.08*Math.log2(m):1)*(p.kaiokenTired>0?.55:1)}
+function kaiokenLevel(m){return Math.max(0,kaiokenSteps.indexOf(m))}
+function kaiokenStep(p=player){
+  if(mode!=='play'||!p||p.hp<=0)return false;
+  if(fighterIndex!==0){notice('ONLY '+fighters[0].name.toUpperCase()+' KNOWS KAIO-KEN');window.KiAudio?.sfx('denied');return false}
+  if(p.kaiokenTired>0||p.hp<=p.max*(kaiokenFloor+.02)){notice('TOO EXHAUSTED FOR KAIO-KEN');window.KiAudio?.sfx('denied');return false}
+  const i=kaiokenSteps.indexOf(p.kaioken||0);
+  if(i===kaiokenSteps.length-1){notice('KAIO-KEN x20 · LIMIT');return false}
+  if(p.surge||p.autoCharge){
+    /* Mutual exclusion: leave SSJ (or a pending SSJ power-up) cleanly. */
+    p.surge=false;p.hyper=0;p.hyperReady=false;p.autoCharge=false;p.surgeFlare=0;held.delete('charge');
+  }
+  p.kaioken=kaiokenSteps[i+1];
+  p.kaiokenFlash=.45;
+  shake=Math.max(shake,.05+.02*kaiokenLevel(p.kaioken));
+  window.KiAudio?.sfx('transform');
+  notice('KAIO-KEN x'+p.kaioken+'!');
+  refreshKaiokenButton();
+  return true;
+}
+function kaiokenOff(p=player,reason='manual'){
+  if(!p?.kaioken)return false;
+  p.kaioken=0;p.kaiokenFlash=0;
+  if(reason==='manual')notice('KAIO-KEN OFF');
+  else if(reason==='tired'){p.kaiokenTired=kaiokenTiredTime;p.healDelay=Math.max(p.healDelay,kaiokenTiredTime);notice('KAIO-KEN · EXHAUSTED')}
+  refreshKaiokenButton();
+  return true;
+}
+function updateKaioken(p,dt){
+  p.kaiokenFlash=Math.max(0,(p.kaiokenFlash||0)-dt);
+  if(p.kaiokenTired>0){p.kaiokenTired=Math.max(0,p.kaiokenTired-dt);if(!p.kaiokenTired)refreshKaiokenButton()}
+  if(!p.kaioken)return;
+  if(fighterIndex!==0||p.hp<=0){kaiokenOff(p,'silent');return}
+  if(p.surge||p.autoCharge){kaiokenOff(p,'ssj');return}
+  /* No natural regeneration while the body is being pushed. */
+  p.healDelay=Math.max(p.healDelay,.25);
+  const floor=p.max*kaiokenFloor;
+  p.hp=Math.max(floor,p.hp-p.max*kaiokenDrain[p.kaioken]/100*dt);
+  if(p.hp<=floor+1e-6)kaiokenOff(p,'tired');
+}
+/* Red palette of the illustrated gold charge aura (row 1 of charge-aura.png). */
+let kaiokenAuraArt=null;
+function kaiokenAuraSheet(){
+  if(kaiokenAuraArt)return kaiokenAuraArt;
+  if(!atlasReady(packedChargeAura))return null;
+  const sheet=document.createElement('canvas');sheet.width=512;sheet.height=96;
+  const g=sheet.getContext('2d',{willReadFrequently:true});
+  g.drawImage(packedChargeAura,0,96,512,96,0,0,512,96);
+  const img=g.getImageData(0,0,512,96),d=img.data;
+  /* The gold art spans luminance .6-1; remap it to crimson -> red -> hot orange-red -> pale core. */
+  const ramp=[[150,10,20],[215,22,30],[255,50,40],[255,110,80],[255,215,200]];
+  for(let i=0;i<d.length;i+=4){
+    if(!d[i+3])continue;
+    const l=(d[i]*.3+d[i+1]*.55+d[i+2]*.15)/255;
+    const t=Math.min(.999,Math.max(0,(l-.6)/.4))*(ramp.length-1),k=Math.floor(t),f=t-k;
+    const a=ramp[k],b=ramp[k+1];
+    d[i]=a[0]+(b[0]-a[0])*f;d[i+1]=a[1]+(b[1]-a[1])*f;d[i+2]=a[2]+(b[2]-a[2])*f;
+  }
+  g.putImageData(img,0,0);
+  return kaiokenAuraArt=sheet;
+}
+/* Behind the body: the red aura, anchored at the hero's feet (lift-aware). */
+function drawKaiokenAura(p){
+  const art=kaiokenAuraSheet();if(!art)return;
+  const level=kaiokenLevel(p.kaioken),grow=[.9,.97,1.04,1.14,1.26][level];
+  const flash=p.kaiokenFlash>0?p.kaiokenFlash/.45:0;
+  const frame=Math.floor(storyClock*12)%8;
+  const k=grow*(1+.12*flash)*(1+.02*Math.sin(storyClock*14));
+  const sw=64*packedHeroScale*k,sh=96*packedHeroHeightScale*k;
+  c.save();
+  c.translate(p.x,p.y+3-(p.flightLift??0));
+  c.imageSmoothingEnabled=true;  /* soft flames next to the smooth cartoon hero */
+  c.globalAlpha*=.8+.04*level;
+  c.drawImage(art,frame*64,0,64,96,-32/64*sw,-86/96*sh,sw,sh);
+  c.restore();
+}
+/* In front: rising embers at the aura edge and the activation shockwave. */
+function drawKaiokenFront(p){
+  const level=kaiokenLevel(p.kaioken),flash=p.kaiokenFlash>0?p.kaiokenFlash/.45:0;
+  const bodyW=64*packedHeroScale*.5,bodyH=96*packedHeroHeightScale*.8;
+  c.save();
+  c.translate(p.x,p.y+3-(p.flightLift??0));
+  const count=3+level*2,height=bodyH*(.9+.12*level);
+  for(let i=0;i<count;i++){
+    const ph=(storyClock*(.8+i*.07)+i*.37)%1,side=i%2?1:-1;
+    const ex=side*(bodyW*.5+(i%3)*2)+Math.sin(storyClock*4+i)*1.5,ey=-ph*height;
+    c.globalAlpha=(1-ph)*.85;
+    c.fillStyle=i%3?'#ff4a3a':'#ffd6c8';
+    c.fillRect(Math.round(ex),Math.round(ey),1,i%3?2:3);
+  }
+  if(flash>0){
+    const r=8+(1-flash)*(22+level*5);
+    c.globalAlpha=flash*.9;c.lineWidth=1.5+flash*1.5;c.strokeStyle='#ff3a2e';
+    c.beginPath();c.ellipse(0,-1,r,r*.38,0,0,Math.PI*2);c.stroke();
+    c.globalAlpha=flash*.55;c.strokeStyle='#ffe2d8';c.lineWidth=1;
+    c.beginPath();c.ellipse(0,-1,r*.82,r*.3,0,0,Math.PI*2);c.stroke();
+  }
+  c.restore();
+}
+/* The body tint is a colour overlay on the hero's OWN pixels: the single
+ * drawPackedHero call renders into a small offscreen layer (same device
+ * transform, cropped around the hero), a copy is multiplied by red and
+ * clipped back to the hero's own alpha (black hair stays black, skin and gi
+ * glow red), and that copy is composited once. The hero is never drawn twice
+ * on screen, and the hero renderer's internals are untouched. */
+const kaiokenLayer=document.createElement('canvas');
+const kaiokenLayerContext=kaiokenLayer.getContext('2d');
+const kaiokenTint=document.createElement('canvas');
+const kaiokenTintContext=kaiokenTint.getContext('2d');
+function drawKaiokenHero(p){
+  if(!p.kaioken||p.surge){drawPackedHero(p);return}
+  drawKaiokenAura(p);
+  const m=c.getTransform(),pad=56,top=110;
+  const x0=Math.floor(m.a*(p.x-pad)+m.c*(p.y-top)+m.e),y0=Math.floor(m.b*(p.x-pad)+m.d*(p.y-top)+m.f);
+  const w=Math.ceil(m.a*pad*2)+2,h=Math.ceil(m.d*(top+20))+2;
+  for(const cv2 of [kaiokenLayer,kaiokenTint])if(cv2.width<w||cv2.height<h){cv2.width=Math.max(w,cv2.width);cv2.height=Math.max(h,cv2.height)}
+  const g=kaiokenLayerContext,t=kaiokenTintContext;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);
+  g.setTransform(m.a,m.b,m.c,m.d,m.e-x0,m.f-y0);
+  const main=c;
+  try{c=g;drawPackedHero(p)}finally{c=main}
+  const level=kaiokenLevel(p.kaioken),flash=p.kaiokenFlash>0?p.kaiokenFlash/.45:0;
+  t.setTransform(1,0,0,1,0,0);t.imageSmoothingEnabled=false;
+  t.globalCompositeOperation='source-over';t.globalAlpha=1;t.clearRect(0,0,w,h);
+  t.drawImage(kaiokenLayer,0,0,w,h,0,0,w,h);
+  t.globalCompositeOperation='multiply';
+  t.globalAlpha=Math.min(.85,.4+.08*level+.05*Math.sin(storyClock*9));
+  t.fillStyle='#ff3828';t.fillRect(0,0,w,h);
+  if(flash>0){t.globalCompositeOperation='source-atop';t.globalAlpha=flash*.55;t.fillStyle='#ffb4a4';t.fillRect(0,0,w,h)}
+  t.globalCompositeOperation='destination-in';t.globalAlpha=1;
+  t.drawImage(kaiokenLayer,0,0,w,h,0,0,w,h);
+  t.globalCompositeOperation='source-over';
+  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
+  c.drawImage(kaiokenTint,0,0,w,h,x0,y0,w,h);
+  c.restore();
+  drawKaiokenFront(p);
+}
+const kaiokenButton=root.querySelector('#kfkaioken');
+function refreshKaiokenButton(){
+  if(!kaiokenButton)return;
+  const m=player?.kaioken||0,tired=player?.kaiokenTired>0;
+  const label=m?'×'+m:'Kaio';
+  const main=kaiokenButton.firstChild;
+  if(main.nodeValue!==label)main.nodeValue=label;
+  const sub=kaiokenButton.querySelector('small'),subText=m?'Kaio':'G';
+  if(sub.textContent!==subText)sub.textContent=subText;
+  if(kaiokenButton.getAttribute('aria-pressed')!==String(!!m))kaiokenButton.setAttribute('aria-pressed',String(!!m));
+  if(kaiokenButton.dataset.mult!==String(m))kaiokenButton.dataset.mult=String(m);
+  kaiokenButton.style.setProperty('--kk',String(kaiokenLevel(m)/4));
+  kaiokenButton.classList.toggle('tired',!!tired);
+  kaiokenButton.hidden=fighterIndex!==0;
+}
+if(kaiokenButton){
+  let pressTimer=null,pressPointer=null,longPressed=false;
+  kaiokenButton.addEventListener('pointerdown',e=>{
+    if(mode!=='play'||pressPointer!==null||e.button!==0)return;
+    e.preventDefault();
+    pressPointer=e.pointerId;longPressed=false;
+    try{kaiokenButton.setPointerCapture(e.pointerId)}catch{}
+    pressTimer=setTimeout(()=>{pressTimer=null;longPressed=true;kaiokenOff(player)},kaiokenHoldTime*1000);
+  });
+  for(const type of ['pointerup','pointercancel']){
+    kaiokenButton.addEventListener(type,e=>{
+      if(e.pointerId!==pressPointer)return;
+      pressPointer=null;
+      if(pressTimer){clearTimeout(pressTimer);pressTimer=null;if(type==='pointerup'&&!longPressed)kaiokenStep(player)}
+    });
+  }
+  /* Keyboard activation of the focused button (Enter/Space) has detail 0. */
+  kaiokenButton.addEventListener('click',e=>{if(e.detail===0)kaiokenStep(player)});
+  kaiokenButton.addEventListener('contextmenu',e=>e.preventDefault());
+}
+/* G: tap steps up; X (or holding G for half a second) turns it off. Shift is dash, so no Shift+G.
+ * K stays the ki-blast key. */
+let kaiokenKeyTimer=null;
+window.addEventListener('keydown',e=>{
+  if(e.code==='KeyX'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){kaiokenOff(player);return}
+  if(e.code!=='KeyG'||e.ctrlKey||e.metaKey||e.altKey||mode!=='play')return;
+  e.preventDefault();
+  if(e.repeat)return;
+  clearTimeout(kaiokenKeyTimer);
+  kaiokenKeyTimer=setTimeout(()=>{kaiokenKeyTimer=null;kaiokenOff(player)},kaiokenHoldTime*1000);
+});
+window.addEventListener('keyup',e=>{
+  if(e.code!=='KeyG'||!kaiokenKeyTimer)return;
+  clearTimeout(kaiokenKeyTimer);kaiokenKeyTimer=null;
+  if(mode==='play')kaiokenStep(player);
+});
+/* Test/inspection API: multiplier (0 when off) plus derived state. */
+Object.assign(window.KiGame,{
+  kaioken:()=>player?.kaioken||0,
+  kaiokenState:()=>({mult:player?.kaioken||0,power:kaiokenPower(player),speed:kaiokenSpeed(player),drainPerSecond:player?.kaioken?kaiokenDrain[player.kaioken]:0,tired:player?.kaiokenTired||0})
+});
 function loop(t){let dt=last?Math.min(.04,(t-last)/1000):0;last=t;watchQuality(dt);if(hitStop>0){hitStop-=dt;dt*=.12}update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
 </script></div>

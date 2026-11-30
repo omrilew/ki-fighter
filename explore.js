@@ -17,12 +17,12 @@ const img=src=>{const i=new Image();i.src=src;return i};
 const buildingsArt=img('assets/campaign-buildings.png?v=3');
 const ready=i=>i.complete&&i.naturalWidth>0;
 const BUILDING={
- 'dome-home':{frame:0,w:105,h:97,solidW:88,solidH:28},
- 'dome-hut':{frame:1,w:81,h:78,solidW:68,solidH:24},
- 'sea-house':{frame:2,w:113,h:108,solidW:94,solidH:30},
- 'round-tower':{frame:3,w:62,h:111,solidW:40,solidH:18},
- 'crag':{frame:4,w:96,h:88,solidW:78,solidH:26},
- 'pod':{frame:5,w:64,h:62,solidW:48,solidH:16},
+ 'dome-home':{frame:0,w:105,h:97,solidW:106,solidH:34},
+ 'dome-hut':{frame:1,w:81,h:78,solidW:82,solidH:29},
+ 'sea-house':{frame:2,w:113,h:108,solidW:113,solidH:36},
+ 'round-tower':{frame:3,w:62,h:111,solidW:48,solidH:22},
+ 'crag':{frame:4,w:96,h:88,solidW:94,solidH:31},
+ 'pod':{frame:5,w:64,h:62,solidW:58,solidH:19},
 };
 
 // ------------------------------------------------------------ landmarks
@@ -96,6 +96,14 @@ const BOSSES=[
  {id:'boss-sand',name:'Sand King',site:'oasis',kind:'bandit',variant:'sand-reaver',level:12,hpScale:5.5,xp:600,item:'sand_crown',dy:-90},
  {id:'boss-pirate',name:'Captain Barnacle',site:'reef',kind:'thug',variant:'reef-pirate',level:10,hpScale:2.8,xp:480,item:'pirate_compass',at:[6000,5950]},
 ];
+// Layout above is at 1x; the overworld spreads everything by KiWorld.K.
+{const K=root.KiWorld?.K||1;
+ for(const st of SITES){st.x*=K;st.y*=K}
+ const kame=SITES.find(st=>st.id==='kame-house'),k=root.KiWorld?.kame;if(kame&&k){kame.x=k[0];kame.y=k[1]-15}
+ BALLS.forEach((b,i)=>BALLS[i]=[b[0]*K,b[1]*K]);
+ CAMPS.forEach(c=>{c[0]*=K;c[1]*=K});
+ for(const b of BOSSES)if(b.at)b.at=[b.at[0]*K,b.at[1]*K];
+}
 const camps=[];
 let clock=0,placed=false;
 
@@ -133,7 +141,9 @@ function place(){
 // ------------------------------------------------------------ drawing
 function shadow(c,w,k){c.fillStyle='#0d160f55';c.beginPath();c.ellipse(0,0,w*.48,w*k,0,0,Math.PI*2);c.fill()}
 function drawBuilding(c,kind,x,y){
- const b=BUILDING[kind];if(!ready(buildingsArt))return;
+ const b=BUILDING[kind];
+ if(root.KiToonBuildings?.draw(c,kind,x,y+(kind==='pod'?8:0),b.w*1.2))return;   // cartoon art when available
+ if(!ready(buildingsArt))return;
  c.save();c.translate(x,y);c.imageSmoothingEnabled=false;shadow(c,b.w,.09);
  const h=b.h*224/200;
  c.drawImage(buildingsArt,b.frame*224,0,224,224,-b.w/2,-h+4+(kind==='pod'?8:0),b.w,h);
@@ -169,13 +179,12 @@ function drawPool(c,x,y){
  c.fillStyle='#d8f4ee';for(let i=0;i<5;i++){const t=clock*.6+i*1.3;c.fillRect(-30+((i*23+t*6)%56),-6+i*3,6,1)}
  c.restore();
 }
-// palms use the pixel-art scenery atlas when it is loaded (scripts/build-scenery-atlas.py)
-const sceneryArt=img('assets/scenery-atlas.png?v=1');
+// palms use the shared cartoon scenery atlas (KiWorld.scenery(), scripts/build-world-art.py)
 function drawPalm(c,x,y,flip){
- const m=root.KiSceneryAtlas?.sprites?.palm,px=root.KiSceneryAtlas?.px||4;
- if(m&&ready(sceneryArt)){
+ const atlas=root.KiWorld?.scenery?.(),m=atlas?.sprites['palm-a']||atlas?.sprites.palm,px=atlas?.px||4,sceneryArt=atlas?.img;
+ if(m&&sceneryArt){
   const [sx,sy,sw,sh]=m.rect,w=sw/px,h=sh/px;
-  c.save();c.translate(x,y);c.imageSmoothingEnabled=false;
+  c.save();c.translate(x,y);c.imageSmoothingEnabled=true;
   c.fillStyle='#0d160f44';c.beginPath();c.ellipse(0,0,10,3,0,0,Math.PI*2);c.fill();
   const wind=root.KiWorld?.windAt?root.KiWorld.windAt(x,y)*1.2:0;c.transform(1,0,wind,1,0,0);
   if(flip)c.scale(-1,1);
@@ -196,6 +205,7 @@ function drawPalmFallback(c,x,y,flip){
  c.restore();
 }
 function drawShrine(c,x,y){
+ if(root.KiToonBuildings?.draw(c,'shrine',x,y+4,70))return;
  c.save();c.translate(x,y);
  c.fillStyle='#0d160f55';c.beginPath();c.ellipse(0,0,30,8,0,0,Math.PI*2);c.fill();
  c.fillStyle='#8c8a80';c.fillRect(-26,-6,52,6);c.fillStyle='#b5b2a6';c.fillRect(-26,-6,52,2);

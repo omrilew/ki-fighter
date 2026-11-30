@@ -4,19 +4,20 @@ These instructions apply whenever creating, replacing, animating, or integrating
 
 ## 1. Art direction and identity
 - Cast: the owner approved the Dragon Ball cast for the story campaign (2026-11-27). Do not import ripped or official sprites, art or audio; all art is drawn for this project. Supporting enemies and incidental NPCs (random monsters, villagers) are original designs.
-- Maintain a cohesive, detailed GBA-era 2D pixel-art look with a **top-down 3/4 camera**.
-- True hard-edged pixels, limited coherent palette (target <=24 main colors per character), deliberate 3-tone shading, strong readable silhouette, no blur, anti-aliasing, photographic gradients, or inconsistent outline thickness.
+- Art style (owner decision, 2026-11-28): **chunky cartoon / toon style**, like a polished casual mobile game. This replaces the earlier GBA pixel-art direction; pixel assets stay only until their cartoon replacement lands.
+- Top-down 3/4 camera. Rounded, chunky proportions (head about a third of body height), bold dark outlines of consistent weight (about 3 px at a 128 px wide cell), bright saturated colours, soft cel shading: one base tone, one shadow tone, one highlight, plus a soft ambient-occlusion shadow at the feet.
+- No photographic textures, noisy gradients, or pixel-art dithering mixed into toon assets. Scenery, buildings, UI and characters must share the same outline weight, light direction (top-left) and palette saturation.
 - Keep one canonical character design sheet specifying hair, face, outfit, proportions, accessories, color palette, and transformation differences. Every animation must depict **the same character**.
 - A transformation changes explicitly approved features (e.g., hair, aura, colors), not identity, body scale, costume geometry, or alignment.
 - Match the game's existing on-screen character footprint. Do **not** increase sprite size to make a pose fit; adjust the source artwork inside the fixed cell.
 
 ## 2. Atlas contract
-- Standard fighter source cell: **64x96 pixels**. All frames in a sheet share that exact cell size and have no padding, gridlines, labels, or gaps.
-- Use one uniform grid with explicit columns, rows, and frame order documented beside the asset in a manifest. Overall dimensions must equal columns*64 by rows*96.
+- Standard fighter source cell: **128x192 pixels** for cartoon sheets (legacy pixel sheets: 64x96). All frames in a sheet share that exact cell size and have no padding, gridlines, labels, or gaps.
+- Use one uniform grid with explicit columns, rows, and frame order documented beside the asset in a manifest. Overall dimensions must equal columns*cell width by rows*cell height.
 - Align feet to the same baseline and character center consistently in all frames; keep weapons, fists, hair, and effects inside the cell unless a separately rendered effect is intentionally used.
 - Export PNG RGBA with a genuinely transparent background; no magenta/white fringe. Never rely on runtime color-key removal.
-- Use nearest-neighbor rendering; do not scale atlas cells independently per action.
-- 64x96 is the default **fighter** contract. A noncombatant NPC may use another fixed cell size only if its manifest explicitly declares it and its renderer handles it. Do not silently mix dimensions.
+- Cartoon sheets render with smoothing on; legacy pixel sheets use nearest-neighbor. Do not scale atlas cells independently per action.
+- 128x192 is the default **fighter** contract. A noncombatant NPC may use another fixed cell size only if its manifest explicitly declares it and its renderer handles it. Do not silently mix dimensions.
 - Keep large beams, auras, projectiles, impacts, and screen effects **out of character atlases**. They are separate effect assets with their own origin and timing.
 
 ## 3. Directional animation contract
@@ -56,6 +57,7 @@ These instructions apply whenever creating, replacing, animating, or integrating
 - [ ] Recognizably the same approved character in every frame and state
 - [ ] Correct 3/4 perspective and consistent native display scale
 - [ ] Exact cell dimensions, grid manifest, and transparent clean PNG
+- [ ] Cartoon style matches the world: outline weight, light direction, saturation
 - [ ] Feet baseline stable; no clipping or jitter
 - [ ] All required directions and action clips exist and animate
 - [ ] Correct independent Ki, melee, and beam poses

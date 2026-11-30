@@ -1,0 +1,43 @@
+/* Cartoon cast (assets/cast-toon, scripts/build-cast-toon.py). PARTIAL pack:
+ * one illustrated pose per direction; motion is procedural (idle breathing,
+ * talk bob, walk hop, lean, cry shake) until animated sheets arrive.
+ *   KiCast.draw(c, id, x, y, opts)  feet at (x, y)
+ *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, cry, lift, alpha, flash, fall 0..1, lean, t}
+ *   KiCast.dirTo(fromX, fromY, toX, toY)  facing toward a point
+ *   KiCast.has(id)
+ */
+(function(root){
+'use strict';
+const meta=root.KiCastToon||{chars:{}};
+const art=new Image();art.src='assets/cast-toon/cast.webp?v=3';
+const ready=()=>art.complete&&art.naturalWidth>0;
+const HERO_H=41;      // on-screen height of the hero in world px (cartoon Goku)
+function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)*1.2?(dx<0?'left':'right'):(dy<0?'up':'down')}
+function draw(c,id,x,y,o={}){
+ const m=meta.chars[id];if(!m||!ready())return false;
+ const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
+ const [sx,sy,sw,sh]=m.views[dir==='left'?'right':dir]||m.views.down;
+ const k=HERO_H/meta.sourceHeight*m.scale,w=sw*k,h=sh*k,lift=o.lift||0,ph=(x*.37+y*.11)%6.28;
+ let bob=0,squash=1,lean=0,shakeX=0;
+ if(o.walk){bob=-Math.abs(Math.sin(t*9+ph))*1.6;lean=.05}
+ if(o.lean)lean=o.lean;
+ else if(o.talk){bob=-Math.abs(Math.sin(t*7))*1;squash=1+Math.sin(t*14)*.015}
+ else squash=1+Math.sin(t*2.2+ph)*.012;                     // breathing
+ if(o.cry)shakeX=Math.sin(t*40)*.5;
+ c.save();
+ c.globalAlpha*=o.alpha??1;
+ // ground shadow (smaller when airborne)
+ const sh2=Math.max(.35,1-lift/40);
+ c.fillStyle='rgba(20,30,20,.28)';c.beginPath();c.ellipse(x,y+1,w*.34*sh2,w*.11*sh2,0,0,Math.PI*2);c.fill();
+ c.translate(x+shakeX,y-lift+bob);
+ if(lean)c.transform(1,0,(flip?1:-1)*lean,1,0,0);
+ if(o.fall)c.rotate((flip?-1:1)*Math.PI/2*Math.min(1,o.fall));   // knocked down: tip over at the feet
+ c.scale(flip?-1:1,squash);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(art,sx,sy,sw,sh,-w/2,-h,w,h);
+ if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=Math.min(1,o.flash)*.7;c.drawImage(art,sx,sy,sw,sh,-w/2,-h,w,h)}   // hit flash: additive redraw of the sprite only
+ c.restore();
+ return true;
+}
+root.KiCast={draw,dirTo,has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
+})(typeof window!=='undefined'?window:globalThis);
