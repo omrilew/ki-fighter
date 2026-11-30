@@ -1,5 +1,95 @@
 {
-  "sfx": {},
-  "music": {},
-  "voice": {}
+ "sfx": {
+  "blip": "sfx/ui-blip.mp3",
+  "select": "sfx/ui-select.mp3",
+  "confirm": "sfx/ui-confirm.mp3",
+  "denied": "sfx/ui-denied.mp3",
+  "quest": "sfx/quest-complete.mp3",
+  "pickup": "sfx/pickup-coin.mp3",
+  "levelUp": "sfx/level-up.mp3",
+  "door": "sfx/door.mp3",
+  "portal": "sfx/portal.mp3",
+  "punch": [
+   "sfx/punch-1.mp3",
+   "sfx/punch-2.mp3",
+   "sfx/punch-3.mp3",
+   "sfx/punch-4.mp3"
+  ],
+  "kick": [
+   "sfx/kick-1.mp3",
+   "sfx/kick-2.mp3",
+   "sfx/kick-3.mp3"
+  ],
+  "hit": "sfx/hit-heavy.mp3",
+  "enemyHit": [
+   "sfx/enemy-hit-1.mp3",
+   "sfx/enemy-hit-2.mp3",
+   "sfx/enemy-hit-3.mp3"
+  ],
+  "dash": "sfx/dash.mp3",
+  "kiBlast": [
+   "sfx/ki-blast-1.mp3",
+   "sfx/ki-blast-2.mp3",
+   "sfx/ki-blast-3.mp3"
+  ],
+  "kiImpact": [
+   "sfx/ki-impact-1.mp3",
+   "sfx/ki-impact-2.mp3"
+  ],
+  "charge": "sfx/beam-charge.mp3",
+  "beam": "sfx/beam-fire.mp3",
+  "beamLoop": "sfx/beam-loop.mp3",
+  "chargeLoop": "sfx/charge-loop.mp3",
+  "surge": "sfx/power-surge.mp3",
+  "transform": "sfx/transform.mp3",
+  "hurt": [
+   "sfx/hurt-1.mp3",
+   "sfx/hurt-2.mp3"
+  ],
+  "fall": "sfx/ko-fall.mp3",
+  "land": "sfx/land.mp3",
+  "takeoff": "sfx/takeoff.mp3"
+ },
+ "voice": {
+  "attack": [
+   "voice/attack-1.mp3",
+   "voice/attack-2.mp3",
+   "voice/attack-3.mp3",
+   "voice/attack-4.mp3",
+   "voice/attack-5.mp3"
+  ],
+  "heavy": [
+   "voice/heavy-1.mp3",
+   "voice/heavy-2.mp3",
+   "voice/heavy-3.mp3"
+  ],
+  "kiBlast": [
+   "voice/ki-blast-1.mp3",
+   "voice/ki-blast-2.mp3",
+   "voice/ki-blast-3.mp3"
+  ],
+  "hurt": [
+   "voice/hurt-1.mp3",
+   "voice/hurt-2.mp3",
+   "voice/hurt-3.mp3",
+   "voice/hurt-4.mp3"
+  ],
+  "ko": "voice/ko.mp3",
+  "dash": [
+   "voice/dash-1.mp3",
+   "voice/dash-2.mp3"
+  ],
+  "charge": "voice/charge-scream.mp3",
+  "kamehameha": "voice/beam-charge.mp3",
+  "kamehamehaFire": "voice/beam-fire.mp3",
+  "transform": "voice/transform-scream.mp3",
+  "kaioken": "voice/kaioken.mp3"
+ },
+ "music": {
+  "village": "music/village.mp3",
+  "coast": "music/coast.mp3",
+  "ravine": "music/ravine.mp3",
+  "ridge": "music/ridge.mp3",
+  "battle": "music/battle.mp3"
+ }
 }
