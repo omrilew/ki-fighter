@@ -84,11 +84,11 @@ async function run(name,opts){
     a.equip('iron_weights');a.equip('scholar_charm');
     return {mixed,final:a.state()};
    });
-   assert.equal(st.mixed.equipment.training,'training_weights');
-   assert.equal(st.mixed.equipment.charm,'wind_charm');
+   assert.equal(st.mixed.equipment.belt,'training_weights');
+   assert.equal(st.mixed.equipment.accessory,'wind_charm');
    assert.ok(Math.abs(st.mixed.effects.speed-.896)<1e-8);
-   assert.equal(st.final.equipment.training,'iron_weights');
-   assert.equal(st.final.equipment.charm,'scholar_charm');
+   assert.equal(st.final.equipment.belt,'iron_weights');
+   assert.equal(st.final.equipment.accessory,'scholar_charm');
    assert.ok(Math.abs(st.final.effects.xp-1.736)<1e-8);
   });
   await check('XP modifier applies once and rounds correctly',async()=>{
@@ -111,12 +111,12 @@ async function run(name,opts){
    assert.ok(out.normal>0,'Normal movement must advance');
    assert.ok(out.weighted>0&&out.weighted<out.normal*.90,'Weights must measurably reduce actual movement '+JSON.stringify(out));
   });
-  await check('Inventory UI opens and shows owned items and modifiers',async()=>{
+  await check('Items button opens the Character menu Gear tab with owned items and modifiers',async()=>{
    await page.locator('#kf-inventory-open').click();
-   const dialog=page.locator('#kf-inventory');
+   const dialog=page.locator('#kfcharmenu');
    await dialog.waitFor({state:'visible'});
    assert.match(await dialog.innerText(),/Training Weights/);
-   assert.match(await dialog.innerText(),/Movement/);
+   assert.match(await dialog.innerText(),/SPD -20%/);assert.equal(await dialog.locator('.cm-slot').count(),8);
    await page.screenshot({path:path.join(ARTIFACT,name+'-inventory.png')});
    await dialog.getByRole('button',{name:'Close'}).click();
   });
@@ -171,8 +171,8 @@ async function run(name,opts){
    });
    assert.equal(out.step,'done');
    assert.deepEqual(out.items,['training_weights']);
-   assert.equal(out.equipment.training,null);
-   assert.equal(out.equipment.charm,null);
+   assert.equal(out.equipment.belt,null);
+   assert.equal(out.equipment.accessory,null);
   });
   await check('Walking through the dojo door enters the hall and back out',async()=>{
    const out=await page.evaluate(()=>{

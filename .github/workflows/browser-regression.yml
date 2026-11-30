@@ -19,6 +19,7 @@ jobs:
       - run: python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ki-server.log 2>&1 &
       - run: node tests/browser.cjs
       - run: node tests/story-e2e.cjs
+      - run: node tests/character-menu.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
