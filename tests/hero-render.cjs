@@ -57,6 +57,8 @@ const bridge=`
   if(log)log.beams.push({...toCanvas(c,x,y),angle});
   return beamDraw.call(this,x,y,angle,...rest);
  };
+ // the cartoon hero's SSJ aura is vector art: record it like the aura image
+ if(typeof drawToonAura==='function'){const auraDraw=drawToonAura;drawToonAura=function(...a){if(log)log.auras.push('charge-aura');return auraDraw.apply(this,a)}}
  const chargeDraw=renderBeamCharge;
  renderBeamCharge=function(p){
   if(log){const o=beamCastOrigin(p);log.orbs.push(toCanvas(c,o.x,o.y))}
