@@ -40,6 +40,28 @@ async function walk(page, x, y, tolerance = 13) {
   }
 }
 
+async function fight(page,id) {
+  for(let i=0;i<36;i++){
+    await dismissLevel(page);
+    const target=await page.evaluate(id=>{
+      const e=KiGame.enemies().find(e=>e.id===id);
+      if(!e)return null;
+      const p=KiGame.player,x=e.x-p.x,y=e.y-p.y,d=Math.hypot(x,y)||1;
+      p.fx=x/d;p.fy=y/d;
+      return {x,y,d,hp:p.hp};
+    },id);
+    if(!target)return;
+    if(target.hp<46)await page.keyboard.press('KeyH');
+    if(target.d>21){
+      const key=Math.abs(target.x)>Math.abs(target.y)?(target.x>0?'KeyD':'KeyA'):(target.y>0?'KeyS':'KeyW');
+      await page.keyboard.down(key);await page.waitForTimeout(160);await page.keyboard.up(key);
+    }
+    await page.keyboard.press('KeyJ');
+    await page.waitForTimeout(310);
+  }
+  throw new Error('Fight did not finish: '+id);
+}
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
@@ -51,7 +73,8 @@ async function walk(page, x, y, tolerance = 13) {
     await page.addInitScript(({ key }) => {
       if (!localStorage.getItem(key))
         localStorage.setItem(key, JSON.stringify({
-          version: 4, step: 'meet', story: { stage: 'victory', raditzAt: [2668, 270] }
+          version: 4, step: 'meet', story: { stage: 'victory', raditzAt: [2668, 270] },
+          otherworld: { stage: 'complete', gate: 3 }
         }));
     }, { key: saveKey });
     const shot = name => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
@@ -82,27 +105,60 @@ async function walk(page, x, y, tolerance = 13) {
     assert.equal(await page.evaluate(()=>KiGohanTraining.save().gathered.length),2);
     await walk(page,2320,345,10);
     await shot('gohan-boar-encounter');
-    for(let i=0;i<27&&await page.evaluate(()=>KiGohanTraining.save().stage==='boar');i++){
-      await dismissLevel(page);
-      const dir=await page.evaluate(()=>{
-        const p=KiGame.player,e=KiGame.enemies().find(e=>e.gohanTrial);
-        if(!e)return null;
-        const x=e.x-p.x,y=e.y-p.y,d=Math.hypot(x,y)||1;
-        p.fx=x/d;p.fy=y/d;
-        return d>20?(Math.abs(x)>Math.abs(y)?x>0?'KeyD':'KeyA':y>0?'KeyS':'KeyW'):null;
-      });
-      if(dir){await page.keyboard.down(dir);await page.waitForTimeout(150);await page.keyboard.up(dir)}
-      await page.keyboard.press('KeyJ');
-      await page.waitForTimeout(330);
-    }
+    await fight(page,'gohan-trial-boar');
     await page.waitForFunction(()=>KiGohanTraining.save().stage==='report');
     await walk(page,2275,352,14);
     await interact();
     await shot('gohan-and-piccolo');
     await choice('Finish the first night');
-    assert.equal(await page.evaluate(()=>KiGohanTraining.save().stage),'complete');
+    assert.equal(await page.evaluate(()=>KiGohanTraining.save().stage),'moon');
+    await dismissLevel(page);
+    await interact();
+    await choice('Look up');
+    await page.waitForFunction(()=>KiGohanTraining.moonScene());
+    await page.waitForTimeout(350);
+    await shot('gohan-full-moon');
+    await choice('Piccolo destroys the moon');
+    await choice('Continue training');
+    await walk(page,2256,386,10);
+    await page.keyboard.down('KeyR');
+    try {
+      await page.waitForTimeout(650);
+      await shot('gohan-ki-focus');
+      await page.waitForFunction(()=>KiGohanTraining.save().stage==='spar');
+    } finally {
+      await page.keyboard.up('KeyR');
+    }
+    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='gohan-piccolo-spar'));
+    await walk(page,2272,363,10);
+    await shot('gohan-piccolo-spar');
+    await fight(page,'gohan-piccolo-spar');
+    await page.waitForFunction(()=>KiGohanTraining.save().stage==='final');
+    await walk(page,2275,352,12);
+    await interact();
+    await choice('Finish wilderness training');
+    await dismissLevel(page);
+    assert.equal(await page.evaluate(()=>KiGohanTraining.completed()),true);
+    await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent==='Meet Piccolo at Standoff Ridge');
+    await walk(page,2500,360,15);
+    await interact();
+    await choice('Next');
+    await page.waitForTimeout(450);
+    await shot('saiyans-arrive');
+    await choice('Next');
+    await choice('Continue');
+    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='saiyan-arrival-nappa'));
+    await shot('nappa-battle');
+    await fight(page,'saiyan-arrival-nappa');
+    await page.waitForFunction(()=>KiSaiyanArrival.save().stage==='report');
+    await walk(page,2500,360,15);
+    await interact();
+    await choice('Next');
+    await choice('Next');
+    await choice('Continue');
+    assert.equal(await page.evaluate(()=>KiSaiyanArrival.save().stage),'complete');
     assert.deepEqual(errors, []);
-    console.log('Gohan trial unlocked at the post-Raditz gate, both berries collected, reload restored Gohan, boar defeated with real strikes, Piccolo awarded completion');
+    console.log('First Night, checkpoint reload, full moon, Ki focus, Piccolo spar, Saiyan arrival, Nappa fight and Earth defense completion passed');
   } finally {
     await browser.close();
   }

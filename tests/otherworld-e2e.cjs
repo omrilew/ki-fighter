@@ -81,7 +81,8 @@ async function defeatSentries(page, count) {
     await page.addInitScript(({ key }) => {
       if (!localStorage.getItem(key))
         localStorage.setItem(key, JSON.stringify({
-          version: 4, step: 'meet', story: { stage: 'victory', raditzAt: [2668, 270] }
+          version: 4, step: 'meet', story: { stage: 'victory', raditzAt: [2668, 270] },
+          gohanTraining: { arcVersion: 2, stage: 'complete', gathered: [0,1] }
         }));
     }, { key: saveKey });
     const shot = name => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
@@ -196,6 +197,7 @@ async function defeatSentries(page, count) {
     await choice('Return to Earth');
     assert.equal(await page.evaluate(() => KiOtherWorld.active), false);
     assert.equal(await page.evaluate(() => KiOtherWorld.save().station), 3);
+    await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent==='Meet Piccolo at Standoff Ridge');
     assert.deepEqual(errors, []);
     console.log('Raditz reunion, both sentry fights, checkpoint reload, two-stage Bubbles chase, Kaio-ken, Spirit Bomb practice, reward and return passed');
   } finally {
