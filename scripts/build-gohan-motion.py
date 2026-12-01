@@ -1,8 +1,7 @@
 """Build Gohan's locomotion sheets from his original in-game cast artwork."""
-from math import cos, pi, sin
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 ART = Path(__file__).resolve().parents[1] / 'assets' / 'cast-toon'
 CELL = (128, 192)
@@ -12,25 +11,55 @@ VIEWS = ((744, 0, 65, 118), (876, 0, 63, 120), (811, 0, 63, 121))
 FRAME_COUNTS = {'idle': 4, 'walk': 6, 'fly': 4}
 
 
-def gait_pose(image, phase, direction, action):
-    """Animate the lower body while keeping the original face and outfit."""
-    mesh = []
-    for y in range(0, CELL[1], 8):
-        for x in range(0, CELL[0], 8):
-            corners = []
-            for px, py in ((x, y), (x, y + 8), (x + 8, y + 8), (x + 8, y)):
-                leg = min(1, max(0, (py - 147) / 32))
-                side = max(-1, min(1, (px - 64) / 5))
-                stride = sin(phase) * side * leg
-                if action == 'walk':
-                    dx = stride * (8 if direction == 'right' else 2)
-                    dy = cos(2 * phase) * .8 + max(0, stride) * 8
-                else:
-                    dx = sin(phase) * leg * 2
-                    dy = sin(phase) * (2 if action == 'fly' else .75) + leg * (4 if action == 'fly' else 0)
-                corners.extend((px - dx, py + dy))
-            mesh.append(((x, y, x + 8, y + 8), corners))
-    return image.transform(CELL, Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
+def limb(image, box):
+    """Keep original sprite pixels and their registration in the cell."""
+    layer = Image.new('RGBA', CELL)
+    layer.paste(image.crop(box), box[:2])
+    return layer
+
+
+def place_leg(frame, leg, hip, angle, dx, dy):
+    posed = leg.rotate(angle, Image.Resampling.BICUBIC, center=hip)
+    frame.alpha_composite(posed, (dx, dy))
+
+
+def gait_pose(image, index, direction, action):
+    if action == 'idle':
+        frame = Image.new('RGBA', CELL)
+        frame.alpha_composite(image, (0, (0, -1, -2, -1)[index]))
+        return frame
+
+    profile = direction == 'right'
+    # Each beat explicitly lifts one boot while keeping the supporting boot down.
+    # In profile the original far boot is occluded, so reuse and shade the near boot.
+    upper = limb(image, (0, 0, 128, 155))
+    if profile:
+        near_leg = limb(image, (0, 151, 128, FEET))
+        far_leg = ImageEnhance.Brightness(near_leg).enhance(.76)
+        hips = ((59, 151), (66, 151))
+    else:
+        far_leg = limb(image, (0, 151, 64, FEET))
+        near_leg = limb(image, (64, 151, 128, FEET))
+        hips = ((51, 151), (77, 151))
+
+    frame = Image.new('RGBA', CELL)
+    if action == 'walk':
+        reach = (-13, -5, 10, 13, 5, -10)[index] if profile else (-7, -3, 4, 7, 3, -4)[index]
+        far_lift = (0, 6, 9, 0, 0, 0)[index]
+        near_lift = (0, 0, 0, 0, 6, 9)[index]
+        bob = (0, -1, -2, 0, -1, -2)[index]
+        place_leg(frame, far_leg, hips[0], reach, -2 if profile else 0, -far_lift)
+        place_leg(frame, near_leg, hips[1], -reach, 2 if profile else 0, -near_lift)
+        frame.alpha_composite(upper, (0, bob))
+    else:
+        tuck = (8, 10, 13, 10)[index]
+        bob = (0, -2, -3, -1)[index]
+        place_leg(frame, far_leg, hips[0], -16 if profile else -10, -3, -tuck)
+        place_leg(frame, near_leg, hips[1], -9 if profile else 10, 2, -tuck // 2)
+        frame.alpha_composite(upper, (0, bob))
+        if profile:
+            frame = frame.rotate((-36, -39, -42, -39)[index], Image.Resampling.BICUBIC, center=(64, 151))
+    return frame
 
 
 with Image.open(ART / 'cast.webp') as source:
@@ -46,11 +75,7 @@ for action, frames in FRAME_COUNTS.items():
     for row, (pose, direction) in enumerate(zip(
             (*poses[:2], poses[2], poses[2]), ('down', 'up', 'left', 'right'))):
         for index in range(frames):
-            phase = 2 * pi * index / frames
-            frame = gait_pose(pose, phase, 'right' if direction == 'left' else direction, action)
-            if action == 'fly' and direction in ('left', 'right'):
-                frame = frame.rotate(-23 + 2 * sin(phase), Image.Resampling.BICUBIC,
-                                     center=(64, 151))
+            frame = gait_pose(pose, index, 'right' if direction == 'left' else direction, action)
             if direction == 'left':
                 frame = frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             sheet.paste(frame, (index * CELL[0], row * CELL[1]))
