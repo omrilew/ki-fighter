@@ -734,7 +734,12 @@ const fighters=[
 ];
 let fighterIndex=0,partyStats=[],partySwitchCooldown=0;
 const partyFields=['level','xp','points','str','kistat','dex'];
-function maxResourceAtLevel(level){return Math.round(100*Math.pow(1.25,Math.max(0,level-1)))}
+function maxResourceAtLevel(level){
+  const gains=Math.max(0,level-1);
+  // Keep the opening levels intact, then add a fixed amount per level.
+  return Math.round(100*1.25**Math.min(gains,2))+18*Math.max(0,gains-2);
+}
+function levelDamageMultiplier(level){return 1+.04*Math.max(0,level-1)}
 function syncLevelResources(p,refill=false){const oldMax=p.max||100,oldKi=p.mki||100;const next=maxResourceAtLevel(p.level);p.max=next;p.mki=next;p.hp=refill?next:Math.min(next,Math.round((p.hp/oldMax)*next));p.ki=refill?next:Math.min(next,Math.round((p.ki/oldKi)*next))}
 function resetParty(){fighterIndex=0;partyStats=fighters.map(f=>({level:1,xp:0,points:0,str:f.str,kistat:f.kistat,dex:f.dex}))}
 function captureParty(){if(player&&partyStats[fighterIndex])partyStats[fighterIndex]=Object.fromEntries(partyFields.map(k=>[k,player[k]]))}
@@ -1234,7 +1239,7 @@ function punch(){
 }
 function meleeHit(p){
   const strike=strikes[p.strike],edge=Math.cos(strike.arc);
-  const damage=(p.combo===3?28:13)*(1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0]*itemEffects().power*kaiokenPower(p);
+  const damage=(p.combo===3?28:13)*(1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0]*itemEffects().power*levelDamageMultiplier(p.level)*kaiokenPower(p);
   let connected=false;
   for(const e of enemies){
     if(e.hp<=0)continue;
@@ -1269,7 +1274,7 @@ function fire(){
     ? {x:p.x+(direction?(direction<0?9:-5):13.5*poseSide(p)),y:p.y-(direction?18:16)}
     : energyOrigin(p,'blast');
   const {x,y}=origin;
-  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power*kaiokenPower(p),time:kiBlast.range/kiBlast.speed});
+  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power*levelDamageMultiplier(p.level)*kaiokenPower(p),time:kiBlast.range/kiBlast.speed});
   kiPulse(x,y,5,false,true);
 }
 // The Kamehameha must reach past the farthest visible screen corner, even when
@@ -1533,7 +1538,7 @@ function beamHit(dt){
   // The enemy that stops the beam is hit as soon as the head arrives, even
   // when it stands off-centre where the tapered tip is thin.
   const arrived=blocker&&free.body+free.tip>=reach;
-  const damage=dt*beam.damage*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power*kaiokenPower(p);
+  const damage=dt*beam.damage*(1+(p.kistat-1)*.24)*disciplines[discipline][1]*itemEffects().power*levelDamageMultiplier(p.level)*kaiokenPower(p);
   for(const e of enemies){
     if(e.hp<=0)continue;
     if(!(arrived&&e===blocker)&&!insideBeam(e.x-origin.x,e.y+poseHeight(-15)-origin.y,dx,dy,shape,e.boss?11:8))continue;
@@ -1967,7 +1972,8 @@ function renderBeamCharge(p){
  }
  c.restore();
 }
-function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!p.beam&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(fighterIndex===0)window.KiAudio?.voice?.('dash');if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12);window.KiAudio?.sfx?.('land')}}else if(p.ki>=10){p.fly=true;notice('FLIGHT MODE');window.KiAudio?.sfx?.('takeoff')}}}
+function chargeLocksMovement(p){return !!(p.beam||p.beamCharge!==null||p.autoCharge||held.has('charge'))}
+function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!chargeLocksMovement(p)&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(fighterIndex===0)window.KiAudio?.voice?.('dash');if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else if(p.autoCharge){p.autoCharge=false;held.delete('charge');notice('POWER-UP CANCELLED')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12);window.KiAudio?.sfx?.('land')}}else if(p.ki>=10){p.fly=true;notice('FLIGHT MODE');window.KiAudio?.sfx?.('takeoff')}}}
 const stick=root.querySelector('.stick'),knob=stick.querySelector('.stick-knob');
 let stickPointer=null,stickPointerType='',stickX=0,stickY=0,stickLastEvent=0;
 function resetStick(){
@@ -2784,8 +2790,13 @@ window.KiAudio?.beamLoop?.(!!p.beam&&mode==='play');   // sustained beam roar; f
 const animatingCharge=rechargeTarget||(fighterIndex===0&&p.surgeFlare>0);
 p.rechargeElapsed=animatingCharge?(p.rechargeElapsed??0)+dt:0;
 p.rechargeVisual=animationDamp(p.rechargeVisual,rechargeTarget,dt,rechargeTarget?18:12);
-recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);p.walking=m>0;if(p.walking&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=((p.dash>0?225:p.fly?150:p.surge?85:67)*(p.fly?2:1))*(1+(p.dex-1)*.07)*itemEffects().speed*kaiokenSpeed(p);if(p.beamCharge!==null||held.has('charge'))speed*=.32;
-if(staggered||p.beam){speed=0;p.vx=0;p.vy=0;}if(p.autoCharge&&(dx||dy)){p.autoCharge=false;held.delete('charge')}p.vx+=(dx*speed-p.vx)*Math.min(1,dt*15);p.vy+=(dy*speed-p.vy)*Math.min(1,dt*15);const fromX=p.x,fromY=p.y;
+recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);const movementLocked=chargeLocksMovement(p)||staggered;p.walking=m>0&&!movementLocked;if(m>0&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=((p.dash>0?225:p.fly?150:p.surge?85:67)*(p.fly?2:1))*(1+(p.dex-1)*.07)*itemEffects().speed*kaiokenSpeed(p);
+if(movementLocked){p.vx=0;p.vy=0}
+else{
+  p.vx+=(dx*speed-p.vx)*Math.min(1,dt*15);
+  p.vy+=(dy*speed-p.vy)*Math.min(1,dt*15);
+}
+const fromX=p.x,fromY=p.y;
 move(p,p.vx*dt,p.vy*dt);
 groundFx(p,fromX,fromY,dt,rechargeTarget);
 // Over open water only flight keeps you up: remember the last shore, and if
@@ -2911,11 +2922,12 @@ function renderStatsTab(){
   const scale=v=>Math.max(10,Math.ceil(v/5)*5);
   const strMax=scale(p.str*Math.max(1,e.power)),kpMax=scale(p.kistat*Math.max(1,e.power)),dexMax=scale(p.dex*Math.max(1,e.speed));
   const fighter=fighters[fighterIndex];
+  const levelDamage=Math.round((levelDamageMultiplier(p.level)-1)*100);
   let html='';
   html+=p.points>0
     ?`<div class="cm-points" data-points="${p.points}"><b>${p.points}</b> level-up ${p.points===1?'point':'points'} to spend · tap <span>+</span> to train a stat</div>`
     :`<div class="cm-points none" data-points="0"><b>0</b> level-up points · level up to earn more</div>`;
-  html+=`<div class="cm-row" data-row="level"><div class="lab"><span class="cm-lvl">${p.level}</span><div>Level<em>xp</em></div></div>${cmBar('#a56bff',p.xp,need,0,p.xp+' / '+need+' XP')}<div class="val"><span class="num"><b data-stat-value="level">${p.level}</b></span>${xpPct?`<span>+${xpPct}% XP from gear</span>`:'<span class="none">no gear bonus</span>'}</div></div>`;
+  html+=`<div class="cm-row" data-row="level"><div class="lab"><span class="cm-lvl">${p.level}</span><div>Level<em>${levelDamage?'+'+levelDamage+'% damage':'xp'}</em></div></div>${cmBar('#a56bff',p.xp,need,0,p.xp+' / '+need+' XP')}<div class="val"><span class="num"><b data-stat-value="level">${p.level}</b></span>${xpPct?`<span>+${xpPct}% XP from gear</span>`:'<span class="none">no gear bonus</span>'}</div></div>`;
   html+=cmRow('hp','hp','HP','max',cmBar('#e8443a',p.hp,p.max,0,Math.round(p.hp)+' / '+p.max),p.max,'');
   html+=cmRow('ki','ki','Ki','mki',cmBar('#3b9cff',p.ki,p.mki,0,Math.round(p.ki)+' / '+p.mki),p.mki,kiPct?'+'+kiPct+'% ki regen from gear':'');
   html+=cmRow('str','str','Strength','str · melee power',cmBar('#ff7a2e',p.str,strMax,p.str*(e.power-1)),p.str,power?'+'+power+'% damage from gear':'',plus('str'));
