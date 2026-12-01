@@ -3,6 +3,7 @@
 These instructions apply whenever creating, replacing, animating, or integrating a playable fighter, enemy, boss, mentor, merchant, or other NPC in Ki Fighter. Read this file before changing character art or character rendering. These are **production acceptance rules**, not optional suggestions.
 
 ## 1. Art direction and identity
+- Use the existing approved in-game character design as the source for every new pose, animation, or rendering fix. Preserve the face, hair, outfit, colors, silhouette, and proportions. Change the design only when the owner explicitly requests it. If several references exist, use the character art currently rendered in the game for the relevant form.
 - Cast: the owner approved the Dragon Ball cast for the story campaign (2026-11-27). Do not import ripped or official sprites, art or audio; all art is drawn for this project. Supporting enemies and incidental NPCs (random monsters, villagers) are original designs.
 - Art style (owner decision, 2026-11-28): **chunky cartoon / toon style**, like a polished casual mobile game. This replaces the earlier GBA pixel-art direction; pixel assets stay only until their cartoon replacement lands.
 - Top-down 3/4 camera. Rounded, chunky proportions (head about a third of body height), bold dark outlines of consistent weight (about 3 px at a 128 px wide cell), bright saturated colours, soft cel shading: one base tone, one shadow tone, one highlight, plus a soft ambient-occlusion shadow at the feet.
