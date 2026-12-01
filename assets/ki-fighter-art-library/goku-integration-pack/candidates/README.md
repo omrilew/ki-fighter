@@ -1,0 +1,1 @@
+Independent right-facing movement extraction candidates. Original sprites and verified/estimated beam metadata are unchanged. Candidate hand anchors are invalidated pending review. Source panel boundaries and background removal may clip outlines; inspect before replacing. Beam redraw rejected: both side rows face right and rear charge hands remain hidden. No gameplay testing.

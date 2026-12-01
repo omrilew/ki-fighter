@@ -1,0 +1,128 @@
+{
+  "bldg-capsulehome.png": {
+    "width": 342,
+    "height": 252,
+    "anchor": [
+      171,
+      251
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-village-house-1.png": {
+    "width": 422,
+    "height": 328,
+    "anchor": [
+      211,
+      327
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-market-dome.png": {
+    "width": 406,
+    "height": 304,
+    "anchor": [
+      203,
+      303
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-clinic-dome.png": {
+    "width": 356,
+    "height": 299,
+    "anchor": [
+      178,
+      298
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-lab-dome.png": {
+    "width": 416,
+    "height": 361,
+    "anchor": [
+      208,
+      360
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-dojo.png": {
+    "width": 412,
+    "height": 364,
+    "anchor": [
+      206,
+      363
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-shrine.png": {
+    "width": 368,
+    "height": 354,
+    "anchor": [
+      184,
+      353
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-shop.png": {
+    "width": 330,
+    "height": 314,
+    "anchor": [
+      165,
+      313
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-capsulecorp-variant.png": {
+    "width": 338,
+    "height": 292,
+    "anchor": [
+      169,
+      291
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-utility-tower.png": {
+    "width": 166,
+    "height": 259,
+    "anchor": [
+      83,
+      258
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-garage-dome.png": {
+    "width": 262,
+    "height": 277,
+    "anchor": [
+      131,
+      276
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-greenhouse-variant.png": {
+    "width": 244,
+    "height": 198,
+    "anchor": [
+      122,
+      197
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-storage-dome.png": {
+    "width": 240,
+    "height": 200,
+    "anchor": [
+      120,
+      199
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  },
+  "bldg-teleport-dome.png": {
+    "width": 270,
+    "height": 248,
+    "anchor": [
+      135,
+      247
+    ],
+    "status": "illustrated export; scale and door variants pending"
+  }
+}

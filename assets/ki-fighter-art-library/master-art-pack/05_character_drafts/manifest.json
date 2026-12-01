@@ -1,0 +1,119 @@
+{
+  "goku-idle-draft.png": {
+    "direction": "down",
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-walk-draft.png": {
+    "direction": "right",
+    "frames": 8,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-run-draft.png": {
+    "direction": "right",
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-punch-draft.png": {
+    "direction": "right",
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-kick-draft.png": {
+    "direction": "right",
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-ssj-walk-down-draft.png": {
+    "direction": "down",
+    "frames": 5,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-ssj-walk-up-draft.png": {
+    "direction": "up",
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-ssj-walk-left-draft.png": {
+    "direction": "left",
+    "frames": 5,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  },
+  "goku-ssj-run-right-draft.png": {
+    "direction": "right",
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "feet": [
+      64,
+      180
+    ],
+    "status": "draft; crop boundaries and poses require review; incomplete directions; not spec-compliant action atlas"
+  }
+}

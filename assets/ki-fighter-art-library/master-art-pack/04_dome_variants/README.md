@@ -1,0 +1,1 @@
+14 illustrated dome variants extracted from the existing transparent source atlas. Original scale retained; door variants and visual edge QA pending. Not final production approval.

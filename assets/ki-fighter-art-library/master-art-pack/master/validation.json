@@ -1,0 +1,19 @@
+{
+  "source": "Ki_Fighter_Batch29_Effects_UI.zip",
+  "source_entries": 737,
+  "png_records": 706,
+  "unique_pngs": 611,
+  "duplicates_removed": 95,
+  "quality_counts": {
+    "procedural_draft": 254,
+    "hybrid_draft": 6,
+    "unclassified": 48,
+    "draft_unspecified": 88,
+    "illustrated_unreviewed": 27,
+    "extraction_unreviewed": 277,
+    "reference_only": 6
+  },
+  "metadata_issues": [],
+  "visual_qa": "not performed",
+  "gameplay_qa": "not performed"
+}

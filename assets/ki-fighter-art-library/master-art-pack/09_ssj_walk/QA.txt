@@ -1,0 +1,1 @@
+768x768; 24 nonempty cells; binary alpha verified. Draft: mirrored frames, resized source, visual QA pending.

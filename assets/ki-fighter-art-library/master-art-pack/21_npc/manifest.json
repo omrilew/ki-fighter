@@ -1,0 +1,1082 @@
+{
+  "21_npc/raditz-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      3,
+      2,
+      13,
+      12
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/raditz-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      3,
+      2,
+      13,
+      12
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/raditz-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      3,
+      2,
+      13,
+      12
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/gohan-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      25,
+      19,
+      22,
+      24
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/gohan-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      25,
+      19,
+      22,
+      24
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/gohan-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      25,
+      19,
+      22,
+      24
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/piccolo-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      20,
+      17,
+      18,
+      23
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/piccolo-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      20,
+      17,
+      18,
+      23
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/piccolo-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      20,
+      17,
+      18,
+      23
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/krillin-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      34,
+      27,
+      35,
+      32
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/krillin-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      34,
+      27,
+      35,
+      32
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/krillin-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      34,
+      27,
+      35,
+      32
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/master-roshi-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      30,
+      26,
+      28,
+      33
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/master-roshi-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      30,
+      26,
+      28,
+      33
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/master-roshi-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      30,
+      26,
+      28,
+      33
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/bulma-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      40,
+      37,
+      41,
+      42
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/bulma-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      40,
+      37,
+      41,
+      42
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/bulma-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      40,
+      37,
+      41,
+      42
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-1-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      53,
+      56,
+      54,
+      55
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-1-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      53,
+      56,
+      54,
+      55
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-1-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      53,
+      56,
+      54,
+      55
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-2-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      65,
+      57,
+      61,
+      70
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-2-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      65,
+      57,
+      61,
+      70
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-2-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      65,
+      57,
+      61,
+      70
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-3-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      62,
+      60,
+      58,
+      59
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-3-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      62,
+      60,
+      58,
+      59
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-3-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      62,
+      60,
+      58,
+      59
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-4-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      66,
+      63,
+      71,
+      68
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-4-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      66,
+      63,
+      71,
+      68
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/villager-4-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      66,
+      63,
+      71,
+      68
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/bandit-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      81,
+      76,
+      83,
+      82
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/bandit-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      81,
+      76,
+      83,
+      82
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/bandit-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      81,
+      76,
+      83,
+      82
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/ninja-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      84,
+      85,
+      86,
+      87
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/ninja-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      84,
+      85,
+      86,
+      87
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/ninja-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      84,
+      85,
+      86,
+      87
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/brute-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      77,
+      80,
+      78,
+      79
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/brute-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      77,
+      80,
+      78,
+      79
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/brute-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      77,
+      80,
+      78,
+      79
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/soldier-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      88,
+      91,
+      90,
+      89
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/soldier-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      88,
+      91,
+      90,
+      89
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/soldier-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      88,
+      91,
+      90,
+      89
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/thug-idle.png": {
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      95,
+      94,
+      92,
+      93
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/thug-walk.png": {
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      95,
+      94,
+      92,
+      93
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  },
+  "21_npc/thug-talk.png": {
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "source_candidates": [
+      95,
+      94,
+      92,
+      93
+    ],
+    "quality": "static pose with procedural motion; not illustrated action cycle"
+  }
+}

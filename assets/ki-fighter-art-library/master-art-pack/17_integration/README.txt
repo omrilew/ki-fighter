@@ -1,0 +1,1 @@
+Integration scaffold only. Procedural placeholders are not final artwork. Direction and anchor metadata require visual verification. Kaioken effects remain in 15_kaio_effects. No gameplay test performed.

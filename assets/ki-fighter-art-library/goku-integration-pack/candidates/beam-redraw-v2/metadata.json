@@ -1,0 +1,180 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "directions": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "frames": [
+    {
+      "row": 0,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 0,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate"
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate"
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate"
+    },
+    {
+      "row": 1,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate"
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        20,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        20,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        20,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 2,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        20,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 3,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        108,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 3,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        108,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 3,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        108,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    },
+    {
+      "row": 3,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        108,
+        111
+      ],
+      "status": "visual_estimate_not_verified"
+    }
+  ],
+  "status": "candidate",
+  "loop_columns": [
+    1,
+    2,
+    3
+  ]
+}

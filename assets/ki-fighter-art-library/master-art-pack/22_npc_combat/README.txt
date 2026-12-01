@@ -1,0 +1,1 @@
+Draft proxies only. No actual limb articulation, hand gestures, or restraint poses. Carry uses composited child. Special Beam Cannon character poses are proxies; use separate existing beam effects for temporary integration. No Vegeta/Nappa artwork included. No gameplay testing.

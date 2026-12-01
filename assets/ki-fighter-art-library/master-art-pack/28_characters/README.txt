@@ -1,0 +1,1 @@
+Optional overrides, not production-approved. Five hybrid sheets replace only side-facing rows; other directions remain placeholders. Exhaustion reuses poses. NPC timing proposals do not replace artwork. No gameplay QA. Prior files retained.

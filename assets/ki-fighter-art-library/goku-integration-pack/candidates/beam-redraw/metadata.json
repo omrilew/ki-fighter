@@ -1,0 +1,354 @@
+{
+  "goku-ssj-beamcharge.png": {
+    "cell": [
+      128,
+      192
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "frames": [
+      {
+        "row": 0,
+        "column": 0,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 0,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 0,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 0,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      }
+    ],
+    "status": "candidate_only",
+    "limitations": "Side rows shared between actions; rear hands spread; anchors estimated; not sustained loops."
+  },
+  "goku-ssj-beamfire.png": {
+    "cell": [
+      128,
+      192
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "frames": [
+      {
+        "row": 0,
+        "column": 0,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "effect_origin": [
+          64,
+          125
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 0,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "effect_origin": [
+          64,
+          108
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 0,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "effect_origin": [
+          30,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 0,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "effect_origin": [
+          98,
+          116
+        ],
+        "status": "estimated_not_verified",
+        "duration_ms": 120
+      }
+    ],
+    "status": "candidate_only",
+    "limitations": "Side rows shared between actions; rear hands spread; anchors estimated; not sustained loops."
+  }
+}

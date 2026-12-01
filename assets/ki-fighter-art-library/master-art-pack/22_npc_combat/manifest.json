@@ -1,0 +1,1104 @@
+{
+  "22_npc_combat/raditz-run.png": {
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-fly.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-punch.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-kick.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-kishot.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-charge.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-beamcharge.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-beamfire.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-telegraph.png": {
+    "frames": 3,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/raditz-carry-idle.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": true
+  },
+  "22_npc_combat/raditz-carry-fly.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": true
+  },
+  "22_npc_combat/raditz-restrained.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-run.png": {
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-fly.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-punch.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-kick.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-kishot.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-charge.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-beamcharge.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-beamfire.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-specialcharge.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/piccolo-specialfire.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/gohan-run.png": {
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/gohan-fly.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/gohan-cry.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/gohan-carried.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/krillin-run.png": {
+    "frames": 6,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/krillin-fly.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/krillin-punch.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/krillin-kishot.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/krillin-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/krillin-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/master-roshi-laugh.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/bulma-surprised.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/bandit-telegraph.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/bandit-attack.png": {
+    "frames": 3,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/bandit-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/bandit-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/thug-telegraph.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/thug-attack.png": {
+    "frames": 3,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/thug-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/thug-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/ninja-telegraph.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/ninja-attack.png": {
+    "frames": 3,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/ninja-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/ninja-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/soldier-telegraph.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/soldier-attack.png": {
+    "frames": 3,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/soldier-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/soldier-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/brute-telegraph.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/brute-attack.png": {
+    "frames": 3,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/brute-hurt.png": {
+    "frames": 2,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  },
+  "22_npc_combat/brute-ko.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "quality": "procedural pose proxy; not articulated; replace before release",
+    "carry_composite": false
+  }
+}

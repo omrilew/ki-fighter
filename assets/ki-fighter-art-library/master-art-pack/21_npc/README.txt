@@ -1,0 +1,1 @@
+Draft only. Walk and talk are pose-based motion, not articulated animation. Some costume and direction mismatches remain. Combat actions not included. Do not overwrite approved art.

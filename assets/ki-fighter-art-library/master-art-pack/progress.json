@@ -1,0 +1,73 @@
+{
+  "source": "art-prompts.md",
+  "release_status": "INCOMPLETE - NOT PRODUCTION READY",
+  "batches": [
+    {
+      "id": "01_ground",
+      "scope": "15 ground textures + foam",
+      "status": "draft",
+      "archive": "ki_fighter_ground_pack.zip"
+    },
+    {
+      "id": "02_props",
+      "scope": "trees, rocks, plants",
+      "status": "draft_partial_12_tree_variants",
+      "archive": "02_props_DRAFT.zip"
+    },
+    {
+      "id": "03_goku",
+      "scope": "Goku and SSJ action sheets",
+      "status": "not_started",
+      "archive": null
+    },
+    {
+      "id": "04_primary_cast",
+      "scope": "Gohan, Raditz, Piccolo",
+      "status": "not_started",
+      "archive": null
+    },
+    {
+      "id": "05_buildings",
+      "scope": "buildings and doors",
+      "status": "not_started",
+      "archive": null
+    },
+    {
+      "id": "06_effects",
+      "scope": "animated combat effects",
+      "status": "not_started",
+      "archive": null
+    },
+    {
+      "id": "07_remaining_cast",
+      "scope": "Krillin, Roshi, Bulma, enemies, villagers",
+      "status": "not_started",
+      "archive": null
+    },
+    {
+      "id": "08_items_ui",
+      "scope": "items and UI",
+      "status": "not_started",
+      "archive": null
+    }
+  ],
+  "acceptance": [
+    "correct dimensions",
+    "alpha transparency",
+    "style match",
+    "frame continuity",
+    "foot alignment",
+    "complete JSON animation manifests",
+    "manual visual review"
+  ],
+  "batch04": {
+    "status": "draft exports",
+    "count": 14,
+    "remaining": "door variants, scale and visual QA"
+  },
+  "batch12": {
+    "status": "technical draft",
+    "asset": "goku-ssj-idle",
+    "frames": 16
+  }
+}

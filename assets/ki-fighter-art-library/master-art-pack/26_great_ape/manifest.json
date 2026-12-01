@@ -1,0 +1,242 @@
+{
+  "great-ape-idle": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "illustrated extraction"
+  },
+  "great-ape-walk": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-stomp": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-swipe": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-mouth-beam-charge": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-mouth-beam-fire": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-hurt": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 2,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-ko": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-tail-cut": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "great-ape-roar": {
+    "cell": [
+      256,
+      320
+    ],
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "anchor": [
+      128,
+      300
+    ],
+    "quality": "procedural pose draft; no articulated motion"
+  },
+  "destruction-rock": {
+    "cell": [
+      128,
+      128
+    ],
+    "frames": 4,
+    "anchor": [
+      64,
+      96
+    ],
+    "quality": "procedural debris draft"
+  },
+  "destruction-tree": {
+    "cell": [
+      128,
+      128
+    ],
+    "frames": 4,
+    "anchor": [
+      64,
+      96
+    ],
+    "quality": "procedural debris draft"
+  },
+  "destruction-crate": {
+    "cell": [
+      128,
+      128
+    ],
+    "frames": 4,
+    "anchor": [
+      64,
+      96
+    ],
+    "quality": "procedural debris draft"
+  },
+  "destruction-wall": {
+    "cell": [
+      128,
+      128
+    ],
+    "frames": 4,
+    "anchor": [
+      64,
+      96
+    ],
+    "quality": "procedural debris draft"
+  },
+  "destruction-ground": {
+    "cell": [
+      128,
+      128
+    ],
+    "frames": 4,
+    "anchor": [
+      64,
+      96
+    ],
+    "quality": "procedural debris draft"
+  }
+}

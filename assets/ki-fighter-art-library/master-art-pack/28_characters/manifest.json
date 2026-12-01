@@ -1,0 +1,166 @@
+{
+  "goku-kick.png": {
+    "path": "28_characters/goku-kick.png",
+    "source": "11_partial_clips/goku-kick-partial.png",
+    "status": "hybrid draft; right illustrated candidate, left mirrored, down/up unchanged placeholders",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "direction_quality": [
+      "placeholder",
+      "placeholder",
+      "mirrored candidate",
+      "illustrated candidate"
+    ]
+  },
+  "goku-hurt.png": {
+    "path": "28_characters/goku-hurt.png",
+    "source": "11_partial_clips/goku-hurt-partial.png",
+    "status": "hybrid draft; right illustrated candidate, left mirrored, down/up unchanged placeholders",
+    "columns": 2,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "direction_quality": [
+      "placeholder",
+      "placeholder",
+      "mirrored candidate",
+      "illustrated candidate"
+    ]
+  },
+  "goku-ko.png": {
+    "path": "28_characters/goku-ko.png",
+    "source": "11_partial_clips/goku-ko-partial.png",
+    "status": "hybrid draft; right illustrated candidate, left mirrored, down/up unchanged placeholders",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "direction_quality": [
+      "placeholder",
+      "placeholder",
+      "mirrored candidate",
+      "illustrated candidate"
+    ]
+  },
+  "goku-ssj-hurt.png": {
+    "path": "28_characters/goku-ssj-hurt.png",
+    "source": "11_partial_clips/goku-ssj-hurt-partial.png",
+    "status": "hybrid draft; right illustrated candidate, left mirrored, down/up unchanged placeholders",
+    "columns": 2,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "direction_quality": [
+      "placeholder",
+      "placeholder",
+      "mirrored candidate",
+      "illustrated candidate"
+    ]
+  },
+  "goku-ssj-ko.png": {
+    "path": "28_characters/goku-ssj-ko.png",
+    "source": "11_partial_clips/goku-ssj-ko-partial.png",
+    "status": "hybrid draft; right illustrated candidate, left mirrored, down/up unchanged placeholders",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "direction_quality": [
+      "placeholder",
+      "placeholder",
+      "mirrored candidate",
+      "illustrated candidate"
+    ]
+  },
+  "goku-kaio-exhaustion.png": {
+    "path": "28_characters/goku-kaio-exhaustion.png",
+    "columns": 6,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "status": "reused hurt/idle poses; hybrid draft; shared across all multipliers",
+    "frame_ms": [
+      100,
+      180,
+      350,
+      180,
+      140,
+      140
+    ],
+    "loop": false
+  }
+}

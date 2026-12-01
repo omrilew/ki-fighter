@@ -1,0 +1,1 @@
+Draft world integration directory. Terrain opposite edges match numerically; visual tiling not tested. Crops may include background or adjacent objects. Anchors are provisional; collision geometry and door states not validated. Destruction sprites are inherited effect strips, not matched damaged building variants.

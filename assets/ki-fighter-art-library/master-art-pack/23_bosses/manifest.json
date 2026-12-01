@@ -1,0 +1,59 @@
+[
+  {
+    "file": "23_bosses/vegeta-idle.png",
+    "frames": 4,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "status": "unreviewed extraction"
+  },
+  {
+    "file": "23_bosses/vegeta-walk.png",
+    "frames": 8,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "status": "unreviewed extraction"
+  },
+  {
+    "file": "23_bosses/nappa-idle.png",
+    "frames": 1,
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "status": "unreviewed extraction"
+  }
+]

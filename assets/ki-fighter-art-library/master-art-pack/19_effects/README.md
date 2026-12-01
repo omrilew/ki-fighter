@@ -1,0 +1,1 @@
+Procedural effects drafts, not illustrated final artwork. Aura anchor and beam seams require in-engine validation. No character pixels included.

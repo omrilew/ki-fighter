@@ -1,0 +1,386 @@
+{
+  "22_npc_combat/raditz-punch.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/raditz-kick.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/raditz-kishot.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/raditz-beamfire.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/raditz-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/raditz-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/raditz-telegraph.png": {
+    "frame_ms": [
+      140,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/piccolo-punch.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/piccolo-kick.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/piccolo-kishot.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/piccolo-beamfire.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/piccolo-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/piccolo-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/piccolo-specialfire.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/krillin-punch.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/krillin-kishot.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/krillin-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/krillin-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/bandit-telegraph.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/bandit-attack.png": {
+    "frame_ms": [
+      140,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/bandit-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/bandit-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/thug-telegraph.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/thug-attack.png": {
+    "frame_ms": [
+      140,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/thug-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/thug-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/ninja-telegraph.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/ninja-attack.png": {
+    "frame_ms": [
+      140,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/ninja-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/ninja-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/soldier-telegraph.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/soldier-attack.png": {
+    "frame_ms": [
+      140,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/soldier-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/soldier-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/brute-telegraph.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/brute-attack.png": {
+    "frame_ms": [
+      140,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": 1
+  },
+  "22_npc_combat/brute-hurt.png": {
+    "frame_ms": [
+      140,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  },
+  "22_npc_combat/brute-ko.png": {
+    "frame_ms": [
+      140,
+      100,
+      100,
+      220
+    ],
+    "loop": false,
+    "quality": "timing proposal only; original pose-proxy artwork unchanged",
+    "hit_frame": null
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "mohawk-brawler": {
+    "front": {
+      "file": "enemy-sprite-candidates/mohawk-brawler/mohawk-brawler-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-077.png",
+      "size": [
+        73,
+        115
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/mohawk-brawler/mohawk-brawler-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-078.png",
+      "size": [
+        50,
+        114
+      ]
+    },
+    "right": {
+      "file": "enemy-sprite-candidates/mohawk-brawler/mohawk-brawler-right.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-079.png",
+      "size": [
+        50,
+        115
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/mohawk-brawler/mohawk-brawler-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-080.png",
+      "size": [
+        70,
+        113
+      ]
+    }
+  },
+  "red-headband-fighter": {
+    "rear": {
+      "file": "enemy-sprite-candidates/red-headband-fighter/red-headband-fighter-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-076.png",
+      "size": [
+        73,
+        114
+      ]
+    },
+    "front": {
+      "file": "enemy-sprite-candidates/red-headband-fighter/red-headband-fighter-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-081.png",
+      "size": [
+        79,
+        113
+      ]
+    },
+    "right": {
+      "file": "enemy-sprite-candidates/red-headband-fighter/red-headband-fighter-right.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-082.png",
+      "size": [
+        55,
+        111
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/red-headband-fighter/red-headband-fighter-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-083.png",
+      "size": [
+        60,
+        110
+      ]
+    }
+  },
+  "hooded-raider": {
+    "front": {
+      "file": "enemy-sprite-candidates/hooded-raider/hooded-raider-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-084.png",
+      "size": [
+        74,
+        107
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/hooded-raider/hooded-raider-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-085.png",
+      "size": [
+        69,
+        106
+      ]
+    },
+    "front-three-quarter": {
+      "file": "enemy-sprite-candidates/hooded-raider/hooded-raider-front-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-086.png",
+      "size": [
+        56,
+        105
+      ]
+    },
+    "rear-three-quarter": {
+      "file": "enemy-sprite-candidates/hooded-raider/hooded-raider-rear-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-087.png",
+      "size": [
+        57,
+        105
+      ]
+    }
+  },
+  "blue-armored-trooper": {
+    "front": {
+      "file": "enemy-sprite-candidates/blue-armored-trooper/blue-armored-trooper-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-088.png",
+      "size": [
+        72,
+        104
+      ]
+    },
+    "right": {
+      "file": "enemy-sprite-candidates/blue-armored-trooper/blue-armored-trooper-right.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-089.png",
+      "size": [
+        53,
+        100
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/blue-armored-trooper/blue-armored-trooper-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-090.png",
+      "size": [
+        56,
+        100
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/blue-armored-trooper/blue-armored-trooper-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-091.png",
+      "size": [
+        70,
+        99
+      ]
+    }
+  },
+  "gold-armored-trooper": {
+    "front": {
+      "file": "enemy-sprite-candidates/gold-armored-trooper/gold-armored-trooper-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-095.png",
+      "size": [
+        53,
+        96
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/gold-armored-trooper/gold-armored-trooper-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-092.png",
+      "size": [
+        52,
+        96
+      ]
+    },
+    "right": {
+      "file": "enemy-sprite-candidates/gold-armored-trooper/gold-armored-trooper-right.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-093.png",
+      "size": [
+        51,
+        96
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/gold-armored-trooper/gold-armored-trooper-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-094.png",
+      "size": [
+        52,
+        96
+      ]
+    }
+  },
+  "spotted-alien": {
+    "rear": {
+      "file": "enemy-sprite-candidates/spotted-alien/spotted-alien-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-100.png",
+      "size": [
+        63,
+        100
+      ]
+    },
+    "front": {
+      "file": "enemy-sprite-candidates/spotted-alien/spotted-alien-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-101.png",
+      "size": [
+        64,
+        100
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/spotted-alien/spotted-alien-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-102.png",
+      "size": [
+        56,
+        99
+      ]
+    },
+    "right": {
+      "file": "enemy-sprite-candidates/spotted-alien/spotted-alien-right.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-103.png",
+      "size": [
+        56,
+        99
+      ]
+    }
+  },
+  "wild-boar": {
+    "front-three-quarter": {
+      "file": "enemy-sprite-candidates/wild-boar/wild-boar-front-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-104.png",
+      "size": [
+        87,
+        90
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/wild-boar/wild-boar-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-106.png",
+      "size": [
+        66,
+        85
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/wild-boar/wild-boar-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-110.png",
+      "size": [
+        90,
+        83
+      ]
+    },
+    "rear-three-quarter": {
+      "file": "enemy-sprite-candidates/wild-boar/wild-boar-rear-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-113.png",
+      "size": [
+        61,
+        81
+      ]
+    }
+  },
+  "blue-wolf": {
+    "front-three-quarter-a": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-front-three-quarter-a.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-105.png",
+      "size": [
+        80,
+        94
+      ]
+    },
+    "front-three-quarter-b": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-front-three-quarter-b.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-107.png",
+      "size": [
+        74,
+        86
+      ]
+    },
+    "rear-a": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-rear-a.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-108.png",
+      "size": [
+        58,
+        87
+      ]
+    },
+    "rear-b": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-rear-b.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-109.png",
+      "size": [
+        60,
+        89
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-111.png",
+      "size": [
+        83,
+        87
+      ]
+    },
+    "front": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-112.png",
+      "size": [
+        67,
+        86
+      ]
+    },
+    "rear-c": {
+      "file": "enemy-sprite-candidates/blue-wolf/blue-wolf-rear-c.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-114.png",
+      "size": [
+        70,
+        85
+      ]
+    }
+  },
+  "violet-raptor": {
+    "front-three-quarter": {
+      "file": "enemy-sprite-candidates/violet-raptor/violet-raptor-front-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-115.png",
+      "size": [
+        107,
+        113
+      ]
+    },
+    "rear-three-quarter": {
+      "file": "enemy-sprite-candidates/violet-raptor/violet-raptor-rear-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-119.png",
+      "size": [
+        78,
+        105
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/violet-raptor/violet-raptor-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-125.png",
+      "size": [
+        92,
+        105
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/violet-raptor/violet-raptor-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-129.png",
+      "size": [
+        57,
+        99
+      ]
+    }
+  },
+  "ember-raptor": {
+    "right": {
+      "file": "enemy-sprite-candidates/ember-raptor/ember-raptor-right.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-117.png",
+      "size": [
+        85,
+        106
+      ]
+    },
+    "front-three-quarter": {
+      "file": "enemy-sprite-candidates/ember-raptor/ember-raptor-front-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-120.png",
+      "size": [
+        93,
+        103
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/ember-raptor/ember-raptor-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-121.png",
+      "size": [
+        74,
+        106
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/ember-raptor/ember-raptor-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-130.png",
+      "size": [
+        59,
+        96
+      ]
+    }
+  },
+  "violet-cobra": {
+    "front": {
+      "file": "enemy-sprite-candidates/violet-cobra/violet-cobra-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-116.png",
+      "size": [
+        103,
+        107
+      ]
+    },
+    "left": {
+      "file": "enemy-sprite-candidates/violet-cobra/violet-cobra-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-126.png",
+      "size": [
+        72,
+        100
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/violet-cobra/violet-cobra-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-127.png",
+      "size": [
+        74,
+        102
+      ]
+    },
+    "left-three-quarter": {
+      "file": "enemy-sprite-candidates/violet-cobra/violet-cobra-left-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-128.png",
+      "size": [
+        56,
+        98
+      ]
+    }
+  },
+  "winged-reptile": {
+    "left": {
+      "file": "enemy-sprite-candidates/winged-reptile/winged-reptile-left.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-118.png",
+      "size": [
+        86,
+        111
+      ]
+    },
+    "front": {
+      "file": "enemy-sprite-candidates/winged-reptile/winged-reptile-front.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-122.png",
+      "size": [
+        114,
+        107
+      ]
+    },
+    "left-three-quarter": {
+      "file": "enemy-sprite-candidates/winged-reptile/winged-reptile-left-three-quarter.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-123.png",
+      "size": [
+        115,
+        107
+      ]
+    },
+    "rear": {
+      "file": "enemy-sprite-candidates/winged-reptile/winged-reptile-rear.png",
+      "source": "master-art-pack/18_parallel/npc/candidate-124.png",
+      "size": [
+        110,
+        105
+      ]
+    }
+  }
+}

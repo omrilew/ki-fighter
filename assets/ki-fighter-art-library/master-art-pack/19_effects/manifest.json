@@ -1,0 +1,146 @@
+{
+  "fx-kiball.png": {
+    "frames": 4,
+    "cell": [
+      64,
+      64
+    ],
+    "anchor": [
+      32,
+      32
+    ],
+    "status": "procedural draft"
+  },
+  "fx-kiball-ssj.png": {
+    "frames": 4,
+    "cell": [
+      64,
+      64
+    ],
+    "anchor": [
+      32,
+      32
+    ],
+    "status": "procedural draft"
+  },
+  "fx-beam-head.png": {
+    "frames": 4,
+    "cell": [
+      128,
+      128
+    ],
+    "anchor": [
+      64,
+      64
+    ],
+    "status": "procedural draft"
+  },
+  "fx-beam-body.png": {
+    "frames": 4,
+    "cell": [
+      256,
+      96
+    ],
+    "anchor": [
+      128,
+      48
+    ],
+    "status": "procedural draft"
+  },
+  "fx-beam-charge.png": {
+    "frames": 6,
+    "cell": [
+      96,
+      96
+    ],
+    "anchor": [
+      48,
+      48
+    ],
+    "status": "procedural draft"
+  },
+  "fx-aura.png": {
+    "frames": 6,
+    "cell": [
+      192,
+      256
+    ],
+    "anchor": [
+      96,
+      128
+    ],
+    "status": "procedural draft"
+  },
+  "fx-aura-ssj.png": {
+    "frames": 6,
+    "cell": [
+      192,
+      256
+    ],
+    "anchor": [
+      96,
+      128
+    ],
+    "status": "procedural draft"
+  },
+  "fx-hit.png": {
+    "frames": 4,
+    "cell": [
+      96,
+      96
+    ],
+    "anchor": [
+      48,
+      48
+    ],
+    "status": "procedural draft"
+  },
+  "fx-explosion.png": {
+    "frames": 8,
+    "cell": [
+      192,
+      192
+    ],
+    "anchor": [
+      96,
+      96
+    ],
+    "status": "procedural draft"
+  },
+  "fx-dust.png": {
+    "frames": 5,
+    "cell": [
+      64,
+      64
+    ],
+    "anchor": [
+      32,
+      32
+    ],
+    "status": "procedural draft"
+  },
+  "fx-levelup.png": {
+    "frames": 8,
+    "cell": [
+      128,
+      256
+    ],
+    "anchor": [
+      64,
+      128
+    ],
+    "status": "procedural draft"
+  },
+  "fx-heal.png": {
+    "frames": 6,
+    "cell": [
+      96,
+      96
+    ],
+    "anchor": [
+      48,
+      48
+    ],
+    "status": "procedural draft"
+  }
+}

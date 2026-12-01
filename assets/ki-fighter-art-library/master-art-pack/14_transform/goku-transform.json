@@ -1,0 +1,12 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 192,
+  "columns": 12,
+  "rows": 1,
+  "anchor": {
+    "x": 64,
+    "y": 180
+  },
+  "sourcePoses": 11,
+  "note": "Final pose held for one extra frame; visual QA pending."
+}

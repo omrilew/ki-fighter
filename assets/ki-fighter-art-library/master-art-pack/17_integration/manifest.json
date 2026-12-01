@@ -1,0 +1,521 @@
+{
+  "goku-idle.png": {
+    "path": "17_integration/characters/goku-idle.png",
+    "source": "08_goku_idle/goku-idle.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-walk.png": {
+    "path": "17_integration/characters/goku-walk.png",
+    "source": "06_goku_walk/goku-walk.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 6,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-run.png": {
+    "path": "17_integration/characters/goku-run.png",
+    "source": "07_goku_run/goku-run.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 6,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-fly.png": {
+    "path": "17_integration/characters/goku-fly.png",
+    "source": "13_goku_flight/goku-fly.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-punch.png": {
+    "path": "17_integration/characters/goku-punch.png",
+    "source": "16_goku_punch/goku-punch.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-kick.png": {
+    "path": "17_integration/characters/goku-kick.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-kick.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-kishot.png": {
+    "path": "17_integration/characters/goku-kishot.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-kishot.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-charge.png": {
+    "path": "17_integration/characters/goku-charge.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-charge.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-beamcharge.png": {
+    "path": "17_integration/characters/goku-beamcharge.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-beamcharge.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-beamfire.png": {
+    "path": "17_integration/characters/goku-beamfire.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-beamfire.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-hurt.png": {
+    "path": "17_integration/characters/goku-hurt.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-hurt.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 2,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ko.png": {
+    "path": "17_integration/characters/goku-ko.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ko.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-idle.png": {
+    "path": "17_integration/characters/goku-ssj-idle.png",
+    "source": "12_ssj_idle/goku-ssj-idle.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-walk.png": {
+    "path": "17_integration/characters/goku-ssj-walk.png",
+    "source": "10_ssj_walk/goku-ssj-walk.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 6,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-run.png": {
+    "path": "17_integration/characters/goku-ssj-run.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-run.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 6,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-fly.png": {
+    "path": "17_integration/characters/goku-ssj-fly.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-fly.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-punch.png": {
+    "path": "17_integration/characters/goku-ssj-punch.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-punch.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-kick.png": {
+    "path": "17_integration/characters/goku-ssj-kick.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-kick.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-kishot.png": {
+    "path": "17_integration/characters/goku-ssj-kishot.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-kishot.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-charge.png": {
+    "path": "17_integration/characters/goku-ssj-charge.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-charge.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-beamcharge.png": {
+    "path": "17_integration/characters/goku-ssj-beamcharge.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-beamcharge.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-beamfire.png": {
+    "path": "17_integration/characters/goku-ssj-beamfire.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-beamfire.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-hurt.png": {
+    "path": "17_integration/characters/goku-ssj-hurt.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-hurt.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 2,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-ssj-ko.png": {
+    "path": "17_integration/characters/goku-ssj-ko.png",
+    "source": "Ki_Fighter_All_Assets/characters/goku-ssj-ko.png",
+    "status": "procedural placeholder; replace before release",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ],
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ]
+  },
+  "goku-transform.png": {
+    "path": "17_integration/characters/goku-transform.png",
+    "source": "14_transform/goku-transform.png",
+    "status": "illustrated export; visual QA pending",
+    "columns": 12,
+    "rows": 1,
+    "cell": [
+      128,
+      192
+    ],
+    "anchor": [
+      64,
+      180
+    ]
+  }
+}

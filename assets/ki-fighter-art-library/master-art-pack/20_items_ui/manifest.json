@@ -1,0 +1,374 @@
+[
+  {
+    "file": "item-core.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-band.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-2.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-6.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-5.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-1.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-3.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-7.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-boots.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-senzu.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-turtleshell.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-weights.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-beads.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-gi.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-scouter.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-token.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-wristbands.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-dragonball-4.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-compass.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-crown.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "item-gloves.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-button.png",
+    "size": [
+      384,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-icons.png",
+    "size": [
+      1024,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-round.png",
+    "size": [
+      160,
+      160
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-button-orange.png",
+    "size": [
+      384,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-panel.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-button-green.png",
+    "size": [
+      384,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-bar-frame.png",
+    "size": [
+      512,
+      64
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-bar-fill-hp.png",
+    "size": [
+      512,
+      64
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-button-red.png",
+    "size": [
+      384,
+      128
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  },
+  {
+    "file": "ui-bar-fill-ki.png",
+    "size": [
+      512,
+      64
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "status": "reused procedural draft"
+  }
+]

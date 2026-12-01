@@ -1,0 +1,4700 @@
+[
+  {
+    "path": "18_parallel/environment/candidate-001.png",
+    "source_box": [
+      721,
+      5,
+      900,
+      168
+    ],
+    "size": [
+      179,
+      163
+    ],
+    "anchor": [
+      89,
+      162
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-002.png",
+    "source_box": [
+      906,
+      5,
+      1074,
+      172
+    ],
+    "size": [
+      168,
+      167
+    ],
+    "anchor": [
+      84,
+      166
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-003.png",
+    "source_box": [
+      1081,
+      5,
+      1242,
+      167
+    ],
+    "size": [
+      161,
+      162
+    ],
+    "anchor": [
+      80,
+      161
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-004.png",
+    "source_box": [
+      1247,
+      7,
+      1401,
+      190
+    ],
+    "size": [
+      154,
+      183
+    ],
+    "anchor": [
+      77,
+      182
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-005.png",
+    "source_box": [
+      1409,
+      10,
+      1536,
+      189
+    ],
+    "size": [
+      127,
+      179
+    ],
+    "anchor": [
+      63,
+      178
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-006.png",
+    "source_box": [
+      1359,
+      123,
+      1440,
+      247
+    ],
+    "size": [
+      81,
+      124
+    ],
+    "anchor": [
+      40,
+      123
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-007.png",
+    "source_box": [
+      1487,
+      140,
+      1531,
+      193
+    ],
+    "size": [
+      44,
+      53
+    ],
+    "anchor": [
+      22,
+      52
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-008.png",
+    "source_box": [
+      1232,
+      141,
+      1311,
+      256
+    ],
+    "size": [
+      79,
+      115
+    ],
+    "anchor": [
+      39,
+      114
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-009.png",
+    "source_box": [
+      1053,
+      156,
+      1126,
+      217
+    ],
+    "size": [
+      73,
+      61
+    ],
+    "anchor": [
+      36,
+      60
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-010.png",
+    "source_box": [
+      830,
+      163,
+      948,
+      278
+    ],
+    "size": [
+      118,
+      115
+    ],
+    "anchor": [
+      59,
+      114
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-011.png",
+    "source_box": [
+      1127,
+      165,
+      1241,
+      262
+    ],
+    "size": [
+      114,
+      97
+    ],
+    "anchor": [
+      57,
+      96
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-012.png",
+    "source_box": [
+      722,
+      171,
+      823,
+      276
+    ],
+    "size": [
+      101,
+      105
+    ],
+    "anchor": [
+      50,
+      104
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-013.png",
+    "source_box": [
+      957,
+      187,
+      1051,
+      269
+    ],
+    "size": [
+      94,
+      82
+    ],
+    "anchor": [
+      47,
+      81
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-014.png",
+    "source_box": [
+      1432,
+      204,
+      1530,
+      280
+    ],
+    "size": [
+      98,
+      76
+    ],
+    "anchor": [
+      49,
+      75
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-015.png",
+    "source_box": [
+      1309,
+      207,
+      1364,
+      262
+    ],
+    "size": [
+      55,
+      55
+    ],
+    "anchor": [
+      27,
+      54
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-016.png",
+    "source_box": [
+      1056,
+      232,
+      1132,
+      293
+    ],
+    "size": [
+      76,
+      61
+    ],
+    "anchor": [
+      38,
+      60
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-017.png",
+    "source_box": [
+      1281,
+      256,
+      1534,
+      401
+    ],
+    "size": [
+      253,
+      145
+    ],
+    "anchor": [
+      126,
+      144
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-018.png",
+    "source_box": [
+      1202,
+      259,
+      1284,
+      325
+    ],
+    "size": [
+      82,
+      66
+    ],
+    "anchor": [
+      41,
+      65
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-019.png",
+    "source_box": [
+      820,
+      275,
+      891,
+      350
+    ],
+    "size": [
+      71,
+      75
+    ],
+    "anchor": [
+      35,
+      74
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-020.png",
+    "source_box": [
+      1127,
+      275,
+      1199,
+      336
+    ],
+    "size": [
+      72,
+      61
+    ],
+    "anchor": [
+      36,
+      60
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-021.png",
+    "source_box": [
+      903,
+      276,
+      978,
+      339
+    ],
+    "size": [
+      75,
+      63
+    ],
+    "anchor": [
+      37,
+      62
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-022.png",
+    "source_box": [
+      989,
+      281,
+      1050,
+      336
+    ],
+    "size": [
+      61,
+      55
+    ],
+    "anchor": [
+      30,
+      54
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-023.png",
+    "source_box": [
+      732,
+      284,
+      814,
+      351
+    ],
+    "size": [
+      82,
+      67
+    ],
+    "anchor": [
+      41,
+      66
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-024.png",
+    "source_box": [
+      1052,
+      305,
+      1123,
+      360
+    ],
+    "size": [
+      71,
+      55
+    ],
+    "anchor": [
+      35,
+      54
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-025.png",
+    "source_box": [
+      1195,
+      337,
+      1269,
+      395
+    ],
+    "size": [
+      74,
+      58
+    ],
+    "anchor": [
+      37,
+      57
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-026.png",
+    "source_box": [
+      1126,
+      348,
+      1183,
+      391
+    ],
+    "size": [
+      57,
+      43
+    ],
+    "anchor": [
+      28,
+      42
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-027.png",
+    "source_box": [
+      992,
+      351,
+      1050,
+      395
+    ],
+    "size": [
+      58,
+      44
+    ],
+    "anchor": [
+      29,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-028.png",
+    "source_box": [
+      928,
+      352,
+      978,
+      395
+    ],
+    "size": [
+      50,
+      43
+    ],
+    "anchor": [
+      25,
+      42
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-029.png",
+    "source_box": [
+      873,
+      354,
+      916,
+      394
+    ],
+    "size": [
+      43,
+      40
+    ],
+    "anchor": [
+      21,
+      39
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-030.png",
+    "source_box": [
+      800,
+      360,
+      860,
+      405
+    ],
+    "size": [
+      60,
+      45
+    ],
+    "anchor": [
+      30,
+      44
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-031.png",
+    "source_box": [
+      731,
+      361,
+      790,
+      405
+    ],
+    "size": [
+      59,
+      44
+    ],
+    "anchor": [
+      29,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-032.png",
+    "source_box": [
+      1066,
+      370,
+      1116,
+      405
+    ],
+    "size": [
+      50,
+      35
+    ],
+    "anchor": [
+      25,
+      34
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-033.png",
+    "source_box": [
+      1254,
+      400,
+      1312,
+      475
+    ],
+    "size": [
+      58,
+      75
+    ],
+    "anchor": [
+      29,
+      74
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-034.png",
+    "source_box": [
+      1316,
+      406,
+      1533,
+      584
+    ],
+    "size": [
+      217,
+      178
+    ],
+    "anchor": [
+      108,
+      177
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-035.png",
+    "source_box": [
+      1166,
+      408,
+      1224,
+      474
+    ],
+    "size": [
+      58,
+      66
+    ],
+    "anchor": [
+      29,
+      65
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-036.png",
+    "source_box": [
+      881,
+      409,
+      1034,
+      457
+    ],
+    "size": [
+      153,
+      48
+    ],
+    "anchor": [
+      76,
+      47
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-037.png",
+    "source_box": [
+      1056,
+      415,
+      1145,
+      460
+    ],
+    "size": [
+      89,
+      45
+    ],
+    "anchor": [
+      44,
+      44
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-038.png",
+    "source_box": [
+      751,
+      416,
+      855,
+      456
+    ],
+    "size": [
+      104,
+      40
+    ],
+    "anchor": [
+      52,
+      39
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-039.png",
+    "source_box": [
+      731,
+      465,
+      784,
+      529
+    ],
+    "size": [
+      53,
+      64
+    ],
+    "anchor": [
+      26,
+      63
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-040.png",
+    "source_box": [
+      798,
+      468,
+      848,
+      529
+    ],
+    "size": [
+      50,
+      61
+    ],
+    "anchor": [
+      25,
+      60
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-041.png",
+    "source_box": [
+      1080,
+      469,
+      1123,
+      520
+    ],
+    "size": [
+      43,
+      51
+    ],
+    "anchor": [
+      21,
+      50
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-042.png",
+    "source_box": [
+      1178,
+      471,
+      1320,
+      635
+    ],
+    "size": [
+      142,
+      164
+    ],
+    "anchor": [
+      71,
+      163
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-043.png",
+    "source_box": [
+      975,
+      472,
+      1066,
+      526
+    ],
+    "size": [
+      91,
+      54
+    ],
+    "anchor": [
+      45,
+      53
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-044.png",
+    "source_box": [
+      911,
+      477,
+      963,
+      528
+    ],
+    "size": [
+      52,
+      51
+    ],
+    "anchor": [
+      26,
+      50
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-045.png",
+    "source_box": [
+      1127,
+      477,
+      1165,
+      520
+    ],
+    "size": [
+      38,
+      43
+    ],
+    "anchor": [
+      19,
+      42
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-046.png",
+    "source_box": [
+      861,
+      483,
+      899,
+      527
+    ],
+    "size": [
+      38,
+      44
+    ],
+    "anchor": [
+      19,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-047.png",
+    "source_box": [
+      1104,
+      529,
+      1164,
+      615
+    ],
+    "size": [
+      60,
+      86
+    ],
+    "anchor": [
+      30,
+      85
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-048.png",
+    "source_box": [
+      726,
+      537,
+      834,
+      629
+    ],
+    "size": [
+      108,
+      92
+    ],
+    "anchor": [
+      54,
+      91
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-049.png",
+    "source_box": [
+      843,
+      538,
+      958,
+      608
+    ],
+    "size": [
+      115,
+      70
+    ],
+    "anchor": [
+      57,
+      69
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-050.png",
+    "source_box": [
+      1018,
+      540,
+      1085,
+      589
+    ],
+    "size": [
+      67,
+      49
+    ],
+    "anchor": [
+      33,
+      48
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-051.png",
+    "source_box": [
+      976,
+      556,
+      1010,
+      592
+    ],
+    "size": [
+      34,
+      36
+    ],
+    "anchor": [
+      17,
+      35
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-052.png",
+    "source_box": [
+      1305,
+      579,
+      1532,
+      748
+    ],
+    "size": [
+      227,
+      169
+    ],
+    "anchor": [
+      113,
+      168
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-053.png",
+    "source_box": [
+      966,
+      606,
+      1088,
+      735
+    ],
+    "size": [
+      122,
+      129
+    ],
+    "anchor": [
+      61,
+      128
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-054.png",
+    "source_box": [
+      722,
+      609,
+      885,
+      738
+    ],
+    "size": [
+      163,
+      129
+    ],
+    "anchor": [
+      81,
+      128
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-055.png",
+    "source_box": [
+      1099,
+      617,
+      1249,
+      723
+    ],
+    "size": [
+      150,
+      106
+    ],
+    "anchor": [
+      75,
+      105
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-056.png",
+    "source_box": [
+      893,
+      625,
+      957,
+      740
+    ],
+    "size": [
+      64,
+      115
+    ],
+    "anchor": [
+      32,
+      114
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-057.png",
+    "source_box": [
+      1246,
+      645,
+      1297,
+      690
+    ],
+    "size": [
+      51,
+      45
+    ],
+    "anchor": [
+      25,
+      44
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-058.png",
+    "source_box": [
+      1214,
+      708,
+      1365,
+      831
+    ],
+    "size": [
+      151,
+      123
+    ],
+    "anchor": [
+      75,
+      122
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-059.png",
+    "source_box": [
+      1036,
+      738,
+      1204,
+      826
+    ],
+    "size": [
+      168,
+      88
+    ],
+    "anchor": [
+      84,
+      87
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-060.png",
+    "source_box": [
+      942,
+      742,
+      1024,
+      819
+    ],
+    "size": [
+      82,
+      77
+    ],
+    "anchor": [
+      41,
+      76
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-061.png",
+    "source_box": [
+      725,
+      748,
+      855,
+      822
+    ],
+    "size": [
+      130,
+      74
+    ],
+    "anchor": [
+      65,
+      73
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-062.png",
+    "source_box": [
+      865,
+      750,
+      929,
+      816
+    ],
+    "size": [
+      64,
+      66
+    ],
+    "anchor": [
+      32,
+      65
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-063.png",
+    "source_box": [
+      1326,
+      751,
+      1535,
+      1017
+    ],
+    "size": [
+      209,
+      266
+    ],
+    "anchor": [
+      104,
+      265
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-064.png",
+    "source_box": [
+      1085,
+      829,
+      1328,
+      1015
+    ],
+    "size": [
+      243,
+      186
+    ],
+    "anchor": [
+      121,
+      185
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-065.png",
+    "source_box": [
+      828,
+      830,
+      927,
+      1017
+    ],
+    "size": [
+      99,
+      187
+    ],
+    "anchor": [
+      49,
+      186
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/environment/candidate-066.png",
+    "source_box": [
+      938,
+      830,
+      1085,
+      1013
+    ],
+    "size": [
+      147,
+      183
+    ],
+    "anchor": [
+      73,
+      182
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-001.png",
+    "source_box": [
+      6,
+      8,
+      773,
+      250
+    ],
+    "size": [
+      767,
+      242
+    ],
+    "anchor": [
+      383,
+      241
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-002.png",
+    "source_box": [
+      761,
+      8,
+      1035,
+      242
+    ],
+    "size": [
+      274,
+      234
+    ],
+    "anchor": [
+      137,
+      233
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-003.png",
+    "source_box": [
+      1030,
+      9,
+      1290,
+      241
+    ],
+    "size": [
+      260,
+      232
+    ],
+    "anchor": [
+      130,
+      231
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-004.png",
+    "source_box": [
+      1290,
+      11,
+      1526,
+      229
+    ],
+    "size": [
+      236,
+      218
+    ],
+    "anchor": [
+      118,
+      217
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-005.png",
+    "source_box": [
+      352,
+      231,
+      486,
+      451
+    ],
+    "size": [
+      134,
+      220
+    ],
+    "anchor": [
+      67,
+      219
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-006.png",
+    "source_box": [
+      1328,
+      247,
+      1410,
+      302
+    ],
+    "size": [
+      82,
+      55
+    ],
+    "anchor": [
+      41,
+      54
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-007.png",
+    "source_box": [
+      1415,
+      250,
+      1522,
+      321
+    ],
+    "size": [
+      107,
+      71
+    ],
+    "anchor": [
+      53,
+      70
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-008.png",
+    "source_box": [
+      719,
+      254,
+      890,
+      448
+    ],
+    "size": [
+      171,
+      194
+    ],
+    "anchor": [
+      85,
+      193
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-009.png",
+    "source_box": [
+      10,
+      257,
+      352,
+      451
+    ],
+    "size": [
+      342,
+      194
+    ],
+    "anchor": [
+      171,
+      193
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-010.png",
+    "source_box": [
+      497,
+      267,
+      656,
+      445
+    ],
+    "size": [
+      159,
+      178
+    ],
+    "anchor": [
+      79,
+      177
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-011.png",
+    "source_box": [
+      1135,
+      281,
+      1215,
+      443
+    ],
+    "size": [
+      80,
+      162
+    ],
+    "anchor": [
+      40,
+      161
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-012.png",
+    "source_box": [
+      1049,
+      288,
+      1124,
+      443
+    ],
+    "size": [
+      75,
+      155
+    ],
+    "anchor": [
+      37,
+      154
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-013.png",
+    "source_box": [
+      1247,
+      296,
+      1314,
+      370
+    ],
+    "size": [
+      67,
+      74
+    ],
+    "anchor": [
+      33,
+      73
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-014.png",
+    "source_box": [
+      906,
+      315,
+      1029,
+      448
+    ],
+    "size": [
+      123,
+      133
+    ],
+    "anchor": [
+      61,
+      132
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-015.png",
+    "source_box": [
+      1334,
+      318,
+      1418,
+      377
+    ],
+    "size": [
+      84,
+      59
+    ],
+    "anchor": [
+      42,
+      58
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-016.png",
+    "source_box": [
+      1381,
+      331,
+      1531,
+      450
+    ],
+    "size": [
+      150,
+      119
+    ],
+    "anchor": [
+      75,
+      118
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-017.png",
+    "source_box": [
+      663,
+      333,
+      718,
+      440
+    ],
+    "size": [
+      55,
+      107
+    ],
+    "anchor": [
+      27,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-018.png",
+    "source_box": [
+      1228,
+      382,
+      1368,
+      458
+    ],
+    "size": [
+      140,
+      76
+    ],
+    "anchor": [
+      70,
+      75
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-019.png",
+    "source_box": [
+      1444,
+      466,
+      1532,
+      600
+    ],
+    "size": [
+      88,
+      134
+    ],
+    "anchor": [
+      44,
+      133
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-020.png",
+    "source_box": [
+      150,
+      468,
+      265,
+      548
+    ],
+    "size": [
+      115,
+      80
+    ],
+    "anchor": [
+      57,
+      79
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-021.png",
+    "source_box": [
+      273,
+      468,
+      379,
+      548
+    ],
+    "size": [
+      106,
+      80
+    ],
+    "anchor": [
+      53,
+      79
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-022.png",
+    "source_box": [
+      1065,
+      468,
+      1198,
+      619
+    ],
+    "size": [
+      133,
+      151
+    ],
+    "anchor": [
+      66,
+      150
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-023.png",
+    "source_box": [
+      14,
+      471,
+      142,
+      552
+    ],
+    "size": [
+      128,
+      81
+    ],
+    "anchor": [
+      64,
+      80
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-024.png",
+    "source_box": [
+      481,
+      473,
+      536,
+      540
+    ],
+    "size": [
+      55,
+      67
+    ],
+    "anchor": [
+      27,
+      66
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-025.png",
+    "source_box": [
+      544,
+      473,
+      601,
+      540
+    ],
+    "size": [
+      57,
+      67
+    ],
+    "anchor": [
+      28,
+      66
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-026.png",
+    "source_box": [
+      608,
+      473,
+      668,
+      540
+    ],
+    "size": [
+      60,
+      67
+    ],
+    "anchor": [
+      30,
+      66
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-027.png",
+    "source_box": [
+      1316,
+      473,
+      1434,
+      612
+    ],
+    "size": [
+      118,
+      139
+    ],
+    "anchor": [
+      59,
+      138
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-028.png",
+    "source_box": [
+      384,
+      474,
+      475,
+      547
+    ],
+    "size": [
+      91,
+      73
+    ],
+    "anchor": [
+      45,
+      72
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-029.png",
+    "source_box": [
+      1204,
+      474,
+      1318,
+      615
+    ],
+    "size": [
+      114,
+      141
+    ],
+    "anchor": [
+      57,
+      140
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-030.png",
+    "source_box": [
+      914,
+      480,
+      984,
+      531
+    ],
+    "size": [
+      70,
+      51
+    ],
+    "anchor": [
+      35,
+      50
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-031.png",
+    "source_box": [
+      999,
+      480,
+      1038,
+      529
+    ],
+    "size": [
+      39,
+      49
+    ],
+    "anchor": [
+      19,
+      48
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-032.png",
+    "source_box": [
+      679,
+      481,
+      733,
+      535
+    ],
+    "size": [
+      54,
+      54
+    ],
+    "anchor": [
+      27,
+      53
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-033.png",
+    "source_box": [
+      741,
+      481,
+      787,
+      530
+    ],
+    "size": [
+      46,
+      49
+    ],
+    "anchor": [
+      23,
+      48
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-034.png",
+    "source_box": [
+      797,
+      481,
+      847,
+      530
+    ],
+    "size": [
+      50,
+      49
+    ],
+    "anchor": [
+      25,
+      48
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-035.png",
+    "source_box": [
+      858,
+      481,
+      902,
+      526
+    ],
+    "size": [
+      44,
+      45
+    ],
+    "anchor": [
+      22,
+      44
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-036.png",
+    "source_box": [
+      931,
+      548,
+      981,
+      661
+    ],
+    "size": [
+      50,
+      113
+    ],
+    "anchor": [
+      25,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-037.png",
+    "source_box": [
+      987,
+      548,
+      1044,
+      661
+    ],
+    "size": [
+      57,
+      113
+    ],
+    "anchor": [
+      28,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-038.png",
+    "source_box": [
+      687,
+      550,
+      765,
+      598
+    ],
+    "size": [
+      78,
+      48
+    ],
+    "anchor": [
+      39,
+      47
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-039.png",
+    "source_box": [
+      848,
+      550,
+      924,
+      659
+    ],
+    "size": [
+      76,
+      109
+    ],
+    "anchor": [
+      38,
+      108
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-040.png",
+    "source_box": [
+      259,
+      559,
+      372,
+      605
+    ],
+    "size": [
+      113,
+      46
+    ],
+    "anchor": [
+      56,
+      45
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-041.png",
+    "source_box": [
+      383,
+      560,
+      485,
+      604
+    ],
+    "size": [
+      102,
+      44
+    ],
+    "anchor": [
+      51,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-042.png",
+    "source_box": [
+      773,
+      560,
+      848,
+      661
+    ],
+    "size": [
+      75,
+      101
+    ],
+    "anchor": [
+      37,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-043.png",
+    "source_box": [
+      20,
+      561,
+      111,
+      605
+    ],
+    "size": [
+      91,
+      44
+    ],
+    "anchor": [
+      45,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-044.png",
+    "source_box": [
+      122,
+      561,
+      245,
+      605
+    ],
+    "size": [
+      123,
+      44
+    ],
+    "anchor": [
+      61,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-045.png",
+    "source_box": [
+      498,
+      561,
+      596,
+      603
+    ],
+    "size": [
+      98,
+      42
+    ],
+    "anchor": [
+      49,
+      41
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-046.png",
+    "source_box": [
+      610,
+      561,
+      675,
+      603
+    ],
+    "size": [
+      65,
+      42
+    ],
+    "anchor": [
+      32,
+      41
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-047.png",
+    "source_box": [
+      1394,
+      569,
+      1454,
+      613
+    ],
+    "size": [
+      60,
+      44
+    ],
+    "anchor": [
+      30,
+      43
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-048.png",
+    "source_box": [
+      1049,
+      584,
+      1090,
+      677
+    ],
+    "size": [
+      41,
+      93
+    ],
+    "anchor": [
+      20,
+      92
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-049.png",
+    "source_box": [
+      1177,
+      590,
+      1232,
+      631
+    ],
+    "size": [
+      55,
+      41
+    ],
+    "anchor": [
+      27,
+      40
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-050.png",
+    "source_box": [
+      1282,
+      597,
+      1343,
+      642
+    ],
+    "size": [
+      61,
+      45
+    ],
+    "anchor": [
+      30,
+      44
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-051.png",
+    "source_box": [
+      614,
+      607,
+      683,
+      659
+    ],
+    "size": [
+      69,
+      52
+    ],
+    "anchor": [
+      34,
+      51
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-052.png",
+    "source_box": [
+      694,
+      607,
+      762,
+      658
+    ],
+    "size": [
+      68,
+      51
+    ],
+    "anchor": [
+      34,
+      50
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-053.png",
+    "source_box": [
+      1440,
+      611,
+      1530,
+      688
+    ],
+    "size": [
+      90,
+      77
+    ],
+    "anchor": [
+      45,
+      76
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-054.png",
+    "source_box": [
+      415,
+      614,
+      539,
+      666
+    ],
+    "size": [
+      124,
+      52
+    ],
+    "anchor": [
+      62,
+      51
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-055.png",
+    "source_box": [
+      550,
+      616,
+      608,
+      663
+    ],
+    "size": [
+      58,
+      47
+    ],
+    "anchor": [
+      29,
+      46
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-056.png",
+    "source_box": [
+      287,
+      618,
+      401,
+      666
+    ],
+    "size": [
+      114,
+      48
+    ],
+    "anchor": [
+      57,
+      47
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-057.png",
+    "source_box": [
+      15,
+      619,
+      123,
+      662
+    ],
+    "size": [
+      108,
+      43
+    ],
+    "anchor": [
+      54,
+      42
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-058.png",
+    "source_box": [
+      138,
+      619,
+      271,
+      661
+    ],
+    "size": [
+      133,
+      42
+    ],
+    "anchor": [
+      66,
+      41
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-059.png",
+    "source_box": [
+      1364,
+      624,
+      1428,
+      688
+    ],
+    "size": [
+      64,
+      64
+    ],
+    "anchor": [
+      32,
+      63
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-060.png",
+    "source_box": [
+      1103,
+      635,
+      1151,
+      687
+    ],
+    "size": [
+      48,
+      52
+    ],
+    "anchor": [
+      24,
+      51
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-061.png",
+    "source_box": [
+      1165,
+      642,
+      1215,
+      687
+    ],
+    "size": [
+      50,
+      45
+    ],
+    "anchor": [
+      25,
+      44
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-062.png",
+    "source_box": [
+      1229,
+      643,
+      1282,
+      691
+    ],
+    "size": [
+      53,
+      48
+    ],
+    "anchor": [
+      26,
+      47
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-063.png",
+    "source_box": [
+      1297,
+      648,
+      1350,
+      691
+    ],
+    "size": [
+      53,
+      43
+    ],
+    "anchor": [
+      26,
+      42
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-064.png",
+    "source_box": [
+      4,
+      676,
+      345,
+      928
+    ],
+    "size": [
+      341,
+      252
+    ],
+    "anchor": [
+      170,
+      251
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/architecture/candidate-065.png",
+    "source_box": [
+      349,
+      680,
+      620,
+      927
+    ],
+    "size": [
+      271,
+      247
+    ],
+    "anchor": [
+      135,
+      246
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-001.png",
+    "source_box": [
+      281,
+      9,
+      367,
+      159
+    ],
+    "size": [
+      86,
+      150
+    ],
+    "anchor": [
+      43,
+      149
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-002.png",
+    "source_box": [
+      1050,
+      9,
+      1139,
+      159
+    ],
+    "size": [
+      89,
+      150
+    ],
+    "anchor": [
+      44,
+      149
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-003.png",
+    "source_box": [
+      1156,
+      9,
+      1256,
+      158
+    ],
+    "size": [
+      100,
+      149
+    ],
+    "anchor": [
+      50,
+      148
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-004.png",
+    "source_box": [
+      1430,
+      9,
+      1520,
+      156
+    ],
+    "size": [
+      90,
+      147
+    ],
+    "anchor": [
+      45,
+      146
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-005.png",
+    "source_box": [
+      114,
+      10,
+      197,
+      161
+    ],
+    "size": [
+      83,
+      151
+    ],
+    "anchor": [
+      41,
+      150
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-006.png",
+    "source_box": [
+      401,
+      10,
+      471,
+      159
+    ],
+    "size": [
+      70,
+      149
+    ],
+    "anchor": [
+      35,
+      148
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-007.png",
+    "source_box": [
+      489,
+      10,
+      557,
+      158
+    ],
+    "size": [
+      68,
+      148
+    ],
+    "anchor": [
+      34,
+      147
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-008.png",
+    "source_box": [
+      770,
+      10,
+      870,
+      158
+    ],
+    "size": [
+      100,
+      148
+    ],
+    "anchor": [
+      50,
+      147
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-009.png",
+    "source_box": [
+      17,
+      11,
+      111,
+      159
+    ],
+    "size": [
+      94,
+      148
+    ],
+    "anchor": [
+      47,
+      147
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-010.png",
+    "source_box": [
+      575,
+      13,
+      645,
+      157
+    ],
+    "size": [
+      70,
+      144
+    ],
+    "anchor": [
+      35,
+      143
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-011.png",
+    "source_box": [
+      664,
+      13,
+      739,
+      158
+    ],
+    "size": [
+      75,
+      145
+    ],
+    "anchor": [
+      37,
+      144
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-012.png",
+    "source_box": [
+      965,
+      13,
+      1037,
+      158
+    ],
+    "size": [
+      72,
+      145
+    ],
+    "anchor": [
+      36,
+      144
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-013.png",
+    "source_box": [
+      1264,
+      13,
+      1341,
+      158
+    ],
+    "size": [
+      77,
+      145
+    ],
+    "anchor": [
+      38,
+      144
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-014.png",
+    "source_box": [
+      1347,
+      13,
+      1417,
+      158
+    ],
+    "size": [
+      70,
+      145
+    ],
+    "anchor": [
+      35,
+      144
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-015.png",
+    "source_box": [
+      877,
+      14,
+      960,
+      159
+    ],
+    "size": [
+      83,
+      145
+    ],
+    "anchor": [
+      41,
+      144
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-016.png",
+    "source_box": [
+      199,
+      17,
+      279,
+      159
+    ],
+    "size": [
+      80,
+      142
+    ],
+    "anchor": [
+      40,
+      141
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-017.png",
+    "source_box": [
+      587,
+      176,
+      663,
+      303
+    ],
+    "size": [
+      76,
+      127
+    ],
+    "anchor": [
+      38,
+      126
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-018.png",
+    "source_box": [
+      432,
+      179,
+      497,
+      303
+    ],
+    "size": [
+      65,
+      124
+    ],
+    "anchor": [
+      32,
+      123
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-019.png",
+    "source_box": [
+      257,
+      180,
+      320,
+      300
+    ],
+    "size": [
+      63,
+      120
+    ],
+    "anchor": [
+      31,
+      119
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-020.png",
+    "source_box": [
+      343,
+      181,
+      422,
+      303
+    ],
+    "size": [
+      79,
+      122
+    ],
+    "anchor": [
+      39,
+      121
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-021.png",
+    "source_box": [
+      885,
+      181,
+      940,
+      301
+    ],
+    "size": [
+      55,
+      120
+    ],
+    "anchor": [
+      27,
+      119
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-022.png",
+    "source_box": [
+      96,
+      182,
+      159,
+      303
+    ],
+    "size": [
+      63,
+      121
+    ],
+    "anchor": [
+      31,
+      120
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-023.png",
+    "source_box": [
+      512,
+      182,
+      570,
+      305
+    ],
+    "size": [
+      58,
+      123
+    ],
+    "anchor": [
+      29,
+      122
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-024.png",
+    "source_box": [
+      177,
+      183,
+      240,
+      301
+    ],
+    "size": [
+      63,
+      118
+    ],
+    "anchor": [
+      31,
+      117
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-025.png",
+    "source_box": [
+      17,
+      184,
+      82,
+      302
+    ],
+    "size": [
+      65,
+      118
+    ],
+    "anchor": [
+      32,
+      117
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-026.png",
+    "source_box": [
+      1424,
+      185,
+      1510,
+      300
+    ],
+    "size": [
+      86,
+      115
+    ],
+    "anchor": [
+      43,
+      114
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-027.png",
+    "source_box": [
+      1096,
+      186,
+      1149,
+      299
+    ],
+    "size": [
+      53,
+      113
+    ],
+    "anchor": [
+      26,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-028.png",
+    "source_box": [
+      1030,
+      187,
+      1086,
+      299
+    ],
+    "size": [
+      56,
+      112
+    ],
+    "anchor": [
+      28,
+      111
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-029.png",
+    "source_box": [
+      959,
+      189,
+      1022,
+      299
+    ],
+    "size": [
+      63,
+      110
+    ],
+    "anchor": [
+      31,
+      109
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-030.png",
+    "source_box": [
+      1166,
+      189,
+      1245,
+      302
+    ],
+    "size": [
+      79,
+      113
+    ],
+    "anchor": [
+      39,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-031.png",
+    "source_box": [
+      1270,
+      190,
+      1332,
+      302
+    ],
+    "size": [
+      62,
+      112
+    ],
+    "anchor": [
+      31,
+      111
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-032.png",
+    "source_box": [
+      825,
+      191,
+      875,
+      300
+    ],
+    "size": [
+      50,
+      109
+    ],
+    "anchor": [
+      25,
+      108
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-033.png",
+    "source_box": [
+      1343,
+      191,
+      1410,
+      301
+    ],
+    "size": [
+      67,
+      110
+    ],
+    "anchor": [
+      33,
+      109
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-034.png",
+    "source_box": [
+      682,
+      192,
+      744,
+      301
+    ],
+    "size": [
+      62,
+      109
+    ],
+    "anchor": [
+      31,
+      108
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-035.png",
+    "source_box": [
+      760,
+      192,
+      809,
+      300
+    ],
+    "size": [
+      49,
+      108
+    ],
+    "anchor": [
+      24,
+      107
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-036.png",
+    "source_box": [
+      713,
+      321,
+      780,
+      448
+    ],
+    "size": [
+      67,
+      127
+    ],
+    "anchor": [
+      33,
+      126
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-037.png",
+    "source_box": [
+      271,
+      325,
+      330,
+      447
+    ],
+    "size": [
+      59,
+      122
+    ],
+    "anchor": [
+      29,
+      121
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-038.png",
+    "source_box": [
+      807,
+      326,
+      877,
+      448
+    ],
+    "size": [
+      70,
+      122
+    ],
+    "anchor": [
+      35,
+      121
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-039.png",
+    "source_box": [
+      977,
+      326,
+      1042,
+      448
+    ],
+    "size": [
+      65,
+      122
+    ],
+    "anchor": [
+      32,
+      121
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-040.png",
+    "source_box": [
+      20,
+      327,
+      84,
+      446
+    ],
+    "size": [
+      64,
+      119
+    ],
+    "anchor": [
+      32,
+      118
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-041.png",
+    "source_box": [
+      97,
+      327,
+      163,
+      447
+    ],
+    "size": [
+      66,
+      120
+    ],
+    "anchor": [
+      33,
+      119
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-042.png",
+    "source_box": [
+      173,
+      327,
+      253,
+      447
+    ],
+    "size": [
+      80,
+      120
+    ],
+    "anchor": [
+      40,
+      119
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-043.png",
+    "source_box": [
+      900,
+      327,
+      968,
+      448
+    ],
+    "size": [
+      68,
+      121
+    ],
+    "anchor": [
+      34,
+      120
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-044.png",
+    "source_box": [
+      369,
+      328,
+      436,
+      447
+    ],
+    "size": [
+      67,
+      119
+    ],
+    "anchor": [
+      33,
+      118
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-045.png",
+    "source_box": [
+      446,
+      328,
+      510,
+      447
+    ],
+    "size": [
+      64,
+      119
+    ],
+    "anchor": [
+      32,
+      118
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-046.png",
+    "source_box": [
+      523,
+      328,
+      586,
+      447
+    ],
+    "size": [
+      63,
+      119
+    ],
+    "anchor": [
+      31,
+      118
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-047.png",
+    "source_box": [
+      599,
+      328,
+      665,
+      442
+    ],
+    "size": [
+      66,
+      114
+    ],
+    "anchor": [
+      33,
+      113
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-048.png",
+    "source_box": [
+      1267,
+      343,
+      1328,
+      435
+    ],
+    "size": [
+      61,
+      92
+    ],
+    "anchor": [
+      30,
+      91
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-049.png",
+    "source_box": [
+      1349,
+      343,
+      1423,
+      436
+    ],
+    "size": [
+      74,
+      93
+    ],
+    "anchor": [
+      37,
+      92
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-050.png",
+    "source_box": [
+      1087,
+      344,
+      1168,
+      429
+    ],
+    "size": [
+      81,
+      85
+    ],
+    "anchor": [
+      40,
+      84
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-051.png",
+    "source_box": [
+      1184,
+      345,
+      1246,
+      432
+    ],
+    "size": [
+      62,
+      87
+    ],
+    "anchor": [
+      31,
+      86
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-052.png",
+    "source_box": [
+      1425,
+      347,
+      1505,
+      429
+    ],
+    "size": [
+      80,
+      82
+    ],
+    "anchor": [
+      40,
+      81
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-053.png",
+    "source_box": [
+      12,
+      469,
+      88,
+      576
+    ],
+    "size": [
+      76,
+      107
+    ],
+    "anchor": [
+      38,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-054.png",
+    "source_box": [
+      90,
+      469,
+      148,
+      576
+    ],
+    "size": [
+      58,
+      107
+    ],
+    "anchor": [
+      29,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-055.png",
+    "source_box": [
+      149,
+      469,
+      206,
+      575
+    ],
+    "size": [
+      57,
+      106
+    ],
+    "anchor": [
+      28,
+      105
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-056.png",
+    "source_box": [
+      208,
+      469,
+      306,
+      575
+    ],
+    "size": [
+      98,
+      106
+    ],
+    "anchor": [
+      49,
+      105
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-057.png",
+    "source_box": [
+      717,
+      476,
+      771,
+      578
+    ],
+    "size": [
+      54,
+      102
+    ],
+    "anchor": [
+      27,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-058.png",
+    "source_box": [
+      859,
+      476,
+      906,
+      578
+    ],
+    "size": [
+      47,
+      102
+    ],
+    "anchor": [
+      23,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-059.png",
+    "source_box": [
+      915,
+      476,
+      963,
+      579
+    ],
+    "size": [
+      48,
+      103
+    ],
+    "anchor": [
+      24,
+      102
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-060.png",
+    "source_box": [
+      975,
+      476,
+      1023,
+      578
+    ],
+    "size": [
+      48,
+      102
+    ],
+    "anchor": [
+      24,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-061.png",
+    "source_box": [
+      656,
+      477,
+      704,
+      580
+    ],
+    "size": [
+      48,
+      103
+    ],
+    "anchor": [
+      24,
+      102
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-062.png",
+    "source_box": [
+      799,
+      477,
+      850,
+      579
+    ],
+    "size": [
+      51,
+      102
+    ],
+    "anchor": [
+      25,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-063.png",
+    "source_box": [
+      1173,
+      477,
+      1219,
+      581
+    ],
+    "size": [
+      46,
+      104
+    ],
+    "anchor": [
+      23,
+      103
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-064.png",
+    "source_box": [
+      446,
+      478,
+      503,
+      580
+    ],
+    "size": [
+      57,
+      102
+    ],
+    "anchor": [
+      28,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-065.png",
+    "source_box": [
+      530,
+      478,
+      590,
+      579
+    ],
+    "size": [
+      60,
+      101
+    ],
+    "anchor": [
+      30,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-066.png",
+    "source_box": [
+      1039,
+      478,
+      1111,
+      581
+    ],
+    "size": [
+      72,
+      103
+    ],
+    "anchor": [
+      36,
+      102
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-067.png",
+    "source_box": [
+      317,
+      479,
+      370,
+      580
+    ],
+    "size": [
+      53,
+      101
+    ],
+    "anchor": [
+      26,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-068.png",
+    "source_box": [
+      1228,
+      479,
+      1281,
+      579
+    ],
+    "size": [
+      53,
+      100
+    ],
+    "anchor": [
+      26,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-069.png",
+    "source_box": [
+      380,
+      480,
+      439,
+      581
+    ],
+    "size": [
+      59,
+      101
+    ],
+    "anchor": [
+      29,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-070.png",
+    "source_box": [
+      597,
+      480,
+      645,
+      580
+    ],
+    "size": [
+      48,
+      100
+    ],
+    "anchor": [
+      24,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-071.png",
+    "source_box": [
+      1116,
+      480,
+      1164,
+      581
+    ],
+    "size": [
+      48,
+      101
+    ],
+    "anchor": [
+      24,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-072.png",
+    "source_box": [
+      1308,
+      486,
+      1364,
+      578
+    ],
+    "size": [
+      56,
+      92
+    ],
+    "anchor": [
+      28,
+      91
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-073.png",
+    "source_box": [
+      1369,
+      486,
+      1416,
+      579
+    ],
+    "size": [
+      47,
+      93
+    ],
+    "anchor": [
+      23,
+      92
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-074.png",
+    "source_box": [
+      1423,
+      486,
+      1470,
+      578
+    ],
+    "size": [
+      47,
+      92
+    ],
+    "anchor": [
+      23,
+      91
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-075.png",
+    "source_box": [
+      1476,
+      487,
+      1522,
+      578
+    ],
+    "size": [
+      46,
+      91
+    ],
+    "anchor": [
+      23,
+      90
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-076.png",
+    "source_box": [
+      235,
+      605,
+      308,
+      719
+    ],
+    "size": [
+      73,
+      114
+    ],
+    "anchor": [
+      36,
+      113
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-077.png",
+    "source_box": [
+      663,
+      605,
+      736,
+      720
+    ],
+    "size": [
+      73,
+      115
+    ],
+    "anchor": [
+      36,
+      114
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-078.png",
+    "source_box": [
+      750,
+      605,
+      800,
+      719
+    ],
+    "size": [
+      50,
+      114
+    ],
+    "anchor": [
+      25,
+      113
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-079.png",
+    "source_box": [
+      821,
+      605,
+      871,
+      720
+    ],
+    "size": [
+      50,
+      115
+    ],
+    "anchor": [
+      25,
+      114
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-080.png",
+    "source_box": [
+      879,
+      606,
+      949,
+      719
+    ],
+    "size": [
+      70,
+      113
+    ],
+    "anchor": [
+      35,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-081.png",
+    "source_box": [
+      11,
+      607,
+      90,
+      720
+    ],
+    "size": [
+      79,
+      113
+    ],
+    "anchor": [
+      39,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-082.png",
+    "source_box": [
+      171,
+      609,
+      226,
+      720
+    ],
+    "size": [
+      55,
+      111
+    ],
+    "anchor": [
+      27,
+      110
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-083.png",
+    "source_box": [
+      97,
+      611,
+      157,
+      721
+    ],
+    "size": [
+      60,
+      110
+    ],
+    "anchor": [
+      30,
+      109
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-084.png",
+    "source_box": [
+      336,
+      613,
+      410,
+      720
+    ],
+    "size": [
+      74,
+      107
+    ],
+    "anchor": [
+      37,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-085.png",
+    "source_box": [
+      560,
+      613,
+      629,
+      719
+    ],
+    "size": [
+      69,
+      106
+    ],
+    "anchor": [
+      34,
+      105
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-086.png",
+    "source_box": [
+      421,
+      614,
+      477,
+      719
+    ],
+    "size": [
+      56,
+      105
+    ],
+    "anchor": [
+      28,
+      104
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-087.png",
+    "source_box": [
+      492,
+      615,
+      549,
+      720
+    ],
+    "size": [
+      57,
+      105
+    ],
+    "anchor": [
+      28,
+      104
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-088.png",
+    "source_box": [
+      986,
+      615,
+      1058,
+      719
+    ],
+    "size": [
+      72,
+      104
+    ],
+    "anchor": [
+      36,
+      103
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-089.png",
+    "source_box": [
+      1128,
+      615,
+      1181,
+      715
+    ],
+    "size": [
+      53,
+      100
+    ],
+    "anchor": [
+      26,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-090.png",
+    "source_box": [
+      1060,
+      616,
+      1116,
+      716
+    ],
+    "size": [
+      56,
+      100
+    ],
+    "anchor": [
+      28,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-091.png",
+    "source_box": [
+      1190,
+      616,
+      1260,
+      715
+    ],
+    "size": [
+      70,
+      99
+    ],
+    "anchor": [
+      35,
+      98
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-092.png",
+    "source_box": [
+      1355,
+      620,
+      1407,
+      716
+    ],
+    "size": [
+      52,
+      96
+    ],
+    "anchor": [
+      26,
+      95
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-093.png",
+    "source_box": [
+      1416,
+      620,
+      1467,
+      716
+    ],
+    "size": [
+      51,
+      96
+    ],
+    "anchor": [
+      25,
+      95
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-094.png",
+    "source_box": [
+      1474,
+      620,
+      1526,
+      716
+    ],
+    "size": [
+      52,
+      96
+    ],
+    "anchor": [
+      26,
+      95
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-095.png",
+    "source_box": [
+      1291,
+      621,
+      1344,
+      717
+    ],
+    "size": [
+      53,
+      96
+    ],
+    "anchor": [
+      26,
+      95
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-096.png",
+    "source_box": [
+      11,
+      750,
+      79,
+      851
+    ],
+    "size": [
+      68,
+      101
+    ],
+    "anchor": [
+      34,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-097.png",
+    "source_box": [
+      88,
+      750,
+      143,
+      852
+    ],
+    "size": [
+      55,
+      102
+    ],
+    "anchor": [
+      27,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-098.png",
+    "source_box": [
+      162,
+      750,
+      217,
+      851
+    ],
+    "size": [
+      55,
+      101
+    ],
+    "anchor": [
+      27,
+      100
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-099.png",
+    "source_box": [
+      232,
+      750,
+      298,
+      849
+    ],
+    "size": [
+      66,
+      99
+    ],
+    "anchor": [
+      33,
+      98
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-100.png",
+    "source_box": [
+      551,
+      751,
+      614,
+      851
+    ],
+    "size": [
+      63,
+      100
+    ],
+    "anchor": [
+      31,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-101.png",
+    "source_box": [
+      322,
+      752,
+      386,
+      852
+    ],
+    "size": [
+      64,
+      100
+    ],
+    "anchor": [
+      32,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-102.png",
+    "source_box": [
+      399,
+      753,
+      455,
+      852
+    ],
+    "size": [
+      56,
+      99
+    ],
+    "anchor": [
+      28,
+      98
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-103.png",
+    "source_box": [
+      481,
+      753,
+      537,
+      852
+    ],
+    "size": [
+      56,
+      99
+    ],
+    "anchor": [
+      28,
+      98
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-104.png",
+    "source_box": [
+      628,
+      753,
+      715,
+      843
+    ],
+    "size": [
+      87,
+      90
+    ],
+    "anchor": [
+      43,
+      89
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-105.png",
+    "source_box": [
+      970,
+      754,
+      1050,
+      848
+    ],
+    "size": [
+      80,
+      94
+    ],
+    "anchor": [
+      40,
+      93
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-106.png",
+    "source_box": [
+      892,
+      755,
+      958,
+      840
+    ],
+    "size": [
+      66,
+      85
+    ],
+    "anchor": [
+      33,
+      84
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-107.png",
+    "source_box": [
+      1056,
+      755,
+      1130,
+      841
+    ],
+    "size": [
+      74,
+      86
+    ],
+    "anchor": [
+      37,
+      85
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-108.png",
+    "source_box": [
+      1386,
+      755,
+      1444,
+      842
+    ],
+    "size": [
+      58,
+      87
+    ],
+    "anchor": [
+      29,
+      86
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-109.png",
+    "source_box": [
+      1140,
+      757,
+      1200,
+      846
+    ],
+    "size": [
+      60,
+      89
+    ],
+    "anchor": [
+      30,
+      88
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-110.png",
+    "source_box": [
+      717,
+      759,
+      807,
+      842
+    ],
+    "size": [
+      90,
+      83
+    ],
+    "anchor": [
+      45,
+      82
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-111.png",
+    "source_box": [
+      1293,
+      759,
+      1376,
+      846
+    ],
+    "size": [
+      83,
+      87
+    ],
+    "anchor": [
+      41,
+      86
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-112.png",
+    "source_box": [
+      1216,
+      760,
+      1283,
+      846
+    ],
+    "size": [
+      67,
+      86
+    ],
+    "anchor": [
+      33,
+      85
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-113.png",
+    "source_box": [
+      817,
+      761,
+      878,
+      842
+    ],
+    "size": [
+      61,
+      81
+    ],
+    "anchor": [
+      30,
+      80
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-114.png",
+    "source_box": [
+      1454,
+      762,
+      1524,
+      847
+    ],
+    "size": [
+      70,
+      85
+    ],
+    "anchor": [
+      35,
+      84
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-115.png",
+    "source_box": [
+      4,
+      882,
+      111,
+      995
+    ],
+    "size": [
+      107,
+      113
+    ],
+    "anchor": [
+      53,
+      112
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-116.png",
+    "source_box": [
+      735,
+      883,
+      838,
+      990
+    ],
+    "size": [
+      103,
+      107
+    ],
+    "anchor": [
+      51,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-117.png",
+    "source_box": [
+      628,
+      885,
+      713,
+      991
+    ],
+    "size": [
+      85,
+      106
+    ],
+    "anchor": [
+      42,
+      105
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-118.png",
+    "source_box": [
+      1214,
+      885,
+      1300,
+      996
+    ],
+    "size": [
+      86,
+      111
+    ],
+    "anchor": [
+      43,
+      110
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-119.png",
+    "source_box": [
+      275,
+      886,
+      353,
+      991
+    ],
+    "size": [
+      78,
+      105
+    ],
+    "anchor": [
+      39,
+      104
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-120.png",
+    "source_box": [
+      370,
+      886,
+      463,
+      989
+    ],
+    "size": [
+      93,
+      103
+    ],
+    "anchor": [
+      46,
+      102
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-121.png",
+    "source_box": [
+      470,
+      886,
+      544,
+      992
+    ],
+    "size": [
+      74,
+      106
+    ],
+    "anchor": [
+      37,
+      105
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-122.png",
+    "source_box": [
+      1094,
+      887,
+      1208,
+      994
+    ],
+    "size": [
+      114,
+      107
+    ],
+    "anchor": [
+      57,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-123.png",
+    "source_box": [
+      1299,
+      887,
+      1414,
+      994
+    ],
+    "size": [
+      115,
+      107
+    ],
+    "anchor": [
+      57,
+      106
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-124.png",
+    "source_box": [
+      1425,
+      887,
+      1535,
+      992
+    ],
+    "size": [
+      110,
+      105
+    ],
+    "anchor": [
+      55,
+      104
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-125.png",
+    "source_box": [
+      109,
+      889,
+      201,
+      994
+    ],
+    "size": [
+      92,
+      105
+    ],
+    "anchor": [
+      46,
+      104
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-126.png",
+    "source_box": [
+      851,
+      889,
+      923,
+      989
+    ],
+    "size": [
+      72,
+      100
+    ],
+    "anchor": [
+      36,
+      99
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-127.png",
+    "source_box": [
+      997,
+      889,
+      1071,
+      991
+    ],
+    "size": [
+      74,
+      102
+    ],
+    "anchor": [
+      37,
+      101
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-128.png",
+    "source_box": [
+      932,
+      891,
+      988,
+      989
+    ],
+    "size": [
+      56,
+      98
+    ],
+    "anchor": [
+      28,
+      97
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-129.png",
+    "source_box": [
+      207,
+      892,
+      264,
+      991
+    ],
+    "size": [
+      57,
+      99
+    ],
+    "anchor": [
+      28,
+      98
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  },
+  {
+    "path": "18_parallel/npc/candidate-130.png",
+    "source_box": [
+      558,
+      896,
+      617,
+      992
+    ],
+    "size": [
+      59,
+      96
+    ],
+    "anchor": [
+      29,
+      95
+    ],
+    "status": "unreviewed extraction; may contain multiple objects"
+  }
+]

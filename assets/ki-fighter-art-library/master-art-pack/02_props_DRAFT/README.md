@@ -1,0 +1,1 @@
+12 illustrated tree props extracted from a generated composite. DRAFT: background removal and outlines require visual cleanup; not approved production art.\n

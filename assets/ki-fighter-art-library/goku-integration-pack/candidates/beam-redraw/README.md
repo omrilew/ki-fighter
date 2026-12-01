@@ -1,0 +1,1 @@
+Do not replace active sheets automatically. Side sequences are shared charge-to-fire transitions, not independent loops. Rear palms are spread. Anchors are provisional. Original active manifests preserved.

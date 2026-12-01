@@ -1,0 +1,280 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "directions": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "feet_anchor": [
+    64,
+    180
+  ],
+  "frames": [
+    {
+      "row": 0,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        132
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        16,
+        30,
+        112,
+        180
+      ]
+    },
+    {
+      "row": 0,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        15,
+        30,
+        112,
+        180
+      ]
+    },
+    {
+      "row": 0,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        16,
+        30,
+        112,
+        180
+      ]
+    },
+    {
+      "row": 0,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        130
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        16,
+        30,
+        112,
+        180
+      ]
+    },
+    {
+      "row": 1,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate",
+      "alpha_bbox": [
+        16,
+        30,
+        111,
+        180
+      ]
+    },
+    {
+      "row": 1,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate",
+      "alpha_bbox": [
+        16,
+        30,
+        111,
+        180
+      ]
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate",
+      "alpha_bbox": [
+        16,
+        30,
+        111,
+        180
+      ]
+    },
+    {
+      "row": 1,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        64,
+        108
+      ],
+      "status": "occluded_estimate",
+      "alpha_bbox": [
+        16,
+        30,
+        111,
+        180
+      ]
+    },
+    {
+      "row": 2,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        21,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        12,
+        30,
+        115,
+        180
+      ]
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        21,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        13,
+        30,
+        115,
+        180
+      ]
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        21,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        13,
+        30,
+        115,
+        180
+      ]
+    },
+    {
+      "row": 2,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        21,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        13,
+        30,
+        115,
+        180
+      ]
+    },
+    {
+      "row": 3,
+      "column": 0,
+      "duration_ms": 100,
+      "effect_origin": [
+        106,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        15,
+        30,
+        113,
+        180
+      ]
+    },
+    {
+      "row": 3,
+      "column": 1,
+      "duration_ms": 100,
+      "effect_origin": [
+        106,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        15,
+        30,
+        112,
+        180
+      ]
+    },
+    {
+      "row": 3,
+      "column": 2,
+      "duration_ms": 100,
+      "effect_origin": [
+        106,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        15,
+        30,
+        113,
+        180
+      ]
+    },
+    {
+      "row": 3,
+      "column": 3,
+      "duration_ms": 100,
+      "effect_origin": [
+        106,
+        107
+      ],
+      "status": "visually_estimated",
+      "alpha_bbox": [
+        15,
+        30,
+        113,
+        180
+      ]
+    }
+  ],
+  "loop_columns": [
+    1,
+    2,
+    3
+  ],
+  "status": "integration_candidate"
+}

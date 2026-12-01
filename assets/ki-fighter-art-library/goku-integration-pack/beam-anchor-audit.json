@@ -1,0 +1,86 @@
+{
+  "goku-beamcharge.png": {
+    "fixed_sustain_origins": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "artwork_changed": false,
+    "rear_fire_palms_occluded": false
+  },
+  "goku-ssj-beamcharge.png": {
+    "fixed_sustain_origins": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "artwork_changed": false,
+    "rear_fire_palms_occluded": false
+  },
+  "goku-beamfire.png": {
+    "fixed_sustain_origins": [
+      [
+        64,
+        117
+      ],
+      [
+        64,
+        94
+      ],
+      [
+        25,
+        109
+      ],
+      [
+        101,
+        111
+      ]
+    ],
+    "artwork_changed": false,
+    "rear_fire_palms_occluded": true
+  },
+  "goku-ssj-beamfire.png": {
+    "fixed_sustain_origins": [
+      [
+        64,
+        124
+      ],
+      [
+        64,
+        95
+      ],
+      [
+        27,
+        104
+      ],
+      [
+        101,
+        104
+      ]
+    ],
+    "artwork_changed": false,
+    "rear_fire_palms_occluded": true
+  },
+  "goku-kishot.png": {
+    "fixed_sustain_origins": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "artwork_changed": false,
+    "rear_fire_palms_occluded": false
+  },
+  "goku-ssj-kishot.png": {
+    "fixed_sustain_origins": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "artwork_changed": false,
+    "rear_fire_palms_occluded": false
+  }
+}

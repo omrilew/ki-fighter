@@ -1,0 +1,964 @@
+[
+  {
+    "path": "27_world/terrain/ground-forest.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-forest.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-waste.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-waste.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-shallow.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-shallow.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-rock.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-rock.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/shore-foam.png",
+    "size": [
+      512,
+      64
+    ],
+    "anchor": [
+      256,
+      60
+    ],
+    "source": "shore-foam.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-desert.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-desert.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-grass.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-grass.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-dirt.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-dirt.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-blossom.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-blossom.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-sea.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-sea.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-pinewood.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-pinewood.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-snow.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-snow.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-road.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-road.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-beach.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-beach.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-meadow.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-meadow.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/terrain/ground-deep.png",
+    "size": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      508
+    ],
+    "source": "ground-deep.png",
+    "status": "edge-matched draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-dojo-dome.png",
+    "size": [
+      724,
+      400
+    ],
+    "anchor": [
+      362,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-dojo-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-greenhouse.png",
+    "size": [
+      587,
+      400
+    ],
+    "anchor": [
+      293,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-greenhouse.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-well-dome.png",
+    "size": [
+      455,
+      400
+    ],
+    "anchor": [
+      227,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-well-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-capsule-hq.png",
+    "size": [
+      657,
+      400
+    ],
+    "anchor": [
+      328,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-capsule-hq.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-village-house-dome-cluster.png",
+    "size": [
+      1030,
+      400
+    ],
+    "anchor": [
+      515,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-village-house-dome-cluster.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-observation-tower.png",
+    "size": [
+      344,
+      600
+    ],
+    "anchor": [
+      172,
+      596
+    ],
+    "source": "03_dome_buildings/bldg-observation-tower.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-capsulecorp.png",
+    "size": [
+      613,
+      400
+    ],
+    "anchor": [
+      306,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-capsulecorp.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-workshop.png",
+    "size": [
+      661,
+      400
+    ],
+    "anchor": [
+      330,
+      396
+    ],
+    "source": "03_dome_buildings/bldg-workshop.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-shrine.png",
+    "size": [
+      368,
+      354
+    ],
+    "anchor": [
+      184,
+      350
+    ],
+    "source": "04_dome_variants/bldg-shrine.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-garage-dome.png",
+    "size": [
+      262,
+      277
+    ],
+    "anchor": [
+      131,
+      273
+    ],
+    "source": "04_dome_variants/bldg-garage-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-village-house-1.png",
+    "size": [
+      422,
+      328
+    ],
+    "anchor": [
+      211,
+      324
+    ],
+    "source": "04_dome_variants/bldg-village-house-1.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-capsulehome.png",
+    "size": [
+      342,
+      252
+    ],
+    "anchor": [
+      171,
+      248
+    ],
+    "source": "04_dome_variants/bldg-capsulehome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-dojo.png",
+    "size": [
+      412,
+      364
+    ],
+    "anchor": [
+      206,
+      360
+    ],
+    "source": "04_dome_variants/bldg-dojo.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-storage-dome.png",
+    "size": [
+      240,
+      200
+    ],
+    "anchor": [
+      120,
+      196
+    ],
+    "source": "04_dome_variants/bldg-storage-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-greenhouse-variant.png",
+    "size": [
+      244,
+      198
+    ],
+    "anchor": [
+      122,
+      194
+    ],
+    "source": "04_dome_variants/bldg-greenhouse-variant.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-clinic-dome.png",
+    "size": [
+      356,
+      299
+    ],
+    "anchor": [
+      178,
+      295
+    ],
+    "source": "04_dome_variants/bldg-clinic-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-market-dome.png",
+    "size": [
+      406,
+      304
+    ],
+    "anchor": [
+      203,
+      300
+    ],
+    "source": "04_dome_variants/bldg-market-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-lab-dome.png",
+    "size": [
+      416,
+      361
+    ],
+    "anchor": [
+      208,
+      357
+    ],
+    "source": "04_dome_variants/bldg-lab-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-utility-tower.png",
+    "size": [
+      166,
+      259
+    ],
+    "anchor": [
+      83,
+      255
+    ],
+    "source": "04_dome_variants/bldg-utility-tower.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-capsulecorp-variant.png",
+    "size": [
+      338,
+      292
+    ],
+    "anchor": [
+      169,
+      288
+    ],
+    "source": "04_dome_variants/bldg-capsulecorp-variant.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-shop.png",
+    "size": [
+      330,
+      314
+    ],
+    "anchor": [
+      165,
+      310
+    ],
+    "source": "04_dome_variants/bldg-shop.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/buildings/bldg-teleport-dome.png",
+    "size": [
+      270,
+      248
+    ],
+    "anchor": [
+      135,
+      244
+    ],
+    "source": "04_dome_variants/bldg-teleport-dome.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/destruction/destruction-rock.png",
+    "size": [
+      512,
+      128
+    ],
+    "anchor": [
+      256,
+      124
+    ],
+    "source": "26_great_ape/destruction-rock.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/destruction/destruction-tree.png",
+    "size": [
+      512,
+      128
+    ],
+    "anchor": [
+      256,
+      124
+    ],
+    "source": "26_great_ape/destruction-tree.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/destruction/destruction-crate.png",
+    "size": [
+      512,
+      128
+    ],
+    "anchor": [
+      256,
+      124
+    ],
+    "source": "26_great_ape/destruction-crate.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/destruction/destruction-wall.png",
+    "size": [
+      512,
+      128
+    ],
+    "anchor": [
+      256,
+      124
+    ],
+    "source": "26_great_ape/destruction-wall.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/destruction/destruction-ground.png",
+    "size": [
+      512,
+      128
+    ],
+    "anchor": [
+      256,
+      124
+    ],
+    "source": "26_great_ape/destruction-ground.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-round-2.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-round-2.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-purple-2.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-purple-2.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-round-3.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-round-3.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-round-1.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-round-1.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-cherry-2.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-cherry-2.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-autumn-1.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-autumn-1.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-autumn-3.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-autumn-3.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-purple-3.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-purple-3.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-cherry-3.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-cherry-3.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-cherry-1.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-cherry-1.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-purple-1.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-purple-1.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/prop-autumn-2.png",
+    "size": [
+      240,
+      240
+    ],
+    "anchor": [
+      120,
+      236
+    ],
+    "source": "prop-autumn-2.png",
+    "status": "existing draft"
+  },
+  {
+    "path": "27_world/vegetation/tree-round.png",
+    "size": [
+      145,
+      146
+    ],
+    "anchor": [
+      72,
+      142
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/tree-cherry.png",
+    "size": [
+      130,
+      146
+    ],
+    "anchor": [
+      65,
+      142
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/tree-autumn.png",
+    "size": [
+      130,
+      146
+    ],
+    "anchor": [
+      65,
+      142
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/palm.png",
+    "size": [
+      128,
+      170
+    ],
+    "anchor": [
+      64,
+      166
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/bamboo.png",
+    "size": [
+      80,
+      100
+    ],
+    "anchor": [
+      40,
+      96
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/bush-berries.png",
+    "size": [
+      82,
+      81
+    ],
+    "anchor": [
+      41,
+      77
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/bush-flowers.png",
+    "size": [
+      65,
+      65
+    ],
+    "anchor": [
+      32,
+      61
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/vegetation/stump.png",
+    "size": [
+      66,
+      56
+    ],
+    "anchor": [
+      33,
+      52
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/scenery/rock.png",
+    "size": [
+      52,
+      50
+    ],
+    "anchor": [
+      26,
+      46
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/scenery/crate.png",
+    "size": [
+      80,
+      63
+    ],
+    "anchor": [
+      40,
+      59
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/scenery/barrel.png",
+    "size": [
+      47,
+      57
+    ],
+    "anchor": [
+      23,
+      53
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/scenery/well.png",
+    "size": [
+      105,
+      95
+    ],
+    "anchor": [
+      52,
+      91
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/interiors/bedroom.png",
+    "size": [
+      299,
+      258
+    ],
+    "anchor": [
+      149,
+      254
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/interiors/kitchen.png",
+    "size": [
+      249,
+      258
+    ],
+    "anchor": [
+      124,
+      254
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/interiors/shop.png",
+    "size": [
+      287,
+      258
+    ],
+    "anchor": [
+      143,
+      254
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/interiors/lab.png",
+    "size": [
+      272,
+      258
+    ],
+    "anchor": [
+      136,
+      254
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/interiors/training.png",
+    "size": [
+      350,
+      268
+    ],
+    "anchor": [
+      175,
+      264
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/buildings/medical-pod.png",
+    "size": [
+      179,
+      199
+    ],
+    "anchor": [
+      89,
+      195
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  },
+  {
+    "path": "27_world/buildings/arena.png",
+    "size": [
+      427,
+      211
+    ],
+    "anchor": [
+      213,
+      207
+    ],
+    "source": "a_detailed_colorful_top_down_3d_like_cartoon_game.png",
+    "status": "manual crop; edge review required"
+  }
+]

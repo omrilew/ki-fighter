@@ -1,0 +1,1 @@
+Ki Fighter ground tiles: 15 seamless 512x512 ground textures and one 512x64 foam strip. Procedural first-pass assets, NOT hand-illustrated final art. No characters, props, buildings, effects or UI included.

@@ -1,0 +1,1 @@
+Candidate extractions from three reference sheets using alpha connected components. Not approved production assets; inspect for merged objects, clipped edges, and scale. NPCs are static poses, not animation cycles. Original references included. Prior archive preserved.
