@@ -14,7 +14,7 @@ const ready=()=>art.complete&&art.naturalWidth>0;
 const HERO_H=41;      // on-screen height of the hero in world px (cartoon Goku)
 const GOHAN_FRAME_WIDTH=128,GOHAN_FRAME_HEIGHT=192,GOHAN_FEET=184,GOHAN_SCALE=HERO_H/meta.sourceHeight*.92;
 const gohanMotion=Object.fromEntries([['idle',4,5],['walk',6,11],['fly',4,9]].map(([action,count,fps])=>{
- const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png?v=3';
+ const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png?v=4';
  return [action,{image,count,fps}];
 }));
 const directionRows={down:0,up:1,left:2,right:3};

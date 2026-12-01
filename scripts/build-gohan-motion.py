@@ -58,7 +58,7 @@ def gait_pose(image, index, direction, action):
         place_leg(frame, near_leg, hips[1], -9 if profile else 10, 2, -tuck // 2)
         frame.alpha_composite(upper, (0, bob))
         if profile:
-            frame = frame.rotate((-36, -39, -42, -39)[index], Image.Resampling.BICUBIC, center=(64, 151))
+            frame = frame.rotate((-36, -39, -42, -39)[index], Image.Resampling.BICUBIC, center=(64, 130))
     return frame
 
 
