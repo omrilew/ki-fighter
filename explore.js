@@ -91,6 +91,10 @@ const CAMPS=[
  [900,4150,[['thug','reef-pirate'],['thug','reef-pirate']],7],
  [6000,5900,[['thug','reef-pirate'],['ninja','ravine-stalker'],['thug','reef-pirate']],9],
  [3800,3250,[['soldier','ridge-sentry'],['ninja','wood-shade']],6],
+ [1710,2760,[['ninja','wood-shade'],['thug','rock-brute']],5],
+ [5380,2390,[['bandit','dune-raider'],['soldier','ridge-sentry']],8],
+ [7620,1540,[['soldier','frost-guard'],['ninja','ravine-stalker']],10],
+ [7470,4460,[['bandit','sand-reaver'],['brute','waste-ogre']],11],
 ];
 
 const state={seen:new Set(),balls:new Set(),wish:false,bosses:new Set()};

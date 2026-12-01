@@ -563,7 +563,8 @@
 #kfg .vitals{display:grid;position:relative;grid-template-columns:28px minmax(0,1fr);
  grid-template-rows:auto auto;gap:2px 5px;background:linear-gradient(#fff6dce0,#f2d98dd9)}
 #kfg .vbars{display:contents}
-#kfg .vitals .vname{grid-column:2;grid-row:1;padding-right:22px;line-height:16px}
+#kfg .vitals .vheader{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+#kfg .vitals .vname{min-width:0;line-height:16px}
 #kfg .vitals .top{grid-column:1;grid-row:2/6;grid-template-columns:1fr;grid-template-rows:28px 28px;
  align-content:space-between;justify-items:center;align-self:stretch;gap:0}
 #kfg .vitals .top button{width:28px;height:28px;min-height:28px;padding:0;border-width:2px;border-radius:8px}
@@ -574,8 +575,10 @@
 #kfg .hud-person::before{top:0;left:5px;width:6px;height:6px;border-radius:50%}
 #kfg .hud-person::after{bottom:1px;left:2px;width:12px;height:7px;border-radius:6px 6px 2px 2px}
 #kfg .hud-menu-icon::before{top:7px;left:1px;width:14px;height:2px;border-radius:2px;box-shadow:0 -4px currentColor,0 4px currentColor}
-#kfg .vitals .lv-badge{position:absolute;top:7px;right:8px;width:19px;height:19px;margin:0;border-width:1.5px;box-shadow:0 1px 0 var(--ink)}
-#kfg .vitals .lv-badge b{font-size:11px}
+#kfg .vitals .lv-badge{flex-direction:row;width:max-content;height:19px;margin:0;padding:0 5px;gap:4px;
+ border-width:1.5px;border-radius:10px;background:linear-gradient(#fff0bd,#edc773);box-shadow:0 1px 0 var(--ink);font-size:9px;white-space:nowrap}
+#kfg .vitals .lv-badge b{font-size:10px}
+#kfg .vitals .power-rating{padding-left:4px;border-left:1px solid #8f682e}
 #kfg .vitals .vital,#kfg .vitals .hyper-meter{grid-column:2}
 #kfg .vitals .hp-vital{grid-row:2}
 #kfg .vitals .ki-vital{grid-row:3}
