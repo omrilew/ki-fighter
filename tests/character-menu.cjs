@@ -68,8 +68,9 @@ async function desktop(browser){
  await page.evaluate(()=>window.__kiMenu.give('battle_gloves','dragon_gi','training_weights','iron_weights','summit_band','wind_charm','speed_boots','iron_wristbands','turtle_school_pants','saiyan_scouter','capsule_band','weighted_cape','cedar_token'));
  await page.waitForTimeout(100);
 
- // open through the real HUD Items button: Gear tab by default, game paused
- await page.locator('#kf-inventory-open').click();
+ // open Gear through the Character menu and verify that the game pauses
+ await page.getByRole('button',{name:'Character',exact:true}).click();
+ await page.getByRole('tab',{name:'Gear'}).click();
  const menu=page.locator('#kfcharmenu');
  await menu.waitFor({state:'visible'});
  let s=await st(page);
@@ -189,7 +190,8 @@ async function desktop(browser){
  assert.deepEqual(after.equipment,saved.equipment);
  assert.deepEqual(after.items.sort(),saved.items.sort());
  assert.equal(after.player.str,saved.player.str);
- await page.locator('#kf-inventory-open').click();
+ await page.getByRole('button',{name:'Character',exact:true}).click();
+ await page.getByRole('tab',{name:'Gear'}).click();
  await menu.waitFor({state:'visible'});
  assert.match(await menu.locator('[data-slot=armor]').innerText(),/Dragon Gi/);
  await page.keyboard.press('Escape');
@@ -210,7 +212,8 @@ async function desktop(browser){
  assert.equal(legacy2.equipment.belt,'training_weights');
  assert.equal(legacy2.equipment.accessory,'wind_charm');
  assert.equal(legacy2.equipment.shoes,'speed_boots');
- await page.locator('#kf-inventory-open').click();
+ await page.getByRole('button',{name:'Character',exact:true}).click();
+ await page.getByRole('tab',{name:'Gear'}).click();
  await menu.waitFor({state:'visible'});
  assert.match(await menu.locator('[data-slot=belt]').innerText(),/Training Weights/);
  await page.keyboard.press('Escape');
@@ -222,7 +225,8 @@ async function phone(browser,label,viewport){
  const {context,page,errors}=await newPage(browser,{viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true});
  await startGame(page);
  await page.evaluate(()=>{const m=window.__kiMenu;m.give('battle_gloves','dragon_gi','training_weights','summit_band','wind_charm','speed_boots','iron_wristbands','saiyan_scouter','capsule_band');});
- await page.locator('#kf-inventory-open').tap();
+ await page.getByRole('button',{name:'Character',exact:true}).tap();
+ await page.getByRole('tab',{name:'Gear'}).tap();
  const menu=page.locator('#kfcharmenu');
  await menu.waitFor({state:'visible'});
  for(const id of ['battle_gloves','dragon_gi','training_weights','summit_band','wind_charm','speed_boots','iron_wristbands']){

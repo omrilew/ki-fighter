@@ -111,8 +111,9 @@ async function run(name,opts){
    assert.ok(out.normal>0,'Normal movement must advance');
    assert.ok(out.weighted>0&&out.weighted<out.normal*.90,'Weights must measurably reduce actual movement '+JSON.stringify(out));
   });
-  await check('Items button opens the Character menu Gear tab with owned items and modifiers',async()=>{
-   await page.locator('#kf-inventory-open').click();
+  await check('Character menu Gear tab shows owned items and modifiers',async()=>{
+   await page.getByRole('button',{name:'Character',exact:true}).click();
+ await page.getByRole('tab',{name:'Gear'}).click();
    const dialog=page.locator('#kfcharmenu');
    await dialog.waitFor({state:'visible'});
    assert.match(await dialog.innerText(),/Training Weights/);

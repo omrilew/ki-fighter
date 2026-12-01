@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=1"></head><body><style>body{margin:0}</style><div id="kfg" style="height:100dvh;min-height:270px;position:relative;overflow:hidden;background:#183e22;color:white;font-family:system-ui;touch-action:none;user-select:none;-webkit-user-select:none">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=2"></head><body><style>body{margin:0}</style><div id="kfg" style="height:100dvh;min-height:270px;position:relative;overflow:hidden;background:#183e22;color:white;font-family:system-ui;touch-action:none;user-select:none;-webkit-user-select:none">
 <style id="kf-character-menu">
 /* uses the shared toon theme tokens and primitives from ui-toon.css */
 /* Character menu (Gear + Stats): toon cream/wood panel, #34221E outlines */
@@ -170,7 +170,11 @@
   <div class="hud">
   <div class="hud-player">
     <div class="vitals">
-      <span class="lv-badge" aria-hidden="true"><small>LV</small><b id="kflv-num">1</b></span>
+      <nav class="top" aria-label="Game controls">
+        <button id="kfcharacter-open" type="button" aria-label="Character" aria-haspopup="dialog" title="Character"><i class="hud-person" aria-hidden="true"></i><span id="kfpoint-badge" hidden></span></button>
+        <button id="kfpause" type="button" aria-label="Menu" aria-haspopup="dialog" title="Menu"><i class="hud-menu-icon" aria-hidden="true"></i></button>
+      </nav>
+      <span class="lv-badge" aria-label="Level 1"><b id="kflv-num">1</b></span>
       <div class="vbars">
         <span class="vname" id="kflv">Goku · LV 1</span>
         <div class="vital hp-vital"><span class="meter"><i id="kfhp-meter"></i></span><span class="vt" id="kfhp">HP 100 / 100</span></div>
@@ -182,15 +186,10 @@
     <p id="kfobjective" class="world-objective" hidden></p>
   </div>
   <div class="hud-world">
-    <nav class="top" aria-label="Game controls">
-      <button id="kfcharacter-open" type="button" aria-haspopup="dialog">Character<span id="kfpoint-badge" hidden></span></button>
-      <button id="kfpause" type="button" aria-haspopup="dialog">Menu</button>
-    </nav>
-    <div class="hud-utilities" aria-label="Fighter and equipment"></div>
-    <div class="boss-bar" id="kfboss" hidden><span id="kfboss-name"></span><div class="boss-meter"><i id="kfboss-meter"></i><span id="kfboss-pct"></span></div></div><div class="counters"><span id="kfregion">Cedar Village</span><span id="kfko">0 KO</span></div>
-    <div id="kfminimap" class="minimap" hidden>
-      <canvas id="kfminimap-view" width="312" height="168" role="img" aria-label="World minimap. White arrow marks your position and facing. Gold diamonds mark story objectives. Orange squares mark nearby camps."></canvas>
-    </div>
+    <div class="boss-bar" id="kfboss" hidden><span id="kfboss-name"></span><div class="boss-meter"><i id="kfboss-meter"></i><span id="kfboss-pct"></span></div></div><button id="kfminimap" class="minimap" type="button" aria-label="Open world map" hidden>
+      <canvas id="kfminimap-view" width="312" height="168" aria-hidden="true"></canvas>
+    </button>
+    <div class="counters"><span id="kfregion">Cedar Village</span><span id="kfko">0 KO</span></div>
   </div>
   </div>
   <div class="notice" id="kfnotice" role="status" hidden></div>
@@ -217,10 +216,10 @@
       <button id="kfkaioken" class="power kaioken" type="button" aria-pressed="false" aria-label="Kaio-ken (G): tap to start or raise, hold to stop" title="Kaio-ken: tap to start at x2 and raise (x3, x4, x10, x20), hold to stop (G, hold G or X to stop)">Kaio<small>G</small></button>
     </div>
     <div class="acts">
-      <button data-a="dash">Dash</button>
-      <button data-a="charge">Charge</button>
-      <button data-a="ki" aria-label="Ki, tap to blast or hold to charge and fire beam">Ki<small>Tap / hold</small></button>
-      <button data-a="hit">Strike</button>
+      <button data-a="dash"><i data-icon="dash" aria-hidden="true"></i>Dash</button>
+      <button data-a="charge"><i data-icon="charge" aria-hidden="true"></i>Charge</button>
+      <button data-a="ki" aria-label="Ki, tap to blast or hold to charge and fire beam"><i data-icon="ki" aria-hidden="true"></i>Ki</button>
+      <button data-a="hit"><i data-icon="fist" aria-hidden="true"></i>Strike</button>
     </div>
     </div>
   </div>
@@ -309,9 +308,17 @@
     </div>
   </section>
   <section id="kfmenu-map" class="menu-panel" hidden>
-    <div class="km-mapframe"><canvas id="kfmenu-map-view" width="624" height="336" role="img" aria-label="World map showing Cedar Village, Stone Shrine, and Cedar Dojo as connected locations in one continuous world."></canvas></div>
-    <p class="map-legend"><span>You</span><span>Objective</span><span>Camp</span><span>Boss</span></p>
-    <p class="map-destination-note">Cedar Dojo lies east of Stone Shrine. Follow the main trail on foot; the world is continuous.</p>
+    <div class="km-mapframe">
+      <canvas id="kfmenu-map-view" width="624" height="336" aria-label="World map. Drag to pan and pinch to zoom."></canvas>
+      <div class="km-map-tools" aria-label="Map controls">
+        <button type="button" data-map-action="in" aria-label="Zoom in">+</button>
+        <button type="button" data-map-action="out" aria-label="Zoom out">−</button>
+        <button type="button" data-map-action="center">Center</button>
+        <button type="button" data-map-action="world">Whole world</button>
+      </div>
+    </div>
+    <p class="map-legend"><span>You</span><span>Main quest</span><span>Side quest</span><span>Boss</span></p>
+    <p class="map-destination-note">Drag to pan · Pinch or use + / − to zoom · Tap a cyan pin to track it</p>
   </section>
   <section id="kfmenu-training" class="menu-panel" hidden>
     <p id="kfmenu-training-location" class="km-note"></p>
@@ -384,7 +391,7 @@
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=44"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=11"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=2"></script><script src="story-mode.js?v=13"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=44"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=11"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=2"></script><script src="story-mode.js?v=14"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -733,14 +740,6 @@ function resetParty(){fighterIndex=0;partyStats=fighters.map(f=>({level:1,xp:0,p
 function captureParty(){if(player&&partyStats[fighterIndex])partyStats[fighterIndex]=Object.fromEntries(partyFields.map(k=>[k,player[k]]))}
 function canChangeFighter(){return mode==='play'&&player&&player.hp>0&&partySwitchCooldown<=0&&player.attack<=0&&!player.beam&&player.beamCharge===null&&player.hurt<=0&&player.dash<=0}
 function chooseFighter(i){if(!canChangeFighter()||i===fighterIndex||!partyStats[i])return false;captureParty();fighterIndex=i;Object.assign(player,partyStats[i]);syncLevelResources(player);player.combo=0;player.link=0;player.fly=false;player.surge=false;player.vx=0;player.vy=0;partySwitchCooldown=.75;saveJourney();notice(fighters[i].name+' · '+fighters[i].role);return true}
-const hudUtilities=root.querySelector('.hud-utilities');
-const partySwitchButton=document.createElement('button');
-partySwitchButton.id='kfparty-switch';
-partySwitchButton.type='button';
-partySwitchButton.title='Switch fighter (Q)';
-hudUtilities.appendChild(partySwitchButton);
-partySwitchButton.onclick=()=>chooseFighter((fighterIndex+1)%fighters.length);
-
 const journeySteps=['meet','recover','return','shrine','guardian','done','trial','trial-cleared','mastered'];
 refreshTitleActions();
 const shardIds=['crossing','ridge','cedars'];
@@ -836,14 +835,6 @@ function equipItem(id){
  saveJourney();refreshCharMenu();return true;
 }
 function grantExperience(amount){const earned=Math.max(0,Math.round(amount*itemEffects().xp));player.xp+=earned;return earned}
-// The Items button and I key open the Character menu on its Gear tab.
-const inventoryButton=document.createElement('button');
-inventoryButton.type='button';
-inventoryButton.id='kf-inventory-open';
-inventoryButton.textContent='Items';
-inventoryButton.title='Gear and items (I)';
-inventoryButton.setAttribute('aria-haspopup','dialog');
-hudUtilities.appendChild(inventoryButton);
 // ---- cartoon item icons (bold #34221E outline, flat fills, top-left highlight), as SVG
 const OUTLINE='#34221E';
 function toonIconSvg(icon,tint){
@@ -904,8 +895,7 @@ function itemToast(id,n=1){
  clearTimeout(itemToastTimer);itemToastTimer=setTimeout(()=>{itemToastEl.hidden=true},2800);
  window.KiAudio?.sfx('pickup');
 }
-inventoryButton.onclick=()=>toggleCharMenu('gear',inventoryButton);
-document.addEventListener('keydown',event=>{if(event.code==='KeyI'&&!event.repeat&&(mode==='play'||mode==='character')&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();toggleCharMenu('gear',inventoryButton)}});
+document.addEventListener('keydown',event=>{if(event.code==='KeyI'&&!event.repeat&&(mode==='play'||mode==='character')&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();toggleCharMenu('gear',root.querySelector('#kfcharacter-open'))}});
 
 function saveJourney(){
   try{
@@ -999,6 +989,18 @@ function updateJourneyDefeat(enemy){
 }
 function journeyObjective(){
   return window.KiStory?.objective()||sealObjective();
+}
+const shortStoryObjectives={
+  journey:'Visit Kame House',investigate:'Find the impact site','meet-piccolo':'Find Piccolo',
+  confront:'Approach Raditz',challenge:'Talk to Raditz',fight:'Defeat Raditz',victory:'Chapter One complete'
+};
+const shortSealObjectives={
+  meet:'Talk to Master Ren',recover:'Recover the seal pieces',return:'Return to Master Ren',
+  shrine:'Visit Stone Shrine',guardian:'Defeat the Forest Guardian',done:'Visit the dojo',
+  trial:'Defeat the dojo challengers','trial-cleared':'Report to the Dojo Master',mastered:'Dojo mastered'
+};
+function journeyObjectiveShort(){
+  return shortStoryObjectives[window.KiStory?.stage]||shortSealObjectives[journeyStep]||'Explore Cedar Forest';
 }
 function sealObjective(){
   switch(journeyStep){
@@ -2228,6 +2230,73 @@ const menuSections=Array.from(journeyMenu.querySelectorAll('[data-menu]'));
 const disciplineButtons=Array.from(journeyMenu.querySelectorAll('[data-discipline]'));
 const menuMapCanvas=root.querySelector('#kfmenu-map-view');
 const menuMap=menuMapCanvas.getContext('2d');
+const mapView={zoom:2,scale:1,x:0,y:0,pins:[]};
+let trackedSideQuest=null;
+function redrawWorldMap(){
+  if(!player||!journeyMenu.open||journeyMenu.dataset.tab!=='map')return;
+  const ratio=Math.min(devicePixelRatio||1,2);
+  const width=Math.round(menuMapCanvas.clientWidth*ratio),height=Math.round(menuMapCanvas.clientHeight*ratio);
+  if(!width||!height)return;
+  if(menuMapCanvas.width!==width||menuMapCanvas.height!==height){
+    menuMapCanvas.width=width;menuMapCanvas.height=height;
+  }
+  drawNavigationMap(menuMap,true,cameraX(player.x),cameraY(player.y-CAMERA_LIFT));
+}
+function zoomWorldMap(zoom){
+  mapView.zoom=lim(zoom,1,8);
+  redrawWorldMap();
+}
+for(const button of journeyMenu.querySelectorAll('[data-map-action]')){
+  button.onclick=()=>{
+    const action=button.dataset.mapAction;
+    if(action==='in'||action==='out')zoomWorldMap(mapView.zoom*(action==='in'?1.4:1/1.4));
+    else{
+      mapView.x=player.x;mapView.y=player.y;
+      zoomWorldMap(action==='world'?1:Math.max(2,mapView.zoom));
+    }
+  };
+}
+if(window.ResizeObserver)new ResizeObserver(redrawWorldMap).observe(menuMapCanvas);
+const mapPointers=new Map();
+let mapMoved=false;
+menuMapCanvas.addEventListener('pointerdown',event=>{
+  if(event.button!==0)return;
+  if(!mapPointers.size)mapMoved=false;
+  mapPointers.set(event.pointerId,[event.clientX,event.clientY]);
+  menuMapCanvas.setPointerCapture(event.pointerId);
+});
+menuMapCanvas.addEventListener('pointermove',event=>{
+  const old=mapPointers.get(event.pointerId);
+  if(!old)return;
+  const next=[event.clientX,event.clientY];
+  const other=[...mapPointers].find(([id])=>id!==event.pointerId)?.[1];
+  mapPointers.set(event.pointerId,next);
+  if(other){
+    const distance=hyp(old[0]-other[0],old[1]-other[1]);
+    if(distance>0)zoomWorldMap(mapView.zoom*hyp(next[0]-other[0],next[1]-other[1])/distance);
+    mapMoved=true;
+    return;
+  }
+  if(hyp(next[0]-old[0],next[1]-old[1])>1)mapMoved=true;
+  if(mapView.zoom<=1)return;
+  const unit=menuMapCanvas.width/menuMapCanvas.clientWidth/mapView.scale;
+  mapView.x-=(next[0]-old[0])*unit;mapView.y-=(next[1]-old[1])*unit;
+  redrawWorldMap();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  menuMapCanvas.addEventListener(type,event=>{
+    if(!mapPointers.delete(event.pointerId)||type!=='pointerup'||mapMoved||mapPointers.size)return;
+    const rect=menuMapCanvas.getBoundingClientRect();
+    const x=(event.clientX-rect.x)*menuMapCanvas.width/rect.width;
+    const y=(event.clientY-rect.y)*menuMapCanvas.height/rect.height;
+    const pin=mapView.pins.find(pin=>hyp(x-pin.x,y-pin.y)<16*menuMapCanvas.width/rect.width);
+    if(pin){trackedSideQuest=pin.id;redrawWorldMap()}
+  });
+}
+menuMapCanvas.addEventListener('wheel',event=>{
+  event.preventDefault();
+  zoomWorldMap(mapView.zoom*(event.deltaY<0?1.18:1/1.18));
+},{passive:false});
 const settingsKey='ki-fighter-settings-v1';
 const settings={screenShake:true,minimap:true,daynight:true};
 try{
@@ -2316,7 +2385,9 @@ function renderJournal(){
     for(const [id,q] of Object.entries(D.quests)){
       const state=D.questState(qs,id),count=qs.quests[id]?.count||0,giver=questGiver(D,id);
       const text=state==='none'?(giver?'Not started. Talk to '+giver+'.':'Not started.'):state==='done'?'Complete.':state==='ready'?q.ready:q.hint(count);
-      side.push(questCard(q.title,text,state,state==='ready'||state==='done'?q.goal:count,q.goal,giver));
+      const card=questCard(q.title,text,state,state==='ready'||state==='done'?q.goal:count,q.goal,giver);
+      if(state==='active'||state==='ready')card.append(trackQuestButton(id,q.title));
+      side.push(card);
     }
   }
   const sideBox=root.querySelector('#kfmenu-side');
@@ -2329,12 +2400,26 @@ function renderJournal(){
     const finished=sealIndex>=journalSteps.length;
     sealBox.replaceChildren(questCard(finished?'Trail complete':journalSteps[sealIndex],finished?'The Cedar Seal is restored and the dojo is mastered.':sealObjective(),finished?'done':'active',sealDone,journalSteps.length,'Master Ren'));
   }
+  const sealCard=sealBox.querySelector('.kq-card');
+  if(sealCard&&sealIndex<journalSteps.length)sealCard.append(trackQuestButton('cedar-seal','The Cedar Seal'));
   root.querySelector('#kfmenu-watch').textContent=clearedCamps.has('watch')
     ?'Completed. The northern outpost is clear.'
     :'Defeat the soldier at the outpost north of the eastern trail for 20 bonus XP.';
-  root.querySelector('#kfmenu-watch').parentElement.classList.toggle('done',clearedCamps.has('watch'));
+  const watchCard=root.querySelector('#kfmenu-watch').parentElement;
+  watchCard.classList.toggle('done',clearedCamps.has('watch'));
+  watchCard.querySelector('.quest-track')?.remove();
+  if(!clearedCamps.has('watch'))watchCard.append(trackQuestButton('northern-watch','Northern Watch'));
+}
+function trackQuestButton(id,title){
+  const active=trackedSideQuest===id;
+  const button=el('button','tb quest-track',active?'Tracking':'Track on map');
+  button.type='button';button.setAttribute('aria-label',(active?'Stop tracking ':'Track ')+title);
+  button.setAttribute('aria-pressed',String(active));
+  button.onclick=()=>{trackedSideQuest=active?null:id;renderJournal()};
+  return button;
 }
 function selectJourneyTab(tab){
+  journeyMenu.dataset.tab=tab;
   for(const button of menuSections){
     const selected=button.dataset.menu===tab;
     const section=root.querySelector('#'+button.getAttribute('aria-controls'));
@@ -2343,7 +2428,7 @@ function selectJourneyTab(tab){
   }
   if(tab==='journal')renderJournal();
   if(tab==='training')renderTraining();
-  if(tab==='map')drawNavigationMap(menuMap,true,cameraX(player.x),cameraY(player.y-CAMERA_LIFT));
+  if(tab==='map')requestAnimationFrame(redrawWorldMap);
 }
 function openTitleOptions(){
  if(mode!=='title'&&mode!=='end')return;
@@ -2370,6 +2455,7 @@ function openJourneyMenu(tab='journal'){
   pressed.clear();
   for(const button of btns)button.classList.remove('down');
   mode='paused';
+  Object.assign(mapView,{zoom:2,x:player.x,y:player.y});
   menuSaveButton.hidden=false;menuTitleButton.hidden=false;
   selectJourneyTab(tab);
   journeyMenu.showModal();
@@ -2698,7 +2784,7 @@ window.KiAudio?.beamLoop?.(!!p.beam&&mode==='play');   // sustained beam roar; f
 const animatingCharge=rechargeTarget||(fighterIndex===0&&p.surgeFlare>0);
 p.rechargeElapsed=animatingCharge?(p.rechargeElapsed??0)+dt:0;
 p.rechargeVisual=animationDamp(p.rechargeVisual,rechargeTarget,dt,rechargeTarget?18:12);
-recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);p.walking=m>0;if(p.walking&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=(p.dash>0?225:p.fly?150:p.surge?85:67)*(1+(p.dex-1)*.07)*itemEffects().speed*kaiokenSpeed(p);if(p.beamCharge!==null||held.has('charge'))speed*=.32;
+recoverHealth(p,dt);const attackBefore=p.attack;const staggered=p.hurt>0;for(let k of ['hurt','inv','cd','attack','link','dash','dashCD','blastPose','surgeFlare'])p[k]=Math.max(0,p[k]-dt);updateKi(p,dt);if(p.beam&&p.ki<=0)finishBeam(p);if(p.ki===0){p.fly=false;if(p.surge){p.surge=false;p.hyper=0;p.hyperReady=false}}let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up'),m=hyp(dx,dy);if(m){dx/=m;dy/=m}else{dx=stickX;dy=stickY}m=hyp(dx,dy);p.walking=m>0;if(p.walking&&kiPointer!=='mouse'&&!p.beam){p.fx=dx/m;p.fy=dy/m;if(Math.abs(p.fx)>.16)p.facing=Math.sign(p.fx)}let speed=((p.dash>0?225:p.fly?150:p.surge?85:67)*(p.fly?2:1))*(1+(p.dex-1)*.07)*itemEffects().speed*kaiokenSpeed(p);if(p.beamCharge!==null||held.has('charge'))speed*=.32;
 if(staggered||p.beam){speed=0;p.vx=0;p.vy=0;}if(p.autoCharge&&(dx||dy)){p.autoCharge=false;held.delete('charge')}p.vx+=(dx*speed-p.vx)*Math.min(1,dt*15);p.vy+=(dy*speed-p.vy)*Math.min(1,dt*15);const fromX=p.x,fromY=p.y;
 move(p,p.vx*dt,p.vy*dt);
 groundFx(p,fromX,fromY,dt,rechargeTarget);
@@ -4919,6 +5005,7 @@ function drawWorldWater(view){
   c.restore();
 }
 const minimapPanel=root.querySelector('#kfminimap');
+minimapPanel.onclick=()=>openJourneyMenu('map');
 const minimapCanvas=root.querySelector('#kfminimap-view');
 const minimapInk=minimapCanvas.getContext('2d');
 const minimapTerrain=document.createElement('canvas');
@@ -4987,7 +5074,10 @@ function minimapObjectives(){
   return indoor?list:list.map(o=>inDojoRoom(o.x,o.y)?dojoDoor:o).filter((o,i,a)=>a.indexOf(o)===i);
 }
 function minimapObjectivesRaw(){
-  if(player&&(player.x>1300||window.KiStory?.stage==='journey')&&window.KiStory?.targets().length)return window.KiStory.targets();
+  if(window.KiStory?.objective())return window.KiStory.targets();
+  return sealMapTargets();
+}
+function sealMapTargets(){
   switch(journeyStep){
     case 'meet':
     case 'return':return [mentor];
@@ -4996,9 +5086,42 @@ function minimapObjectivesRaw(){
     case 'guardian':return enemies.filter(o=>o.id==='guardian'&&o.hp>0);
     case 'done':return [dojoGate,dojoMaster];
     case 'trial':return encounters.filter(o=>o.id.startsWith('trial-')&&!clearedCamps.has(o.id));
-    case 'mastered':return [dojoMaster];
+    case 'trial-cleared':return [dojoMaster];
     default:return [];
   }
+}
+function sideQuestMarkers(){
+  const markers=[];
+  for(const [id,quest] of Object.entries(window.KFDialogue?.quests||{})){
+    for(const target of window.KiStory?.sideTargets(id)||[])markers.push({...target,id,label:quest.title});
+  }
+  if(window.KiStory?.objective()){
+    for(const target of sealMapTargets())markers.push({...target,id:'cedar-seal',label:'The Cedar Seal'});
+  }
+  if(!clearedCamps.has('watch')){
+    const watch=encounters.find(encounter=>encounter.id==='watch');
+    if(watch)markers.push({...watch,id:'northern-watch',label:'Northern Watch'});
+  }
+  return markers.map(o=>!indoor&&inDojoRoom(o.x,o.y)?{...o,x:dojoDoor.x,y:dojoDoor.y}:o);
+}
+function drawMapMarker(ink,x,y,playerX,playerY,color,inside,unit,cw,ch){
+  const edge=12*unit;
+  ink.save();
+  ink.fillStyle=color;ink.strokeStyle='#34221e';ink.lineWidth=2*unit;ink.lineJoin='round';
+  if(inside){
+    ink.translate(x,y);ink.rotate(Math.PI/4);
+    ink.fillRect(-4*unit,-4*unit,8*unit,8*unit);ink.strokeRect(-4*unit,-4*unit,8*unit,8*unit);
+  }else{
+    const dx=x-playerX,dy=y-playerY;
+    const tx=dx>0?(cw-edge-playerX)/dx:dx<0?(edge-playerX)/dx:Infinity;
+    const ty=dy>0?(ch-edge-playerY)/dy:dy<0?(edge-playerY)/dy:Infinity;
+    const t=Math.max(0,Math.min(tx,ty));
+    ink.translate(lim(playerX+dx*t,edge,cw-edge),lim(playerY+dy*t,edge,ch-edge));
+    ink.rotate(Math.atan2(dy,dx));ink.beginPath();ink.moveTo(8*unit,0);
+    ink.lineTo(-6*unit,-5*unit);ink.lineTo(-3*unit,0);ink.lineTo(-6*unit,5*unit);
+    ink.closePath();ink.fill();ink.stroke();
+  }
+  ink.restore();
 }
 function drawMinimap(viewX,viewY){
   minimapPanel.hidden=!player||mode==='title'||!settings.minimap||indoor;
@@ -5009,7 +5132,13 @@ function drawNavigationMap(ink,expanded,viewX,viewY){
   const cw=ink.canvas.width,ch=ink.canvas.height;
   const world=window.KiWorld?.mapImage(minimapTerrain,VW*mapRatio,VH*mapRatio);
   let wx=MX0,wy=MY0,ww=MW-MX0,wh=MH-MY0,s,ox=0,oy=0;
-  if(expanded){s=Math.min(cw/ww,ch/wh);ox=(cw-ww*s)/2;oy=(ch-wh*s)/2}
+  if(expanded){
+    s=Math.min(cw/ww,ch/wh)*mapView.zoom;
+    ww=Math.min(ww,cw/s);wh=Math.min(wh,ch/s);
+    wx=lim(mapView.x-ww/2,MX0,MW-ww);wy=lim(mapView.y-wh/2,MY0,MH-wh);
+    mapView.x=wx+ww/2;mapView.y=wy+wh/2;mapView.scale=s;mapView.pins=[];
+    ox=(cw-ww*s)/2;oy=(ch-wh*s)/2;
+  }
   else{ww=1400;wh=ww*ch/cw;wx=lim(player.x-ww/2,MX0,MW-ww);wy=lim(player.y-wh/2,MY0,MH-wh);s=cw/ww}
   const P=(x,y)=>[(x-wx)*s+ox,(y-wy)*s+oy];
   ink.save();
@@ -5026,13 +5155,23 @@ function drawNavigationMap(ink,expanded,viewX,viewY){
     ink.fillStyle='#4d2824';ink.fillRect(ex-3.5,ey-3.5,7,7);
     ink.fillStyle=enemy.boss?'#ff5b4a':'#ed8653';ink.fillRect(ex-2,ey-2,4,4);
   }
-  for(const {x,y} of minimapObjectives()){
-    const [mx,my]=P(x,y);
-    ink.save();ink.translate(mx,my);ink.rotate(Math.PI/4);
-    ink.fillStyle='#2a211b';ink.fillRect(-5,-5,10,10);ink.fillStyle='#ffda7e';ink.fillRect(-3.5,-3.5,7,7);ink.restore();
+  const [px,py]=P(player.x,player.y);
+  const unit=expanded?cw/(ink.canvas.clientWidth||cw):1.75;
+  const inside=(x,y)=>x>=10*unit&&x<=cw-10*unit&&y>=10*unit&&y<=ch-10*unit;
+  const distance=point=>hyp(point.x-player.x,point.y-player.y);
+  const main=minimapObjectives().slice().sort((a,b)=>distance(a)-distance(b));
+  const side=sideQuestMarkers();
+  const tracked=side.filter(point=>point.id===trackedSideQuest).sort((a,b)=>distance(a)-distance(b));
+  for(const [targets,color] of [[expanded?side:tracked.slice(0,1),'#77dfff'],[expanded?main:main.slice(0,1),'#ffd66b']]){
+    for(const target of targets){
+      const [x,y]=P(target.x,target.y),visible=inside(x,y);
+      if(expanded&&!visible)continue;
+      drawMapMarker(ink,x,y,px,py,color,visible,unit,cw,ch);
+      if(expanded&&color==='#77dfff')mapView.pins.push({x,y,id:target.id});
+    }
   }
   if(expanded){
-    ink.font='bold 8px system-ui';ink.textAlign='center';ink.lineWidth=2.5;ink.lineJoin='round';
+    ink.font='bold '+Math.round(12*unit)+'px system-ui';ink.textAlign='center';ink.lineWidth=2.5;ink.lineJoin='round';
     ink.strokeStyle='#14202b';ink.fillStyle='#fff0cf';
     const labels=[['Cedar Valley',900,300],['Kame Coast',1720,380],...(window.KiWorld?.places||[]).map(p=>[p.name,p.x,p.y]),
       ...[['Red Wasteland',5500,2100],['Sunscar Desert',7500,4500],['Northern Peaks',7700,1200],['Deepwood',1500,2600],['Southern Sea',3300,5000]].map(([n,x,y])=>[n,x*(window.KiWorld?.K||1),y*(window.KiWorld?.K||1)])];
@@ -5040,7 +5179,7 @@ function drawNavigationMap(ink,expanded,viewX,viewY){
     for(const site of window.KiExplore?.sites()||[]){
       const [sx,sy]=P(site.x,site.y);
       ink.fillStyle='#2a211b';ink.fillRect(sx-4,sy-4,8,8);ink.fillStyle=site.seen?'#8fd3a0':'#ffda7e';ink.fillRect(sx-2.5,sy-2.5,5,5);
-      ink.font='bold 7px system-ui';ink.fillStyle='#fff0cf';ink.strokeText(site.name,sx,sy-7);ink.fillText(site.name,sx,sy-7);
+      ink.font='bold '+Math.round(10*unit)+'px system-ui';ink.fillStyle='#fff0cf';ink.strokeText(site.name,sx,sy-7);ink.fillText(site.name,sx,sy-7);
     }
     for(const boss of window.KiExplore?.bosses()||[]){
       if(!boss.pos)continue;
@@ -5048,12 +5187,11 @@ function drawNavigationMap(ink,expanded,viewX,viewY){
       ink.fillStyle='#1a0c0c';ink.beginPath();ink.arc(bx,by,5,0,Math.PI*2);ink.fill();
       ink.fillStyle=boss.defeated?'#7d7d7d':'#ff5b4a';ink.beginPath();ink.arc(bx,by,3.6,0,Math.PI*2);ink.fill();
       ink.fillStyle='#1a0c0c';ink.fillRect(bx-1.8,by-1.2,1.2,1.2);ink.fillRect(bx+.6,by-1.2,1.2,1.2);ink.fillRect(bx-1,by+1,2,.8);   // skull face
-      if(!boss.defeated){ink.font='bold 7px system-ui';ink.fillStyle='#ffb3a8';ink.strokeText(boss.name,bx,by+12);ink.fillText(boss.name,bx,by+12)}
+      if(!boss.defeated){ink.font='bold '+Math.round(10*unit)+'px system-ui';ink.fillStyle='#ffb3a8';ink.strokeText(boss.name,bx,by+12);ink.fillText(boss.name,bx,by+12)}
     }
     const db=window.KiExplore?.balls();
-    if(db){ink.font='bold 9px system-ui';ink.textAlign='left';ink.fillStyle='#ffb347';const t='Dragon Balls '+db.found+'/7';ink.strokeText(t,8,ch-10);ink.fillText(t,8,ch-10);ink.textAlign='center'}
+    if(db){ink.font='bold '+Math.round(12*unit)+'px system-ui';ink.textAlign='left';ink.fillStyle='#ffb347';const t='Dragon Balls '+db.found+'/7';ink.strokeText(t,8,ch-10);ink.fillText(t,8,ch-10);ink.textAlign='center'}
   }
-  const [px,py]=P(player.x,player.y);
   ink.translate(px,py);ink.rotate(player.faceAngle);
   ink.fillStyle='#fff9e9';ink.strokeStyle='#23333a';ink.lineWidth=2.5;ink.lineJoin='round';
   ink.beginPath();ink.moveTo(7,0);ink.lineTo(-5,-4.5);ink.lineTo(-3,0);ink.lineTo(-5,4.5);ink.closePath();
@@ -5184,10 +5322,6 @@ function render(){const recharging=player&&held.has('charge')&&!player.beam&&pla
 const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','lv-num','hp','ki','xp','region','ko','notice','boss-pct'].map(key=>[key,root.querySelector('#kf'+key)]));
 function renderHUD(){
   root.classList.toggle('is-title',mode==='title'||mode==='title-options'||mode==='end');
-  partySwitchButton.hidden=mode!=='play';
-  partySwitchButton.disabled=!canChangeFighter();
-  const switchLabel='Switch · '+fighters[fighterIndex].name;
-  if(partySwitchButton.textContent!==switchLabel)partySwitchButton.textContent=switchLabel;
   hud['hp-meter'].style.transform=`scaleX(${player?player.hp/player.max:1})`;
   hud['ki-meter'].style.transform=`scaleX(${player?player.ki/player.mki:1})`;
   hud['hyper-meter'].style.transform=`scaleX(${player?.hyper||0})`;
@@ -5201,6 +5335,9 @@ function renderHUD(){
   for(const [key,value] of Object.entries(labels)){
     if(hud[key].textContent!==value)hud[key].textContent=value;
   }
+  const levelLabel='Level '+labels['lv-num'];
+  if(hud['lv-num'].parentElement.getAttribute('aria-label')!==levelLabel)
+    hud['lv-num'].parentElement.setAttribute('aria-label',levelLabel);
   const boss=player&&enemies.find(e=>e.boss&&e.hp>0&&hyp(e.x-player.x,e.y-player.y)<260);
   const bossBar=root.querySelector('#kfboss');
   bossBar.hidden=!boss||mode==='title';
@@ -5210,9 +5347,9 @@ function renderHUD(){
     root.querySelector('#kfboss-meter').style.transform=`scaleX(${Math.max(0,boss.hp/boss.max)})`;
     const pct=Math.max(0,Math.ceil(boss.hp/boss.max*100))+'%';if(hud['boss-pct'].textContent!==pct)hud['boss-pct'].textContent=pct;
   }
-  const instruction=player?journeyObjective():'';
+  const instruction=player?journeyObjectiveShort():'';
   if(objective.textContent!==instruction)objective.textContent=instruction;
-  objective.hidden=!player||mode==='title';
+  objective.hidden=!instruction||mode==='title';
   interactButton.hidden=mode!=='play'||!(nearbyLandmark()||window.KiStory?.nearby()||window.KiExplore?.nearby());
   hud.notice.hidden=messageTimer<=0;
   maybeShowLevelUp(boss);
@@ -5504,7 +5641,7 @@ function setFighterCell(cell,pose='idle'){
 for(const node of root.querySelectorAll('[data-icon]'))node.innerHTML=uiIcon(node.dataset.icon);
 // chunky button classes
 for(const [sel,cls] of [['#kfnew','tb big green'],['#kfplay','tb big blue'],['#kftitle-options','tb big'],['#kfback-title','tb'],['#kfcharacter-summary','tb'],
-  ['#kfcharacter-open','tb blue'],['#kfpause','tb gold'],['#kfparty-switch','tb'],['#kf-inventory-open','tb'],
+  ['#kfcharacter-open','tb blue'],['#kfpause','tb gold'],
   ['#kfmenu-save','tb green'],['#kfmenu-title','tb red'],['#kfmenu-close','tb blue'],['#kfmenu-character','tb blue'],
   ['#kfstory-close','tb'],['#kfstory-continue','tb blue'],['#kflevelup-character','tb big blue'],['#kflevelup-continue','tb big green']]){
   const node=root.querySelector(sel);if(node)node.className=(node.className?node.className+' ':'')+cls;
