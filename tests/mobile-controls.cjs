@@ -55,13 +55,27 @@ async function layoutCheck(browser,viewport){
    for(const b of controls.slice(i+1))if(overlap(a,b))pairs.push(a.name+' x '+b.name);
    for(const b of hud)if(overlap(a,b))pairs.push(a.name+' x '+b.name);
   });
-  return {pairs,offscreen,controls:controls.map(r=>r.name),hud:hud.map(r=>r.name)};
+  const combat=Object.fromEntries(controls.filter(r=>['charge','dash','hit','ki','fly','kfkaioken'].includes(r.name))
+   .map(r=>[r.name,r]));
+  const rightEdge=document.querySelector('#kfg .controls').getBoundingClientRect().right;
+  return {pairs,offscreen,combat,rightEdge,controls:controls.map(r=>r.name),hud:hud.map(r=>r.name)};
  });
  await page.screenshot({path:path.join(ARTIFACT,`controls-layout-${name}.png`)});
  assert.ok(result.controls.length>=9,`${name}: stick, 4 actions, 3 powers and Interact are visible `+JSON.stringify(result.controls));
  assert.ok(result.hud.includes('kfnotice')&&result.hud.includes('kfboss'),`${name}: notice and boss bar visible`);
  assert.deepEqual(result.pairs,[],`${name}: touch controls overlap`);
  assert.deepEqual(result.offscreen,[],`${name}: touch controls off screen`);
+ const {charge,dash,hit,ki,fly,kfkaioken}=result.combat;
+ assert.equal(hit.right,result.rightEdge,`${name}: diamond is anchored to the right edge`);
+ assert.equal(charge.left,ki.left,`${name}: Charge and Ki share a center line`);
+ assert.equal(dash.top,hit.top,`${name}: Dash and Strike share a row`);
+ assert.equal(charge.left-dash.left,hit.left-charge.left,`${name}: equal horizontal spacing`);
+ assert.equal(ki.top-charge.top,92,`${name}: approved diamond height`);
+ if(viewport[0]<viewport[1]){
+  assert.ok(fly.bottom<=charge.top&&kfkaioken.bottom<charge.top,`${name}: vertical powers sit above the diamond`);
+ }else{
+  assert.ok(fly.right<dash.left&&kfkaioken.right<dash.left,`${name}: vertical powers sit beside the diamond`);
+ }
  assert.deepEqual(errors,[]);
  await context.close();
  console.log(`${name} layout: ${result.controls.length} controls, ${result.hud.length} HUD boxes, no overlaps`);

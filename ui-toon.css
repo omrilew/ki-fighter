@@ -595,17 +595,14 @@
 #kfg .power-row .power[data-a=surge]:not([aria-pressed=true])::before{background:linear-gradient(#e0b956bc,#9a7424af)}
 #kfg .power-row .power.kaioken:not([aria-pressed=true]){background:linear-gradient(#ff8a7acf,#d93a2cbf)}
 @media (pointer:coarse), (hover:none){
- #kfg .action-col{flex-direction:row;align-items:flex-end;gap:6px}
- #kfg .power-row{gap:4px;margin-right:0}
- #kfg .power-row .power{width:36px;height:36px}
- #kfg .controls .acts{display:block;position:relative;width:140px;height:122px;padding:0;margin:0}
+ #kfg .controls .acts{display:block;position:relative;width:140px;height:138px;padding:0;margin:0}
  #kfg .controls .acts button{position:absolute;margin:0;width:46px;height:46px;min-height:0;max-width:none;border-radius:15px;
   background:linear-gradient(var(--pale),var(--deep));color:#fff7e4;
   box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #421f462f,0 3px 0 var(--ink);gap:2px;font-size:9px}
  #kfg .controls .acts i,#kfg .controls .acts svg{display:block;width:19px;height:19px}
  #kfg .acts [data-a=charge]{left:47px;top:0;--pale:#bc9ae8;--deep:#8658b7}
- #kfg .acts [data-a=dash]{left:0;top:38px;--pale:#9be2c1;--deep:#2f8066}
- #kfg .acts [data-a=hit]{right:0;top:38px;--pale:#ffb980;--deep:#d76738}
+ #kfg .acts [data-a=dash]{left:0;top:44px;--pale:#9be2c1;--deep:#2f8066}
+ #kfg .acts [data-a=hit]{right:0;top:44px;--pale:#ffb980;--deep:#d76738}
  #kfg .acts [data-a=ki]{left:47px;bottom:0;--pale:#98ddfc;--deep:#287eb1}
 }
 @media (orientation:landscape) and (max-height:470px){
