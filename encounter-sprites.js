@@ -3,6 +3,7 @@
 'use strict';
 const library='assets/ki-fighter-art-library/enemy-sprite-candidates/';
 const profiles={
+ 'blue-armored-trooper':{views:['front','left','rear','right'],height:34,speed:40,reach:29,windup:.43,recovery:.45},
  'hooded-raider':{views:['front','front-three-quarter','rear'],height:33,speed:51,reach:35,lunge:104,windup:.35,recovery:.32},
  'mohawk-brawler':{views:['front','left','rear','right'],height:36,speed:29,reach:28,windup:.56,recovery:.60},
  'blue-wolf':{views:['front','left','rear-a'],height:26,speed:59,reach:48,lunge:155,windup:.48,recovery:.44},

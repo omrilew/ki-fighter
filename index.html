@@ -396,7 +396,7 @@
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=44"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=1"></script><script src="explore.js?v=13"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=6"></script><script src="story-mode.js?v=18"></script><script src="otherworld.js?v=3"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=44"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=13"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=6"></script><script src="story-mode.js?v=18"></script><script src="otherworld.js?v=4"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -748,7 +748,10 @@ function levelDamageMultiplier(level){return 1+.04*Math.max(0,level-1)}
 function combatPowerMultiplier(p){return itemEffects().power*levelDamageMultiplier(p.level)*kaiokenPower(p)}
 function meleePowerMultiplier(p){return (1+(p.str-1)*.22)*(p.surge?1.5:1)*disciplines[discipline][0]*combatPowerMultiplier(p)}
 function kiPowerMultiplier(p){return (1+(p.kistat-1)*.24)*disciplines[discipline][1]*combatPowerMultiplier(p)}
-function powerRating(p){return Math.round(100*(meleePowerMultiplier(p)+kiPowerMultiplier(p))/2)}
+function blastPowerMultiplier(p){return kiPowerMultiplier(p)*(p.surge?1.3:1)}
+function powerRating(p){
+  return Math.round(100*(meleePowerMultiplier(p)+blastPowerMultiplier(p)+kiPowerMultiplier(p))/3);
+}
 const compactHudNumber=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
 function formatHudNumber(n){return compactHudNumber.format(n).toLowerCase()}
 function syncLevelResources(p,refill=false){const oldMax=p.max||100,oldKi=p.mki||100;const next=maxResourceAtLevel(p.level);p.max=next;p.mki=next;p.hp=refill?next:Math.min(next,Math.round((p.hp/oldMax)*next));p.ki=refill?next:Math.min(next,Math.round((p.ki/oldKi)*next))}
@@ -1311,7 +1314,7 @@ function fire(){
     ? {x:p.x+(direction?(direction<0?9:-5):13.5*poseSide(p)),y:p.y-(direction?18:16)}
     : energyOrigin(p,'blast');
   const {x,y}=origin;
-  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*kiPowerMultiplier(p),time:kiBlast.range/kiBlast.speed});
+  balls.push({x,y,dx:p.fx,dy:p.fy,r:4,damage:11*blastPowerMultiplier(p),time:kiBlast.range/kiBlast.speed});
   kiPulse(x,y,5,false,true);
 }
 // The Kamehameha must reach past the farthest visible screen corner, even when
@@ -1589,6 +1592,7 @@ function beamHit(dt){
     }
     if(Math.random()<dt*20)burst(e.x,e.y-15,'#9af5ff',2);
   }
+  if(window.KiOtherWorld?.active)return;
   for(const prop of breakableProps){
     const rule=sceneryRules[prop.variant];
     if(!prop.broken&&insideBeam(prop.x-origin.x,prop.y-rule.center-origin.y,dx,dy,shape,rule.radius)){
@@ -2594,7 +2598,7 @@ function hyperTransform(p){
     move(e,nx*(22+32*power),ny*(22+32*power));
     if(e.hp<=0)e.defeatedByMelee=true;
   }
-  for(const prop of breakableProps){
+  for(const prop of window.KiOtherWorld?.active?[]:breakableProps){
     if(prop.broken)continue;
     const dx=prop.x-p.x,dy=prop.y-p.y,d=hyp(dx,dy);
     if(d<hyperShockwaveRadius)damageScenery(prop,80,dx/(d||1),dy/(d||1));
@@ -2881,7 +2885,7 @@ if(b.time>0&&sceneryProjectile(b,b.damage)){
   b.time=0;
   continue;
 }
-for(let e of enemies){if(e.hp>0&&hyp(b.x-e.x,b.y-e.y+10)<(e.boss?18:13)+b.r){const kd=b.damage*(p.surge?1.3:1);e.hp-=kd;hitFx(e.x,e.y-16,kd,false);e.flash=.18;hurtReaction(e,b.dx,b.dy);b.time=0;kiPulse(e.x,e.y-12,10,false,true);shake=.13;window.KiAudio?.sfx?.('kiImpact');break}}if(b.time>0&&solid(b.x,b.y)){kiPulse(b.x,b.y,5,false,true);b.time=0;window.KiAudio?.sfx?.('kiImpact')}}balls=balls.filter(b=>b.time>0);
+for(let e of enemies){if(e.hp>0&&hyp(b.x-e.x,b.y-e.y+10)<(e.boss?18:13)+b.r){const kd=b.damage;e.hp-=kd;hitFx(e.x,e.y-16,kd,false);e.flash=.18;hurtReaction(e,b.dx,b.dy);b.time=0;kiPulse(e.x,e.y-12,10,false,true);shake=.13;window.KiAudio?.sfx?.('kiImpact');break}}if(b.time>0&&solid(b.x,b.y)){kiPulse(b.x,b.y,5,false,true);b.time=0;window.KiAudio?.sfx?.('kiImpact')}}balls=balls.filter(b=>b.time>0);
 for(const enemy of enemies){
   if(mode!=='play')break;
   if(enemy.hp>0&&enemy.kind!=='dummy')advanceEnemy(enemy,p,dt);
@@ -2890,7 +2894,7 @@ if(window.KiOtherWorld?.active)window.KiOtherWorld.update(dt);
 else{window.KiStory?.update(dt);window.KiExplore?.update(dt)}
 const defeated=enemies.filter(e=>e.hp<=0);
 if(defeated.length)window.KiAudio?.sfx?.('fall');   // KO: body hits the ground
-for(let e of defeated){fallen.push({...e,walking:false,attack:null,koTime:.29});kills++;dropLoot(e);{const xp=grantExperience(Math.round(enemyExperience[e.kind]*(e.xpScale||1)));dustFx(e.x,e.y,9);if(xp>0)fx.push({popup:true,x:e.x,y:e.y-34,vx:0,vy:0,text:'+'+xp+' XP',time:1.2,max:1.2,crit:false,color:'#8fe8ff'})}updateJourneyDefeat(e);window.KiStory?.onDefeat(e);window.KiExplore?.onDefeat(e);
+for(let e of defeated){fallen.push({...e,walking:false,attack:null,koTime:.29});kills++;if(!e.snakeTrial)dropLoot(e);{const xp=grantExperience(Math.round(enemyExperience[e.kind]*(e.xpScale||1)));dustFx(e.x,e.y,9);if(xp>0)fx.push({popup:true,x:e.x,y:e.y-34,vx:0,vy:0,text:'+'+xp+' XP',time:1.2,max:1.2,crit:false,color:'#8fe8ff'})}if(e.snakeTrial)window.KiOtherWorld?.onDefeat(e);else{updateJourneyDefeat(e);window.KiStory?.onDefeat(e);window.KiExplore?.onDefeat(e);}
  if(e.id==='ridge')collectItem('wind_charm');
  if(e.id==='watch')collectItem('scholar_charm');
  if(e.id==='trial-three')collectItem('iron_weights');if(!e.defeatedByMelee)burst(e.x,e.y-16,'#ffe588',15)}enemies=enemies.filter(e=>e.hp>0);for(let q of enemyShots){q.x+=q.dx*90*dt;q.y+=q.dy*90*dt;q.time-=dt;if(q.time>0&&sceneryProjectile(q,9)){q.time=0;continue}if(hyp(q.x-p.x,q.y-p.y+12)<12&&!p.inv){damagePlayer(Math.round(4*(q.power||1)),q.dx,q.dy);q.time=0;kiPulse(p.x,p.y-12,8,true);if(p.hp<=0)end(false)}}enemyShots=enemyShots.filter(q=>q.time>0);applyLevelUps(p);if(defeated.some(e=>e.id))saveJourney()}
@@ -5405,13 +5409,28 @@ function renderOtherWorld(){
   c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   c.save();c.translate(-x,-y);
   world.background(c,x,y,W,H);
-  const objects=[...world.actors(),{y:p.y,storyDraw:()=>drawKaiokenHero(p)}].sort((a,b)=>a.y-b.y);
+  for(const enemy of enemies)drawEnemyWarning(enemy);
+  const enemiesInView=enemies.concat(fallen).filter(e=>e.x>x-60&&e.x<x+W+60);
+  const objects=[...world.actors(),...enemiesInView.map(e=>({y:e.y,storyDraw:()=>{
+    enemyArt(e);
+    if(e.koTime)return;
+    drawEnemyLevel(e);
+    if(e.hp<e.max){
+      fill(e.x-13,e.y-40,26,3,'#34221e');
+      fill(e.x-12,e.y-39,24*Math.max(0,e.hp/e.max),1,'#ff7971');
+    }
+  }})),{y:p.y,storyDraw:()=>drawKaiokenHero(p)}].sort((a,b)=>a.y-b.y);
   for(const object of objects)object.storyDraw(c);
   drawOtherWorldHalo(p.x,p.y-43);
   if(p.beam)drawOnBeamLayer(()=>renderBeam(p));
   else if(p.beamCharge!=null)drawOnBeamLayer(()=>renderBeamCharge(p));
+  for(const shot of enemyShots)renderKiShot(shot,true);
   for(const shot of balls)renderKiShot(shot);
-  for(const f of fx){if(f.dust)renderDust(f);else if(f.levelUp)renderLevelUp(f);else if(f.popup)renderPopup(f)}
+  for(const f of fx){
+    if(f.dust)renderDust(f);else if(f.levelUp)renderLevelUp(f);else if(f.popup)renderPopup(f);
+    else if(f.pulse)renderKiPulse(f);else if(f.spark)renderSpark(f);else if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));
+    else if(!f.ring&&!f.debris&&!f.pebble)fill(f.x,f.y,3,3,f.color);
+  }
   c.restore();
   drawMinimap(x,y);renderHUD();
 }
@@ -5425,10 +5444,12 @@ if(scene&&scene!=='planet'){
   c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   window.KiOtherWorld.cutsceneArt(c,W,H,scene);
   if(player&&(scene==='court'||scene==='road')){
-    const x=W*.5,y=H*.68;
-    drawPackedHero({...player,x,y,walking:false,faceAngle:-Math.PI/2,fx:0,fy:-1});
+    const road=scene==='road',x=W*(road?.37:.50),y=H*(road?.54:.60);
+    const facing=road?0:-Math.PI/2;
+    drawPackedHero({...player,x,y,walking:false,faceAngle:facing,fx:Math.cos(facing),fy:Math.sin(facing)});
     drawOtherWorldHalo(x,y-43);
   }
+  window.KiOtherWorld.sceneFade(c,W,H);
   renderHUD();return;
 }
 if(window.KiOtherWorld?.active&&player){renderOtherWorld();return}const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiOtherWorld?.renderPortal()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],window.KiVillages?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawKaiokenHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.ring)renderChargeRing(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}

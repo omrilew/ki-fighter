@@ -5,6 +5,10 @@ const { chromium, devices } = require('playwright');
 const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
 const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-otherworld-proof';
 const saveKey = 'ki-fighter-cedar-journey-v1';
+const dismissLevel = async page => {
+  const button=page.locator('#kflevelup-continue');
+  if(await button.isVisible())await button.tap();
+};
 
 async function walk(page, x, y, tolerance = 13) {
   const keys = new Set();
@@ -15,6 +19,7 @@ async function walk(page, x, y, tolerance = 13) {
   try {
     const end = Date.now() + 45000;
     while (Date.now() < end) {
+      await dismissLevel(page);
       const p = await page.evaluate(() => ({ x: KiGame.player.x, y: KiGame.player.y }));
       const dx = x - p.x;
       const dy = (typeof y === 'function' ? y(p.x) : y) - p.y;
@@ -33,6 +38,36 @@ async function walk(page, x, y, tolerance = 13) {
   } finally {
     for (const key of keys) await stop(key);
   }
+}
+
+async function defeatSentries(page, count) {
+  for(let attempt=0;attempt<30;attempt++){
+    await dismissLevel(page);
+    const target=await page.evaluate(count=>{
+      if(KiOtherWorld.save().cleared.length===count)return {cleared:true};
+      const p=KiGame.player;
+      const foes=KiGame.enemies().filter(e=>e.snakeTrial&&e.hp>0)
+        .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+      if(!foes.length)return null;
+      const enemy=foes[0],dx=enemy.x-p.x,dy=enemy.y-p.y,d=Math.hypot(dx,dy)||1;
+      p.fx=dx/d;p.fy=dy/d;
+      return {d,dx,dy,hp:p.hp,x:p.x,y:p.y};
+    },count);
+    if(target?.cleared)return;
+    if(target){
+      if(target.hp<45)await page.keyboard.press('KeyH');
+      if(target.d>19){
+        const key=Math.abs(target.dx)>Math.abs(target.dy)?(target.dx>0?'KeyD':'KeyA'):(target.dy>0?'KeyS':'KeyW');
+        await page.keyboard.down(key);
+        await page.waitForTimeout(180);
+        await page.keyboard.up(key);
+      }
+      await page.keyboard.press('KeyJ');
+    }
+    await page.waitForTimeout(310);
+  }
+  const remaining=await page.evaluate(()=>KiGame.enemies().filter(e=>e.snakeTrial).map(e=>({id:e.id,hp:e.hp})));
+  throw new Error('Snake Way sentries were not defeated: '+JSON.stringify(remaining));
 }
 
 (async () => {
@@ -76,6 +111,7 @@ async function walk(page, x, y, tolerance = 13) {
     await choice('Next');
     await choice('Next');
     assert.equal(await page.locator('#kfstory-title').textContent(), 'Raditz');
+    await page.waitForTimeout(300);
     await shot('raditz-reunion');
     await choice('Next');
     await choice('Next');
@@ -83,12 +119,26 @@ async function walk(page, x, y, tolerance = 13) {
     assert.equal(await page.evaluate(() => KiOtherWorld.region()), 'Snake Way');
     await page.keyboard.press('KeyF');
     assert.equal(await page.evaluate(() => KiGame.player.fly), false);
+    await page.evaluate(()=>{KiGame.player.surge=true});
+    await page.waitForFunction(()=>document.querySelector('#kfpower-num').textContent==='127');
+    await page.evaluate(()=>{KiGame.player.surge=false});
+    await page.waitForFunction(()=>document.querySelector('#kfpower-num').textContent==='100');
+    await walk(page, 373, roadY);
+    await page.waitForFunction(()=>KiGame.enemies().some(enemy=>enemy.snakeTrial));
+    assert(await page.evaluate(()=>KiOtherWorld.solid(433,KiGame.player.y)));
+    await shot('snake-way-sentry');
+    await defeatSentries(page,1);
     await walk(page, 485, roadY);
     await page.waitForFunction(() => KiOtherWorld.save().gate === 1);
     await shot('snake-way');
     await load();
     assert.equal(await page.evaluate(() => KiOtherWorld.save().gate), 1);
     assert(await page.evaluate(() => KiOtherWorld.active && KiGame.player.x >= 432));
+    assert.deepEqual(await page.evaluate(()=>KiOtherWorld.save().cleared),['way-guard-1']);
+    await walk(page, 780, roadY);
+    await page.waitForFunction(()=>KiGame.enemies().filter(enemy=>enemy.snakeTrial).length===2);
+    await shot('second-sentry-fight');
+    await defeatSentries(page,3);
     await walk(page, 1375, roadY);
     await walk(page, 1470, 282);
     await page.waitForFunction(() => KiOtherWorld.stage === 'meet');
@@ -132,9 +182,14 @@ async function walk(page, x, y, tolerance = 13) {
     await choice('Next');
     await shot('raditz-pledge');
     await choice('Next');
+    const totalXp=()=>page.evaluate(()=>{
+      const {xp,level}=KiGame.player,gains=level-1;
+      return xp+55*gains+35*gains*(gains-1)/2;
+    });
+    const beforeReward=await totalXp();
     await choice('Continue');
     await page.locator('#kflevelup-continue').tap();
-    assert.equal(await page.evaluate(() => KiGame.player.level), 3);
+    assert.equal(await totalXp(),beforeReward+180);
     assert.equal(await page.evaluate(() => KiOtherWorld.stage), 'complete');
     await walk(page,1473,266);
     await interact();
@@ -142,7 +197,7 @@ async function walk(page, x, y, tolerance = 13) {
     assert.equal(await page.evaluate(() => KiOtherWorld.active), false);
     assert.equal(await page.evaluate(() => KiOtherWorld.save().station), 3);
     assert.deepEqual(errors, []);
-    console.log('Raditz reunion, checkpoint reload, two-stage Bubbles chase, Kaio-ken, Spirit Bomb practice, reward and return passed');
+    console.log('Raditz reunion, both sentry fights, checkpoint reload, two-stage Bubbles chase, Kaio-ken, Spirit Bomb practice, reward and return passed');
   } finally {
     await browser.close();
   }
