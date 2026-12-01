@@ -329,7 +329,10 @@ function objects(){
  for(const b of buildings)list.push({x:b.x,y:b.y,storyDraw:c=>drawBuilding(c,b)});
  list.push({x:pod.x,y:pod.y,storyDraw:c=>drawBuilding(c,{...pod,sink:8})});
  for(const [x,y,s,layout] of rocks)list.push({x,y,storyDraw:c=>drawRocks(c,{x,y,s,layout})});
- for(const n of npcs)if(!n.hidden)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
+ for(const n of npcs){
+  const duplicatesPlayer=n.id==='gohan'&&!kid&&!n.cry&&G().activeFighter==='gohan';
+  if(!n.hidden&&!duplicatesPlayer)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
+ }
  if(kid)list.push({x:kid.r.x,y:kid.r.y,storyDraw:drawKidnap});
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id))list.push({x:o.x,y:o.y,storyDraw:c=>drawPickup(c,o)});
