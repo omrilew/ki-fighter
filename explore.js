@@ -95,11 +95,16 @@ const CAMPS=[
  [5380,2390,[['bandit','dune-raider'],['soldier','ridge-sentry']],8],
  [7620,1540,[['soldier','frost-guard'],['ninja','ravine-stalker']],10],
  [7470,4460,[['bandit','sand-reaver'],['brute','waste-ogre']],11],
+ [1260,2650,[['bandit','blue-wolf'],['bandit','blue-wolf']],5,'pack'],
+ [3100,1330,[['bandit','wild-boar'],['bandit','hooded-raider']],3,'roaming'],
+ [1920,2980,[['bandit','blue-wolf'],['bandit','wild-boar']],5,'roaming'],
+ [5820,2820,[['bandit','hooded-raider'],['thug','mohawk-brawler']],7,'roaming'],
 ];
 
 const state={seen:new Set(),balls:new Set(),wish:false,bosses:new Set()};
 // Region bosses guard four landmarks: big, tough, one-time fights with a unique reward.
 const BOSSES=[
+ {id:'boss-ember-raptor',name:'Ember Raptor',kind:'brute',variant:'ember-raptor',at:[7850,4680],level:10,hpScale:.72,xp:300},
  {id:'boss-warlord',name:'Red Cliff Warlord',site:'red-ruins',kind:'brute',variant:'waste-ogre',level:9,hpScale:1.4,xp:420,item:'warlord_band',dy:110},
  {id:'boss-frost',name:'Frost Titan',site:'peak-tower',kind:'soldier',variant:'frost-guard',level:11,hpScale:4.5,xp:520,item:'frost_core',dy:95},
  {id:'boss-sand',name:'Sand King',site:'oasis',kind:'bandit',variant:'sand-reaver',level:12,hpScale:5.5,xp:600,item:'sand_crown',dy:-90},
@@ -141,9 +146,9 @@ function place(){
   K.reserve?.(s.x,s.y+10,s.pool?150:s.build?.length>1?190:110);
  }
  BALLS.forEach((b,i)=>{const [x,y]=findLand(b[0],b[1],20);BALLS[i]=[x,y];K.reserve?.(x,y,26)});
- for(const [x0,y0,members,level] of CAMPS){
+ for(const [x0,y0,members,level,type] of CAMPS){
   const [x,y]=findLand(x0,y0,60);
-  camps.push({id:`wild-${Math.round(x0)}-${Math.round(y0)}`,x,y,members,level,respawnAt:0});
+  camps.push({id:`wild-${Math.round(x0)}-${Math.round(y0)}`,x,y,members,level,type,respawnAt:0});
  }
 }
 
@@ -348,20 +353,23 @@ function update(dt){
   if(state.bosses.has(b.id))continue;
   if(!b.pos){const s=SITES.find(o=>o.id===b.site);const at=b.at||(s?[s.x,s.y+(b.dy||100)]:null);if(!at)continue;b.pos=findLand(at[0],at[1],30)}
   const [bx,by]=b.pos,d=Math.hypot(p.x-bx,p.y-by),here=live.some(e=>e.id===b.id&&e.hp>0);
-  if(here)bossSlam(b,live.find(e=>e.id===b.id),p,dt);
+  if(here&&b.variant!=='ember-raptor')bossSlam(b,live.find(e=>e.id===b.id),p,dt);
   if(!here&&d<520&&d>140)g.spawnEnemy({id:b.id,kind:b.kind,variant:b.variant,level:b.level,hpScale:b.hpScale,x:bx,y:by,radius:150,boss:true,bossName:b.name,regionBoss:true});
   else if(here&&d>1400)g.removeEnemy(b.id);
  }
  for(const camp of camps){
   const d=Math.hypot(p.x-camp.x,p.y-camp.y);
-  const ids=camp.members.map((_,i)=>camp.id+'-'+i);
+  const roaming=camp.type==='roaming';
+  const ids=(roaming?camp.members.slice(0,1):camp.members).map((_,i)=>camp.id+'-'+i);
   const alive=ids.filter(id=>live.some(e=>e.id===id&&e.hp>0));
   if(d>1500&&alive.length){ids.forEach(id=>g.removeEnemy(id));camp.spawned=false;continue}
   if(camp.spawned&&!alive.length){camp.spawned=false;camp.respawnAt=clock+60}
   if(!camp.spawned&&d<750&&d>260&&clock>=camp.respawnAt){
    camp.spawned=true;
-   camp.members.forEach(([kind,variant],i)=>g.spawnEnemy({id:ids[i],kind,variant:variant||undefined,level:camp.level,
-    x:camp.x+(i-1)*24,y:camp.y+(i%2)*16,radius:110,wild:true}));
+   const members=roaming?[camp.members[Math.floor(Math.random()*camp.members.length)]]:camp.members;
+   members.forEach(([kind,variant],i)=>g.spawnEnemy({id:ids[i],kind,variant:variant||undefined,level:camp.level,
+    x:camp.x+(i-1)*24,y:camp.y+(i%2)*16,radius:camp.type==='pack'?76:roaming?62:110,
+    pack:camp.type==='pack'?camp.id:undefined,roaming,wild:true}));
   }
  }
 }
@@ -369,11 +377,11 @@ function onDefeat(e){
  if(e.regionBoss){
   const b=BOSSES.find(o=>o.id===e.id);if(!b||state.bosses.has(b.id))return;
   state.bosses.add(b.id);const g=G();
-  g.grantExperience(b.xp);g.collectItem(b.item);root.KiAudio?.sfx('levelUp');g.shake?.(.25);
+  g.grantExperience(b.xp);if(b.item)g.collectItem(b.item);root.KiAudio?.sfx('levelUp');g.shake?.(.25);
   g.notice(`${b.name.toUpperCase()} DEFEATED · +${b.xp} XP`);g.save();
   return;
  }
- if(!e.wild)return;
+ if(!e.wild||e.roaming)return;
  const camp=camps.find(c=>e.id.startsWith(c.id+'-'));
  if(camp&&!G().enemies().some(o=>o.id!==e.id&&o.id.startsWith(camp.id+'-')&&o.hp>0))
   G().notice(`CAMP CLEARED · LV ${camp.level}`);

@@ -393,7 +393,7 @@
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=44"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="explore.js?v=12"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=6"></script><script src="story-mode.js?v=16"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=44"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=1"></script><script src="explore.js?v=13"></script><script src="villages.js?v=2"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=6"></script><script src="story-mode.js?v=17"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -2618,7 +2618,7 @@ function approachEnemy(e,distance,dt,ranged){
       y+=dy/d*push;
     }
   }
-  const length=hyp(x,y)||1,step=enemySpeed[e.kind]*dt;
+  const length=hyp(x,y)||1,step=(window.KiEncounterSprites?.profiles[e.variant]?.speed??enemySpeed[e.kind])*dt;
   x/=length;
   y/=length;
   if(solid(e.x+x*5,e.y+y*5)){
@@ -2649,7 +2649,7 @@ function drawEnemyWarning(e){
     c.lineTo(a.x*65,a.y*65);
     c.stroke();
   }else{
-    const range=e.boss?34:25,arc=e.boss?1.03:.86;
+    const range=a.reach??(e.boss?34:25),arc=a.arc??(e.boss?1.03:.86);
     c.globalAlpha=.085+age*.11;
     c.fillStyle='#e99650';
     c.beginPath();
@@ -2696,7 +2696,7 @@ function campAllowsCombat(e,p,distance,dt){
     e.returning=false;
     const phase=storyClock*.55+e.phase*1.56;
     // The guardian holds its ground. Small camps patrol their clearing.
-    const radius=e.boss?0:8;
+    const radius=e.boss?0:e.roaming?30:8;
     const dx=e.homeX+Math.sin(phase)*radius-e.x;
     const dy=e.homeY+(Math.cos(phase)-1)*radius*.37-e.y;
     if(hyp(dx,dy)>1){
@@ -2718,27 +2718,34 @@ function advanceEnemy(e,p,dt){
   if(!campAllowsCombat(e,p,distance,dt))return;
   // Raditz picks per attack: ki shot from range, lunging rush up close.
   const ranged=e.kind==='ninja'||(e.kind==='raditz'&&(e.attack?e.attack.ranged:distance>70));
-  const reach=e.kind==='raditz'?40:e.boss?32:23;
+  const profile=window.KiEncounterSprites?.profiles[e.variant];
+  const reach=profile?.reach??(e.kind==='raditz'?40:e.boss?32:23);
   if(e.attack){
     const attack=e.attack;
     const elapsed=attack.time;
     attack.time+=dt;
     if(e.kind==='raditz'&&!attack.ranged&&attack.time>attack.windup&&attack.time<attack.windup+.16)move(e,attack.x*190*dt,attack.y*190*dt);
-    if(elapsed<attack.windup&&attack.time>=attack.windup){
+    if(attack.lunge&&attack.time>=attack.windup&&elapsed<attack.windup+.22){
+      const travel=Math.min(attack.time,attack.windup+.22)-Math.max(elapsed,attack.windup);
+      move(e,attack.x*attack.lunge*travel,attack.y*attack.lunge*travel);
+    }
+    const impact=attack.windup+(attack.lunge?.22:0);
+    if(elapsed<impact&&attack.time>=impact){
       if(ranged){enemyShots.push({x:e.x+attack.x*10,y:e.y-22+attack.y*4,dx:attack.x,dy:attack.y,time:2,power:e.kind==='raditz'?2.4:e.power||1});if(e.kind==='raditz')window.KiAudio?.sfx('kiBlast')}
       else{
-        const edge=Math.cos(e.boss?1.03:.86);
+        const edge=Math.cos(attack.arc??(e.boss?1.03:.86));
+        const hitX=p.x-e.x,hitY=p.y-e.y,hitReach=attack.lunge?22:attack.reach??reach;
         const damage=Math.round((e.boss?9:4)*(e.power||1));
-        sceneryStrike(e.x,e.y,attack.x,attack.y,reach,edge,e.boss?30:11);
-        if(!p.fly&&!p.inv&&insideStrike(dx,dy,attack.x,attack.y,reach,edge)){
-          damagePlayer(damage,dx,dy);
+        sceneryStrike(e.x,e.y,attack.x,attack.y,hitReach,edge,e.boss?30:11);
+        if(!p.fly&&!p.inv&&insideStrike(hitX,hitY,attack.x,attack.y,hitReach,edge)){
+          damagePlayer(damage,hitX,hitY);
           shake=.14;
           burst(p.x,p.y-17,'#ff9191',12);
           if(p.hp<=0)end(false);
         }
       }
     }
-    if(attack.time>=attack.windup+.22)e.attack=null;
+    if(attack.time>=impact+(profile?.recovery??.22))e.attack=null;
     e.walking=false;
     e.stride=animationDamp(e.stride||0,0,dt,14);
     return;
@@ -2746,10 +2753,15 @@ function advanceEnemy(e,p,dt){
   e.fx=dx/(distance||1);
   e.fy=dy/(distance||1);
   e.faceAngle=turnToward(e.faceAngle,Math.atan2(dy,dx),dt);
-  if(e.cd<=0&&(ranged?distance<160:distance<reach&&!p.fly)){
-    const windup=ranged?.31:e.boss?.36:.25;
-    e.attack={time:0,windup,x:e.fx,y:e.fy,ranged};
-    e.cd=e.kind==='raditz'?(ranged?1.25:.95):ranged?1.7:e.boss?1.1:1.4;
+  const packBusy=e.pack&&enemies.some(ally=>ally!==e&&ally.pack===e.pack&&ally.hp>0&&ally.attack);
+  const sweep=e.variant==='ember-raptor'&&e.nextSweep;
+  if(!packBusy&&e.cd<=0&&(ranged?distance<160:distance<(sweep?31:reach)&&!p.fly)){
+    const windup=profile?.windup??(ranged?.31:e.boss?.36:.25);
+    const lunge=sweep||!profile?.lunge?0:Math.min(profile.lunge,Math.max(0,distance-8)/.22);
+    const arc=sweep?1.45:lunge?.55:undefined;
+    e.attack={time:0,windup,x:e.fx,y:e.fy,ranged,lunge,arc,reach:sweep?32:reach};
+    if(e.variant==='ember-raptor')e.nextSweep=!e.nextSweep;
+    e.cd=profile?windup+(lunge?.22:0)+profile.recovery+.38:e.kind==='raditz'?(ranged?1.25:.95):ranged?1.7:e.boss?1.1:1.4;
     e.walking=false;
     e.stride=animationDamp(e.stride||0,0,dt,14);
     return;
@@ -3184,6 +3196,7 @@ function drawTrainingDummy(o){
 function enemyArt(o){
   if(o.kind==='dummy'){drawTrainingDummy(o);return}
   if(o.kind==='raditz'&&window.KiStory?.drawRaditz(c,o))return;
+  if(window.KiEncounterSprites?.draw(c,o,o.faceAngle??Math.atan2(o.fy,o.fx),storyClock))return;
   const newArt=atlasReady(enemyActions);
   if(!newArt&&!atlasReady(combatAtlas))return;
   const frame=enemyFrames[o.kind];

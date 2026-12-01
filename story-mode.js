@@ -62,7 +62,7 @@ const rocks=[
 ];
 const dummies=[{x:1782,y:372},{x:1828,y:392},{x:1874,y:370}];
 const camps=[
- {id:'ravine-west',x:2060,y:372,kinds:['bandit','ninja'],level:2},
+ {id:'ravine-west',x:2060,y:372,kinds:['bandit','thug'],variants:['hooded-raider','mohawk-brawler'],level:2},
  {id:'ravine-north',x:2300,y:140,kinds:['thug','soldier'],level:3},
  {id:'ridge-north',x:2600,y:180,kinds:['soldier','ninja','thug'],level:4},
 ];
@@ -573,7 +573,7 @@ function update(dt){
  const live=new Set(g.enemies().map(e=>e.id));
  const want=[];
  dummies.forEach((d,i)=>want.push({id:'dummy-'+i,kind:'dummy',x:d.x,y:d.y,radius:1,storyCamp:'training'}));
- for(const camp of camps)camp.kinds.forEach((kind,i)=>want.push({id:camp.id+'-'+i,kind,variant:VARIANT[kind],level:camp.level,x:camp.x+(i-1)*22,y:camp.y+(i%2)*14,radius:70,storyCamp:camp.id}));
+ for(const camp of camps)camp.kinds.forEach((kind,i)=>want.push({id:camp.id+'-'+i,kind,variant:camp.variants?.[i]??VARIANT[kind],level:camp.level,x:camp.x+(i-1)*22,y:camp.y+(i%2)*14,radius:70,storyCamp:camp.id}));
  for(const w of want){
   if(live.has(w.id)||(respawn[w.id]||0)>clock)continue;
   if(Math.abs(p.x-w.x)>420||Math.abs(p.y-w.y)>420)continue;
