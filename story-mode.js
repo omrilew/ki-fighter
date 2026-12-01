@@ -267,7 +267,7 @@ function drawNpc(c,n){
   if(!root.KiCast?.draw(c,'raditz',n.x,n.y,{dir,talk:talking===n,t:clock}))blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
  }else if(root.KiCast?.has(n.actor)){
   const dir=!p?'down':root.KiCast.dirTo(n.x,n.y,p.x,p.y);
-  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n,walk:n.walking,lift:n.lift||0,t:clock,cry:n.cry});
+  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n,walk:n.walking,fly:n.flying,lift:n.lift||0,t:clock,cry:n.cry});
  }else{
   const sprite=root.KFCampaignCast?.getSprite(n.actor);
   if(!sprite||!ready(art.npcs))return;
@@ -607,13 +607,15 @@ function placeCast(dt){
  const kidnapped=stageAtLeast('investigate')&&!stageAtLeast('victory');
  go.hidden=kidnapped&&!stageAtLeast('confront');      // locked in the pod until the standoff
  go.cry=kidnapped;
- if(kidnapped){Object.assign(go,{x:raditzHome.x+26,y:raditzHome.y-8,lift:0,walking:false,dir:'left'});return}
+ if(kidnapped){Object.assign(go,{x:raditzHome.x+26,y:raditzHome.y-8,lift:0,walking:false,flying:false,dir:'left'});return}
  // follower: trails Goku, flies with him, catches up if left far behind
  const tx=p.x-(p.fx||0)*22-8,ty=p.y-(p.fy||0)*16+4,dx=tx-go.x,dy=ty-go.y,d=Math.hypot(dx,dy);
  if(!go.x&&!go.y||d>420){go.x=tx;go.y=ty}
  else if(d>6){const sp=Math.min(d,Math.max(40,d*3.2)*dt);go.x+=dx/d*sp;go.y+=dy/d*sp}
- go.walking=d>8;go.dir=d>8?root.KiCast?.dirTo(0,0,dx,dy):undefined;
- go.lift+=((p.fly?Math.max(10,(p.flightLift||0)):0)-(go.lift||0))*Math.min(1,dt*5);
+ go.flying=!!p.fly;go.walking=!go.flying&&d>8;
+ if(d>8)go.dir=root.KiCast?.dirTo(0,0,dx,dy);
+ const lift=go.lift||0;
+ go.lift=lift+((go.flying?10:0)-lift)*Math.min(1,dt*5);
 }
 // ------------------------------------------------------------- the kidnapping
 let kid=null;

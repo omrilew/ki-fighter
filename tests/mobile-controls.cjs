@@ -57,14 +57,16 @@ async function layoutCheck(browser,viewport){
   });
   const combat=Object.fromEntries(controls.filter(r=>['charge','dash','hit','ki','fly','kfkaioken'].includes(r.name))
    .map(r=>[r.name,r]));
+  const interactBottom=controls.find(r=>r.name==='kfinteract').bottom;
   const rightEdge=document.querySelector('#kfg .controls').getBoundingClientRect().right;
-  return {pairs,offscreen,combat,rightEdge,controls:controls.map(r=>r.name),hud:hud.map(r=>r.name)};
+  return {pairs,offscreen,combat,rightEdge,interactBottom,controls:controls.map(r=>r.name),hud:hud.map(r=>r.name)};
  });
  await page.screenshot({path:path.join(ARTIFACT,`controls-layout-${name}.png`)});
  assert.ok(result.controls.length>=9,`${name}: stick, 4 actions, 3 powers and Interact are visible `+JSON.stringify(result.controls));
  assert.ok(result.hud.includes('kfnotice')&&result.hud.includes('kfboss'),`${name}: notice and boss bar visible`);
  assert.deepEqual(result.pairs,[],`${name}: touch controls overlap`);
  assert.deepEqual(result.offscreen,[],`${name}: touch controls off screen`);
+ assert.ok(viewport[1]-result.interactBottom<=20,`${name}: Interact sits on the bottom edge`);
  const {charge,dash,hit,ki,fly,kfkaioken}=result.combat;
  assert.equal(hit.right,result.rightEdge,`${name}: diamond is anchored to the right edge`);
  assert.equal(charge.left,ki.left,`${name}: Charge and Ki share a center line`);

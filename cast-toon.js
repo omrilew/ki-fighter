@@ -2,7 +2,7 @@
  * one illustrated pose per direction; motion is procedural (idle breathing,
  * talk bob, walk hop, lean, cry shake) until animated sheets arrive.
  *   KiCast.draw(c, id, x, y, opts)  feet at (x, y)
- *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, cry, lift, alpha, flash, fall 0..1, lean, t}
+ *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, fly, cry, lift, alpha, flash, fall 0..1, lean, t}
  *   KiCast.dirTo(fromX, fromY, toX, toY)  facing toward a point
  *   KiCast.has(id)
  */
@@ -12,10 +12,29 @@ const meta=root.KiCastToon||{chars:{}};
 const art=new Image();art.src='assets/cast-toon/cast.webp?v=3';
 const ready=()=>art.complete&&art.naturalWidth>0;
 const HERO_H=41;      // on-screen height of the hero in world px (cartoon Goku)
+const GOHAN_FRAME_WIDTH=128,GOHAN_FRAME_HEIGHT=192,GOHAN_FEET=184,GOHAN_SCALE=.29;
+const gohanMotion=Object.fromEntries([['idle',4,5],['walk',6,11],['fly',4,9]].map(([action,count,fps])=>{
+ const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png';
+ return [action,{image,count,fps}];
+}));
+const directionRows={down:0,up:1,left:2,right:3};
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)*1.2?(dx<0?'left':'right'):(dy<0?'up':'down')}
 function draw(c,id,x,y,o={}){
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
+ const motion=id==='gohan'&&!o.cry&&!o.talk&&!o.fall&&gohanMotion[o.fly?'fly':o.walk?'walk':'idle'];
+ if(motion&&motion.image.naturalWidth){
+  const frame=Math.floor(t*motion.fps)%motion.count,row=directionRows[dir]??0;
+  const lift=o.lift||0,shadow=Math.max(.4,1-lift/40);
+  c.save();
+  c.globalAlpha*=o.alpha??1;
+  c.fillStyle='rgba(20,30,20,.28)';c.beginPath();c.ellipse(x,y+1,9*shadow,3*shadow,0,0,Math.PI*2);c.fill();
+  c.imageSmoothingEnabled=true;
+  c.drawImage(motion.image,frame*GOHAN_FRAME_WIDTH,row*GOHAN_FRAME_HEIGHT,GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT,
+   x-GOHAN_FRAME_WIDTH*GOHAN_SCALE/2,y-lift-GOHAN_FEET*GOHAN_SCALE,GOHAN_FRAME_WIDTH*GOHAN_SCALE,GOHAN_FRAME_HEIGHT*GOHAN_SCALE);
+  c.restore();
+  return true;
+ }
  const [sx,sy,sw,sh]=m.views[dir==='left'?'right':dir]||m.views.down;
  const k=HERO_H/meta.sourceHeight*m.scale,w=sw*k,h=sh*k,lift=o.lift||0,ph=(x*.37+y*.11)%6.28;
  let bob=0,squash=1,lean=0,shakeX=0;
