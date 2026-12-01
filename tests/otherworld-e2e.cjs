@@ -1,0 +1,103 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium, devices } = require('playwright');
+const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
+const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-otherworld-proof';
+const saveKey = 'ki-fighter-cedar-journey-v1';
+
+async function walk(page, x, y, tolerance = 13) {
+  const keys = new Set();
+  const stop = async key => {
+    await page.keyboard.up(key);
+    keys.delete(key);
+  };
+  try {
+    const end = Date.now() + 45000;
+    while (Date.now() < end) {
+      const p = await page.evaluate(() => ({ x: KiGame.player.x, y: KiGame.player.y }));
+      const dx = x - p.x;
+      const dy = (typeof y === 'function' ? y(p.x) : y) - p.y;
+      if (Math.hypot(dx, dy) < tolerance) return;
+      const desired = [Math.abs(dx) > tolerance / 2 ? dx > 0 ? 'KeyD' : 'KeyA' : null,
+        Math.abs(dy) > tolerance / 2 ? dy > 0 ? 'KeyS' : 'KeyW' : null];
+      for (const key of [...keys]) if (!desired.includes(key)) await stop(key);
+      for (const key of desired) {
+        if (!key || keys.has(key)) continue;
+        await page.keyboard.down(key);
+        keys.add(key);
+      }
+      await page.waitForTimeout(100);
+    }
+    throw new Error(`Walking to ${x} timed out`);
+  } finally {
+    for (const key of keys) await stop(key);
+  }
+}
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage(devices['iPhone 13']);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+    await page.addInitScript(({ key }) => {
+      if (!localStorage.getItem(key))
+        localStorage.setItem(key, JSON.stringify({
+          version: 4, step: 'meet', story: { stage: 'victory', raditzAt: [2668, 270] }
+        }));
+    }, { key: saveKey });
+    const shot = name => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
+    const choice = (name) => page.locator('#kfstory-choices').getByRole('button', { name, exact: true }).tap();
+    const interact = () => page.getByRole('button', { name: 'Interact', exact: true }).tap();
+    const roadY = x => 282 + Math.sin(Math.PI * (x - 95) / (1380 - 95) * 4) * 52;
+    const load = async () => {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: /Continue/i }).first().tap();
+      await page.waitForFunction(() => window.KiGame?.player);
+    };
+    await load();
+    await page.evaluate(() => {
+      const at = KiOtherWorld.portal();
+      Object.assign(KiGame.player, at);
+    });
+    await interact();
+    await choice('Enter Snake Way');
+    assert.equal(await page.evaluate(() => KiOtherWorld.region()), 'Snake Way');
+    await page.keyboard.press('KeyF');
+    assert.equal(await page.evaluate(() => KiGame.player.fly), false);
+    await walk(page, 485, roadY);
+    await page.waitForFunction(() => KiOtherWorld.save().gate === 1);
+    await shot('snake-way');
+    await load();
+    assert.equal(await page.evaluate(() => KiOtherWorld.save().gate), 1);
+    assert(await page.evaluate(() => KiOtherWorld.active && KiGame.player.x >= 432));
+    await walk(page, 1375, roadY);
+    await walk(page, 1470, 282);
+    await page.waitForFunction(() => KiOtherWorld.stage === 'meet');
+    await walk(page, 1562, 256);
+    await shot('king-kai-planet');
+    await interact();
+    await choice('Start gravity training');
+    for(const [x,y] of [[1478,318],[1583,340],[1613,268]]) await walk(page,x,y,9);
+    await page.waitForFunction(() => KiOtherWorld.stage === 'report');
+    await walk(page,1562,256);
+    await interact();
+    await shot('king-kai-training');
+    await choice('Finish training');
+    await page.locator('#kflevelup-continue').tap();
+    assert.equal(await page.evaluate(() => KiGame.player.level), 3);
+    assert.equal(await page.evaluate(() => KiOtherWorld.stage), 'complete');
+    await walk(page,1473,266);
+    await interact();
+    await choice('Return to Earth');
+    assert.equal(await page.evaluate(() => KiOtherWorld.active), false);
+    assert.equal(await page.evaluate(() => KiOtherWorld.save().station), 3);
+    assert.deepEqual(errors, []);
+    console.log('Snake Way traversal, checkpoint reload, King Kai gravity training, reward and return passed');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

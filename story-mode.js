@@ -494,7 +494,7 @@ function cinematic(dt){
    'Goku held his brother in place, and Piccolo’s beam tore through them both.',
    'Raditz: “You fool... my comrades will come for this planet. Two Saiyans, far stronger than me.”',
    'Goku fell beside his brother. Far above the clouds, a voice called his name.',
-   'Chapter One complete. Chapter Two, “Rivals on Snake Way”, comes next. Until then the world is yours to explore.'
+   'Chapter One complete. A gate to Snake Way has opened here. Step through when you are ready to meet King Kai.'
   ],()=>{G().closeDialog();G().notice('CHAPTER ONE COMPLETE')});
  }
 }
