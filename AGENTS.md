@@ -68,3 +68,8 @@ These instructions apply whenever creating, replacing, animating, or integrating
 - [ ] Smoke and browser tests pass; screenshots inspected
 
 If an atlas is only a partial pack (e.g., 16 combat frames), label it **partial**. Never call it a complete production character.
+
+## 8. Show the owner proof
+- Include evidence in every delivery that claims a Ki Fighter change is fixed. Name the tested build or commit and summarize the checks actually run.
+- For visual or gameplay changes, attach a screenshot, frame sequence, or short recording from the running game. Use a sequence or recording when the claim depends on motion. Show each affected mode if the change spans multiple modes.
+- For nonvisual changes, include the relevant test result or a reproducible before-and-after check. If part of the change could not be verified, say what remains unverified.
