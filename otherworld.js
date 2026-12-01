@@ -10,17 +10,23 @@ const gates=[
 ];
 const bubblesHome={x:1510,y:310};
 const kaioRing={x:1482,y:322},spiritRing={x:1601,y:310};
+const sparRing={x:1530,y:295};
+const sparRounds={
+ spar:{id:'kai-spar-raditz',name:'Raditz · Sparring',ready:'spar-ready',next:'rematch-ready',level:3,hpScale:.24},
+ rematch:{id:'kai-rematch-raditz',name:'Raditz · Rematch',ready:'rematch-ready',next:'graduation',level:5,hpScale:.28}
+};
+const HOLD_KAIO=2.6,HOLD_SPIRIT=4.2;
 let chaseTime=0,chaseAngle=.8,practice=0,scene=null,sceneStarted=0,sceneSpeaker=null;
 let partner={x:75,y:290,dir:'right',walking:false};
 const floor=76;
-const stages=['road','meet','gravity','report','kaio','spirit','graduation','complete'];
+const stages=['road','meet','gravity','report','kaio','spirit','spar-ready','spar','rematch-ready','rematch','graduation','complete'];
 const title='Chapter Two · Rivals on Snake Way';
 const game=()=>root.KiGame;
 const roadY=x=>282+Math.sin(Math.PI*(x-start.x)/(landing.x-start.x)*4)*52;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const within=(p,q,r)=>distance(p,q)<r;
 let state=fresh();
-function fresh(){return {stage:'road',gate:0,station:0,cleared:[],chasePass:0,audience:false,active:false,origin:null,position:null}}
+function fresh(){return {stage:'road',gate:0,station:0,cleared:[],chasePass:0,audience:false,handoff:false,rewarded:false,active:false,origin:null,position:null}}
 let art;
 function sprites(){
  if(!art){
@@ -46,13 +52,21 @@ function portal(){
  return {x:at[0]-28,y:at[1]+22};
 }
 function objective(){
- if(!state.active)return portal()&&state.stage!=='complete'?'Enter Snake Way':null;
+ if(!state.active){
+  if(!portal())return null;
+  if(state.stage!=='complete')return 'Enter Snake Way';
+  return root.KiGohanTraining?.available()?'Start Gohan’s survival training':null;
+ }
  switch(state.stage){
   case 'road':return blockedGate()&&game().player.x>blockedGate().x-125?'Defeat the Snake Way sentries':state.gate<gates.length?`Cross Snake Way · ${state.gate}/${gates.length}`:'Reach King Kai’s planet';
   case 'meet':return 'Meet King Kai';
   case 'gravity':return state.chasePass?'Cut off Bubbles with Raditz':'Chase Bubbles';
   case 'report':return 'Report to King Kai';
-  case 'kaio':return 'Practice Kaio-ken · G';
+  case 'kaio':return 'Sustain Kaio-ken ×3';
+  case 'spar-ready':return 'Talk to King Kai · first spar';
+  case 'rematch-ready':return 'Talk to King Kai · rematch';
+  case 'spar':return 'Spar with Raditz';
+  case 'rematch':return 'Defeat Raditz in the rematch';
   case 'spirit':return 'Gather Spirit Bomb energy';
   case 'graduation':return 'Speak to King Kai';
   default:return 'Training complete';
@@ -85,6 +99,7 @@ function enter(){
  const g=game(),p=g.player;
  state.origin={x:p.x,y:p.y,fighter:g.activeFighter};
  state.active=true;
+ state.handoff=false;
  g.switchRealm(true);
  warp(p,checkpoint());placePartner(p);
  g.notice(region());g.save();
@@ -108,6 +123,7 @@ function playScene(beats,done){
 function startChapter(){
  if(state.audience){enter();return}
  playScene([
+  {place:'farewell',speaker:'Krillin',text:'Goku… You stopped him. Now we’ll find the Dragon Balls and bring you back.'},
   {place:'ridge',speaker:'Piccolo',text:'The others can look for the Dragon Balls. I’ll take Gohan to the wasteland. He has a year to learn how to survive.'},
   {place:'ridge',speaker:'Krillin',text:'Gohan, I’ll let your mother know. Goku, we’ll find a way to bring you back.'},
   {place:'court',speaker:'Kami',text:'King Yemma, please let Goku keep his body. Two Saiyans are coming to Earth, and he needs to train under King Kai.'},
@@ -117,6 +133,13 @@ function startChapter(){
   {place:'road',speaker:'Goku',text:'You took my son. Walking the same road doesn’t make us even. But if you mean to help, prove it when we meet King Kai.'},
   {place:'road',speaker:'Raditz',text:'I told myself taking orders kept me alive. Then I watched you give up your life for someone else. I want to learn why.'}
  ],()=>{state.audience=true;enter()});
+}
+function beginAfterlife(){
+ if(state.active||state.audience)return false;
+ state.handoff=true;
+ game().save();
+ startChapter();
+ return true;
 }
 function leave(){
  const g=game(),p=g.player,origin=state.origin||portal()||{x:2635,y:288};
@@ -156,23 +179,43 @@ function interact(){
   playScene([
    {place:'planet',speaker:'Raditz',text:'I had a clear shot and let the monkey go. Then I blocked his escape so you could reach him. Working together isn’t what I expected.'},
    {place:'planet',speaker:'Goku',text:'You helped when you didn’t have to. That’s a start, Raditz. Let’s see what else we can learn.'},
-   {place:'planet',speaker:'King Kai',text:'First, Kaio-ken. Stand in the red ring and tap the Kaio button or press G. Hold the power for a moment and feel what it costs.'}
+   {place:'planet',speaker:'King Kai',text:'First, Kaio-ken. Stand in the red ring and tap the Kaio button or press G. Step up to ×3 and keep it there. Watch what it costs you.'}
   ],()=>{state.stage='kaio';practice=0;g.save()});
+ }else if(state.stage==='spar-ready'||state.stage==='rematch-ready'){
+  const rematch=state.stage==='rematch-ready';
+  playScene([
+   {place:'planet',speaker:'King Kai',text:rematch
+    ?'This time Raditz will mix rushes and Ki shots. Don’t spend all your energy on the first exchange.'
+    :'You can control the power in stillness. Now see if you can keep your balance when Raditz comes at you.'},
+   {place:'planet',speaker:'Raditz',text:rematch
+    ?'I know how you move now, Kakarot. Show me what you’ve got left.'
+    :'No cheap shots this time. I want to find out how strong we’ve become.'}
+  ],()=>startSpar(rematch?'rematch':'spar'));
  }else if(state.stage==='graduation'){
   playScene([
    {place:'planet',speaker:'King Kai',text:'Good. Kaio-ken tests your body. The Spirit Bomb takes patience and energy borrowed from living things. Neither rewards recklessness.'},
    {place:'planet',speaker:'Raditz',text:'When they wish you back, your son will need you. If I get a chance to make things right too, I’ll take it.'},
    {place:'planet',speaker:'Goku',text:'You’ve changed since we met. Keep training with me until it’s time to head back.'}
   ],()=>{
-   state.stage='complete';g.grantExperience(180);
-   g.notice('TRAINING COMPLETE · +180 XP');g.save();
+   state.stage='complete';
+   if(!state.rewarded){state.rewarded=true;g.grantExperience(180);g.notice('TRAINING COMPLETE · +180 XP')}
+   else g.notice('REMATCH TRAINING COMPLETE');
+   g.save();
   });
+ }else if(state.stage==='complete'){
+  g.dialog('King Kai','You finished your training. You can take another round with Raditz while you wait for the wish.',[
+   {label:'Train with Raditz again',primary:true,run:()=>{
+    state.stage='spar-ready';g.closeDialog();g.save();
+   }},
+   {label:'Keep exploring',run:g.closeDialog}
+  ]);
  }else{
   const hints={
    gravity:'Cut across the path Bubbles is taking. Raditz will cover the other side.',
-   kaio:'Stand inside the red ring, tap Kaio or press G, and sustain the boost briefly.',
+   kaio:'Stand inside the red ring, tap Kaio or press G twice, then sustain ×3.',
    spirit:'Stand in the blue ring and hold Charge or R to gather energy.',
-   complete:'Your training is complete. Your friends will wish you back when it’s time.'
+   spar:'Finish your spar with Raditz before moving on.',
+   rematch:'Finish your rematch with Raditz before moving on.'
   };
   g.dialog('King Kai',hints[state.stage],[{label:'Continue',run:g.closeDialog}]);
  }
@@ -208,7 +251,36 @@ function roadEncounter(g,p){
   g.spawnEnemy({...opponent,x,y,variant:'blue-armored-trooper',snakeTrial:true,radius:76,hpScale:.82});
  });
 }
+function startSpar(stage){
+ const g=game(),p=g.player;
+ state.stage=stage;
+ g.stopKaioken();
+ warp(p,{x:sparRing.x-29,y:sparRing.y});
+ Object.assign(p,{hp:p.max,ki:p.mki,hurt:0,inv:.75});
+ g.notice(stage==='spar'?'HEAVY GRAVITY SPAR':'RADITZ REMATCH');
+ g.save();
+}
+function retrySpar(){
+ const round=state.active&&sparRounds[state.stage];
+ if(!round)return false;
+ const g=game(),p=g.player;
+ g.removeEnemy(round.id);g.stopKaioken();
+ state.stage=round.ready;
+ warp(p,{x:kai.x-20,y:kai.y+12});placePartner(p);
+ Object.assign(p,{hp:p.max,ki:p.mki,hurt:0,inv:1});
+ g.clearCombatEffects();
+ g.notice('KING KAI · CATCH YOUR BREATH AND TRY AGAIN');g.save();
+ return true;
+}
 function onDefeat(enemy){
+ const round=sparRounds[state.stage];
+ if(enemy.kaiSpar){
+  if(round?.id!==enemy.id)return;
+  state.stage=round.next;
+  game().stopKaioken();
+  game().notice(round.next==='graduation'?'REMATCH WON · SPEAK TO KING KAI':'FIRST SPAR WON · SPEAK TO KING KAI');
+  game().save();return;
+ }
  if(!state.cleared.includes(enemy.id))state.cleared.push(enemy.id);
  const gate=gates[state.gate];
  if(gate&&!blockedGate())game().notice('SNAKE WAY SENTRY CHALLENGE CLEARED');
@@ -239,16 +311,22 @@ function update(dt){
    g.save();
   }
  }else if(state.stage==='kaio'){
-  practice=within(p,kaioRing,14)&&p.kaioken?practice+dt:0;
-  if(practice>=1.2){
+  practice=within(p,kaioRing,14)&&p.kaioken>=3?practice+dt:0;
+  if(practice>=HOLD_KAIO){
    state.stage='spirit';practice=0;g.stopKaioken();
    g.notice('KAIO-KEN PRACTICED · HOLD CHARGE IN THE BLUE RING');g.save();
   }
  }else if(state.stage==='spirit'){
   practice=within(p,spiritRing,14)&&g.charging()?practice+dt:0;
-  if(practice>=2.4){
-   state.stage='graduation';practice=0;
+  if(practice>=HOLD_SPIRIT){
+   state.stage='spar-ready';practice=0;
    g.notice('ENERGY GATHERED · SPEAK TO KING KAI');g.save();
+  }
+ }else{
+  const round=sparRounds[state.stage];
+  if(round&&!g.enemies().some(e=>e.id===round.id)){
+   g.spawnEnemy({id:round.id,name:round.name,kind:'raditz',boss:true,bossName:round.name,
+    x:sparRing.x+24,y:sparRing.y,level:round.level,hpScale:round.hpScale,radius:80,kaiSpar:state.stage});
   }
  }
 }
@@ -314,7 +392,14 @@ function background(c,x,y,w,h){
  if(state.stage!=='road'){
   ring(c,exit,'#ffe294',true);
   if(state.stage==='gravity')ring(c,bubbles(),'#ffe89b',true);
-  if(state.stage==='kaio')ring(c,kaioRing,'#ff7869',true);
+  if(sparRounds[state.stage])ring(c,sparRing,'#f0b57e',false);
+  if(state.stage==='kaio'){
+   ring(c,kaioRing,'#ff7869',true);
+   if(practice>0){
+    c.strokeStyle='#ffe0b5';c.lineWidth=2;
+    c.beginPath();c.arc(kaioRing.x,kaioRing.y,16,-Math.PI/2,-Math.PI/2+2*Math.PI*practice/HOLD_KAIO);c.stroke();
+   }
+  }
   if(state.stage==='spirit'){
    ring(c,spiritRing,'#96efff',true);
    if(practice>0){
@@ -346,7 +431,7 @@ function actors(){
    c.strokeStyle='#ff7048';c.lineWidth=1.7;c.beginPath();c.ellipse(partner.x,partner.y-15,13,17,0,0,Math.PI*2);c.stroke();
   }
  }}];
- return state.stage==='road'?companions:[...companions,
+ return state.stage==='road'?companions:[...(sparRounds[state.stage]?[]:companions),
   {...b,storyDraw:c=>{
    const step=state.stage==='gravity'?Math.abs(Math.sin(chaseTime*14))*2:0;
    image(c,art.bubbles,{x:b.x,y:b.y-step},18);
@@ -368,6 +453,7 @@ function objectiveTarget(){
  if(state.stage==='gravity')return bubbles();
  if(state.stage==='kaio')return kaioRing;
  if(state.stage==='spirit')return spiritRing;
+ if(sparRounds[state.stage])return sparRing;
  return state.stage==='complete'?exit:kai;
 }
 function map(c){
@@ -397,11 +483,14 @@ function load(data){
   ...(Array.isArray(data.cleared)?data.cleared.filter(id=>trialIds.includes(id)):[])
  ]));
  state.audience=!!data.audience||state.gate>0||data.stage!=='road';
+ state.handoff=data.handoff===true&&!state.audience&&root.KiStory?.stage==='victory';
+ state.rewarded=data.rewarded===true||data.stage==='complete';
  state.active=data.active===true&&root.KiStory?.stage==='victory';
  state.origin=Number.isFinite(data.origin?.x)&&Number.isFinite(data.origin?.y)?data.origin:null;
  state.position=Number.isFinite(data.position?.x)&&Number.isFinite(data.position?.y)?data.position:null;
 }
 function resume(){
+ if(state.handoff&&!state.active){startChapter();return}
  if(!state.active)return;
  game().switchRealm(true);
  warp(game().player,state.position&&!solid(state.position.x,state.position.y)?state.position:checkpoint());
@@ -418,7 +507,7 @@ function halo(c,x,y){
  c.beginPath();c.ellipse(x,y,6,2.1,0,0,Math.PI*2);c.stroke();c.restore();
 }
 function cutsceneArt(c,w,h,place){
- const art=sprites(),court=place==='court';
+ const art=sprites(),court=place==='court',farewell=place==='farewell';
  if(place==='road'){
   const offset=roadY(w*.55)-h*.52;
   c.save();c.translate(0,-offset);background(c,0,offset,w,h);c.restore();
@@ -443,10 +532,16 @@ function cutsceneArt(c,w,h,place){
   image(c,art.tree,{x:w*.16,y:floorY},Math.min(52,w*.32));
   image(c,art.tree,{x:w*.88,y:floorY+4},Math.min(50,w*.30));
   root.KiCast?.draw(c,'piccolo',w*.36,floorY+9,{dir:'right',talk:sceneSpeaker==='Piccolo'});
-  root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:.42});
-  root.KiCast?.draw(c,'krillin',w*.70,floorY+10,{dir:'left',talk:sceneSpeaker==='Krillin'});
+  if(farewell){
+   root.KiCast?.draw(c,'goku',w*.49,floorY+23,{dir:'right',fall:.94});
+   root.KiCast?.draw(c,'raditz',w*.66,floorY+13,{dir:'left',fall:.89});
+   root.KiCast?.draw(c,'krillin',w*.76,floorY+1,{dir:'left',talk:true});
+  }else{
+   root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:.42});
+   root.KiCast?.draw(c,'krillin',w*.70,floorY+10,{dir:'left',talk:sceneSpeaker==='Krillin'});
+  }
  }
 }
-root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,sceneFade,objectiveTarget,onDefeat,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  speed:()=>state.active&&game().player.x>=1434?.67:1};
 })(window);

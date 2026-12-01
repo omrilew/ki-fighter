@@ -489,13 +489,7 @@ function cinematic(dt){
   scene=null;
   g.cinematic(false);
   finishRaditz(at.x,at.y);
-  root.KiAudio?.music('ridge');
-  playLines('Standoff Ridge',[
-   'Goku held his brother in place, and Piccolo’s beam tore through them both.',
-   'Raditz: “You fool... my comrades will come for this planet. Two Saiyans, far stronger than me.”',
-   'Goku fell beside his brother. Far above the clouds, a voice called his name.',
-   'Chapter One complete. A gate to Snake Way has opened here. Step through when you are ready to meet King Kai.'
-  ],()=>{G().closeDialog();G().notice('CHAPTER ONE COMPLETE')});
+  root.KiOtherWorld?.beginAfterlife();
  }
 }
 // Charge orb, spiral beam and flash, drawn in world space above everything.
@@ -539,7 +533,7 @@ function drawSceneActors(c){
 }
 
 function onDefeat(e){
- if(e.id==='raditz'){finishRaditz(e.x,e.y);return}
+ if(e.id==='raditz'){finishRaditz(e.x,e.y);root.KiOtherWorld?.beginAfterlife();return}
  if(e.storyCamp){
   respawn[e.id]=clock+(e.kind==='dummy'?6:28);
   if(e.storyCamp!=='training'&&regionAt(e.homeX,e.homeY)?.id===RAIDER_REGION){
@@ -567,7 +561,7 @@ function update(dt){
  if(!g.isPlaying())return;
  if(state.stage==='fight'&&!scene){
   const boss=g.enemies().find(e=>e.id==='raditz');
-  if(boss&&boss.hp>0&&boss.hp<=boss.max*FINISH_AT&&near(boss,160)){beginFinisher(boss);return}
+  if(boss&&boss.hp<=boss.max*FINISH_AT&&(boss.hp<=0||near(boss,160))){beginFinisher(boss);return}
  }
  // camps and training dummies come back after a while, only when nearby
  const live=new Set(g.enemies().map(e=>e.id));

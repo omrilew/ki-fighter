@@ -70,6 +70,27 @@ async function defeatSentries(page, count) {
   throw new Error('Snake Way sentries were not defeated: '+JSON.stringify(remaining));
 }
 
+async function spar(page,id){
+  for(let i=0;i<60;i++){
+    const target=await page.evaluate(id=>{
+      const p=KiGame.player,e=KiGame.enemies().find(e=>e.id===id);
+      if(!e)return null;
+      const x=e.x-p.x,y=e.y-p.y,d=Math.hypot(x,y)||1;
+      p.fx=x/d;p.fy=y/d;
+      return {x,y,d,hp:p.hp};
+    },id);
+    if(!target)return;
+    if(target.hp<45)await page.keyboard.press('KeyH');
+    if(target.d>23){
+      const key=Math.abs(target.x)>Math.abs(target.y)?(target.x>0?'KeyD':'KeyA'):(target.y>0?'KeyS':'KeyW');
+      await page.keyboard.down(key);await page.waitForTimeout(130);await page.keyboard.up(key);
+    }
+    await page.keyboard.press('KeyJ');
+    await page.waitForTimeout(310);
+  }
+  throw new Error('Raditz match did not finish: '+id);
+}
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
@@ -101,6 +122,9 @@ async function defeatSentries(page, count) {
     });
     await interact();
     await choice('Enter Snake Way');
+    await page.waitForFunction(() => KiOtherWorld.cutscene() === 'farewell');
+    await shot('after-raditz-farewell');
+    await choice('Next');
     await page.waitForFunction(() => KiOtherWorld.cutscene() === 'ridge');
     await shot('piccolo-and-gohan');
     await choice('Next');
@@ -165,7 +189,9 @@ async function defeatSentries(page, count) {
     await page.waitForFunction(() => KiOtherWorld.stage === 'kaio');
     await walk(page,1482,322,8);
     await page.keyboard.press('KeyG');
-    await page.waitForFunction(() => KiGame.player.kaioken>0);
+    await page.waitForFunction(() => KiGame.player.kaioken===2);
+    await page.keyboard.press('KeyG');
+    await page.waitForFunction(() => KiGame.player.kaioken===3);
     await shot('kaio-ken-practice');
     await page.waitForFunction(() => KiOtherWorld.stage === 'spirit');
     assert.equal(await page.evaluate(()=>KiGame.player.kaioken),0);
@@ -174,10 +200,34 @@ async function defeatSentries(page, count) {
     try {
       await page.waitForTimeout(750);
       await shot('spirit-bomb-practice');
-      await page.waitForFunction(() => KiOtherWorld.stage === 'graduation');
+      await page.waitForFunction(() => KiOtherWorld.stage === 'spar-ready');
     } finally {
       await page.keyboard.up('KeyR');
     }
+    await walk(page,1562,256);
+    await interact();
+    await choice('Next');
+    await choice('Continue');
+    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='kai-spar-raditz'));
+    await shot('raditz-first-spar');
+    // Let Raditz win once so the recovery and retry path get exercised.
+    await page.evaluate(()=>{KiGame.player.hp=1;KiGame.player.inv=0});
+    await page.waitForFunction(()=>KiOtherWorld.stage==='spar-ready',null,{timeout:15000});
+    assert(await page.evaluate(()=>KiGame.player.hp===KiGame.player.max));
+    await interact();
+    await choice('Next');
+    await choice('Continue');
+    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='kai-spar-raditz'));
+    await spar(page,'kai-spar-raditz');
+    await page.waitForFunction(()=>KiOtherWorld.stage==='rematch-ready');
+    await walk(page,1562,256);
+    await interact();
+    await choice('Next');
+    await choice('Continue');
+    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='kai-rematch-raditz'));
+    await shot('raditz-rematch');
+    await spar(page,'kai-rematch-raditz');
+    await page.waitForFunction(()=>KiOtherWorld.stage==='graduation');
     await walk(page,1562,256);
     await interact();
     await choice('Next');
@@ -199,7 +249,7 @@ async function defeatSentries(page, count) {
     assert.equal(await page.evaluate(() => KiOtherWorld.save().station), 3);
     await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent==='Meet Piccolo at Standoff Ridge');
     assert.deepEqual(errors, []);
-    console.log('Raditz reunion, both sentry fights, checkpoint reload, two-stage Bubbles chase, Kaio-ken, Spirit Bomb practice, reward and return passed');
+    console.log('Raditz reunion, both sentry fights, checkpoint reload, two-stage Bubbles chase, Kaio-ken ×3, Spirit Bomb, nonlethal spar retry, both Raditz rounds, reward and return passed');
   } finally {
     await browser.close();
   }

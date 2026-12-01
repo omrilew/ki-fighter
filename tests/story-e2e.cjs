@@ -91,14 +91,17 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     }
     await page.waitForFunction(() => /SPECIAL BEAM CANNON/.test(document.querySelector('#kfnotice').textContent), null, {timeout: 6000});
     await page.waitForFunction(() => window.KiStory.stage === 'victory', null, {timeout: 8000});
-    // epilogue lines, then the chapter is complete
-    for (let i = 0; i < 8; i++) {
+    // The finish opens the afterlife scene itself, with no portal interaction.
+    await page.waitForFunction(()=>KiOtherWorld.cutscene()==='farewell');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),'farewell');
+    for (let i = 0; i < 12; i++) {
       const list = await choices();
       const next = list.find(t => t === 'Next' || t === 'Continue');
       if (!next) break;
       await page.locator('#kfstory-choices button', {hasText: next}).first().click();
     }
-    await page.waitForFunction(() => /CHAPTER ONE COMPLETE/.test(document.querySelector('#kfnotice').textContent));
+    await page.waitForFunction(() => KiOtherWorld.active && KiOtherWorld.region()==='Snake Way');
     const end = await state();
     assert.equal(end.stage, 'victory');
     assert.ok(end.level >= 3, 'boss experience applied');
@@ -106,7 +109,7 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     // progress survives a reload
     await page.reload();
     await page.getByRole('button', {name: /Continue/}).first().click();
-    await page.waitForFunction(() => window.KiStory?.stage === 'victory');
+    await page.waitForFunction(() => window.KiStory?.stage === 'victory' && KiOtherWorld.active);
     assert.deepEqual(errors, []);
 
     // phone: the story box and interaction work by touch
