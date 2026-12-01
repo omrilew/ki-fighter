@@ -4,7 +4,8 @@
 const start={x:95,y:282}, landing={x:1380,y:282}, planet={x:1528,y:282};
 const kai={x:1567,y:244}, exit={x:1473,y:264};
 const gates=[{x:432},{x:830},{x:1190}];
-const stations=[{x:1478,y:318},{x:1583,y:340},{x:1613,y:268}];
+const bubblesHome={x:1510,y:310};
+let chaseTime=0,scene=null;
 const floor=76;
 const stages=['road','meet','gravity','report','complete'];
 const title='Chapter Two · Rivals on Snake Way';
@@ -13,7 +14,7 @@ const roadY=x=>282+Math.sin(Math.PI*(x-start.x)/(landing.x-start.x)*4)*52;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const within=(p,q,r)=>distance(p,q)<r;
 let state=fresh();
-function fresh(){return {stage:'road',gate:0,station:0,active:false,origin:null,position:null}}
+function fresh(){return {stage:'road',gate:0,station:0,audience:false,active:false,origin:null,position:null}}
 let art;
 function sprites(){
  if(!art){
@@ -21,6 +22,8 @@ function sprites(){
   for(const [key,path] of Object.entries({
    house:'assets/ki-fighter-art-library/master-art-pack/27_world/buildings/bldg-capsulehome.png',
    kai:'assets/otherworld/king-kai.webp',
+   bubbles:'assets/otherworld/bubbles.webp',
+   yemma:'assets/otherworld/king-yemma.webp',
    tree:'assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/tree-round.png'
   })){
    art[key]=new Image();
@@ -40,9 +43,9 @@ function objective(){
  switch(state.stage){
   case 'road':return state.gate<gates.length?`Cross Snake Way · ${state.gate}/${gates.length}`:'Reach King Kai’s planet';
   case 'meet':return 'Meet King Kai';
-  case 'gravity':return `Gravity training · ${state.station}/${stations.length}`;
+  case 'gravity':return 'Catch Bubbles';
   case 'report':return 'Report to King Kai';
-  default:return 'Return to Earth';
+  default:return 'Training complete';
  }
 }
 function region(){return state.active?(game().player.x<1434?'Snake Way':'King Kai’s Planet'):null}
@@ -67,6 +70,31 @@ function enter(){
  warp(p,checkpoint());
  g.notice(region());g.save();
 }
+function playScene(beats,done){
+ const g=game();
+ let step=0;
+ function show(){
+  const {place,speaker,text}=beats[step];
+  scene=place;
+  g.dialog(speaker,text,[{label:step===beats.length-1?'Continue':'Next',primary:true,run:()=>{
+   if(++step<beats.length){show();return}
+   scene=null;
+   g.closeDialog();
+   done();
+  }}]);
+ }
+ show();
+}
+function startChapter(){
+ if(state.audience){enter();return}
+ playScene([
+  {place:'ridge',speaker:'Piccolo',text:'The others can look for the Dragon Balls. I’ll take Gohan to the wasteland. He has a year to learn how to survive.'},
+  {place:'ridge',speaker:'Krillin',text:'Gohan, I’ll let your mother know. Goku, we’ll find a way to bring you back.'},
+  {place:'court',speaker:'Kami',text:'King Yemma, please let Goku keep his body. Two Saiyans are coming to Earth, and he needs to train under King Kai.'},
+  {place:'court',speaker:'King Yemma',text:'Permission granted. Follow Snake Way all the way to its end. My guide will see you to the road.'},
+  {place:'road',speaker:'Ogre Guide',text:'This is as far as I can take you. Keep to the road above the clouds, and don’t lose sight of where it bends.'}
+ ],()=>{state.audience=true;enter()});
+}
 function leave(){
  const g=game(),p=g.player,origin=state.origin||portal()||{x:2635,y:288};
  state.active=false;
@@ -85,39 +113,53 @@ function interact(){
  const g=game(),p=g.player;
  if(!state.active){
   g.dialog(title,'Beyond this gate, Snake Way leads to King Kai. Follow the road on foot and pass its three waypoints.',[
-   {label:'Enter Snake Way',primary:true,run:()=>{g.closeDialog();enter()}},
+   {label:'Enter Snake Way',primary:true,run:()=>{g.closeDialog();startChapter()}},
    {label:'Stay on Earth',run:g.closeDialog}
   ]);
  }else if(within(p,start,22)||within(p,exit,18)){
-  g.dialog('Return Gate','Return to Earth? Your training progress is saved.',[
+  g.dialog('Return Gate','Return to free exploration on Earth? Your story progress will remain saved here.',[
    {label:'Return to Earth',primary:true,run:()=>{g.closeDialog();leave()}},
    {label:'Keep training',run:g.closeDialog}
   ]);
  }else if(state.stage==='meet'){
-  g.dialog('King Kai','Welcome, Goku! Gravity is stronger here. Cross the three marked training rings in order, then come back to me.',[
-   {label:'Start gravity training',primary:true,run:()=>{state.stage='gravity';g.closeDialog();g.save()}}
-  ]);
+  playScene([
+   {place:'planet',speaker:'Goku',text:'King Kai? I’ve come to train with you. Wait, is copying that monkey part of the lesson?'},
+   {place:'planet',speaker:'King Kai',text:'That’s Bubbles. I’m King Kai. Your impersonation made me laugh, so I’ll train you. First, catch Bubbles in this planet’s tenfold gravity.'}
+  ],()=>{state.stage='gravity';chaseTime=0;g.notice('CATCH BUBBLES');g.save()});
  }else if(state.stage==='report'){
-  g.dialog('King Kai','You found your footing under heavier gravity. Remember the rhythm: focus, then release the power in short bursts.',[
-   {label:'Finish training',primary:true,run:()=>{state.stage='complete';g.closeDialog();g.grantExperience(180);g.notice('KING KAI TRAINING COMPLETE · +180 XP');g.save()}}
-  ]);
+  playScene([
+   {place:'planet',speaker:'King Kai',text:'You finally caught him! Now I’ll teach you the Kaio-ken. It amplifies your power for a moment, but pushing it too far will hurt you.'},
+   {place:'planet',speaker:'King Kai',text:'And the Spirit Bomb gathers energy from the life around you. You’ll need patience as much as strength.'},
+   {place:'planet',speaker:'King Kai',text:'When your friends wish you back, you’ll still need to run back across Snake Way. Train while you can. The Saiyans are getting closer.'}
+  ],()=>{
+   state.stage='complete';g.grantExperience(180);
+   g.notice('KING KAI TRAINING COMPLETE · +180 XP');g.save();
+  });
  }else{
-  g.dialog('King Kai',state.stage==='complete'?'Earth is counting on you. The return gate is west of here.':'Follow the glowing ring. Take the course in order.',[{label:'Continue',run:g.closeDialog}]);
+  g.dialog('King Kai',state.stage==='complete'?'Your training is complete. Your friends will wish you back when it’s time.':'Bubbles is quick. Cut across the path he’s taking and catch him.',[{label:'Continue',run:g.closeDialog}]);
  }
  return true;
 }
-function update(){
+function bubbles(){
+ if(state.stage!=='gravity')return bubblesHome;
+ const angle=chaseTime*.44+.8;
+ return {x:1528+68*Math.cos(angle),y:292+43*Math.sin(angle)};
+}
+function update(dt){
  const g=game(),p=g.player;
- if(!state.active||!g.isPlaying())return;
+ if(!g.isPlaying())return;
+ scene=null;
+ if(!state.active)return;
  if(state.stage==='road'){
   const next=gates[state.gate];
   if(next&&p.x>=next.x){state.gate++;g.notice(`SNAKE WAY · ${state.gate}/${gates.length}`);g.save()}
   if(state.gate===gates.length&&p.x>=1450){state.stage='meet';g.notice('KING KAI’S PLANET');g.save()}
- }else if(state.stage==='gravity'&&within(p,stations[state.station],13)){
-  state.station++;
-  if(state.station===stations.length)state.stage='report';
-  g.notice(`GRAVITY TRAINING · ${state.station}/${stations.length}`);
-  g.save();
+ }else if(state.stage==='gravity'){
+  chaseTime+=dt;
+  if(within(p,bubbles(),12)){
+   state.station=3;state.stage='report';
+   g.notice('BUBBLES CAUGHT · REPORT TO KING KAI');g.save();
+  }
  }
 }
 function renderPortal(c){
@@ -175,7 +217,7 @@ function background(c,x,y,w,h){
  ring(c,start,'#ffe294',true);
  if(state.stage!=='road'){
   ring(c,exit,'#ffe294',true);
-  if(state.stage==='gravity')stations.forEach((s,i)=>ring(c,s,i<state.station?'#bef8a5':'#ffe89b',i===state.station));
+  if(state.stage==='gravity')ring(c,bubbles(),'#ffe89b',true);
  }
 }
 function image(c,art,p,width){
@@ -184,8 +226,12 @@ function image(c,art,p,width){
  c.imageSmoothingEnabled=true;c.drawImage(art,p.x-width/2,p.y-h,width,h);
 }
 function actors(){
- const art=sprites();
+ const art=sprites(),b=bubbles();
  return [
+  {...b,storyDraw:c=>{
+   const step=state.stage==='gravity'?Math.abs(Math.sin(chaseTime*14))*2:0;
+   image(c,art.bubbles,{x:b.x,y:b.y-step},18);
+  }},
   {x:1532,y:227,storyDraw:c=>image(c,art.house,{x:1532,y:227},99)},
   {x:1437,y:233,storyDraw:c=>image(c,art.tree,{x:1437,y:233},48)},
   {x:1609,y:223,storyDraw:c=>image(c,art.tree,{x:1609,y:223},49)},
@@ -198,6 +244,9 @@ function actors(){
   }}
  ];
 }
+function objectiveTarget(){
+ return state.stage==='road'?(gates[state.gate]||landing):state.stage==='gravity'?bubbles():state.stage==='complete'?exit:kai;
+}
 function map(c){
  const w=c.canvas.width,h=c.canvas.height;
  c.fillStyle='#eec49c';c.fillRect(0,0,w,h);
@@ -205,7 +254,7 @@ function map(c){
  track(c,66,1450);c.strokeStyle='#a15a70';c.lineWidth=28;c.stroke();
  c.fillStyle='#8bb65a';c.beginPath();c.ellipse(planet.x,planet.y,131,106,0,0,Math.PI*2);c.fill();
  const p=game().player;
- const next=state.stage==='road'?(gates[state.gate]||landing):state.stage==='gravity'?stations[state.station]:state.stage==='complete'?exit:kai;
+ const next=objectiveTarget();
  c.fillStyle='#fff0a1';c.fillRect(next.x-21,(next.y??roadY(next.x))-24,42,48);
  c.fillStyle='#392644';c.beginPath();c.ellipse(p.x,p.y,17,21,0,0,Math.PI*2);c.fill();c.restore();
 }
@@ -214,10 +263,11 @@ function save(){
  return {...state,position:state.active&&p?{x:p.x,y:p.y}:null};
 }
 function load(data){
- state=fresh();
+ state=fresh();scene=null;chaseTime=0;
  if(!data||!stages.includes(data.stage))return;
  state.stage=data.stage;state.gate=Math.max(0,Math.min(gates.length,Number.isInteger(data.gate)?data.gate:0));
- state.station=Math.max(0,Math.min(state.stage==='gravity'?stations.length-1:stations.length,Number.isInteger(data.station)?data.station:0));
+ state.station=state.stage==='report'||state.stage==='complete'?3:0;
+ state.audience=!!data.audience||state.gate>0||data.stage!=='road';
  state.active=data.active===true&&root.KiStory?.stage==='victory';
  state.origin=Number.isFinite(data.origin?.x)&&Number.isFinite(data.origin?.y)?data.origin:null;
  state.position=Number.isFinite(data.position?.x)&&Number.isFinite(data.position?.y)?data.position:null;
@@ -227,6 +277,27 @@ function resume(){
  game().switchRealm(true);
  warp(game().player,state.position&&!solid(state.position.x,state.position.y)?state.position:checkpoint());
 }
-root.KiOtherWorld={get active(){return state.active},get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+function cutscene(){return game()?.isPlaying()?null:scene}
+function cutsceneArt(c,w,h,place){
+ const art=sprites(),court=place==='court';
+ if(place==='road'){background(c,0,204,w,h);return;}
+ const backdrop=c.createLinearGradient(0,0,0,h);
+ backdrop.addColorStop(0,court?'#372a56':'#514552');
+ backdrop.addColorStop(1,court?'#996e87':'#bd8b65');
+ c.fillStyle=backdrop;c.fillRect(0,0,w,h);
+ c.fillStyle=court?'#dcaeb2':'#b59468';
+ c.fillRect(0,h*.62,w,h*.38);
+ if(court){
+  c.fillStyle='#6e4966';c.fillRect(w*.35,h*.62,w*.30,h*.38);
+  c.fillStyle='#d48c66';
+  for(const x of [w*.16,w*.84]){c.fillRect(x-5,0,10,h*.62);c.fillRect(x-10,h*.61,20,5)}
+  image(c,art.yemma,{x:w*.50,y:h*.57},Math.min(w*.48,h*.84));
+ }else{
+  root.KiCast?.draw(c,'piccolo',w*.46,h*.55,{dir:'right'});
+  root.KiCast?.draw(c,'gohan',w*.57,h*.58,{dir:'left',fall:.42});
+  root.KiCast?.draw(c,'krillin',w*.66,h*.56,{dir:'left'});
+ }
+}
+root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,objectiveTarget,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  speed:()=>state.active&&game().player.x>=1434?.67:1};
 })(window);

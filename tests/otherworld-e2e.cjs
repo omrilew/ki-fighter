@@ -65,6 +65,16 @@ async function walk(page, x, y, tolerance = 13) {
     });
     await interact();
     await choice('Enter Snake Way');
+    await page.waitForFunction(() => KiOtherWorld.cutscene() === 'ridge');
+    await shot('piccolo-and-gohan');
+    await choice('Next');
+    await choice('Next');
+    await choice('Next');
+    await page.waitForFunction(() => KiOtherWorld.cutscene() === 'court');
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('/king-yemma.webp')));
+    await shot('king-yemma');
+    await choice('Next');
+    await choice('Continue');
     assert.equal(await page.evaluate(() => KiOtherWorld.region()), 'Snake Way');
     await page.keyboard.press('KeyF');
     assert.equal(await page.evaluate(() => KiGame.player.fly), false);
@@ -80,13 +90,21 @@ async function walk(page, x, y, tolerance = 13) {
     await walk(page, 1562, 256);
     await shot('king-kai-planet');
     await interact();
-    await choice('Start gravity training');
-    for(const [x,y] of [[1478,318],[1583,340],[1613,268]]) await walk(page,x,y,9);
-    await page.waitForFunction(() => KiOtherWorld.stage === 'report');
+    await choice('Next');
+    await choice('Continue');
+    await page.waitForFunction(() => KiOtherWorld.stage === 'gravity');
+    await shot('bubbles-chase');
+    for(let i=0;i<12&&await page.evaluate(()=>KiOtherWorld.stage==='gravity');i++){
+      const target=await page.evaluate(()=>KiOtherWorld.objectiveTarget());
+      await walk(page,target.x,target.y,7);
+    }
+    await page.waitForFunction(() => KiOtherWorld.stage === 'report',null,{timeout:5000});
     await walk(page,1562,256);
     await interact();
     await shot('king-kai-training');
-    await choice('Finish training');
+    await choice('Next');
+    await choice('Next');
+    await choice('Continue');
     await page.locator('#kflevelup-continue').tap();
     assert.equal(await page.evaluate(() => KiGame.player.level), 3);
     assert.equal(await page.evaluate(() => KiOtherWorld.stage), 'complete');
