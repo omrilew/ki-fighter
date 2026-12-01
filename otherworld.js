@@ -137,6 +137,9 @@ function interact(){
  if(!state.active){
   g.dialog(title,'Beyond this gate, Snake Way leads to King Kai. Follow the road on foot and pass its three waypoints.',[
    {label:'Enter Snake Way',primary:true,run:()=>{g.closeDialog();startChapter()}},
+   ...(root.KiGohanTraining?.available()?[{label:'Play Gohan’s survival trial',run:()=>{
+    g.closeDialog();root.KiGohanTraining.begin();
+   }}]:[]),
    {label:'Stay on Earth',run:g.closeDialog}
   ]);
  }else if(within(p,start,22)||within(p,exit,18)){

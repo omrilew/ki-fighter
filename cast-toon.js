@@ -22,7 +22,7 @@ function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs
 function draw(c,id,x,y,o={}){
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
- const motion=id==='gohan'&&!o.cry&&!o.talk&&!o.fall&&gohanMotion[o.fly?'fly':o.walk?'walk':'idle'];
+ const motion=id==='gohan'&&!o.cry&&!o.talk&&!o.fall&&!o.lean&&!o.flash&&gohanMotion[o.fly?'fly':o.walk?'walk':'idle'];
  if(motion&&motion.image.naturalWidth){
   const frame=Math.floor(t*motion.fps)%motion.count,row=directionRows[dir]??0;
   const lift=o.lift||0,shadow=Math.max(.4,1-lift/40);
