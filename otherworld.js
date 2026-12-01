@@ -5,16 +5,18 @@ const start={x:95,y:282}, landing={x:1380,y:282}, planet={x:1528,y:282};
 const kai={x:1567,y:244}, exit={x:1473,y:264};
 const gates=[{x:432},{x:830},{x:1190}];
 const bubblesHome={x:1510,y:310};
-let chaseTime=0,scene=null;
+const kaioRing={x:1482,y:322},spiritRing={x:1601,y:310};
+let chaseTime=0,practice=0,scene=null;
+let partner={x:75,y:290,dir:'right',walking:false};
 const floor=76;
-const stages=['road','meet','gravity','report','complete'];
+const stages=['road','meet','gravity','report','kaio','spirit','graduation','complete'];
 const title='Chapter Two · Rivals on Snake Way';
 const game=()=>root.KiGame;
 const roadY=x=>282+Math.sin(Math.PI*(x-start.x)/(landing.x-start.x)*4)*52;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const within=(p,q,r)=>distance(p,q)<r;
 let state=fresh();
-function fresh(){return {stage:'road',gate:0,station:0,audience:false,active:false,origin:null,position:null}}
+function fresh(){return {stage:'road',gate:0,station:0,chasePass:0,audience:false,active:false,origin:null,position:null}}
 let art;
 function sprites(){
  if(!art){
@@ -43,8 +45,11 @@ function objective(){
  switch(state.stage){
   case 'road':return state.gate<gates.length?`Cross Snake Way · ${state.gate}/${gates.length}`:'Reach King Kai’s planet';
   case 'meet':return 'Meet King Kai';
-  case 'gravity':return 'Catch Bubbles';
+  case 'gravity':return state.chasePass?'Cut off Bubbles with Raditz':'Chase Bubbles';
   case 'report':return 'Report to King Kai';
+  case 'kaio':return 'Practice Kaio-ken · G';
+  case 'spirit':return 'Gather Spirit Bomb energy';
+  case 'graduation':return 'Speak to King Kai';
   default:return 'Training complete';
  }
 }
@@ -62,12 +67,15 @@ function checkpoint(){
  return {x:1450,y:284};
 }
 function warp(p,point){Object.assign(p,{x:point.x,y:point.y,vx:0,vy:0,fly:false})}
+function placePartner(p){
+ partner={x:p.x-18,y:p.x<1434?roadY(p.x-18)+7:p.y+9,dir:'right',walking:false};
+}
 function enter(){
  const g=game(),p=g.player;
  state.origin={x:p.x,y:p.y,fighter:g.activeFighter};
  state.active=true;
  g.switchRealm(true);
- warp(p,checkpoint());
+ warp(p,checkpoint());placePartner(p);
  g.notice(region());g.save();
 }
 function playScene(beats,done){
@@ -92,7 +100,10 @@ function startChapter(){
   {place:'ridge',speaker:'Krillin',text:'Gohan, I’ll let your mother know. Goku, we’ll find a way to bring you back.'},
   {place:'court',speaker:'Kami',text:'King Yemma, please let Goku keep his body. Two Saiyans are coming to Earth, and he needs to train under King Kai.'},
   {place:'court',speaker:'King Yemma',text:'Permission granted. Follow Snake Way all the way to its end. My guide will see you to the road.'},
-  {place:'road',speaker:'Ogre Guide',text:'This is as far as I can take you. Keep to the road above the clouds, and don’t lose sight of where it bends.'}
+  {place:'road',speaker:'Ogre Guide',text:'Follow the road above the clouds. King Yemma sent the other Saiyan ahead under the same terms.'},
+  {place:'road',speaker:'Raditz',text:'Kakarot. I thought they’d send me straight below. Yemma said the next choice was mine to make.'},
+  {place:'road',speaker:'Goku',text:'You took my son. Walking the same road doesn’t make us even. But if you mean to help, prove it when we meet King Kai.'},
+  {place:'road',speaker:'Raditz',text:'I told myself taking orders kept me alive. Then I watched you give up your life for someone else. I want to learn why.'}
  ],()=>{state.audience=true;enter()});
 }
 function leave(){
@@ -124,32 +135,58 @@ function interact(){
  }else if(state.stage==='meet'){
   playScene([
    {place:'planet',speaker:'Goku',text:'King Kai? I’ve come to train with you. Wait, is copying that monkey part of the lesson?'},
-   {place:'planet',speaker:'King Kai',text:'That’s Bubbles. I’m King Kai. Your impersonation made me laugh, so I’ll train you. First, catch Bubbles in this planet’s tenfold gravity.'}
-  ],()=>{state.stage='gravity';chaseTime=0;g.notice('CATCH BUBBLES');g.save()});
+   {place:'planet',speaker:'King Kai',text:'That’s Bubbles. Your impersonation made me laugh, so I’ll train both of you. Catch him in tenfold gravity. Raditz, help your brother close the gap.'}
+  ],()=>{state.stage='gravity';state.chasePass=0;chaseTime=0;g.notice('CHASE BUBBLES');g.save()});
  }else if(state.stage==='report'){
   playScene([
-   {place:'planet',speaker:'King Kai',text:'You finally caught him! Now I’ll teach you the Kaio-ken. It amplifies your power for a moment, but pushing it too far will hurt you.'},
-   {place:'planet',speaker:'King Kai',text:'And the Spirit Bomb gathers energy from the life around you. You’ll need patience as much as strength.'},
-   {place:'planet',speaker:'King Kai',text:'When your friends wish you back, you’ll still need to run back across Snake Way. Train while you can. The Saiyans are getting closer.'}
+   {place:'planet',speaker:'Raditz',text:'I had a clear shot and let the monkey go. Then I blocked his escape so you could reach him. Working together isn’t what I expected.'},
+   {place:'planet',speaker:'Goku',text:'You helped when you didn’t have to. That’s a start, Raditz. Let’s see what else we can learn.'},
+   {place:'planet',speaker:'King Kai',text:'First, Kaio-ken. Stand in the red ring and tap the Kaio button or press G. Hold the power for a moment and feel what it costs.'}
+  ],()=>{state.stage='kaio';practice=0;g.save()});
+ }else if(state.stage==='graduation'){
+  playScene([
+   {place:'planet',speaker:'King Kai',text:'Good. Kaio-ken tests your body. The Spirit Bomb takes patience and energy borrowed from living things. Neither rewards recklessness.'},
+   {place:'planet',speaker:'Raditz',text:'When they wish you back, your son will need you. If I get a chance to make things right too, I’ll take it.'},
+   {place:'planet',speaker:'Goku',text:'You’ve changed since we met. Keep training with me until it’s time to head back.'}
   ],()=>{
    state.stage='complete';g.grantExperience(180);
-   g.notice('KING KAI TRAINING COMPLETE · +180 XP');g.save();
+   g.notice('TRAINING COMPLETE · +180 XP');g.save();
   });
  }else{
-  g.dialog('King Kai',state.stage==='complete'?'Your training is complete. Your friends will wish you back when it’s time.':'Bubbles is quick. Cut across the path he’s taking and catch him.',[{label:'Continue',run:g.closeDialog}]);
+  const hints={
+   gravity:'Cut across the path Bubbles is taking. Raditz will cover the other side.',
+   kaio:'Stand inside the red ring, tap Kaio or press G, and sustain the boost briefly.',
+   spirit:'Stand in the blue ring and hold Charge or R to gather energy.',
+   complete:'Your training is complete. Your friends will wish you back when it’s time.'
+  };
+  g.dialog('King Kai',hints[state.stage],[{label:'Continue',run:g.closeDialog}]);
  }
  return true;
 }
 function bubbles(){
  if(state.stage!=='gravity')return bubblesHome;
- const angle=chaseTime*.44+.8;
+ const angle=chaseTime*(state.chasePass?-.54:.44)+.8;
  return {x:1528+68*Math.cos(angle),y:292+43*Math.sin(angle)};
+}
+function followPartner(p,dt){
+ const target=state.stage==='gravity'&&state.chasePass?{x:1490,y:305}:
+  state.stage==='kaio'?{x:1513,y:325}:state.stage==='spirit'?{x:1570,y:318}:
+  p.x<1434?{x:p.x-21,y:roadY(p.x-21)+7}:{x:p.x-21,y:p.y+8};
+ const dx=target.x-partner.x,dy=target.y-partner.y,d=Math.hypot(dx,dy);
+ partner.walking=d>4;
+ if(!partner.walking)return;
+ const travel=Math.min(d,(p.x<1434?92:57)*dt);
+ const x=partner.x+dx/d*travel,y=partner.y+dy/d*travel;
+ if(!solid(x,y)){partner.x=x;partner.y=y}
+ else if(d>55){partner.x=p.x-16;partner.y=p.y}
+ partner.dir=root.KiCast?.dirTo(0,0,dx,dy)||'right';
 }
 function update(dt){
  const g=game(),p=g.player;
  if(!g.isPlaying())return;
  scene=null;
  if(!state.active)return;
+ followPartner(p,dt);
  if(state.stage==='road'){
   const next=gates[state.gate];
   if(next&&p.x>=next.x){state.gate++;g.notice(`SNAKE WAY · ${state.gate}/${gates.length}`);g.save()}
@@ -157,8 +194,26 @@ function update(dt){
  }else if(state.stage==='gravity'){
   chaseTime+=dt;
   if(within(p,bubbles(),12)){
-   state.station=3;state.stage='report';
-   g.notice('BUBBLES CAUGHT · REPORT TO KING KAI');g.save();
+   if(!state.chasePass){
+    state.chasePass=1;chaseTime=3;
+    g.notice('RADITZ IS CUTTING HIM OFF');
+   }else{
+    state.station=3;state.stage='report';
+    g.notice('BUBBLES CAUGHT · REPORT TO KING KAI');
+   }
+   g.save();
+  }
+ }else if(state.stage==='kaio'){
+  practice=within(p,kaioRing,14)&&p.kaioken?practice+dt:0;
+  if(practice>=1.2){
+   state.stage='spirit';practice=0;g.stopKaioken();
+   g.notice('KAIO-KEN PRACTICED · HOLD CHARGE IN THE BLUE RING');g.save();
+  }
+ }else if(state.stage==='spirit'){
+  practice=within(p,spiritRing,14)&&g.charging()?practice+dt:0;
+  if(practice>=2.4){
+   state.stage='graduation';practice=0;
+   g.notice('ENERGY GATHERED · SPEAK TO KING KAI');g.save();
   }
  }
 }
@@ -218,6 +273,16 @@ function background(c,x,y,w,h){
  if(state.stage!=='road'){
   ring(c,exit,'#ffe294',true);
   if(state.stage==='gravity')ring(c,bubbles(),'#ffe89b',true);
+  if(state.stage==='kaio')ring(c,kaioRing,'#ff7869',true);
+  if(state.stage==='spirit'){
+   ring(c,spiritRing,'#96efff',true);
+   if(practice>0){
+    const r=4+practice*5,x=spiritRing.x,y=spiritRing.y-44;
+    const glow=c.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,'#fff');glow.addColorStop(.45,'#aceeff');glow.addColorStop(1,'#50c2ff00');
+    c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+   }
+  }
  }
 }
 function image(c,art,p,width){
@@ -227,7 +292,14 @@ function image(c,art,p,width){
 }
 function actors(){
  const art=sprites(),b=bubbles();
- return [
+ const companions=[{x:partner.x,y:partner.y,storyDraw:c=>{
+  root.KiCast?.draw(c,'raditz',partner.x,partner.y,{dir:partner.dir,walk:partner.walking});
+  halo(c,partner.x,partner.y-46);
+  if(state.stage==='kaio'&&practice>0){
+   c.strokeStyle='#ff7048';c.lineWidth=1.7;c.beginPath();c.ellipse(partner.x,partner.y-15,13,17,0,0,Math.PI*2);c.stroke();
+  }
+ }}];
+ return state.stage==='road'?companions:[...companions,
   {...b,storyDraw:c=>{
    const step=state.stage==='gravity'?Math.abs(Math.sin(chaseTime*14))*2:0;
    image(c,art.bubbles,{x:b.x,y:b.y-step},18);
@@ -245,7 +317,11 @@ function actors(){
  ];
 }
 function objectiveTarget(){
- return state.stage==='road'?(gates[state.gate]||landing):state.stage==='gravity'?bubbles():state.stage==='complete'?exit:kai;
+ if(state.stage==='road')return gates[state.gate]||landing;
+ if(state.stage==='gravity')return bubbles();
+ if(state.stage==='kaio')return kaioRing;
+ if(state.stage==='spirit')return spiritRing;
+ return state.stage==='complete'?exit:kai;
 }
 function map(c){
  const w=c.canvas.width,h=c.canvas.height;
@@ -263,10 +339,11 @@ function save(){
  return {...state,position:state.active&&p?{x:p.x,y:p.y}:null};
 }
 function load(data){
- state=fresh();scene=null;chaseTime=0;
+ state=fresh();scene=null;chaseTime=0;practice=0;
  if(!data||!stages.includes(data.stage))return;
  state.stage=data.stage;state.gate=Math.max(0,Math.min(gates.length,Number.isInteger(data.gate)?data.gate:0));
- state.station=state.stage==='report'||state.stage==='complete'?3:0;
+ state.station=stages.indexOf(state.stage)>=stages.indexOf('report')?3:0;
+ state.chasePass=data.chasePass===1?1:0;
  state.audience=!!data.audience||state.gate>0||data.stage!=='road';
  state.active=data.active===true&&root.KiStory?.stage==='victory';
  state.origin=Number.isFinite(data.origin?.x)&&Number.isFinite(data.origin?.y)?data.origin:null;
@@ -276,11 +353,21 @@ function resume(){
  if(!state.active)return;
  game().switchRealm(true);
  warp(game().player,state.position&&!solid(state.position.x,state.position.y)?state.position:checkpoint());
+ placePartner(game().player);
 }
 function cutscene(){return game()?.isPlaying()?null:scene}
+function halo(c,x,y){
+ c.save();c.strokeStyle='#ffe9a0';c.lineWidth=1.4;
+ c.beginPath();c.ellipse(x,y,6,2.1,0,0,Math.PI*2);c.stroke();c.restore();
+}
 function cutsceneArt(c,w,h,place){
  const art=sprites(),court=place==='court';
- if(place==='road'){background(c,0,204,w,h);return;}
+ if(place==='road'){
+  const offset=roadY(w*.55)-h*.65;
+  c.save();c.translate(0,-offset);background(c,0,offset,w,h);c.restore();
+  root.KiCast?.draw(c,'raditz',w*.67,h*.65,{dir:'left',talk:true});
+  halo(c,w*.67,h*.65-46);return;
+ }
  const backdrop=c.createLinearGradient(0,0,0,h);
  backdrop.addColorStop(0,court?'#372a56':'#514552');
  backdrop.addColorStop(1,court?'#996e87':'#bd8b65');

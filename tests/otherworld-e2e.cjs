@@ -74,6 +74,11 @@ async function walk(page, x, y, tolerance = 13) {
     await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('/king-yemma.webp')));
     await shot('king-yemma');
     await choice('Next');
+    await choice('Next');
+    assert.equal(await page.locator('#kfstory-title').textContent(), 'Raditz');
+    await shot('raditz-reunion');
+    await choice('Next');
+    await choice('Next');
     await choice('Continue');
     assert.equal(await page.evaluate(() => KiOtherWorld.region()), 'Snake Way');
     await page.keyboard.press('KeyF');
@@ -94,15 +99,38 @@ async function walk(page, x, y, tolerance = 13) {
     await choice('Continue');
     await page.waitForFunction(() => KiOtherWorld.stage === 'gravity');
     await shot('bubbles-chase');
-    for(let i=0;i<12&&await page.evaluate(()=>KiOtherWorld.stage==='gravity');i++){
+    for(let i=0;i<24&&await page.evaluate(()=>KiOtherWorld.stage==='gravity');i++){
       const target=await page.evaluate(()=>KiOtherWorld.objectiveTarget());
       await walk(page,target.x,target.y,7);
     }
     await page.waitForFunction(() => KiOtherWorld.stage === 'report',null,{timeout:5000});
+    assert.equal(await page.evaluate(()=>KiOtherWorld.save().chasePass),1);
     await walk(page,1562,256);
     await interact();
     await shot('king-kai-training');
     await choice('Next');
+    await choice('Next');
+    await choice('Continue');
+    await page.waitForFunction(() => KiOtherWorld.stage === 'kaio');
+    await walk(page,1482,322,8);
+    await page.keyboard.press('KeyG');
+    await page.waitForFunction(() => KiGame.player.kaioken>0);
+    await shot('kaio-ken-practice');
+    await page.waitForFunction(() => KiOtherWorld.stage === 'spirit');
+    assert.equal(await page.evaluate(()=>KiGame.player.kaioken),0);
+    await walk(page,1601,310,8);
+    await page.keyboard.down('KeyR');
+    try {
+      await page.waitForTimeout(750);
+      await shot('spirit-bomb-practice');
+      await page.waitForFunction(() => KiOtherWorld.stage === 'graduation');
+    } finally {
+      await page.keyboard.up('KeyR');
+    }
+    await walk(page,1562,256);
+    await interact();
+    await choice('Next');
+    await shot('raditz-pledge');
     await choice('Next');
     await choice('Continue');
     await page.locator('#kflevelup-continue').tap();
@@ -114,7 +142,7 @@ async function walk(page, x, y, tolerance = 13) {
     assert.equal(await page.evaluate(() => KiOtherWorld.active), false);
     assert.equal(await page.evaluate(() => KiOtherWorld.save().station), 3);
     assert.deepEqual(errors, []);
-    console.log('Snake Way traversal, checkpoint reload, King Kai gravity training, reward and return passed');
+    console.log('Raditz reunion, checkpoint reload, two-stage Bubbles chase, Kaio-ken, Spirit Bomb practice, reward and return passed');
   } finally {
     await browser.close();
   }
