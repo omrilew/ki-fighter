@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=gestures-2"></head><body><style>/* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=gestures-2"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+/* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu .km-map-tools,#kfg.otherworld-active #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note{display:none}
 #kfg.otherworld-scene .hud,#kfg.otherworld-scene .controls,#kfg.otherworld-scene .world-interact,#kfg.otherworld-scene .notice{visibility:hidden}
@@ -1396,6 +1397,7 @@ window.KiGame={
   isPlaying:()=>mode==='play',
   // Story cutscenes: freeze input and gameplay, keep rendering.
   cinematic(on){
+    root.classList.toggle('is-cinematic',on);
     if(on){resetStick();pressed.clear();held.clear();stopKi();resetBeam(player);setPowers(false);mode='cinematic'}
     else if(mode==='cinematic')mode='play';
   },

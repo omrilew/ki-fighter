@@ -337,7 +337,7 @@ function placeAvailable(o){
  return false;
 }
 function npcVisible(n){
- if(n.hidden)return false;
+ if(n.hidden||scene&&['gohan','piccolo'].includes(n.actor))return false;
  if(n.actor==='raditz')return !kid&&!stageAtLeast('fight');
  if(n.actor==='gohan'&&state.stage==='victory')return false;
  if(n.actor==='krillin'&&root.KiExpeditionPrep?.ownsKrillin())return false;
@@ -358,7 +358,7 @@ function objects(){
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id))list.push({x:o.x,y:o.y,storyDraw:c=>drawPickup(c,o)});
  if(scene){
-  list.push({x:scene.raditz.x,y:scene.raditz.y-.5,storyDraw:drawSceneActors});
+  list.push({x:scene.raditz.x,y:scene.raditz.y+32,storyDraw:drawSceneActors});
   list.push({x:scene.raditz.x,y:scene.raditz.y+60,storyDraw:drawScene});   // after the actors, still inside the view
  }
  return list;
@@ -484,14 +484,16 @@ function finishRaditz(x,y){
 // Cannon through them both (the approved Chapter One ending).
 let scene=null;
 const FINISH_AT=.28;
-const SCENE_END=4.2;
+const GOHAN_STRIKE=1.12, GOKU_GRAB=1.73, BEAM_FIRE=4.05, SCENE_END=6.2;
+const sceneProgress=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
+const easeOut=t=>1-(1-t)**3;
 function beginFinisher(e){
  const g=G();
  const side=e.x+110<2740?1:-1;            // Piccolo stands on this side
- scene={t:0,side,raditz:{x:e.x,y:e.y},piccolo:{x:e.x+side*104,y:e.y},cues:new Set()};
+ scene={t:0,side,raditz:{x:e.x,y:e.y},piccolo:{x:e.x+side*56,y:e.y},cues:new Set()};
  g.removeEnemy('raditz');
- // Goku pins him from behind: just behind Raditz (drawn first), facing Piccolo too
- Object.assign(g.player,{x:e.x-side*8,y:e.y-1,vx:0,vy:0,fx:side,fy:0,faceAngle:side>0?0:Math.PI,cardinal:'right',walking:false,walkSettle:0,stride:0,attack:0,hurt:0});
+ // Goku starts at a distance and closes in once Gohan hits Raditz.
+ Object.assign(g.player,{x:e.x-side*26,y:e.y-1,vx:0,vy:0,fx:side,fy:0,faceAngle:side>0?0:Math.PI,cardinal:'right',walking:false,walkSettle:0,stride:0,attack:0,hurt:0});
  g.cinematic(true);
  root.KiAudio?.music(null);
 }
@@ -501,12 +503,14 @@ function cinematic(dt){
  scene.t+=dt;
  const t=scene.t,g=G();
  const cue=(at,name,fn)=>{if(t>=at&&!scene.cues.has(name)){scene.cues.add(name);fn()}};
- cue(0,'hold',()=>g.notice('GOKU: PICCOLO, NOW! I CAN’T HOLD HIM FOR LONG!'));
- cue(.7,'charge',()=>{root.KiAudio?.sfx('charge');g.notice('RADITZ: LET GO OF ME, KAKAROT!')});
- cue(1.6,'charge2',()=>root.KiAudio?.sfx('charge'));
- cue(2.1,'call',()=>g.notice('PICCOLO: SPECIAL BEAM CANNON!'));
- cue(2.4,'fire',()=>{root.KiAudio?.sfx('beam');g.shake(.35)});
- cue(3.0,'hit',()=>g.shake(.2));
+ const {raditz:r,side}=scene;
+ g.player.x=r.x-side*(26-18*easeOut(sceneProgress(t,GOHAN_STRIKE,GOKU_GRAB)));
+ cue(.08,'gohan',()=>g.notice('GOHAN: GET AWAY FROM MY DAD!'));
+ cue(GOHAN_STRIKE,'strike',()=>{root.KiAudio?.sfx('hit');g.shake(.18)});
+ cue(GOKU_GRAB,'hold',()=>g.notice('GOKU: PICCOLO, NOW!'));
+ cue(2.45,'charge',()=>root.KiAudio?.sfx('charge'));
+ cue(3.35,'call',()=>g.notice('PICCOLO: SPECIAL BEAM CANNON!'));
+ cue(BEAM_FIRE,'fire',()=>{root.KiAudio?.sfx('beam');g.shake(.22)});
  if(t>=SCENE_END){
   const at=scene.raditz;
   scene=null;
@@ -518,9 +522,18 @@ function cinematic(dt){
 // Charge orb, spiral beam and flash, drawn in world space above everything.
 function drawScene(c){
  if(!scene)return;
- const t=scene.t,{side,raditz:r,piccolo:p}=scene;
+ const {t:elapsed,side,raditz:r,piccolo:p}=scene;
+ const t=elapsed-BEAM_FIRE+2.4;
  const fx=p.x-side*5,fy=p.y-27;               // two fingers at the forehead / chest height of the target               // fingertips at the forehead
- c.save();c.imageSmoothingEnabled=false;
+ c.save();c.imageSmoothingEnabled=true;
+ const hit=sceneProgress(elapsed,GOHAN_STRIKE,GOHAN_STRIKE+.34);
+ if(elapsed>=GOHAN_STRIKE&&hit<1){
+  c.globalAlpha=(1-hit)*.82;
+  c.strokeStyle='#fff1ad';
+  c.lineWidth=1.5*(1-hit)+.2;
+  c.beginPath();c.ellipse(r.x,r.y-16,4+22*hit,3+10*hit,0,0,Math.PI*2);c.stroke();
+  c.globalAlpha=1;
+ }
  if(t>.7&&t<2.45){
   const k=Math.min(1,(t-.7)/1.5),rad=1+k*1.6+Math.sin(t*40)*.4;
   c.fillStyle='#fff6b0';c.beginPath();c.arc(fx,fy,rad,0,Math.PI*2);c.fill();
@@ -529,11 +542,11 @@ function drawScene(c){
  }
  if(t>=2.4&&t<3.4){
   const k=Math.min(1,(t-2.4)/.18),fade=t>3.1?1-(t-3.1)/.3:1;
-  const len=320*k,dir=-side,x0=dir>0?fx:fx-len;
+  const len=100*k,dir=-side,x0=dir>0?fx:fx-len;
   c.globalAlpha=fade;
-  c.fillStyle='#ffe066';c.fillRect(x0,fy-1,len,3);
+  c.fillStyle='#ffe066';c.fillRect(x0,fy-1.4,len,2.8);
   c.fillStyle='#fffbe0';c.fillRect(x0,fy,len,1);
-  for(let i=0;i<len;i+=2){
+  for(let i=0;i<len;i+=.85){
    const ph=i*.22-t*30,y=Math.sin(ph)*3,front=Math.cos(ph)>0;
    c.fillStyle=front?'#c78bff':'#7a3fb8';
    c.fillRect(Math.round(fx+dir*i),Math.round(fy+y),1,1);
@@ -543,20 +556,33 @@ function drawScene(c){
    c.strokeStyle='#ffe066';c.lineWidth=.7;c.beginPath();c.arc(r.x,fy,4+((t*60)%4),0,Math.PI*2);c.stroke();
   }
  }
- if(t>=2.42&&t<2.82){c.globalAlpha=Math.max(0,.45-(t-2.42)*1.1);c.fillStyle='#ffffff';c.fillRect(r.x-500,r.y-400,1000,800)}
+ if(t>=2.42&&t<2.82){c.globalAlpha=Math.max(0,.26-(t-2.42)*.68);c.fillStyle='#ffffff';c.fillRect(r.x-500,r.y-400,1000,800)}
  c.restore();
 }
 function drawSceneActors(c){
  if(!scene)return;
- const t=scene.t,{side,raditz:r}=scene;
+ const {t,side,raditz:r,piccolo:p}=scene;
+ const toward=side>0?'left':'right';
+ const recoil=sceneProgress(t,GOHAN_STRIKE,GOKU_GRAB);
+ const hit=t>=GOHAN_STRIKE&&t<GOKU_GRAB;
+ const fall=sceneProgress(t,BEAM_FIRE+.23,BEAM_FIRE+1.35);
+ const approach=sceneProgress(t,.42,GOHAN_STRIKE);
+ const retreat=sceneProgress(t,GOHAN_STRIKE,GOHAN_STRIKE+.58);
+ const gx=r.x+side*(44-35*approach**2+21*easeOut(retreat));
+ const gy=r.y+5+14*retreat;
+ const lift=9*Math.sin(Math.PI*approach)+8*Math.sin(Math.PI*retreat);
+ root.KiCast?.draw(c,'piccolo',p.x,p.y,{dir:toward,t,talk:t>3.35&&t<BEAM_FIRE,lean:t>=BEAM_FIRE&&t<BEAM_FIRE+.6?.12:0});
+ root.KiCast?.draw(c,'gohan',gx,gy,{dir:toward,t,lift,cry:approach===0,fly:approach>0&&approach<1,pose:retreat>0&&retreat<1?'hurt':undefined});
  const dir=side>0?'right':'left';
- if(root.KiCast?.draw(c,'raditz',r.x,r.y,{dir,t,cry:t<2.5,flash:t>2.4&&t<2.8?1:0,fall:t<2.6?0:Math.min(1,(t-2.6)/1.2)}))return;
- const frame=t<2.5?raditzFrame('restrained',dir,t):raditzFrame('knockdown',dir,0,Math.max(0,Math.min(.99,(t-2.6)/1.2)));
- blitRaditz(c,frame,r.x,r.y,1,t>2.4&&t<2.8?1:0);
+ const rx=r.x-side*(hit?7*Math.sin(Math.PI*recoil):0);
+ const beamHit=t>=BEAM_FIRE+.16&&t<BEAM_FIRE+.45;
+ if(root.KiCast?.draw(c,'raditz',rx,r.y,{dir,t,lean:hit?.28:0,flash:hit?1-recoil:beamHit?1:0,fall}))return;
+ const frame=fall>0?raditzFrame('knockdown',dir,0,Math.min(.99,fall)):raditzFrame('restrained',dir,t);
+ blitRaditz(c,frame,rx,r.y,1,beamHit?1:0);
 }
 
 function onDefeat(e){
- if(e.id==='raditz'){finishRaditz(e.x,e.y);root.KiOtherWorld?.beginAfterlife();return}
+ if(e.id==='raditz'){if(!scene)beginFinisher(e);return}
  if(e.storyCamp){
   respawn[e.id]=clock+(e.kind==='dummy'?6:28);
   if(e.storyCamp!=='training'&&regionAt(e.homeX,e.homeY)?.id===RAIDER_REGION){
