@@ -11,6 +11,7 @@ const shorelines=[
  [[567,522],[584,498],[609,494],[637,465],[666,467],[687,482],[719,464],[752,461],[767,472],[773,490],[797,500],[815,522],[836,533],[820,551],[793,551],[779,566],[787,582],[763,597],[732,603],[713,616],[680,612],[656,596],[628,599],[615,581],[589,573],[579,550],[566,540]],
  [[864,572],[889,559],[908,561],[925,549],[946,556],[956,570],[970,579],[950,589],[935,591],[924,605],[898,609],[875,596]],
  [[950,501],[968,475],[971,450],[995,434],[1016,437],[1030,416],[1055,408],[1069,389],[1099,386],[1119,398],[1139,398],[1160,380],[1182,392],[1196,417],[1222,419],[1229,440],[1256,455],[1269,478],[1259,494],[1242,496],[1227,514],[1240,535],[1228,553],[1196,555],[1173,575],[1146,580],[1125,570],[1101,579],[1082,568],[1056,567],[1038,546],[1014,548],[997,534],[971,544],[958,532],[983,516],[984,504],[972,498]]
+ ,[[986,280],[1009,257],[1030,257],[1044,233],[1077,229],[1106,241],[1140,224],[1176,241],[1191,264],[1214,281],[1196,301],[1202,321],[1180,342],[1152,346],[1138,362],[1100,357],[1071,349],[1047,359],[1023,342],[1017,318],[995,305]]
 ].map(roundCorners);
 function roundCorners(points){
  return points.flatMap(([x,y],i)=>{
@@ -91,6 +92,7 @@ function drawProp(c,src,x,y,size){
  if(im)c.drawImage(im,x-size/2,y-size,size,size);
 }
 const g=()=>root.KiGame;
+const village=()=>root.KiNamekVillage;
 const inside=(x,y,s)=>((x-s.x)/s.rx)**2+((y-s.y)/s.ry)**2<1;
 function land(x,y){
  return shorelines.some(points=>{
@@ -111,9 +113,9 @@ function target(){
   const scout=patrol.find(e=>!cleared.has(e.id));
   return g().enemies().find(e=>e.id===scout?.id)||scout;
  }
- return null;
+ return stage==='complete'?village().target(hideout):null;
 }
-function nearby(){return ['signal','hideout','report'].includes(stage)&&close(g().player,target(),25)&&!g().player.fly}
+function nearby(){if(stage==='complete')return village().nearby(hideout);return ['signal','hideout','report'].includes(stage)&&close(g().player,target(),25)&&!g().player.fly}
 const scenes={
  signal:[
   ['shore','Raditz','That armor pattern belongs to Frieza’s troops. Keep your Ki down until we know who’s listening.'],
@@ -132,6 +134,11 @@ const scenes={
 let scene=null;
 function interact(){
  if(!nearby())return false;
+ if(stage==='complete')return village().interact(hideout,()=>{
+  const game=g();
+  for(const e of game.enemies())if(enemiesById.has(e.id))game.removeEnemy(e.id);
+  game.clearCombatEffects();
+ });
  const next={signal:'hideout',hideout:'patrol',report:'complete'}[stage];
  const beats=scenes[stage];
  function show(i){
@@ -149,8 +156,9 @@ function interact(){
  show(0);
  return true;
 }
-function cutscene(){return scene?.action?.closest('dialog')?.open?'surface':null}
-function paint(c,w,h){
+function cutscene(){return village().cutscene()||(scene?.action?.closest('dialog')?.open?'surface':null)}
+function paint(c,w,h,shotId){
+ if(shotId==='village'){village().paint(c,w,h,background,hideout);return}
  const {shot,speaker,started}=scene;
  const seconds=(performance.now()-started)/1000;
  const t=1-Math.exp(-seconds*2.8);
@@ -203,9 +211,9 @@ function paint(c,w,h){
 }
 function flyMove(p,dx,dy){
  p.x=Math.max(539,Math.min(1282,p.x+dx));
- p.y=Math.max(354,Math.min(646,p.y+dy));
+ p.y=Math.max(209,Math.min(646,p.y+dy));
 }
-function update(){
+function update(dt){
  const p=g().player;
  if(!p.fly){
   if(!solid(p.x,p.y))lastLand={x:p.x,y:p.y};
@@ -215,6 +223,7 @@ function update(){
   }
  }
  if(stage==='patrol')spawnPatrol(patrol,142);
+ if(stage==='complete'&&village().active()){village().update(dt);return}
  if(stage==='complete'&&!p.fly){
   for(const group of reinforcementGroups)if(close(p,group,46))spawnPatrol(group.units,66);
  }
@@ -228,6 +237,7 @@ function spawnPatrol(units,radius){
  }
 }
 function onDefeat(e){
+ if(village().defeat(e))return true;
  if(!enemiesById.has(e.id))return false;
  cleared.add(e.id);
  if(stage==='patrol'&&patrol.every(scout=>cleared.has(scout.id))){
@@ -238,6 +248,7 @@ function onDefeat(e){
  return true;
 }
 function retry(){
+ if(village().retry())return true;
  const game=g();
  const live=game.enemies().filter(enemy=>enemiesById.has(enemy.id));
  if(stage!=='patrol'&&!live.length)return false;
@@ -249,8 +260,9 @@ function retry(){
  game.save();
  return true;
 }
-function solid(x,y){return !land(x,y)||inside(x,y,bunker)}
+function solid(x,y){return !land(x,y)||inside(x,y,bunker)||village().houses.some(hut=>inside(x,y,{...hut,rx:14,ry:7}))}
 function load(data){
+ village().load(data?.village);
  scene=null;
  stage=Object.hasOwn(objectiveText,data?.stage)?data.stage:'signal';
  const ids=Array.isArray(data?.cleared)?data.cleared:[];
@@ -313,7 +325,7 @@ const distantLand=[
  [[774,341],[794,330],[812,341],[819,365],[802,380],[776,372]]
 ].map(points=>trace(roundCorners(points)));
 const sites=[
- {name:'Landing Shore',x:700,y:522},
+ {name:'Landing Shore',x:700,y:522},{name:'Moori’s Village',x:1108,y:295},
  {name:'Bulma’s Hideout',x:bunker.x,y:bunker.y}
 ];
 function worldMap(c,view){
@@ -385,12 +397,13 @@ function worldMap(c,view){
 function map(c,view){
  if(view){worldMap(c,view);return}
  const {width,height}=c.canvas;
- const scale=Math.min(width/800,height/345);
+ const scale=Math.min(width/800,height/455);
  c.fillStyle='#245e71';c.fillRect(0,0,width,height);
- c.save();c.translate((width-800*scale)/2,(height-345*scale)/2);c.scale(scale,scale);c.translate(-510,-328);
+ c.save();c.translate((width-800*scale)/2,(height-455*scale)/2);c.scale(scale,scale);c.translate(-510,-204);
  terrain(c);
  const p=g().player,at=target();
  c.fillStyle='#e1e5cc';c.fillRect(bunker.x-16,bunker.y-9,32,18);
+ for(const hut of village().houses)c.fillRect(hut.x-9,hut.y-5,18,10);
  if(at){
   c.save();c.translate(at.x,at.y);c.rotate(Math.PI/4);
   c.fillStyle='#ffd26a';c.fillRect(-2.5/scale,-2.5/scale,5/scale,5/scale);
@@ -401,6 +414,7 @@ function map(c,view){
 }
 function actors(drawShip){
  return [
+  ...village().actors(),
   ...props.map(([src,x,y,size])=>({y,storyDraw:c=>drawProp(c,src,x,y,size)})),
   {y:501,storyDraw:c=>drawShip(c,700,505,64)},
   {y:bunker.y,storyDraw:c=>root.KiToonBuildings.draw(c,'dome-hut',bunker.x,bunker.y,84)},
@@ -411,13 +425,15 @@ function actors(drawShip){
  ];
 }
 function journal(){
+ if(stage==='complete')return village().journal();
  const order=['signal','hideout','patrol','report'];
  return {title:'Frieza’s Shadow',steps:order.map((step,i)=>({
   label:objectiveText[step],state:stage===step?'current':stage==='complete'||i<order.indexOf(stage)?'done':'pending'
  }))};
 }
 root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
- lastLand:()=>lastLand,objective:()=>objectiveText[stage],
- region:x=>x>980?'Bulma’s Hideout':'Planet Namek · Shore',
- save:()=>({stage,cleared:[...cleared]})};
+ lastLand:()=>lastLand,objective:()=>stage==='complete'?(village().objective()||objectiveText[stage]):objectiveText[stage],
+ resume:()=>village().resume(),canFly:()=>village().canFly(),
+ region:(x,y)=>y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
+ save:()=>({stage,cleared:[...cleared],village:village().save()})};
 })(window);

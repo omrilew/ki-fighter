@@ -145,6 +145,25 @@
           "rows": 4,
           "loop": false
         }
+      },
+      "directionOverrides": {
+        "left": {
+          "walk": {
+            "file": "blue-fin/walk-left.png",
+            "columns": 4,
+            "rows": 1
+          },
+          "telegraph": {
+            "file": "blue-fin/telegraph-left.png",
+            "columns": 3,
+            "rows": 1
+          },
+          "attack": {
+            "file": "blue-fin/attack-left.png",
+            "columns": 4,
+            "rows": 1
+          }
+        }
       }
     },
     "appule": {

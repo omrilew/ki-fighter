@@ -639,3 +639,10 @@
 #kfg.gohan-moon-scene #kfstory h2{font-size:16px}
 #kfg.gohan-moon-scene #kfstory p{min-height:0;padding:0;font-size:16px}
 #kfg.gohan-moon-scene #kfstory::backdrop{background:transparent}
+
+#kfg #kfchapter-test{width:min(400px,calc(100% - 24px));padding:0;border:0;background:transparent;color:#34221e}
+#kfg #kfchapter-test .km-panel{padding:18px;background:#fff0c6;border:3px solid #34221e;border-radius:14px}
+#kfg #kfchapter-test h2{margin-top:0}
+#kfg #kfchapter-test form{display:grid;gap:10px}
+#kfg #kfchapter-test select{font:inherit;padding:10px;border:2px solid #34221e;border-radius:8px;background:#fffaed;color:#34221e;width:100%}
+#kfg #kfchapter-active{position:absolute;z-index:3;bottom:8px;left:50%;transform:translateX(-50%);background:#35241f;color:#fff2cb;border-radius:12px;padding:4px 9px;font-size:11px;pointer-events:none}

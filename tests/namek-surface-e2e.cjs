@@ -18,7 +18,7 @@ const {chromium,devices}=require('playwright');
     window.scoutFrames={walk:new Set(),telegraph:new Set(),attack:new Set()};
     window.scoutDesigns=new Set();
     CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-     const match=image.src?.match(/assets\/frieza-force\/([a-z-]+)\/(idle|walk|telegraph|attack)\.png(?:\?|$)/);
+     const match=image.src?.match(/assets\/frieza-force\/([a-z-]+)\/(idle|walk|telegraph|attack)(?:-left)?\.png(?:\?|$)/);
      if(match&&this.canvas.id==='kfc'){
       scoutDesigns.add(match[1]);
       scoutFrames[match[2]]?.add(args[0]);

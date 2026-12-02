@@ -1,6 +1,6 @@
 # Ki Fighter story index
 
-This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the first shoreline patrol on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
+This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through Dende’s rescue on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
 
 ## Main quest
 
@@ -14,7 +14,8 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | <a id="saiyan-03"></a>`saiyan-03` | The Saiyans Arrive | Earth · Standoff Ridge | Meet Piccolo as Gohan and clear the three Saibamen, then regroup. Nappa attacks and Piccolo shields Gohan. Goku and Raditz return together, defeat Nappa, then face Vegeta after Vegeta turns on Nappa. Raditz actively deals damage in both fights, including with the twin shots of Double Sunday. Both bosses use four-direction cartoon combat sequences for idle, movement, wind-up, strikes, charge, hit and defeat. Vegeta creates an artificial moon and becomes a Great Ape for a second boss phase. Raditz draws the Great Ape’s attention so Yajirobe can cut his tail, then flanks Vegeta to give Krillin and Gohan a clear Spirit Bomb shot. Goku and Raditz agree to let Vegeta escape. Piccolo’s death takes Kami and Earth’s Dragon Balls with him. Piccolo leaves the selectable party until restored. |
 | <a id="namek-00"></a>`namek-00` | A Signal from Namek | Earth · Standoff Ridge, Landing Ravine, Kame Coast | Get the briefing from Krillin, read the pod’s navigation log, recover the emergency kit, and deliver both to Bulma. Finishing preparations unlocks **The Road to Namek**. Saves that already finished the older Earth defense route can still receive Piccolo’s briefing. |
 | <a id="namek-01"></a>`namek-01` | The Road to Namek | Kame Coast · Gravity ship · Namek landing site | Bulma, Gohan and Krillin leave aboard Kami’s ship. Raditz chooses to join Goku aboard Dr. Brief’s gravity ship. Run a six-marker footwork circuit at 20×, hold Charge at three 50× stations, dodge five pulses at 60×, then spar with Raditz at 75× and 100×. Follow Bulma’s signal to land on Namek. |
-| <a id="namek-02"></a>`namek-02` | Frieza’s Shadow | Namek · Landing Shore, Bulma’s Hideout | Answer Bulma’s signal, fly across the channel, land at her shelter, defeat the three scouts, and report back. The opening scenes show Raditz recognizing Frieza’s armor, an animated scout sweep, and Bulma marking the village after the patrol. The blue finned scout, Appule, and green horned heavy appear in the cutscene and fight. Four optional patrols unlock after reporting to Bulma and feature the other eight Frieza Force fighters. Patrols use distance-driven strides and step into their melee strikes after a visible wind-up. The next village expedition is planned. |
+| <a id="namek-02"></a>`namek-02` | Frieza’s Shadow | Namek · Landing Shore, Bulma’s Hideout | Answer Bulma’s signal, fly across the channel, land at her shelter, defeat the three scouts, and report back. The opening scenes show Raditz recognizing Frieza’s armor, an animated scout sweep, and Bulma marking the village after the patrol. The blue finned scout, Appule, and green horned heavy appear in the cutscene and fight. Four optional patrols unlock after reporting to Bulma and feature the other eight Frieza Force fighters. Patrols use distance-driven strides and step into their melee strikes after a visible wind-up. Gohan’s account unlocks the Moori’s Village flashback. |
+| <a id="namek-03"></a>`namek-03` | Rescue Dende | Namek · Moori’s Village | At the hideout, hear Gohan’s account. As Gohan, investigate the village, defeat two stragglers, and escort Dende to Krillin at the cove. Return to Bulma’s hideout as Goku. Dende points the group toward the Grand Elder. |
 
 ### Training handoffs
 
@@ -37,6 +38,7 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `namek-00` | [Expedition preparation](../expedition-prep.js) | `expeditionPrep.briefed`, `parts` (`pod-scanner`, `reserve-kit`), `checkpoint`, and `complete`. |
 | `namek-01` | [Namek flight](../namek-flight.js) | `namekFlight.stage`: `footwork` → `focus` → `pulse` → `spar-ready` → `spar` → `arrival-ready` → `landed`. `pad`, `focusPad`, `pulse`, `round`, and `position` preserve completed drills and the current spar. A timed attempt restarts on reload. Older saves already at the spar continue at 100×. Completed legacy expedition saves can launch from Bulma’s workshop. |
 | `namek-02` | [Namek surface](../namek-surface.js) | `namekFlight.surface.stage`: `signal` → `hideout` → `patrol` → `report` → `complete`. `cleared` retains defeated story scouts and optional patrol fighters. Older landed saves begin at the shore signal. Cutscene beats are replayable on reload until the final Continue advances the stage. |
+| `namek-03` | [Namek village](../namek-village.js) | `namekFlight.surface.village` keeps the quest stage, defeated guards and Dende’s position. The flashback restores Gohan on reload and returns to Goku on completion. |
 
 ### Saiyan training power milestones
 
@@ -49,6 +51,8 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 The opening values follow the manga and guidebook. [Daizenshuu 7’s chart](https://www.kanzenshuu.com/forum/viewtopic.php?t=10583) puts Goku around 8,000 for Vegeta and 90,000 on arrival at Namek. Ki Fighter raises both post-training totals for the alternate story where the brothers train together for longer. Saved quest milestones determine the bases, and character levels, allocated stats, equipped items and active forms modify the HUD reading. Combat uses a compressed growth curve so the additional power improves damage while keeping boss fights playable.
 
 ### Continue and location saves
+
+The title screen’s **Chapter Test** menu opens a checkpoint in memory. A test session can retry or capture its current checkpoint without writing to the campaign save. Returning to the title discards the test session.
 
 The version 6 journey save records a safe Earth location or Cedar Dojo Hall position in `location`. The game autosaves as the player travels and saves when the page is hidden or closed. Continue uses the saved location and falls back to the last safe land position when the player leaves over water or blocked terrain. Other World and Gohan’s active wilderness route retain their own checkpoints. Saves without `location` use the existing campaign checkpoint or Cedar Village start.
 
@@ -103,7 +107,7 @@ West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
 | Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Decide which additional Earth defenders join the invasion. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
-| Namek | Expedition preparations, two departures, the gravity-chamber chapter, the playable landing site, and the shoreline patrol | Namekian settlements, advance-party chapters, the Dragon Ball race, and the Frieza saga. |
+| Namek | Expedition, gravity training, the shoreline patrol, and the rescue at Moori’s village | The Grand Elder, the Dragon Ball race, Ginyu, and the Frieza battles. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 
 ## Maintaining this index

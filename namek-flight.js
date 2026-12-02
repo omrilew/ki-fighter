@@ -134,7 +134,7 @@ function addSpar(g){
 }
 function update(dt){
  if(!active())return;
- if(landed()){surface().update();return}
+ if(landed()){surface().update(dt);return}
  const g=game(),p=g.player;
  if(state.stage==='footwork'&&near(p,pads[state.pad],11)){
   if(++state.pad===pads.length){
@@ -218,6 +218,7 @@ function resume(){
  if(!active()||!ready())return false;
  const g=game();g.switchRealm(true);g.clearCombatEffects();
  warp(g.player,state.position||(state.stage==='landed'?landing:center));
+ if(landed())surface().resume();
  return true;
 }
 function marker(c,at,color,fraction=1){
@@ -279,7 +280,7 @@ function drawShip(c,x,y,width){
 }
 function cutscene(){if(landed())return surface().cutscene();return action?.isConnected&&action.closest('dialog')?.open?shot:null}
 function paint(c,w,h,place){
- if(place==='surface'){surface().paint(c,w,h);return}
+ if(place==='surface'||place==='village'){surface().paint(c,w,h,place);return}
  const elapsed=Math.max(0,(performance.now()-shotAt)/1000);
  const t=1-Math.exp(-elapsed*1.85),space=place==='launch'||place==='approach';
  const portraitOffset=w<h?h*.15:0;
@@ -380,7 +381,7 @@ function journal(){
  }))]};
 }
 root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,drawShip,background,actors,solid,map,
- landed,region:()=>landed()?surface().region(game().player.x):'Gravity Ship · '+gravity()+'×',
+ landed,region:()=>landed()?surface().region(game().player.x,game().player.y):'Gravity Ship · '+gravity()+'×',
  trainingComplete:()=>['arrival-ready','landed'].includes(state.stage),
  speed:()=>({20:.78,50:.68,60:.67,75:.62,100:.56})[gravity()]??1,
  update,onDefeat,retry,save,load,resume,journal};

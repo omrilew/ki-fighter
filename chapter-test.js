@@ -1,0 +1,35 @@
+/* Standalone checkpoint fixtures for the local chapter picker. */
+(function(root){
+'use strict';
+const clearedEarth={
+ story:{stage:'victory'},trainingStory:'converged',otherworld:{stage:'complete',gate:3},
+ gohanTraining:{stage:'complete',arcVersion:2},saiyanArrival:{stage:'saiyan-victory',piccoloFell:true}
+};
+const expedition={briefed:true,complete:true,parts:['pod-scanner','reserve-kit']};
+const earth=(x,y)=>({area:'earth',x,y});
+const namek=(surface,position)=>({
+ ...clearedEarth,expeditionPrep:expedition,namekFlight:{stage:'landed',surface,position}
+});
+const entries=[
+ ['cedar','Cedar Village',1,{}],
+ ['raditz','Raditz Standoff',4,{story:{stage:'confront'},location:earth(2645,270)}],
+ ['gohan','Gohan’s Wilderness Training',2,{story:{stage:'victory'},trainingStory:'gohan',gohanTraining:{stage:'forage',arcVersion:2}}],
+ ['snake','Snake Way',4,{story:{stage:'victory'},trainingStory:'otherworld',otherworld:{stage:'road',active:true}}],
+ ['kai','King Kai’s Training',5,{story:{stage:'victory'},trainingStory:'otherworld',otherworld:{stage:'meet',gate:3,active:true}}],
+ ['saiyans','Saiyan Arrival',8,{...clearedEarth,saiyanArrival:{stage:'idle'},location:earth(2500,360)}],
+ ['expedition','Namek Expedition',8,{...clearedEarth,location:earth(2500,360)}],
+ ['gravity','Gravity Ship',9,{...clearedEarth,expeditionPrep:expedition,namekFlight:{stage:'footwork'}}],
+ ['namek','Namek Landing Shore',10,namek({stage:'signal'})],
+ ['patrol','Frieza Force Patrol',10,namek({stage:'hideout'},{x:1127,y:448})],
+ ['moori','Rescue Dende · Moori’s Village',10,namek({stage:'complete'},{x:1127,y:448})]
+];
+root.KiChapterTest={
+ list:entries.map(([id,label])=>({id,label})),
+ seed(id){
+  const entry=entries.find(row=>row[0]===id);
+  if(!entry)return null;
+  const [,label,level,checkpoint]=entry;
+  return {label,save:structuredClone({version:6,step:'meet',stats:{level,str:Math.max(1,level-1),kistat:Math.max(1,level-1),dex:level>3?2:1},...checkpoint})};
+ }
+};
+})(window);

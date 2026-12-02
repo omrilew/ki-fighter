@@ -1,0 +1,20 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "feet": [
+    64,
+    180
+  ],
+  "rows": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "clips": {
+    "idle": 2,
+    "walk": 4
+  }
+}
