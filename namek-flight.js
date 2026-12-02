@@ -1,0 +1,260 @@
+/* The two departures and the brothers' playable flight to Namek. */
+(function(root){
+'use strict';
+const workshop={x:1660,y:258}, consoleAt={x:700,y:506}, center={x:700,y:550};
+const landing={x:700,y:522};
+const pads=[{x:655,y:549},{x:720,y:578},{x:753,y:542}];
+const spar={id:'namek-raditz-spar',x:730,y:550};
+const steps=['footwork','focus','spar-ready','spar','arrival-ready','landed'];
+const labels={
+ footwork:'Reach the three markers at 20× gravity',
+ focus:'Charge Ki in the center at 50× gravity',
+ 'spar-ready':'Speak to Raditz at the gravity console',
+ spar:'Win the spar at 100× gravity',
+ 'arrival-ready':'Approach the console to land',
+ landed:'Namek · Landing site'
+};
+const cabinMap={x:587,y:451,w:226,h:170};
+const shoreMap={x:475,y:315,w:450,h:448};
+const level={footwork:20,focus:50,'spar-ready':50,spar:100,'arrival-ready':1};
+const game=()=>root.KiGame;
+const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const fresh=()=>({stage:null,pad:0,position:null});
+let state=fresh(),progress=0,shot=null,shotAt=0,action=null;
+const art=new Map();
+function image(name){
+ if(!art.has(name)){
+  const picture=new Image();
+  picture.src='assets/namek-flight/'+name+'.webp';
+  art.set(name,picture);
+ }
+ return art.get(name);
+}
+const active=()=>state.stage!==null;
+const ready=()=>root.KiExpeditionPrep?.completed()&&!root.KiOtherWorld?.active;
+const gravity=()=>level[state.stage]??1;
+function objective(){return ready()?(labels[state.stage]||'Meet Bulma to launch for Namek'):''}
+function target(){
+ if(!ready())return null;
+ switch(state.stage){
+ case 'footwork':return pads[state.pad];
+ case 'focus':return center;
+ case 'spar-ready':
+ case 'arrival-ready':return consoleAt;
+ case 'spar':return game()?.enemies().find(e=>e.id===spar.id)||spar;
+ case 'landed':return null;
+ default:return workshop;
+ }
+}
+function nearby(){
+ const p=game()?.player;
+ return !!p&&ready()&&(!state.stage?near(p,workshop,27):
+  ['spar-ready','arrival-ready'].includes(state.stage)&&near(p,consoleAt,24));
+}
+function sequence(beats,done){
+ const g=game();
+ let i=0;
+ function next(){
+  const [speaker,line,place]=beats[i];
+  if(shot!==place){shot=place;shotAt=performance.now()}
+  action=g.dialog(speaker,line,[{label:i===beats.length-1?'Continue':'Next',primary:true,run:()=>{
+   if(++i<beats.length){next();return}
+   shot=null;action=null;g.closeDialog();done(g);
+  }}]);
+ }
+ next();
+}
+function warp(p,point){Object.assign(p,{x:point.x,y:point.y,vx:0,vy:0,fly:false})}
+function enter(g){
+ state.stage='footwork';state.pad=0;
+ g.switchRealm(true);
+ g.clearCombatEffects();
+ warp(g.player,center);
+ g.notice('DAY ONE · GRAVITY SET TO 20×');
+ g.save();
+}
+function interact(){
+ if(!nearby())return false;
+ if(!state.stage){
+  sequence([
+   ['Bulma','We’ll take Kami’s ship. I want to reach Namek before anyone else finds those Dragon Balls.', 'departure'],
+   ['Gohan','I’m going with you. Piccolo saved me. I want to bring him back.', 'departure'],
+   ['Krillin','And I’ll get him there in one piece. We’ll send our position when we land.', 'launch'],
+   ['Raditz','I promised to help Earth. If the fleet that ruled us is after those Dragon Balls, I can do more by going with you.', 'brothers'],
+   ['Goku','Then come with me. Dr. Brief fitted my old ship with a gravity chamber. We’ll train the whole way there.', 'brothers']
+  ],enter);
+ }else if(state.stage==='spar-ready'){
+  sequence([
+   ['Raditz','I used to train to survive the next order. This time I’m here because I chose to be. Turn it up to a hundred.', 'cabin'],
+   ['Goku','All right. One round at full gravity. Let’s see what we’ve got left when Namek comes into view.', 'cabin']
+  ],g=>{
+   state.stage='spar';warp(g.player,center);g.clearCombatEffects();
+   g.notice('DAY SIX · SPAR AT 100× GRAVITY');g.save();
+  });
+ }else{
+  sequence([
+   ['Bulma','We’ve landed. The clouds are clearing. I’m sending you our coordinates before we move inland.', 'approach'],
+   ['Raditz','That’s Namek. Lock onto their signal. We land together.', 'approach']
+  ],g=>{
+   state.stage='landed';warp(g.player,landing);g.clearCombatEffects();
+   g.notice('PLANET NAMEK · LANDING SITE');g.save();
+  });
+ }
+ return true;
+}
+function addSpar(g){
+ g.spawnEnemy({...spar,kind:'raditz',level:6,hpScale:.62,powerScale:.94,radius:105,
+  boss:true,bossName:'Raditz · Gravity Spar',shipSpar:true,commitWindup:true});
+}
+function update(dt){
+ if(!active())return;
+ const g=game(),p=g.player;
+ if(state.stage==='footwork'&&near(p,pads[state.pad],11)){
+  if(++state.pad===pads.length){
+   state.stage='focus';g.notice('GRAVITY SET TO 50× · STEADY YOUR KI');
+  }else g.notice('FOOTWORK · '+state.pad+' / '+pads.length);
+  g.save();
+ }else if(state.stage==='focus'){
+  progress=near(p,center,15)&&g.charging()?progress+dt:0;
+  if(progress>=3.2){progress=0;state.stage='spar-ready';g.notice('KI CONTROL COMPLETE · TALK TO RADITZ');g.save()}
+ }else if(state.stage==='spar'){
+  if(!g.enemies().some(e=>e.id===spar.id))addSpar(g);
+ }
+}
+function onDefeat(enemy){
+ if(state.stage!=='spar'||enemy.id!==spar.id)return;
+ const g=game();state.stage='arrival-ready';g.clearCombatEffects();
+ g.grantExperience(160);g.notice('GRAVITY TRAINING COMPLETE · NAMEK IN SIGHT');g.save();
+}
+function retry(){
+ if(state.stage!=='spar')return false;
+ const g=game(),p=g.player;
+ g.removeEnemy(spar.id);g.clearCombatEffects();warp(p,center);
+ Object.assign(p,{hp:p.max,ki:p.mki,hurt:0,inv:1});
+ state.stage='spar-ready';g.notice('REST, THEN TALK TO RADITZ TO TRY AGAIN');g.save();
+ return true;
+}
+function solid(x,y){
+ const landed=state.stage==='landed';
+ const rx=landed?103:83,ry=landed?69:48;
+ return ((x-700)/rx)**2+((y-(landed?536:548))/ry)**2>1;
+}
+function save(){
+ const p=game()?.player;
+ return {...state,position:active()&&p&&!solid(p.x,p.y)?{x:p.x,y:p.y}:state.position};
+}
+function load(data){
+ state=fresh();progress=0;shot=null;action=null;
+ if(!root.KiExpeditionPrep?.completed()||!steps.includes(data?.stage))return;
+ state.stage=data.stage;
+ state.pad=clamp(Number.isInteger(data.pad)?data.pad:0,0,state.stage==='footwork'?pads.length-1:pads.length);
+ const pos=data.position;
+ if(Number.isFinite(pos?.x)&&Number.isFinite(pos?.y)&&!solid(pos.x,pos.y))state.position=pos;
+}
+function resume(){
+ if(!active()||!ready())return false;
+ const g=game();g.switchRealm(true);g.clearCombatEffects();
+ warp(g.player,state.position||(state.stage==='landed'?landing:center));
+ return true;
+}
+function marker(c,at,color,fraction=1){
+ c.save();c.strokeStyle=color;c.lineWidth=2;
+ c.beginPath();c.ellipse(at.x,at.y,11,7,0,0,Math.PI*2*fraction);c.stroke();
+ c.fillStyle=color;c.globalAlpha=.15;
+ c.beginPath();c.ellipse(at.x,at.y,11,7,0,0,Math.PI*2);c.fill();
+ c.restore();
+}
+function background(c,x,y,w,h){
+ const isLanded=state.stage==='landed';
+ const bg=image(isLanded?'namek-shore':'gravity-chamber');
+ c.fillStyle=isLanded?'#7bb750':'#192637';c.fillRect(x,y,w,h);
+ const view=isLanded?shoreMap:cabinMap;
+ if(bg.naturalWidth)c.drawImage(bg,view.x,view.y,view.w,view.h);
+ const at=target();
+ if(at&&state.stage!=='spar'){
+  marker(c,at,'#27b4da');
+  if(state.stage==='focus'&&progress>0)marker(c,at,'#f69e50',progress/3.2);
+ }
+}
+function map(c){
+ const {width,height}=c.canvas;
+ const landed=state.stage==='landed',view=landed?shoreMap:cabinMap;
+ const scale=Math.min(width/view.w,height/view.h);
+ const bg=image(landed?'namek-shore':'gravity-chamber');
+ c.clearRect(0,0,width,height);
+ c.fillStyle='#142639';c.fillRect(0,0,width,height);
+ c.save();c.translate((width-view.w*scale)/2,(height-view.h*scale)/2);c.scale(scale,scale);
+ if(bg.naturalWidth)c.drawImage(bg,0,0,view.w,view.h);
+ const next=target(),p=game().player,point=4/Math.max(scale,.05);
+ if(next){
+  c.fillStyle='#ffcd5f';
+  c.fillRect(next.x-view.x-point/2,next.y-view.y-point/2,point,point);
+ }
+ c.fillStyle='#eafffd';c.strokeStyle='#183042';c.lineWidth=1.5/scale;
+ c.beginPath();c.arc(p.x-view.x,p.y-view.y,point/2,0,Math.PI*2);c.fill();c.stroke();
+ c.restore();
+}
+function actors(){
+ if(state.stage==='landed')return [{y:503,storyDraw:c=>drawShip(c,700,507,64)}];
+ if(state.stage==='spar')return [];
+ const p=state.stage==='spar-ready'||state.stage==='arrival-ready'?{x:718,y:510}:{x:742,y:533};
+ return [{...p,storyDraw:c=>root.KiCast?.draw(c,'raditz',p.x,p.y,{dir:'left'})}];
+}
+function drawShip(c,x,y,width){
+ const ship=image('capsule-ship');if(!ship.naturalWidth)return;
+ const height=width*ship.naturalHeight/ship.naturalWidth;
+ c.drawImage(ship,x-width/2,y-height,width,height);
+}
+function cutscene(){return action?.isConnected&&action.closest('dialog')?.open?shot:null}
+function paint(c,w,h,place){
+ const elapsed=Math.max(0,(performance.now()-shotAt)/1000);
+ const t=1-Math.exp(-elapsed*1.85),space=place==='launch'||place==='approach';
+ if(place==='cabin'||place==='brothers'){
+  const bg=image('gravity-chamber');
+  c.fillStyle='#182536';c.fillRect(0,0,w,h);
+  if(bg.naturalWidth){
+   const scale=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);
+   c.drawImage(bg,(w-bg.naturalWidth*scale)/2,0,bg.naturalWidth*scale,bg.naturalHeight*scale);
+  }
+  root.KiCast?.draw(c,'goku',w*.41,h*.58,{dir:'right',talk:true});
+  root.KiCast?.draw(c,'raditz',w*.59,h*.57,{dir:'left',talk:true});
+  return;
+ }
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,space?'#0a1430':'#594970');sky.addColorStop(1,space?'#263b61':'#e3a583');
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ if(space){
+  c.fillStyle='#f0ede1';
+  for(let i=0;i<48;i++){
+   const x=((i*101+12)-Math.floor(elapsed*(i%5+2)))%w;
+   c.globalAlpha=.35+(i%7)*.095;c.fillRect(x<0?x+w:x,(i*79)%h,i%9===0?2:1,1);
+  }
+  c.globalAlpha=1;
+  if(place==='approach'){
+   const size=Math.min(w*.22,h*.31);
+   const world=c.createRadialGradient(w*.71,h*.31,1,w*.77,h*.32,size);
+   world.addColorStop(0,'#deed9a');world.addColorStop(.69,'#86c591');world.addColorStop(1,'#4e8f81');
+   c.fillStyle=world;c.beginPath();c.arc(w*.75,h*.34,size,0,Math.PI*2);c.fill();
+  }
+  drawShip(c,w*(.36+.20*t),h*(.58-.22*t),Math.min(w*.44,h*.37)*(1-.35*t));
+  return;
+ }
+ c.fillStyle='#68835b';c.beginPath();c.ellipse(w*.37,h*.68,w*.81,h*.24,0,0,Math.PI*2);c.fill();
+ drawShip(c,w*.71,h*.62,Math.min(w*.52,h*.47));
+ root.KiCast?.draw(c,'bulma',w*.25,h*.63,{dir:'right',talk:true});
+ root.KiCast?.draw(c,'gohan',w*.40,h*.66,{dir:'right'});
+ root.KiCast?.draw(c,'krillin',w*.50,h*.62,{dir:'right'});
+}
+function journal(){
+ if(!ready())return null;
+ return {title:'The Road to Namek',steps:[{label:'Launch from Kame Coast',state:active()?'done':'current'},
+ ...steps.slice(0,-1).map((step,i)=>({
+  label:labels[step],state:state.stage===step?'current':steps.indexOf(state.stage)>i?'done':'pending'
+ }))]};
+}
+root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,background,actors,solid,map,
+ region:()=>state.stage==='landed'?'Planet Namek · Landing Site':'Gravity Ship · '+gravity()+'×',
+ speed:()=>state.stage==='footwork'?.78:state.stage==='focus'?.68:state.stage==='spar'?.56:1,
+ update,onDefeat,retry,save,load,resume,journal};
+})(window);
