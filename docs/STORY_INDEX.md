@@ -34,6 +34,10 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `saiyan-03` | [Saiyan arrival](../saiyan-arrival.js) | `saiyanArrival.stage`: `idle` → `fight` → `report` → `duel` → `aftermath` → `saiyan-victory`. `piccoloFell` records the sacrifice and selects the Namek briefing. |
 | `namek-00` | [Expedition preparation](../expedition-prep.js) | `expeditionPrep.briefed`, `parts` (`pod-scanner`, `reserve-kit`), `checkpoint`, and `complete`. |
 
+### Continue and location saves
+
+The version 6 journey save records a safe Earth location or Cedar Dojo Hall position in `location`. The game autosaves as the player travels and saves when the page is hidden or closed. Continue uses the saved location and falls back to the last safe land position when the player leaves over water or blocked terrain. Other World and Gohan’s active wilderness route retain their own checkpoints. Saves without `location` use the existing campaign checkpoint or Cedar Village start.
+
 ## Worlds and locations
 
 | World ID | Kind | In-game access |

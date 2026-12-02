@@ -64,14 +64,17 @@ async function walk(page, x, y) {
     await walk(page,2170,237);
     await talk('Collect');
     assert.deepEqual((await state()).parts,['pod-scanner']);
+    const stopped = await page.evaluate(()=>({x:KiGame.player.x,y:KiGame.player.y}));
     await load();
     assert.deepEqual((await state()).parts,['pod-scanner']);
     const restored = await page.evaluate(()=>({x:KiGame.player.x,y:KiGame.player.y}));
-    assert(Math.hypot(restored.x-2170,restored.y-238)<5, JSON.stringify(restored));
+    assert(Math.hypot(restored.x-stopped.x,restored.y-stopped.y)<2, JSON.stringify(restored));
     // Fly over the ravine walls and forest props on the long crossing.
     await page.keyboard.press('KeyF');
     await walk(page,1904,250);
     await page.keyboard.press('KeyF');
+    // Close the last few steps on foot after flight deceleration.
+    await walk(page,1904,251);
     await talk('Collect');
     await walk(page,1660,269);
     await talk('Finish preparations');
