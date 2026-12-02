@@ -610,20 +610,46 @@ function graduationArt(c,w,h,place,art){
  image(c,art.bubbles,{x:bx,y:by},17);
  halo(c,rx,ry-46);
 }
+function paintReturnWish(c,w,h,art){
+ const age=Math.max(0,(performance.now()-sceneStarted)/1000);
+ const charge=1-Math.exp(-age*2.4),x=w*.50,y=h*(w<h?.43:.52);
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#222443');sky.addColorStop(.58,'#625478');sky.addColorStop(1,'#9b766e');
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ c.fillStyle='#e9d6b8a3';
+ for(let i=0;i<22;i++)c.fillRect(w*(i*37%103)/103,h*(i*13%37)/100,i%4===0?1.2:.6,.65);
+ const grass=c.createLinearGradient(0,y-7,0,h);
+ grass.addColorStop(0,'#4d6259');grass.addColorStop(1,'#283b48');
+ c.fillStyle=grass;c.beginPath();c.moveTo(0,y+4);
+ c.quadraticCurveTo(w*.46,y-19,w,y+8);c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ image(c,art.tree,{x:w*.13,y:y+1},Math.min(w*.26,51));
+ const radius=Math.min(w,h)*(.13+.13*charge);
+ const aura=c.createRadialGradient(x,y-7,0,x,y-7,radius);
+ aura.addColorStop(0,'#ffdd979c');aura.addColorStop(1,'#ffc66700');
+ c.fillStyle=aura;c.beginPath();c.arc(x,y-7,radius,0,Math.PI*2);c.fill();
+ for(let i=0;i<7;i++){
+  const angle=i*Math.PI*2/7;
+  const bx=x+Math.cos(angle)*16,by=y+Math.sin(angle)*4;
+  c.fillStyle='#dc873a';c.beginPath();c.arc(bx,by,2.2,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff6c6';c.beginPath();c.arc(bx-.45,by-.45,1,0,Math.PI*2);c.fill();
+ }
+ c.save();c.fillStyle='#ffefb3';
+ for(let i=0;i<14;i++){
+  const lift=(age*.54+i/14)%1;
+  c.globalAlpha=charge*Math.sin(Math.PI*lift)*.88;
+  const px=x+Math.sin(i*4.4+lift*2.1)*radius*(.21+.36*lift);
+  c.beginPath();c.ellipse(px,y-radius*lift*1.32,.55+i%3*.2,.75+i%3*.35,0,0,Math.PI*2);c.fill();
+ }
+ c.restore();
+ root.KiCast?.draw(c,'roshi',w*.30,y+4,{dir:'right',talk:true});
+ root.KiCast?.draw(c,'bulma',w*.70,y+7,{dir:'left'});
+}
 function cutsceneArt(c,w,h,place){
  const art=sprites(),court=place==='court',farewell=place==='farewell';
  if(place==='planet-rescue'||place==='planet-reunion')return graduationArt(c,w,h,place,art);
  if(place==='return-road')return returnRoad(c,w,h);
  if(place==='return-wish'){
-  c.fillStyle='#362c52';c.fillRect(0,0,w,h);
-  c.fillStyle='#354659';c.fillRect(0,h*.52,w,h*.48);
-  image(c,art.tree,{x:w*.16,y:h*.52},Math.min(w*.31,55));
-  for(let i=0;i<7;i++){
-   const x=w*.48+(i-3)*6,y=h*.51+Math.sin(i)*2;
-   c.fillStyle='#e5a955';c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();
-  }
-  root.KiCast?.draw(c,'roshi',w*.31,h*.55,{dir:'right',talk:true});
-  root.KiCast?.draw(c,'bulma',w*.67,h*.58,{dir:'left'});
+  paintReturnWish(c,w,h,art);
   return;
  }
  if(place==='road'){

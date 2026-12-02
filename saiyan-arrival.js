@@ -326,15 +326,47 @@ function drawYajirobe(c,x,y,angle,height){
  c.drawImage(img,-width/2,-height,width,height);c.restore();
 }
 function cutscene(){return beatAction?.isConnected&&beatAction.closest('dialog')?.open?beat:null}
-function paint(c,w,h,speaker){
- const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#654a54');sky.addColorStop(.46,'#ce9671');sky.addColorStop(1,'#666044');
+function paintRidge(c,w,h,t){
+ const sky=c.createLinearGradient(0,0,0,h*.65);
+ sky.addColorStop(0,'#4d425f');sky.addColorStop(.65,'#bd7e78');sky.addColorStop(1,'#f1b98b');
  c.fillStyle=sky;c.fillRect(0,0,w,h);
- c.fillStyle='#7d6953';
- for(let i=0;i<7;i++){
-  const x=i*w/6;
-  c.beginPath();c.moveTo(x-w*.16,h*.61);c.lineTo(x,h*(.24+(i%3)*.07));c.lineTo(x+w*.20,h*.61);c.fill();
+ const glow=c.createRadialGradient(w*.22,h*.39,0,w*.22,h*.39,w*.44);
+ glow.addColorStop(0,'#ffca9080');glow.addColorStop(1,'#ffc69000');
+ c.fillStyle=glow;c.fillRect(0,0,w,h*.60);
+ c.fillStyle='#ffd9bd32';
+ for(const [i,x,y] of [[0,.17,.18],[1,.71,.25],[2,.43,.33]]){
+  const drift=((t*(1+i*.2))%w+w)%w;
+  for(const wrap of [-w,0]){
+   const cx=x*w+drift+wrap;
+   c.beginPath();c.ellipse(cx,y*h,w*(.14+i*.016),Math.min(5,h*.02),0,0,Math.PI*2);c.fill();
+  }
  }
- c.fillStyle='#ac8963';c.beginPath();c.ellipse(w*.5,h*.71,w*.66,h*.23,0,0,Math.PI*2);c.fill();
+ // Layers have progressively warmer rock faces where they catch the low sun.
+ const strata=[
+  {base:.57,peaks:[.42,.32,.40,.29,.39,.33,.44,.37,.40],color:'#9c7980'},
+  {base:.62,peaks:[.46,.43,.49,.39,.45,.42,.48,.40,.47],color:'#806869'},
+  {base:.67,peaks:[.56,.53,.56,.48,.53,.50,.57,.50,.54],color:'#665b5c'}
+ ];
+ for(const {base,peaks,color} of strata){
+  c.fillStyle=color;
+  c.beginPath();c.moveTo(0,h*base);
+  peaks.forEach((peak,i)=>c.lineTo(i*w/(peaks.length-1),h*peak));
+  c.lineTo(w,h*base);c.closePath();c.fill();
+ }
+ const ground=c.createLinearGradient(0,h*.48,0,h*.90);
+ ground.addColorStop(0,'#ba956e');ground.addColorStop(1,'#897050');
+ c.fillStyle=ground;c.beginPath();c.moveTo(0,h*.51);
+ c.quadraticCurveTo(w*.24,h*.44,w*.5,h*.48);
+ c.quadraticCurveTo(w*.78,h*.48,w,h*.43);
+ c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ for(let i=0;i<26;i++){
+  const y=h*(.59+(i*17%41)/100),x=w*(i*37%101)/101;
+  c.fillStyle=i%3===0?'#e1bb863f':'#694f442f';
+  c.beginPath();c.ellipse(x,y,1.2+(i%4)*.9,.45+(i%3)*.28,0,0,Math.PI*2);c.fill();
+ }
+}
+function paint(c,w,h,speaker){
+ paintRidge(c,w,h,performance.now()/1000);
  const a=sprites(),rock=a.ridgeRock;
  if(rock.naturalWidth){
   for(const [x,y,size] of [[.10,.49,23],[.91,.56,28],[.16,.67,17]]){
