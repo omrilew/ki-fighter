@@ -3,6 +3,7 @@
 'use strict';
 const rally={x:2500,y:360},field={x:2529,y:311},nappa={id:'saiyan-arrival-nappa',x:2561,y:308};
 const vegeta={id:'saiyan-arrival-vegeta',x:2569,y:319};
+const greatApe={id:'saiyan-arrival-great-ape',x:2569,y:319};
 const saibamen=[
  {id:'saibaman-east',x:2559,y:322},
  {id:'saibaman-north',x:2552,y:289},
@@ -16,6 +17,9 @@ const objectives={
  fight:'Fight Nappa with Raditz',
  report:'Regroup at Standoff Ridge',
  duel:'Fight Vegeta with Raditz',
+ 'ape-ready':'Regroup at Standoff Ridge',
+ ape:'Survive Vegeta’s Great Ape form',
+ 'ape-finish':'Meet Yajirobe at the ridge',
  aftermath:'Speak to Raditz at the ridge'
 };
 const game=()=>root.KiGame;
@@ -31,6 +35,10 @@ function sprites(){
    art[actor]=new Image();
    art[actor].src='assets/saiyan-bosses/'+actor+'-toon.webp';
   }
+  art.ape=new Image();
+  art.ape.src='assets/saiyan-bosses/great-ape.webp';
+  art.yajirobe=new Image();
+  art.yajirobe.src='assets/saiyan-bosses/yajirobe.webp';
   art.saibaman=new Image();
   art.saibaman.src='assets/saiyan-bosses/saibaman.webp';
   art.ridgeRock=new Image();
@@ -39,7 +47,7 @@ function sprites(){
  return art;
 }
 function ready(){return state.stage==='idle'&&root.KiGohanTraining?.completed()&&root.KiOtherWorld?.stage==='complete'}
-function active(){return ['seeds','nappa-ready','fight','report','duel','aftermath'].includes(state.stage)}
+function active(){return ['seeds','nappa-ready','fight','report','duel','ape-ready','ape','ape-finish','aftermath'].includes(state.stage)}
 function completed(){return state.stage==='saiyan-victory'}
 function objective(){
  if(completed())return 'Earth defense complete';
@@ -48,11 +56,11 @@ function objective(){
 function objectiveTarget(){
  if(completed())return null;
  if(state.stage==='seeds')return saibamen.find(s=>!state.seedsCleared.includes(s.id))||rally;
- const opponent=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:null;
+ const opponent=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:state.stage==='ape'?greatApe:null;
  return opponent?game()?.enemies().find(e=>e.id===opponent.id)||opponent:rally;
 }
 function warp(p,at){Object.assign(p,{x:at.x,y:at.y,vx:0,vy:0,fly:false})}
-function atRally(){return ready()||['nappa-ready','report','aftermath'].includes(state.stage)}
+function atRally(){return ready()||['nappa-ready','report','ape-ready','ape-finish','aftermath'].includes(state.stage)}
 function nearby(){
  const p=game()?.player;
  return p&&!root.KiOtherWorld?.active&&atRally()&&near(p,rally,30);
@@ -97,6 +105,23 @@ function interact(){
    ['Goku','Gohan, get clear. Raditz, stay with me. We’re taking Vegeta together.']
   ],()=>{
    startBattle(g,'duel','BROTHERS ON EARTH · FIGHT VEGETA');
+  });
+ }else if(state.stage==='ape-ready'){
+  sequence([
+   ['Vegeta','This planet has no moon? Fine. I’ll make my own.', 'vegeta-power-ball'],
+   ['Raditz','Don’t look at it! That light is going to turn him into a Great Ape!', 'vegeta-ape-rise'],
+   ['Goku','We can slow him down. Keep him looking at us, Raditz.', 'vegeta-ape-rise']
+  ],()=>startBattle(g,'ape','VEGETA TRANSFORMS · SURVIVE THE GREAT APE'));
+ }else if(state.stage==='ape-finish'){
+  sequence([
+   ['Yajirobe','Hey, over here! I’m only doing this once!', 'ape-tail-cut'],
+   ['Goku','Krillin, take the energy I gathered. I’m counting on you and Gohan.', 'spirit-handoff'],
+   ['Krillin','Gohan, he’s coming your way! Send it back at him!', 'spirit-rebound'],
+   ['Gohan','I can do it. Dad, watch!', 'spirit-rebound']
+  ],()=>{
+   state.stage='aftermath';
+   g.notice('VEGETA IS DOWN · SPEAK TO RADITZ');
+   g.save();
   });
  }else{
   sequence([
@@ -166,11 +191,16 @@ function update(dt){
   }
   return;
  }
- const boss=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:null;
+ const boss=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:state.stage==='ape'?greatApe:null;
  if(!boss){ally=null;return}
  if(!near(g.player,boss,190)){ally=null;return}
  const live=g.enemies().find(e=>e.id===boss.id);
  if(live){updateAlly(g,live,dt);return}
+ if(boss===greatApe){
+  g.spawnEnemy({...boss,level:8,kind:'brute',variant:'saiyan-great-ape',boss:true,bossName:'Great Ape Vegeta',
+    hpScale:.88,powerScale:1.37,attackReach:45,attackArc:1.35,attackWindup:.68,commitWindup:true,radius:105,saiyanArrival:true});
+  return;
+ }
  const prince=boss===vegeta;
  g.spawnEnemy({...boss,level:prince?7:5,kind:prince?'raditz':'brute',
   variant:prince?'saiyan-vegeta':'saiyan-nappa',boss:true,bossName:prince?'Vegeta':'Nappa',
@@ -191,7 +221,9 @@ function onDefeat(e){
  if(state.stage==='fight'&&e.id===nappa.id){
   state.stage='report';game().notice('NAPPA DEFEATED · REGROUP');
  }else if(state.stage==='duel'&&e.id===vegeta.id){
-  state.stage='aftermath';game().notice('VEGETA DEFEATED · SPEAK TO RADITZ');
+  state.stage='ape-ready';game().notice('VEGETA RETREATS · REGROUP AT THE RIDGE');
+ }else if(state.stage==='ape'&&e.id===greatApe.id){
+  state.stage='ape-finish';game().notice('THE GREAT APE STUMBLES · FIND YAJIROBE');
  }else return;
  ally=null;game().clearCombatEffects();game().save();
 }
@@ -214,7 +246,30 @@ function saibamanCel(c,image,dir,frame,x,y,height){
  c.restore();
  return true;
 }
+const apeClips={idle:[0,4],walk:[1,6],roar:[2,4],swipe:[3,6],'tail-cut':[4,6],hurt:[5,2]};
+function apeCel(c,image,clip,dir,frame,x,y,height){
+ if(!image?.naturalWidth)return false;
+ const [row,count]=apeClips[clip];
+ const scale=height/247;
+ c.save();c.imageSmoothingEnabled=true;
+ c.drawImage(image,(frame%count)*256,(row*4+dir)*320,256,320,x-128*scale,y-310*scale,256*scale,320*scale);
+ c.restore();
+ return true;
+}
+function drawApe(c,e){
+ const dx=e.attack?.x??e.fx??0,dy=e.attack?.y??e.fy??0;
+ const dir=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy<0?1:0;
+ const attack=e.attack;
+ const clip=e.koTime||e.hurt?'hurt':attack?'swipe':e.walking?'walk':'idle';
+ const frame=attack?Math.floor(attack.time*8):e.walking?Math.floor((e.gait||0)*.7):Math.floor(performance.now()/240);
+ c.save();
+ if(e.koTime)c.globalAlpha*=Math.min(1,e.koTime/.29);
+ const painted=apeCel(c,sprites().ape,clip,dir,frame,e.x,e.y,74);
+ c.restore();
+ return painted;
+}
 function drawEnemy(c,e){
+ if(e.variant==='saiyan-great-ape')return drawApe(c,e);
  if(e.variant==='saiyan-saibaman'){
   const dx=e.attack?.x??e.fx??0,dy=e.attack?.y??e.fy??0;
   const dir=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy<0?1:0;
@@ -253,15 +308,22 @@ function drawEnemy(c,e){
 function ownsPiccolo(){return state.piccoloFell||(atRally()&&state.stage!=='aftermath')}
 function objects(){
  if(root.KiOtherWorld?.active)return [];
- if(ally&&['fight','duel'].includes(state.stage))return [{...ally,storyDraw:c=>{
+ if(ally&&['fight','duel','ape'].includes(state.stage))return [{...ally,storyDraw:c=>{
   if(ally.attack?.kaioken)game().drawRaditzKaioken(ally);
   return root.KiStory?.drawRaditzCompanion(c,ally);
  }}];
  if(atRally()){
-  const cast=state.stage==='aftermath'?'raditz':state.piccoloFell?'gohan':'piccolo';
+  if(state.stage==='ape-finish')return [{...rally,storyDraw:c=>drawYajirobe(c,rally.x,rally.y,0,34)}];
+  const cast=state.stage==='aftermath'||state.stage==='ape-ready'?'raditz':state.piccoloFell?'gohan':'piccolo';
   return cast===game()?.activeFighter?[]:[{...rally,actor:cast,storyDraw:c=>root.KiCast?.draw(c,cast,rally.x,rally.y,{dir:'right'})}];
  }
  return [];
+}
+function drawYajirobe(c,x,y,angle,height){
+ const img=sprites().yajirobe;if(!img.naturalWidth)return;
+ const width=height*img.naturalWidth/img.naturalHeight;
+ c.save();c.translate(x,y);c.rotate(angle);c.imageSmoothingEnabled=true;
+ c.drawImage(img,-width/2,-height,width,height);c.restore();
 }
 function cutscene(){return beatAction?.isConnected&&beatAction.closest('dialog')?.open?beat:null}
 function paint(c,w,h,speaker){
@@ -298,6 +360,8 @@ function paint(c,w,h,speaker){
   c.save();c.globalAlpha=1-progress*.85;
   bossCel(c,a.vegeta,'idle',1,w*(.54+.24*progress),h*(.55-.27*progress),Math.min(54,w*.35)*(1-progress*.45));
   c.restore();
+ }else if(['vegeta-power-ball','vegeta-ape-rise','ape-tail-cut','spirit-handoff','spirit-rebound'].includes(speaker)){
+  paintVegetaFinale(c,w,h,speaker,a);
  }else if(speaker==='saibamen-rise'){
   const t=(performance.now()-beatStart)/1000;
   bossCel(c,a.nappa,'idle',0,w*.75,h*.50,Math.min(52,w*.24));
@@ -343,6 +407,46 @@ function paint(c,w,h,speaker){
   root.KiCast?.draw(c,'gohan',w*.62,h*.54,{dir:'left',talk:speaker==='Gohan'});
  }
 }
+function paintVegetaFinale(c,w,h,beat,art){
+ const t=Math.max(0,(performance.now()-beatStart)/1000),ground=h*.58;
+ const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+ if(beat.startsWith('vegeta-')||beat==='ape-tail-cut'){
+  const ballY=h*.19+(1-progress(0,1))*h*.17,ballX=w*.66;
+  const color=c.createRadialGradient(ballX,ballY,3,ballX,ballY,40);
+  color.addColorStop(0,'#fffde8');color.addColorStop(.4,'#f9d9ab');color.addColorStop(1,'#ffdba500');
+  c.fillStyle=color;c.beginPath();c.arc(ballX,ballY,40,0,Math.PI*2);c.fill();
+  root.KiCast?.draw(c,'goku',w*.26,ground,{dir:'right',lean:.10,t});
+  root.KiCast?.draw(c,'raditz',w*.40,ground+4,{dir:'right',lean:.09,t});
+  if(beat==='vegeta-power-ball'){
+   bossCel(c,art.vegeta,'charge',2,w*.66,ground,42);
+   return;
+  }
+  const cut=beat==='ape-tail-cut';
+  const growth=cut?1-.79*progress(1,1.7):.35+.65*progress(.08,.9);
+  if(cut&&t>=1.7)bossCel(c,art.vegeta,'hurt',2,w*.66,ground,39);
+  else apeCel(c,art.ape,cut?'tail-cut':'roar',2,Math.min(cut?5:3,Math.floor(t*7)),w*.66,ground,Math.min(105,h*.48)*growth);
+  if(cut){
+   const rush=progress(.08,.64),x=w*(.90-.18*rush),y=ground-12*Math.sin(Math.PI*rush);
+   drawYajirobe(c,x,y,-.20*(1-rush),32);
+   if(t>.49&&t<.84){
+    c.strokeStyle='#fff3b4';c.lineWidth=2;
+    c.beginPath();c.arc(x,y-15,17,Math.PI*.75,Math.PI*1.55);c.stroke();
+   }
+  }
+  return;
+ }
+ const throwProgress=beat==='spirit-rebound'?progress(.24,.69):0;
+ const bounce=beat==='spirit-rebound'?progress(.69,1.25):0;
+ const bx=w*(.29+.24*throwProgress+.23*bounce);
+ const by=ground-23-14*Math.sin(Math.PI*bounce);
+ root.KiCast?.draw(c,'krillin',w*.24,ground,{dir:'right',talk:beat==='spirit-rebound',t});
+ root.KiCast?.draw(c,'gohan',w*.53,ground,{dir:'right',pose:throwProgress>=1?'punch':undefined,t});
+ root.KiCast?.draw(c,'goku',w*.12,ground+8,{dir:'right',fall:.8,t});
+ bossCel(c,art.vegeta,bounce>=1?'hurt':'idle',2,w*.78,ground,40);
+ const energy=c.createRadialGradient(bx,by,1,bx,by,14);
+ energy.addColorStop(0,'#ffffff');energy.addColorStop(.42,'#7ee8ff');energy.addColorStop(1,'#42c4ff00');
+ c.fillStyle=energy;c.beginPath();c.arc(bx,by,14,0,Math.PI*2);c.fill();
+}
 function ridgeCheckpoint(p){
  if(!p||!near(p,rally,125)||root.KiStory?.solid(p.x,p.y))return null;
  return {x:p.x,y:p.y};
@@ -353,7 +457,7 @@ function save(){
 function load(data){
  state=fresh();ally=null;beat=null;beatAction=null;
  const stage=data?.stage==='complete'?'report':data?.stage;
- if(!['seeds','nappa-ready','fight','report','duel','aftermath','saiyan-victory'].includes(stage)||root.KiStory?.stage!=='victory')return;
+ if(!['seeds','nappa-ready','fight','report','duel','ape-ready','ape','ape-finish','aftermath','saiyan-victory'].includes(stage)||root.KiStory?.stage!=='victory')return;
  state.stage=stage;
  state.piccoloFell=data.piccoloFell===true;
  state.seedsCleared=saibamen.map(plant=>plant.id).filter(id=>Array.isArray(data.seedsCleared)&&data.seedsCleared.includes(id));
@@ -362,7 +466,7 @@ function load(data){
 function resume(){
  if(!active())return;
  const g=game();
- const inFight=['seeds','fight','duel'].includes(state.stage);
+ const inFight=['seeds','fight','duel','ape'].includes(state.stage);
  warp(g.player,state.position||(inFight?field:rally));
  g.selectStoryFighter(['seeds','nappa-ready'].includes(state.stage)||(state.stage==='report'&&!state.piccoloFell)?'gohan':'goku');
 }

@@ -1,0 +1,16 @@
+{
+  "image": "great-ape.webp",
+  "source": "../ki-fighter-art-library/master-art-pack/26_great_ape/manifest.json",
+  "quality": "Partial boss atlas from owner-supplied directional art",
+  "cell": [256, 320],
+  "feet": [128, 310],
+  "directionOrder": ["down", "up", "left", "right"],
+  "clips": {
+    "idle": {"row": 0, "frames": 4, "loop": true},
+    "walk": {"row": 4, "frames": 6, "loop": true},
+    "roar": {"row": 8, "frames": 4, "loop": false},
+    "swipe": {"row": 12, "frames": 6, "loop": false},
+    "tail-cut": {"row": 16, "frames": 6, "loop": false},
+    "hurt": {"row": 20, "frames": 2, "loop": false}
+  }
+}
