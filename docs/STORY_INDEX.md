@@ -1,0 +1,85 @@
+# Ki Fighter story index
+
+This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through Bulma’s Namek expedition preparations. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
+
+## Main quest
+
+The IDs in the first column are stable documentation anchors. The save fields and stage names below come from the game.
+
+| Story ID | Chapter | Area | Playable sequence and handoff |
+| --- | --- | --- | --- |
+| <a id="saiyan-01"></a>`saiyan-01` | Chapter One · The Saiyan | Earth · Kame Island, Kame Coast, Landing Ravine, Standoff Ridge | Visit Kame House with Gohan and reunite with Master Roshi. Raditz kidnaps Gohan. Inspect the crashed pod, meet Piccolo, confront Raditz, then fight him. Piccolo’s attack fatally strikes both brothers. Raditz warns that stronger Saiyans are coming. The aftermath leads directly to the Other World sequence. |
+| <a id="saiyan-02-earth"></a>`saiyan-02-earth` | Gohan · Wilderness Training | Earth · Landing Ravine, Piccolo’s camp | Forage, drive off a wild boar, report to Piccolo, survive the full-moon Great Ape scene, practice Ki focus, and spar with Piccolo. This route alternates with the brothers’ training. |
+| <a id="saiyan-02-otherworld"></a>`saiyan-02-otherworld` | Chapter Two · Rivals on Snake Way | Other World · King Yemma’s court, Snake Way, King Kai’s Planet | King Yemma lets the brothers train. Cross Snake Way and defeat its sentries, meet King Kai, catch Bubbles with Raditz, sustain Kaio-ken ×3, gather Spirit Bomb energy, and complete two Raditz spars. Finish both training routes to unlock Standoff Ridge. |
+| <a id="saiyan-03"></a>`saiyan-03` | The Saiyans Arrive | Earth · Standoff Ridge | Meet Piccolo as Gohan. Nappa attacks and Piccolo shields Gohan. Goku and Raditz return together, defeat Nappa, then face Vegeta after Vegeta turns on Nappa. Raditz actively deals damage in both fights. Goku lets Vegeta escape. Piccolo’s death takes Kami and Earth’s Dragon Balls with him. |
+| <a id="namek-00"></a>`namek-00` | A Signal from Namek | Earth · Standoff Ridge, Landing Ravine, Kame Coast | Get the briefing from Krillin, read the pod’s navigation log, recover the emergency kit, and deliver both to Bulma. The final objective is **Namek expedition ready**. Saves that already finished the older Earth defense route can still receive Piccolo’s briefing. |
+
+### Training handoffs
+
+1. The aftermath and Other World introduction lead into Gohan’s first survival segment, through the boar fight and report.
+2. Goku and Raditz cross Snake Way and train with Bubbles. At King Kai’s report stage, play Gohan’s full-moon scene and Ki focus.
+3. Return to King Kai for Kaio-ken, Spirit Bomb, and the first Raditz spar. Before the rematch, finish Gohan’s spar with Piccolo and graduate from wilderness training.
+4. Finish King Kai’s rematch and graduation. The two routes converge at Standoff Ridge.
+
+The campaign’s continuity includes Raditz reconciling with Goku in the Other World and returning as his ally. Preserve that relationship in later chapters.
+
+### Runtime and save references
+
+| Story ID | Source | Save field and progression |
+| --- | --- | --- |
+| `saiyan-01` | [Story controller](../story-mode.js), [dialogue](../campaign/dialogue.js) | `story.stage`: `journey` → `investigate` → `meet-piccolo` → `confront` → `challenge` → `fight` → `victory` |
+| `saiyan-02-earth` | [Gohan training](../gohan-training.js) | `gohanTraining.stage`: `idle` → `forage` → `boar` → `report` → `moon` → `focus` → `spar` → `final` → `complete` |
+| `saiyan-02-otherworld` | [Other World](../otherworld.js) | `otherworld.stage`: `road` → `meet` → `gravity` → `report` → `kaio` → `spirit` → `spar-ready` → `spar` → `rematch-ready` → `rematch` → `graduation` → `complete` |
+| Shared training | [Game entry point](../index.html), `trainingCut` and `resumeCampaign` | `trainingStory` records which route is active (`gohan`, `otherworld`) or that both have finished (`converged`). |
+| `saiyan-03` | [Saiyan arrival](../saiyan-arrival.js) | `saiyanArrival.stage`: `idle` → `fight` → `report` → `duel` → `aftermath` → `saiyan-victory`. `piccoloFell` records the sacrifice and selects the Namek briefing. |
+| `namek-00` | [Expedition preparation](../expedition-prep.js) | `expeditionPrep.briefed`, `parts` (`pod-scanner`, `reserve-kit`), `checkpoint`, and `complete`. |
+
+## Worlds and locations
+
+| World ID | Kind | In-game access |
+| --- | --- | --- |
+| `earth` | Planet | Starting world. Cedar Valley connects to the coast, ravine, ridge, and open-world regions. The Cedar Dojo has a playable interior. |
+| `otherworld` | Realm | Accessed after the first Raditz fight. King Yemma’s court is a cutscene location. Snake Way and King Kai’s Planet are playable. King Kai’s house marks the training hub. |
+| `namek` | Planet referenced in dialogue | The current story reaches the expedition’s Earth-side preparations. Planet Namek has no playable map yet. |
+| `planet-vegeta` | Saiyan homeworld referenced in dialogue | Raditz describes the Saiyan homeworld as destroyed. No playable map. |
+
+Earth’s **story regions** are Cedar Valley (Cedar Village, Stone Shrine, Cedar Dojo and Northern Watch), Kame Coast, Landing Ravine, and Standoff Ridge. Kame House also exists as an offshore exploration landmark with its own discovery reward. The coastal story scenes and offshore landmark are separate interactions.
+
+Earth’s **settlements** (from [villages.js](../villages.js)) are Capsule Town (`capsule-town`), Paozu Hamlet (`paozu-hamlet`), Martial Arts Grounds (`martial-grounds`), Oasis Bazaar (`oasis-bazaar`), West City (`west-city`), Northgate (`northgate`), Sunport (`sunport`), and Cedar Fields (`cedar-fields`).
+
+Earth’s **named terrain and waters** (from [overworld.js](../overworld.js)) include Cedar Plains, Southern Plains, Blossom Hills, Misty Pines, Deepwood, Red Wasteland, Northern Peaks, Sunscar Desert, Coastline, Kame Bay, Kame Island, Crystal Lake, Southern Isle, Western Isle, Reef Isle, Serpent Strait, Mirror Lake, and Pine Tarn. The HUD also shows Highway, Southern Sea, Northern Sea, Western Sea, or Open Sea according to terrain and position.
+
+## Side quests
+
+| Runtime ID | Quest and giver | Objective and reward |
+| --- | --- | --- |
+| `cedar-seal` | The Cedar Seal · Master Ren and Master Sora | Recover the three pieces from `crossing`, `ridge`, and `cedars`. Return to Ren, restore the seal at the Stone Shrine, defeat the Forest Guardian, then clear the dojo’s three challengers and report to Sora. The challengers and turn-in award Iron Weights, Training Weights, the Cedar Token, and 90 turn-in XP. |
+| `northern-watch` | Northern Watch · Cedar Valley | Defeat the northern outpost soldier (`watch`) for 20 bonus XP. |
+| `pod-scrap` | Plating from the sky · Bulma | After the kidnapping, collect three pieces in Landing Ravine and return them for 70 XP and the Capsule Band. |
+| `ki-focus` | Feel his energy · Piccolo | From the ridge meeting onward, focus Ki at the ridge lookout and report back for 110 XP and the Weighted Cape. |
+| `raider-bounty` | Raiders in the ravine · Bulma | After the kidnapping, defeat four ravine raiders and report back for 140 XP and the Wind Charm. |
+| `city-west-signal` | The Missing Signal · Mira, West City | Inspect the service panel, clear the Lab-yard looters and Service-road lookouts, and return for 155 XP and Kung-fu Shoes. |
+| `city-north-pass` | Marks in the Snow · Tovan, Northgate | Read the snow trail marker, clear the Pass raiders and Snowtrack wolf pack, and return for 290 XP and the Summit Band. |
+| `city-sunport-freight` | Missing Freight · Maren, Sunport | Check the cargo manifest, clear the Shore-road pirates and Freight yard smugglers, and return for 275 XP and the Pirate Compass. |
+
+Cedar quest behavior lives in [index.html](../index.html). Chapter One side quest definitions and rewards live in [campaign/dialogue.js](../campaign/dialogue.js) and [story-mode.js](../story-mode.js). City quests use `explore.cities` in [explore.js](../explore.js). Each follows contact → clue → two encounters → turn-in.
+
+### Exploration activities
+
+- **Landmark discoveries** in [explore.js](../explore.js). Kame House (`kame-house`), Capsule Village (`capsule-village`), Crystal Lake Hut (`lake-dock`), Red Cliff Ruins (`red-ruins`), Summit Watchtower (`peak-tower`), Mirage Oasis (`oasis`), Strange Crater (`strange-crater`), and Western Isle Shrine (`western-shrine`). Discoveries and first-visit rewards are tracked in `explore.seen`.
+- **Regional bosses** in [explore.js](../explore.js). Ember Raptor (`boss-ember-raptor`), Red Cliff Warlord (`boss-warlord`), Frost Titan (`boss-frost`), Sand King (`boss-sand`), and Captain Barnacle (`boss-pirate`). Defeats are tracked in `explore.bosses`. Regular camps, roaming enemies, and wildlife are also defined there.
+- **Dragon Ball hunt** in [explore.js](../explore.js). Find all seven Earth Dragon Balls, then choose 700 XP or the Dragon Gi plus 200 XP. Both wishes award three Senzu and scatter the balls again. The open-world hunt currently remains available independently of the story’s loss of Earth’s Dragon Balls. Keep that gameplay rule in mind when extending the saga.
+
+## Story gaps and future additions
+
+| Area | Current coverage | Remaining work |
+| --- | --- | --- |
+| Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Saibamen opening encounter and a dedicated Great Ape phase for Vegeta. Gohan’s Great Ape scene is already playable in wilderness training. |
+| Namek | Motivation to recover the Dragon Balls, navigation log, supplies, and Bulma’s handoff | Launch, arrival, Namek maps, Namekian settlements, and the Frieza saga. |
+| Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
+
+## Maintaining this index
+
+For each new chapter, add a stable story ID, its prerequisite and handoff, locations and playable fighters, and links to the owning source. Add new side quests by their runtime ID with the giver, ordered objectives, and rewards. Add new planets or realms with their access gate and map status.
+
+When changing progression, update the save field and stage sequence here, note legacy-save behavior, and check the journal, quest markers, and resume behavior around the handoff. Keep future story beats in the gaps table until verified in the playable game.
