@@ -40,6 +40,8 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       const choice = label=>page.locator('#kfstory-choices').getByRole('button',{name:label,exact:true}).click();
       const shot = label=>page.screenshot({path:path.join(out,name+'-'+label+'.png'),scale:'css'});
       const assist = async (id,label) => {
+        await page.waitForFunction(()=>KiSaiyanArrival.objects().some(o=>o.attack?.kaioken));
+        await shot(label+'-kaioken');
         try {
           await page.waitForFunction(id=>KiGame.enemies().some(e=>e.id===id&&e.hp<e.max),id,{timeout:12000});
         } catch(error) {

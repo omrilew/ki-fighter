@@ -591,7 +591,7 @@
 #kfg .counters #kfko{border:0;padding:0;font:inherit}
 #kfg .counters #kfko::before{content:"·";padding-right:5px}
 #kfg button.minimap{pointer-events:auto;touch-action:manipulation;padding:4px;min-height:0}
-#kfg .controls,#kfg .controls .acts,#kfg .controls .acts button{touch-action:none}
+#kfg .controls,#kfg .controls .action-col,#kfg .controls .acts,#kfg .controls .acts button{touch-action:none}
 #kfg .action-col{gap:8px}
 #kfg .power-row{flex-direction:column;gap:6px;align-items:center;padding:0;margin-right:3px}
 #kfg .power-row .power{width:42px;height:42px}

@@ -231,7 +231,7 @@ function interact(){
   playScene([
    {place:'planet',speaker:'Raditz',text:'I had a clear shot and let the monkey go. Then I blocked his escape so you could reach him. Working together isn’t what I expected.'},
    {place:'planet',speaker:'Goku',text:'You helped when you didn’t have to. That’s a start, Raditz. Let’s see what else we can learn.'},
-   {place:'planet',speaker:'King Kai',text:'First, Kaio-ken. Stand in the red ring and tap the Kaio button or press G. Step up to ×3 and keep it there. Watch what it costs you.'}
+   {place:'planet',speaker:'King Kai',text:'First, Kaio-ken. Both of you will learn it. Goku, stand in the red ring and tap the Kaio button or press G. Step up to ×3 and keep it there. Watch what it costs you.'}
   ],()=>{state.stage='kaio';practice=0;g.save()});
  }else if(state.stage==='spar-ready'||state.stage==='rematch-ready'){
   const rematch=state.stage==='rematch-ready';
@@ -634,5 +634,7 @@ function cutsceneArt(c,w,h,place){
  }
 }
 root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+ kaiokenLessonActive:()=>state.active&&state.stage==='kaio',
+ kaiokenLearned:()=>stages.indexOf(state.stage)>=stages.indexOf('spirit'),
  speed:()=>state.active&&game().player.x>=1434?.67:1};
 })(window);

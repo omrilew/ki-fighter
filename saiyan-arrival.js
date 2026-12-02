@@ -103,15 +103,16 @@ function startBattle(g,stage,message){
 }
 function updateAlly(g,boss,dt){
  const p=g.player;
- if(!ally)ally={x:p.x-17,y:p.y+9,faceAngle:0,attack:null,stride:0,distance:0,cooldown:.45};
+ if(!ally)ally={x:p.x-17,y:p.y+9,faceAngle:0,attack:null,stride:0,distance:0,attackCount:0,cooldown:.45};
  ally.cooldown=Math.max(0,ally.cooldown-dt);
  if(ally.attack){
   const attack=ally.attack;
   attack.time+=dt;
   if(!attack.hit&&attack.time>=attack.windup){
    attack.hit=true;
-   if(boss?.hp>0&&attack.ranged&&near(ally,boss,115))g.raditzVolley(ally,boss);
-   else if(boss?.hp>0&&near(ally,boss,support.reach+3))g.allyStrike(boss,boss.max*.045);
+   const multiplier=attack.kaioken?1.2:1;
+   if(boss?.hp>0&&attack.ranged&&near(ally,boss,115))g.raditzVolley(ally,boss,multiplier);
+   else if(boss?.hp>0&&near(ally,boss,support.reach+3))g.allyStrike(boss,boss.max*.045*multiplier);
   }
   if(attack.time>=attack.windup+support.recovery){ally.attack=null;ally.cooldown=support.cooldown}
   return;
@@ -124,7 +125,11 @@ function updateAlly(g,boss,dt){
  if(engaged&&near(ally,boss,95)&&ally.cooldown===0){
   ally.faceAngle=Math.atan2(boss.y-ally.y,boss.x-ally.x);
   const ranged=!near(ally,boss,support.reach);
-  ally.attack={time:0,windup:ranged?.34:support.windup,hit:false,ranged};return;
+  ally.attackCount++;
+  const kaioken=root.KiOtherWorld?.kaiokenLearned()&&ally.attackCount%3===1;
+  ally.attack={time:0,windup:ranged?.34:support.windup,hit:false,ranged,kaioken};
+  if(kaioken)g.notice('RADITZ · KAIO-KEN!');
+  return;
  }
  if(d>3){
   const x=ally.x,y=ally.y,step=Math.min(d,76*dt);
@@ -194,7 +199,10 @@ function drawEnemy(c,e){
 function ownsPiccolo(){return state.piccoloFell||(atRally()&&state.stage!=='aftermath')}
 function objects(){
  if(root.KiOtherWorld?.active)return [];
- if(ally&&['fight','duel'].includes(state.stage))return [{...ally,storyDraw:c=>root.KiStory?.drawRaditzCompanion(c,ally)}];
+ if(ally&&['fight','duel'].includes(state.stage))return [{...ally,storyDraw:c=>{
+  if(ally.attack?.kaioken)game().drawRaditzKaioken(ally);
+  return root.KiStory?.drawRaditzCompanion(c,ally);
+ }}];
  if(atRally()){
   const cast=state.stage==='aftermath'?'raditz':state.piccoloFell?'gohan':'piccolo';
   return cast===game()?.activeFighter?[]:[{...rally,actor:cast,storyDraw:c=>root.KiCast?.draw(c,cast,rally.x,rally.y,{dir:'right'})}];

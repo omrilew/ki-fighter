@@ -38,7 +38,10 @@ async function open(browser,[width,height]){
 async function layoutCheck(browser,viewport){
  const {context,page,errors}=await open(browser,viewport);
  const name=viewport.join('x');
- await page.evaluate(()=>window.__kiControls.crowdHud());
+ await page.evaluate(()=>{
+  window.KiOtherWorld.load({stage:'spirit'});
+  window.__kiControls.crowdHud();
+ });
  // Let the game loop show the boss bar, notice, Interact and Senzu and place them.
  await page.waitForFunction(()=>['#kfboss','#kfnotice','#kfinteract','#kfsenzu'].every(s=>!document.querySelector(s).hidden));
  await page.waitForTimeout(120);
@@ -81,6 +84,46 @@ async function layoutCheck(browser,viewport){
  assert.deepEqual(errors,[]);
  await context.close();
  console.log(`${name} layout: ${result.controls.length} controls, ${result.hud.length} HUD boxes, no overlaps`);
+}
+
+async function doubleTapCheck(browser,viewport){
+ const {context,page,errors}=await open(browser,viewport);
+ const cdp=await context.newCDPSession(page);
+ const points=await page.evaluate(()=>{
+  const diamond=document.querySelector('.acts').getBoundingClientRect();
+  const strike=document.querySelector('[data-a=hit]').getBoundingClientRect();
+  return [
+   {x:strike.left+strike.width/2,y:strike.top+strike.height/2},
+   {x:diamond.left+diamond.width/2,y:diamond.top+diamond.height/2},
+   {x:diamond.left+diamond.width/2,y:diamond.top-8}
+  ];
+ });
+ const tap=async point=>{
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ };
+ for(const point of points){
+  await page.waitForTimeout(400);
+  await tap(point);
+  await tap(point);
+  await page.waitForTimeout(400);
+  const scale=await page.evaluate(()=>visualViewport.scale);
+  assert.ok(Math.abs(scale-1)<.01,JSON.stringify({point,scale}));
+  const cancelled=await page.evaluate(({x,y})=>{
+   const target=document.elementFromPoint(x,y);
+   const tap=()=>{
+    const touch=new Touch({identifier:1,target,clientX:x,clientY:y});
+    return !target.dispatchEvent(new TouchEvent('touchend',{
+     bubbles:true,cancelable:true,changedTouches:[touch]
+    }));
+   };
+   return [tap(),tap()];
+  },point);
+  assert.deepEqual(cancelled,[false,true],JSON.stringify({point,cancelled}));
+ }
+ assert.deepEqual(errors,[]);
+ await context.close();
+ console.log(viewport.join('x')+' double taps on Strike, between actions and above the cluster stayed at scale 1');
 }
 
 async function stickCheck(browser,viewport){
@@ -192,7 +235,12 @@ async function stickCheck(browser,viewport){
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
+  if(process.env.TEST_DOUBLE_TAP_ONLY){
+   for(const viewport of [[390,844],[844,390]])await doubleTapCheck(browser,viewport);
+   return;
+  }
   for(const viewport of VIEWPORTS)await layoutCheck(browser,viewport);
+  for(const viewport of [[390,844],[844,390]])await doubleTapCheck(browser,viewport);
   for(const viewport of [[390,844],[844,390]])await stickCheck(browser,viewport);
   console.log('Mobile controls checks passed');
  }finally{await browser.close()}

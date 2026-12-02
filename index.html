@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=gestures-1"></head><body><style>/* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=gestures-2"></head><body><style>/* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu .km-map-tools,#kfg.otherworld-active #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note{display:none}
 #kfg.otherworld-scene .hud,#kfg.otherworld-scene .controls,#kfg.otherworld-scene .world-interact,#kfg.otherworld-scene .notice{visibility:hidden}
@@ -186,7 +186,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu
         </div>
         <div class="vital hp-vital"><span class="meter"><i id="kfhp-meter"></i></span><span class="vt" id="kfhp">HP 100 / 100</span></div>
         <div class="vital ki-vital"><span class="meter"><i id="kfki-meter"></i></span><span class="vt" id="kfki">100 Ki</span></div>
-        <span class="meter hyper-meter" id="kfhyper-track"><i id="kfhyper-meter"></i></span>
+        <span class="meter hyper-meter" id="kfhyper-track" hidden><i id="kfhyper-meter"></i></span>
         <div class="vital xp-vital"><span class="meter"><i id="kfxp-meter"></i></span><span class="vt" id="kfxp">0 / 70 XP</span></div>
       </div>
     </div>
@@ -209,7 +209,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu
       <span><kbd>Right click</kbd> Tap blast / hold beam</span>
       <span><kbd>Shift</kbd> Dash</span>
       <span><kbd>R</kbd> Charge</span>
-      <span><kbd>G</kbd> Kaio-ken · <kbd>X</kbd> off</span>
+      <span data-kaioken-help hidden><kbd>G</kbd> Kaio-ken · <kbd>X</kbd> off</span>
       <span><kbd>E</kbd> Interact</span>
       <span><kbd>M</kbd> Map</span>
       <span><kbd>C</kbd> Stats · <kbd>I</kbd> Gear</span>
@@ -219,8 +219,8 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu
     <div class="power-row" aria-label="Powers">
       <button data-a="fly" class="power" aria-pressed="false" aria-label="Fly (F)" title="Fly (F)">Fly<small>F</small></button>
       <button id="kfsenzu" class="power senzu" type="button" aria-label="Eat a Senzu Bean (H)" title="Senzu Bean: full health and ki (H)" hidden><img alt=""><b>0</b></button>
-      <button data-a="surge" class="power" aria-pressed="false" aria-label="Super Saiyan (L)" title="Super Saiyan: tap at full ki to power up and transform">SSJ<small>L</small></button>
-      <button id="kfkaioken" class="power kaioken" type="button" aria-pressed="false" aria-label="Kaio-ken (G): tap to start or raise, hold to stop" title="Kaio-ken: tap to start at x2 and raise (x3, x4, x10, x20), hold to stop (G, hold G or X to stop)">Kaio<small>G</small></button>
+      <button data-a="surge" hidden class="power" aria-pressed="false" aria-label="Super Saiyan (L)" title="Super Saiyan: tap at full ki to power up and transform">SSJ<small>L</small></button>
+      <button id="kfkaioken" hidden class="power kaioken" type="button" aria-pressed="false" aria-label="Kaio-ken (G): tap to start or raise, hold to stop" title="Kaio-ken: tap to start at x2 and raise (x3, x4, x10, x20), hold to stop (G, hold G or X to stop)">Kaio<small>G</small></button>
     </div>
     <div class="acts">
       <button data-a="dash"><i data-icon="dash" aria-hidden="true"></i>Dash</button>
@@ -368,8 +368,8 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu
       <span><kbd>Shift</kbd> <kbd>Space</kbd></span><span>Dash</span>
       <span><kbd>R</kbd></span><span>Charge</span>
       <span><kbd>F</kbd></span><span>Fly</span>
-      <span><kbd>L</kbd></span><span>Super Saiyan</span>
-      <span><kbd>G</kbd> / <kbd>X</kbd></span><span>Kaio-ken / off</span>
+      <span data-ssj-help hidden><kbd>L</kbd></span><span data-ssj-help hidden>Super Saiyan</span>
+      <span data-kaioken-help hidden><kbd>G</kbd> / <kbd>X</kbd></span><span data-kaioken-help hidden>Kaio-ken / off</span>
       <span><kbd>H</kbd></span><span>Senzu Bean</span>
       <span><kbd>Q</kbd></span><span>Switch fighter</span>
       <span><kbd>E</kbd></span><span>Interact</span>
@@ -1379,9 +1379,10 @@ window.KiGame={
   spawnEnemy:spawnStoryEnemy,
   moveAlly:(ally,dx,dy)=>move(ally,dx,dy),
   allyStrike,
-  raditzVolley:(ally,target)=>{
+  drawRaditzKaioken:ally=>drawKaiokenAura({...ally,kaioken:2}),
+  raditzVolley:(ally,target,multiplier=1)=>{
     const angle=Math.atan2(target.y-ally.y,target.x-ally.x);
-    fireDoubleSunday(balls,ally,angle,{target:target.id,damage:target.max*.024});
+    fireDoubleSunday(balls,ally,angle,{target:target.id,damage:target.max*.024*multiplier});
     notice('RADITZ · DOUBLE SUNDAY!');
   },
   notice:text=>notice(text),
@@ -2262,7 +2263,7 @@ function renderBeamCharge(p){
  c.restore();
 }
 function chargeLocksMovement(p){return !!(p.beam||p.beamCharge!==null||p.autoCharge||held.has('charge'))}
-function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!chargeLocksMovement(p)&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(fighterIndex===0)window.KiAudio?.voice?.('dash');if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(window.KiGohanTraining?.active()||window.KiSaiyanArrival?.active()){notice('USE YOUR BASE FORM FOR THIS CHAPTER');return}if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else if(p.autoCharge){p.autoCharge=false;held.delete('charge');notice('POWER-UP CANCELLED')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(window.KiOtherWorld?.active){notice('FOLLOW THE PATH ON FOOT');return}if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12);window.KiAudio?.sfx?.('land')}}else if(p.ki>=10){captureEarthLocation();p.fly=true;notice('FLIGHT MODE');window.KiAudio?.sfx?.('takeoff')}}}
+function act(a,down,source='keyboard'){if(mode!=='play')return;let p=player;if(down&&p.hurt>0&&['hit','ki','dash'].includes(a))return;if(a==='hit'&&down)punch();if(a==='ki'&&down)fire();if(a==='charge'){if(down)notice('CHARGING KI')}if(a==='beam'){if(down)beginBeam(p,source);else releaseBeam(p,source)}if(a==='dash'&&down&&!chargeLocksMovement(p)&&p.dashCD<=0&&p.ki>=5){spendKi(p,5);p.dash=.19;p.dashCD=.68;if(fighterIndex===0)window.KiAudio?.voice?.('dash');if(p.fly)kiPulse(p.x,p.y-16,6,false,false);else dustFx(p.x,p.y,8,p.fx||0)}if(a==='surge'&&down){if(!superSaiyanUnlocked())return;if(window.KiGohanTraining?.active()||window.KiSaiyanArrival?.active()){notice('USE YOUR BASE FORM FOR THIS CHAPTER');return}if(p.surge){p.surge=false;p.hyper=0;p.autoCharge=false;notice('SUPER SAIYAN OFF')}else if(p.autoCharge){p.autoCharge=false;held.delete('charge');notice('POWER-UP CANCELLED')}else{p.autoCharge=true;notice(p.ki>=p.mki-.5?'POWERING UP!':'POWERING UP · FILLING KI')}}if(a==='fly'&&down){if(window.KiOtherWorld?.active){notice('FOLLOW THE PATH ON FOOT');return}if(p.fly){if(solid(p.x,p.y))notice('CLEAR GROUND TO LAND');else{p.fly=false;notice('LANDED');landingFx(p.x,p.y,12);window.KiAudio?.sfx?.('land')}}else if(p.ki>=10){captureEarthLocation();p.fly=true;notice('FLIGHT MODE');window.KiAudio?.sfx?.('takeoff')}}}
 const stick=root.querySelector('.stick'),knob=stick.querySelector('.stick-knob');
 let stickPointer=null,stickPointerType='',stickX=0,stickY=0,stickLastEvent=0;
 function resetStick(){
@@ -2320,6 +2321,28 @@ function releaseLostTouches(e){
 }
 window.addEventListener('touchend',releaseLostTouches,{passive:true,capture:true});
 window.addEventListener('touchcancel',releaseLostTouches,{passive:true,capture:true});
+// Back up touch-action on mobile browsers that still zoom after quick taps.
+let previousPlayTap=null;
+root.addEventListener('touchend',event=>{
+  if(mode!=='play'||event.touches.length||event.changedTouches.length!==1){
+    previousPlayTap=null;
+    return;
+  }
+  const touch=event.changedTouches[0];
+  const button=touch.target instanceof Element?touch.target.closest('button'):null;
+  // Leave synthetic clicks on menu and utility buttons intact.
+  if(button&&!button.closest('.acts')&&button.id!=='kfkaioken'){
+    previousPlayTap=null;
+    return;
+  }
+  const tap={time:event.timeStamp,x:touch.clientX,y:touch.clientY};
+  if(previousPlayTap&&tap.time-previousPlayTap.time<=350&&
+     Math.hypot(tap.x-previousPlayTap.x,tap.y-previousPlayTap.y)<=32){
+    if(event.cancelable)event.preventDefault();
+    previousPlayTap=null;
+  }else previousPlayTap=tap;
+},{passive:false,capture:true});
+
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
   stick.addEventListener(event,e=>{if(e.pointerId===stickPointer)resetStick()});
 }
@@ -2517,7 +2540,7 @@ document.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&mode==='p
 const pauseButton=root.querySelector('#kfpause');
 // Fly and Surge are small round buttons above the actions; this keeps their lit state current.
 function setPowers(){
-  for(const btn of powerButtons){const on=!!player?.[btn.dataset.a];if(btn.getAttribute('aria-pressed')!==String(on))btn.setAttribute('aria-pressed',String(on))}
+  for(const btn of powerButtons){if(btn.dataset.a==='surge')btn.toggleAttribute('hidden',!superSaiyanUnlocked());const on=!!player?.[btn.dataset.a];if(btn.getAttribute('aria-pressed')!==String(on))btn.setAttribute('aria-pressed',String(on))}
 }
 const journeyMenu=root.querySelector('#kfmenu');
 const journeyMenuClose=root.querySelector('#kfmenu-close');
@@ -2851,10 +2874,12 @@ function spendKi(p,amount){
   p.ki=Math.max(0,p.ki-amount);
   p.kiDelay=healingDelay;
 }
+// Replace this gate when the Frieza chapter's unlock milestone is decided.
+function superSaiyanUnlocked(){return false}
 const hyperChargeSeconds=2.4;
 const hyperShockwaveRadius=118;
 function hyperTransform(p){
-  if(p.surge||p.hyper<1)return;
+  if(!superSaiyanUnlocked()||p.surge||p.hyper<1)return;
   window.KiAudio?.sfx('transform');
   if(fighterIndex===0)window.KiAudio?.voice?.('transform');   // hero voice: rising scream, peaks on the boom
   if(player&&!player.fly&&!indoor){landingFx(player.x,player.y,26);for(let i=0;i<10;i++){const a=(i%2?0:Math.PI)+rnd(-.7,.7),d=rnd(14,22);fx.push({pebble:true,x:player.x+Math.cos(a)*d,y:player.y+Math.sin(a)*d*.45,vx:Math.cos(a)*rnd(18,34),vy:-rnd(26,44),time:rnd(.7,1),max:1,size:rnd(1.2,2.8),shade:rnd(0,1)})}}
@@ -2894,7 +2919,7 @@ function updateKi(p,dt){
   if(held.has('charge')&&!p.surge&&p.beamCharge===null){
     const before=p.ki;
     p.ki=Math.min(p.mki,p.ki+34*dt*itemEffects().ki);
-    if(before>=p.mki-.01){
+    if(superSaiyanUnlocked()&&before>=p.mki-.01){
       p.hyper=Math.min(1,(p.hyper||0)+dt/hyperChargeSeconds);
       if(p.hyper>=1)hyperTransform(p);
     }
@@ -3298,7 +3323,7 @@ function renderStatsTab(){
   html+=cmRow('kistat','kp','Ki Power','kistat · blasts & beams',cmBar('#3bb6ff',p.kistat,kpMax,p.kistat*(e.power-1)),p.kistat,power?'+'+power+'% damage from gear':'',plus('ki'));
   html+=cmRow('defense','def','Defense','gear only · damage taken',cmBar('#5b8cff',def,40,0,def?'-'+def+'% damage taken':''),def?'-'+def+'%':'0%',def?'-'+def+'% from gear':'');
   html+=cmRow('dex','spd','Speed','dex · movement & strikes',cmBar('#ffc61f',p.dex,dexMax,p.dex*(e.speed-1)),p.dex,speed?(speed>0?'+':'')+speed+'% move speed from gear':'',plus('dex'),speed<0);
-  html+=`<div class="cm-row" data-row="form"><div class="lab">${CM_STAT_ICONS.tf}<div>Transformation<em>form</em></div></div><div class="cm-form"><span class="${p.surge?'':'on'}">Base</span><span class="${p.surge?'on':''}">SSJ</span></div><div class="val"><span class="num"><b data-stat-value="form">${p.surge?'Super Saiyan':'Base'}</b></span></div></div>`;
+  if(superSaiyanUnlocked())html+=`<div class="cm-row" data-row="form"><div class="lab">${CM_STAT_ICONS.tf}<div>Transformation<em>form</em></div></div><div class="cm-form"><span class="${p.surge?'':'on'}">Base</span><span class="${p.surge?'on':''}">SSJ</span></div><div class="val"><span class="num"><b data-stat-value="form">${p.surge?'Super Saiyan':'Base'}</b></span></div></div>`;
   html+=`<div class="cm-row cm-party-row" data-row="party"><div class="lab">${CM_STAT_ICONS.party}<div>Fighter<em>party · Q to switch</em></div></div><div class="cm-party">${fighters.map((f,i)=>`<button type="button" data-fighter="${i}" class="${i===fighterIndex?'on':''}" ${i===fighterIndex?'aria-current="true"':''}>${cmEsc(f.name)} · Lv ${partyStats[i]?.level??1}</button>`).join('')}</div><div class="val"><span class="num"><b>${cmEsc(fighter.name)}</b></span><span class="none">${cmEsc(fighter.role)}</span></div></div>`;
   html+=`<div class="cm-legend"><span><i></i>Bonus from equipped gear</span><span>Base bar = trained points (spend level-up points)</span></div>`;
   characterDialog.querySelector('.cm-sheet').innerHTML=html;
@@ -5899,15 +5924,18 @@ if(scene&&scene!=='planet'){
   renderHUD();return;
 }
 if(window.KiOtherWorld?.active&&player){renderOtherWorld();return}const recharging=player&&held.has('charge')&&!player.beam&&player.beamCharge===null;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.imageSmoothingEnabled=false;let px=player?player.x:titleCamX(),py=player?player.y-CAMERA_LIFT:300,x=packedSnap(cameraX(px),'x'),y=packedSnap(cameraY(py),'y');c.save();if(shake&&settings.screenShake){const strength=Math.min(1,shake/.14);c.translate(Math.sin(now*95)*strength*1.5,Math.cos(now*73)*strength*.75)}c.imageSmoothingEnabled=true;if(indoor){c.fillStyle='#0c0a0c';c.fillRect(0,0,W,H)}else drawMapView(x,y);c.imageSmoothingEnabled=false;c.translate(-x,-y);if(indoor)drawDojoInterior();else{drawWorldWater(x);drawDojoCourtyard();drawDojoTrainingProps()}const northBeam=player?.beam&&player.fy<=(fighterIndex===0?-.5:-.924);if(northBeam)drawOnBeamLayer(()=>renderBeam(player));const northCharge=!player?.beam&&player?.beamCharge!=null&&player.fy<=(fighterIndex===0?-.5:-.924);if(northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const enemy of enemies)drawEnemyWarning(enemy);let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,mentor,window.KiStory?.objects()||[],window.KiOtherWorld?.renderPortal()||[],window.KiGohanTraining?.objects()||[],window.KiSaiyanArrival?.objects()||[],window.KiExpeditionPrep?.objects()||[],window.KiWorld?.objects(x,y,W,H)||[],window.KiExplore?.objects(x,y,W,H)||[],window.KiVillages?.objects(x,y,W,H)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o);else{if(o.enemy)enemyArt(o);else{if(o.hero&&fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawKaiokenHero(o);continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.ring)renderChargeRing(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
+const ssjHelp=root.querySelectorAll('[data-ssj-help],#kfhyper-track');
+const kaiokenHelp=root.querySelectorAll('[data-kaioken-help]');
 const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','lv-num','power-num','hp','ki','xp','region','ko','notice','boss-pct'].map(key=>[key,root.querySelector('#kf'+key)]));
 function renderHUD(){
   root.classList.toggle('is-title',mode==='title'||mode==='title-options'||mode==='end');
   hud['hp-meter'].style.transform=`scaleX(${player?player.hp/player.max:1})`;
   hud['ki-meter'].style.transform=`scaleX(${player?player.ki/player.mki:1})`;
   hud['hyper-meter'].style.transform=`scaleX(${player?.hyper||0})`;
-  root.classList.toggle('hyper-charging',!!player&&player.ki>=player.mki-.01&&!player.surge);
+  root.classList.toggle('hyper-charging',superSaiyanUnlocked()&&!!player&&player.ki>=player.mki-.01&&!player.surge);
   root.classList.toggle('super-saiyan',!!player?.surge);
   const surgeControl=root.querySelector('[data-a="surge"]');if(surgeControl){const h=player?.surge?1:(player?.hyper||0);const v=h.toFixed(2);if(surgeControl.style.getPropertyValue('--hyper')!==v)surgeControl.style.setProperty('--hyper',v);surgeControl.classList.toggle('ready',!!player&&!player.surge&&player.ki>=player.mki-.5)}
+  for(const el of ssjHelp)el.toggleAttribute('hidden',!superSaiyanUnlocked());
   setPowers();refreshKaiokenButton();
   const required=xpRequired(player?.level??1),xp=player?.xp??0;
   hud['xp-meter'].style.transform=`scaleX(${xp/required})`;
@@ -5962,9 +5990,13 @@ const kaiokenFloor=.10,kaiokenTiredTime=2,kaiokenHoldTime=.5;
 function kaiokenPower(p=player){const m=p?.kaioken||0;return m?1+.4*Math.log2(m):1}
 function kaiokenSpeed(p=player){if(!p)return 1;const m=p.kaioken||0;return (m?1+.08*Math.log2(m):1)*(p.kaiokenTired>0?.55:1)}
 function kaiokenLevel(m){return Math.max(0,kaiokenSteps.indexOf(m))}
+function canUseKaioken(){
+  const training=window.KiOtherWorld;
+  return fighterCast[fighterIndex]==='goku'&&(training?.kaiokenLearned()||training?.kaiokenLessonActive());
+}
 function kaiokenStep(p=player){
   if(mode!=='play'||!p||p.hp<=0)return false;
-  if(fighterIndex!==0){notice('ONLY '+fighters[0].name.toUpperCase()+' KNOWS KAIO-KEN');window.KiAudio?.sfx('denied');return false}
+  if(!canUseKaioken())return false;
   if(p.kaiokenTired>0||p.hp<=p.max*(kaiokenFloor+.02)){notice('TOO EXHAUSTED FOR KAIO-KEN');window.KiAudio?.sfx('denied');return false}
   const i=kaiokenSteps.indexOf(p.kaioken||0);
   if(i===kaiokenSteps.length-1){notice('KAIO-KEN x20 · LIMIT');return false}
@@ -5993,7 +6025,7 @@ function updateKaioken(p,dt){
   p.kaiokenFlash=Math.max(0,(p.kaiokenFlash||0)-dt);
   if(p.kaiokenTired>0){p.kaiokenTired=Math.max(0,p.kaiokenTired-dt);if(!p.kaiokenTired)refreshKaiokenButton()}
   if(!p.kaioken)return;
-  if(fighterIndex!==0||p.hp<=0){kaiokenOff(p,'silent');return}
+  if(!canUseKaioken()||p.hp<=0){kaiokenOff(p,'silent');return}
   if(p.surge||p.autoCharge){kaiokenOff(p,'ssj');return}
   /* No natural regeneration while the body is being pushed. */
   p.healDelay=Math.max(p.healDelay,.25);
@@ -6111,7 +6143,9 @@ function refreshKaiokenButton(){
   if(kaiokenButton.dataset.mult!==String(m))kaiokenButton.dataset.mult=String(m);
   kaiokenButton.style.setProperty('--kk',String(kaiokenLevel(m)/4));
   kaiokenButton.classList.toggle('tired',!!tired);
-  kaiokenButton.hidden=fighterIndex!==0;
+  const hidden=!canUseKaioken();
+  kaiokenButton.toggleAttribute('hidden',hidden);
+  for(const el of kaiokenHelp)el.toggleAttribute('hidden',hidden);
 }
 if(kaiokenButton){
   let pressTimer=null,pressPointer=null,longPressed=false;
@@ -6138,7 +6172,7 @@ if(kaiokenButton){
 let kaiokenKeyTimer=null;
 window.addEventListener('keydown',e=>{
   if(e.code==='KeyX'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){kaiokenOff(player);return}
-  if(e.code!=='KeyG'||e.ctrlKey||e.metaKey||e.altKey||mode!=='play')return;
+  if(e.code!=='KeyG'||e.ctrlKey||e.metaKey||e.altKey||mode!=='play'||!canUseKaioken())return;
   e.preventDefault();
   if(e.repeat)return;
   clearTimeout(kaiokenKeyTimer);

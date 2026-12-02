@@ -1,6 +1,6 @@
 'use strict';
 // Kaio-ken end-to-end checks: activation, step-up to x20, stat scaling, HP
-// drain, auto-end at 10% HP with exhaustion, SSJ mutual exclusion, the power
+// drain, auto-end at 10% HP with exhaustion, SSJ story lock, the power
 // button label, long-press / X off, K still firing ki, no persistence,
 // screenshots at x2 and x20, desktop and mobile (390x844), no page errors.
 const {chromium}=require('playwright');
@@ -53,12 +53,47 @@ async function run(name,opts){
   await page.waitForFunction(()=>window.KiGame?.isPlaying()&&window.KiGame.player&&window.__kk);
   await page.evaluate(()=>window.__kk.reset());
 
-  await check('Button sits in the power row next to SSJ and starts off',async()=>{
-   const info=await page.evaluate(()=>{const b=document.querySelector('#kfkaioken');const r=b.getBoundingClientRect();const s=document.querySelector('[data-a=surge]').getBoundingClientRect();return {row:!!b.closest('.power-row'),prev:b.previousElementSibling?.dataset.a,visible:r.width>0&&r.height>0,dy:Math.abs(r.top-s.top),round:getComputedStyle(b).borderRadius}});
-   assert.equal(info.row,true);assert.equal(info.prev,'surge');assert.equal(info.visible,true);
-   assert.ok(info.dy<2,'same row as SSJ '+JSON.stringify(info));
+  await check('Fresh Goku has neither skill and keyboard shortcuts cannot activate them',async()=>{
+   assert.equal(await button.isVisible(),false);
+   assert.equal(await page.locator('[data-a=surge],#kfhyper-track').evaluateAll(items=>items.every(el=>el.hidden)),true);
+   await page.keyboard.press('g');
+   await page.keyboard.press('l');
    assert.equal(await kk(),0);
+   assert.equal(await page.evaluate(()=>window.__kk.autoCharge()),false);
+   await page.screenshot({path:path.join(ARTIFACT,'kaioken-'+name+'-before-lesson.png')});
+  });
+
+  await check('King Kai’s practice unlocks Kaio-ken and stops the form after the lesson',async()=>{
+   await page.evaluate(()=>{
+    window.KiStory.load({stage:'victory'});
+    window.KiOtherWorld.load({active:true,stage:'kaio'});
+    Object.assign(window.KiGame.player,{x:1482,y:322});
+   });
+   await button.waitFor({state:'visible'});
+   await tap();
+   await tap();
+   assert.equal(await kk(),3);
+   await page.screenshot({path:path.join(ARTIFACT,'kaioken-'+name+'-lesson.png')});
+   await page.waitForFunction(()=>window.KiOtherWorld.stage==='spirit');
+   assert.equal(await kk(),0);
+   await page.evaluate(()=>{
+    window.KiOtherWorld.load({stage:'spirit'});
+    window.KiStory.load(null);
+    window.__kk.reset();
+   });
+  });
+
+  await check('Learned Kaio-ken appears only for Goku',async()=>{
+   await button.waitFor({state:'visible'});
    assert.match(await label(),/^Kaio/);
+   for(const fighter of ['piccolo','gohan']){
+    await page.evaluate(id=>window.KiGame.selectStoryFighter(id),fighter);
+    await button.waitFor({state:'hidden'});
+    await page.keyboard.press('g');
+    assert.equal(await kk(),0);
+   }
+   await page.evaluate(()=>window.KiGame.selectStoryFighter('goku'));
+   await button.waitFor({state:'visible'});
   });
 
   const base=await page.evaluate(()=>({move:window.__kk.move(),blast:window.__kk.blast()}));
@@ -173,22 +208,16 @@ async function run(name,opts){
    assert.equal(await kk(),0,'K does not trigger Kaio-ken');
   });
 
-  await check('SSJ and Kaio-ken are mutually exclusive',async()=>{
-   const r=await page.evaluate(()=>{
-    window.__kk.reset();window.__kk.step();window.__kk.step();
-    const ssj=window.__kk.ssj();window.__kk.tick(1);
-    const a={kk:window.KiGame.kaioken(),surge:window.__kk.surge()};
-    window.__kk.step();
-    const b={kk:window.KiGame.kaioken(),surge:window.__kk.surge()};
-    return {ssj,a,b};
+  await check('Full Ki and the SSJ shortcut cannot trigger a transformation',async()=>{
+   const ssj=await page.evaluate(()=>{
+    window.__kk.reset();
+    window.__kk.tick(240,['charge']);
+    return window.__kk.surge()||window.__kk.ssj();
    });
-   assert.deepEqual(r.a,{kk:0,surge:true},'entering SSJ exits Kaio-ken');
-   assert.deepEqual(r.b,{kk:2,surge:false},'entering Kaio-ken exits SSJ');
-   // SSJ button while Kaio-ken is active starts the SSJ power-up and ends Kaio-ken.
-   await page.locator('[data-a=surge]').click();
-   await page.evaluate(()=>window.__kk.tick(1));
-   assert.equal(await kk(),0);
-   await page.evaluate(()=>window.__kk.reset());
+   assert.equal(ssj,false);
+   await page.keyboard.press('l');
+   assert.equal(await page.evaluate(()=>window.__kk.autoCharge()),false);
+   assert.equal(await page.locator('[data-a=surge]').isVisible(),false);
   });
 
   await check('Kaio-ken is not saved: off after reload',async()=>{
@@ -200,6 +229,7 @@ async function run(name,opts){
    if(await cont.count())await cont.click();else await page.getByRole('button',{name:/New Game/i}).first().click();
    await page.waitForFunction(()=>window.KiGame?.isPlaying()&&window.KiGame.player);
    assert.equal(await kk(),0);
+   await button.waitFor({state:'visible'});
    assert.match(await label(),/^Kaio/);
   });
 
