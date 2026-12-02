@@ -74,3 +74,9 @@ If an atlas is only a partial pack (e.g., 16 combat frames), label it **partial*
 - Include evidence in every delivery that claims a Ki Fighter change is fixed. Name the tested build or commit and summarize the checks actually run.
 - For visual or gameplay changes, attach a screenshot, frame sequence, or short recording from the running game. Use a sequence or recording when the claim depends on motion. Show each affected mode if the change spans multiple modes.
 - For nonvisual changes, include the relevant test result or a reproducible before-and-after check. If part of the change could not be verified, say what remains unverified.
+
+## 9. Keep the story index current on main
+
+- Before merging to `main`, review [docs/STORY_INDEX.md](docs/STORY_INDEX.md) against the changes being merged.
+- If a change affects playable story, quest objectives or rewards, worlds or locations, unlocks, or campaign save and resume behavior, update the index in the same merge. Include stable IDs, handoffs, and source links where applicable.
+- Check that each affected entry reflects what the game actually supports. Review-only and unrelated changes require no index edit.

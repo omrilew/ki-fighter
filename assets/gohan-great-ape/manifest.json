@@ -1,0 +1,46 @@
+{
+  "id": "gohan-great-ape",
+  "image": "moon-poses.webp",
+  "scope": "Partial cutscene set, three-quarter right",
+  "cell": [
+    512,
+    512
+  ],
+  "feet": [
+    256,
+    500
+  ],
+  "frameOrder": [
+    "crouch",
+    "rise",
+    "stand",
+    "roar",
+    "recoil",
+    "fall"
+  ],
+  "source": "Original generated artwork for Ki Fighter, extracted from a transparent 3 \u00d7 2 sheet.",
+  "playback": {
+    "rise": {
+      "sequence": [
+        "crouch",
+        "rise",
+        "roar",
+        "stand"
+      ],
+      "scale": [
+        0.44,
+        1
+      ],
+      "growthSeconds": 1.22
+    },
+    "release": {
+      "sequence": [
+        "stand",
+        "recoil",
+        "fall"
+      ],
+      "moonImpactSeconds": 0.74,
+      "reversionSeconds": 0.77
+    }
+  }
+}

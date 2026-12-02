@@ -630,3 +630,12 @@
 #kfg #kfmenu[data-tab=map] .map-legend{margin:3px 0;font-size:11px}
 #kfg #kfmenu[data-tab=map] .map-legend span:nth-child(3)::before{background:#77dfff}
 #kfg #kfmenu[data-tab=map] .menu-actions{padding-top:4px}
+
+/* The moon scene stages both speakers in the canvas above the dialogue. */
+#kfg.gohan-moon-scene #kfstory .ks-box{min-height:0;padding:12px 18px;gap:6px;margin:0 auto 8px;max-width:540px}
+#kfg.gohan-moon-scene #kfstory .ks-portrait,
+#kfg.gohan-moon-scene #kfstory-role{display:none}
+#kfg.gohan-moon-scene #kfstory .ks-name{position:static;transform:none;max-width:none;align-self:flex-start;padding:2px 8px}
+#kfg.gohan-moon-scene #kfstory h2{font-size:16px}
+#kfg.gohan-moon-scene #kfstory p{min-height:0;padding:0;font-size:16px}
+#kfg.gohan-moon-scene #kfstory::backdrop{background:transparent}

@@ -9,7 +9,7 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | Story ID | Chapter | Area | Playable sequence and handoff |
 | --- | --- | --- | --- |
 | <a id="saiyan-01"></a>`saiyan-01` | Chapter One · The Saiyan | Earth · Kame Island, Kame Coast, Landing Ravine, Standoff Ridge | Visit Kame House with Gohan and reunite with Master Roshi. Raditz kidnaps Gohan. Inspect the crashed pod, meet Piccolo, confront Raditz, then fight him. Piccolo’s attack fatally strikes both brothers. Raditz warns that stronger Saiyans are coming. The aftermath leads directly to the Other World sequence. |
-| <a id="saiyan-02-earth"></a>`saiyan-02-earth` | Gohan · Wilderness Training | Earth · Landing Ravine, Piccolo’s camp | Forage, drive off a wild boar, report to Piccolo, survive the full-moon Great Ape scene, practice Ki focus, and spar with Piccolo. This route alternates with the brothers’ training. |
+| <a id="saiyan-02-earth"></a>`saiyan-02-earth` | Gohan · Wilderness Training | Earth · Landing Ravine, Piccolo’s camp | Forage, drive off a wild boar, report to Piccolo, watch Gohan’s full-moon transformation, Piccolo destroy the moon, and Gohan return to normal, practice Ki focus, and spar with Piccolo. This route alternates with the brothers’ training. |
 | <a id="saiyan-02-otherworld"></a>`saiyan-02-otherworld` | Chapter Two · Rivals on Snake Way | Other World · King Yemma’s court, Snake Way, King Kai’s Planet | King Yemma lets the brothers train. Cross Snake Way and defeat its sentries, meet King Kai, catch Bubbles with Raditz, sustain Kaio-ken ×3, gather Spirit Bomb energy, and complete two Raditz spars. Finish both training routes to unlock Standoff Ridge. |
 | <a id="saiyan-03"></a>`saiyan-03` | The Saiyans Arrive | Earth · Standoff Ridge | Meet Piccolo as Gohan. Nappa attacks and Piccolo shields Gohan. Goku and Raditz return together, defeat Nappa, then face Vegeta after Vegeta turns on Nappa. Raditz actively deals damage in both fights. Goku lets Vegeta escape. Piccolo’s death takes Kami and Earth’s Dragon Balls with him. |
 | <a id="namek-00"></a>`namek-00` | A Signal from Namek | Earth · Standoff Ridge, Landing Ravine, Kame Coast | Get the briefing from Krillin, read the pod’s navigation log, recover the emergency kit, and deliver both to Bulma. The final objective is **Namek expedition ready**. Saves that already finished the older Earth defense route can still receive Piccolo’s briefing. |
@@ -74,7 +74,7 @@ Cedar quest behavior lives in [index.html](../index.html). Chapter One side ques
 
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
-| Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Saibamen opening encounter and a dedicated Great Ape phase for Vegeta. Gohan’s Great Ape scene is already playable in wilderness training. |
+| Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Saibamen opening encounter and a dedicated Great Ape phase for Vegeta. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
 | Namek | Motivation to recover the Dragon Balls, navigation log, supplies, and Bulma’s handoff | Launch, arrival, Namek maps, Namekian settlements, and the Frieza saga. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 

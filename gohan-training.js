@@ -17,7 +17,10 @@ function localCheckpoint(position){
 }
 const actor=()=>root.KiGame?.player;
 const fresh=()=>({arcVersion:2,stage:'idle',gathered:[],position:null,suspended:false});
-let state=fresh(),bush=null,ape=null,apeShadow=null,chargeTime=0,sparKOTimer=0;
+let state=fresh(),bush=null,chargeTime=0,sparKOTimer=0;
+let moon=null,moonArt=null;
+const moonReduced=matchMedia('(prefers-reduced-motion: reduce)');
+const moonGrowth=1.65,moonRelease=1.75;
 function active(){return !state.suspended&&lessonStages.includes(state.stage)}
 function completed(){return state.stage==='complete'}
 function available(){return state.stage==='idle'&&root.KiStory?.stage==='victory'}
@@ -79,22 +82,14 @@ function interact(){
    }}
   ]);
  }else if(state.stage==='moon'){
-  g.dialog('Gohan','The moon’s so bright tonight. I feel… strange.',[
-   {label:'Look up',primary:true,run:()=>{
-    state.moonScene='full';
-    g.dialog('Piccolo','A Great Ape. That’s what happens when he looks at the full moon. I have to stop this before anyone gets hurt.',[
-     {label:'Piccolo destroys the moon',primary:true,run:()=>{
-      state.moonScene='broken';
-      g.dialog('Piccolo','It’s over. He’s himself again. If he can learn to keep that strength under control, Earth might have a chance.',[
-       {label:'Continue training',primary:true,run:()=>{
-        state.moonScene=false;state.stage='focus';g.closeDialog();
-        g.notice('TRAINING · HOLD CHARGE AT THE FOCUS STONE');g.save();
-       }}
-      ]);
-     }}
-    ]);
-   }}
-  ]);
+  moonBeat('look','Gohan','The moon’s so bright tonight. I feel… strange.','Look up',()=>{
+   moonBeat('rise','Piccolo','A Great Ape. I need to cut off the moonlight.','Piccolo destroys the moon',()=>{
+    moonBeat('release','Piccolo','Hold on, Gohan. I’ve got you.','Continue training',()=>{
+     moon=null;state.stage='focus';g.closeDialog();
+     g.notice('TRAINING · HOLD CHARGE AT THE FOCUS STONE');g.save();
+    },moonRelease);
+   },moonGrowth);
+  });
  }else{
   g.dialog('Piccolo','You held your ground, gathered your Ki under pressure and landed a clean hit. That’s enough for today. The Saiyans are coming. Stay close to me when they land.',[
    {label:'Finish wilderness training',primary:true,run:()=>{
@@ -108,7 +103,7 @@ function interact(){
 }
 function update(dt){
  if(!active()||!game().isPlaying())return;
- state.moonScene=false;
+ moon=null;
  sparKOTimer=Math.max(0,sparKOTimer-dt);
  if(state.stage==='focus'){
   chargeTime=near(actor(),focusStone,18)&&game().charging()?chargeTime+dt:0;
@@ -164,11 +159,11 @@ function objects(){
  return [];
 }
 function save(){
- const p=actor();const {moonScene,...stored}=state;
- return {...stored,position:active()?localCheckpoint(p):state.suspended?state.position:null};
+ const p=actor();
+ return {...state,position:active()?localCheckpoint(p):state.suspended?state.position:null};
 }
 function load(data){
- state=fresh();chargeTime=0;sparKOTimer=0;
+ state=fresh();moon=null;chargeTime=0;sparKOTimer=0;
  if(root.KiStory?.stage!=='victory'||![...lessonStages,'complete'].includes(data?.stage))return;
  state.stage=data.stage==='complete'&&!data.arcVersion?'moon':data.stage;
  state.gathered=Array.isArray(data.gathered)?[...new Set(data.gathered.filter(i=>i===0||i===1))]:[];
@@ -188,31 +183,111 @@ function resume(fromIntercut=false){
  game().selectStoryFighter('gohan');
  return true;
 }
-function moonScene(){return !!state.moonScene&&!game().isPlaying()}
-function paintMoonScene(c,w,h){
- if(!ape){ape=new Image();ape.src='assets/ki-fighter-art-library/master-art-pack/26_great_ape/great-ape-idle.png'}
- const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#191939');sky.addColorStop(1,'#6b526c');
- c.fillStyle=sky;c.fillRect(0,0,w,h);
- c.fillStyle='#fff1cb';
- if(state.moonScene==='broken'){
-  for(let i=0;i<10;i++){
-   const a=i*2.4,x=w*.76+Math.cos(a)*(10+i*1.9),y=h*.23+Math.sin(a)*(9+i*1.6);
-   c.beginPath();c.arc(x,y,1+i%3,0,Math.PI*2);c.fill();
-  }
- }else{c.beginPath();c.arc(w*.76,h*.23,Math.min(w,h)*.10,0,Math.PI*2);c.fill()}
- c.fillStyle='#68594c';c.beginPath();c.ellipse(w*.5,h*.65,w*.65,h*.19,0,0,Math.PI*2);c.fill();
- if(state.moonScene==='broken')root.KiCast?.draw(c,'gohan',w*.38,h*.56,{dir:'right',fall:.85});
- else if(ape.naturalWidth){
-  if(!apeShadow){
-   apeShadow=document.createElement('canvas');apeShadow.width=128;apeShadow.height=192;
-   const ink=apeShadow.getContext('2d');
-   ink.drawImage(ape,0,0,128,192,0,0,128,192);
-   ink.globalCompositeOperation='source-in';ink.fillStyle='#211a2d';ink.fillRect(0,0,128,192);
-  }
-  const width=Math.min(w*.60,84),height=width*1.5;
-  c.imageSmoothingEnabled=true;c.drawImage(apeShadow,w*.39-width/2,h*.55-height,width,height);
+function moonBeat(phase,speaker,text,label,advance,hold=0){
+ if(!moonArt){
+  const ape=new Image(),tree=new Image();
+  ape.src='assets/gohan-great-ape/moon-poses.webp';
+  tree.src='assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/tree-round.png';
+  moonArt={ape,tree};
  }
- root.KiCast?.draw(c,'piccolo',w*.72,h*.56,{dir:'left'});
+ moon={phase,start:performance.now(),action:null};
+ const beat=moon;
+ const action=game().dialog(speaker,text,[{label,primary:true,run:advance}]);
+ beat.action=action;
+ if(!hold||moonReduced.matches)return;
+ action.disabled=true;
+ setTimeout(()=>{
+  if(moon!==beat||!action.isConnected)return;
+  action.disabled=false;
+  action.focus({preventScroll:true});
+ },hold*1000);
+}
+function moonScene(){return !!moon?.action?.closest('dialog')?.open}
+function drawApe(c,frame,x,y,size,alpha){
+ const {ape}=moonArt;
+ if(!ape.naturalWidth)return;
+ const cell=ape.naturalWidth/6,foot=500/512;
+ c.save();
+ c.globalAlpha=alpha;
+ c.drawImage(ape,cell*frame,0,cell,ape.naturalHeight,x-size/2,y-size*foot,size,size);
+ c.restore();
+}
+function paintMoonScene(c,w,h){
+ const t=moonReduced.matches?3:(performance.now()-moon.start)/1000;
+ const looking=moon.phase==='look',releasing=moon.phase==='release';
+ const impact=.74,shattered=releasing&&t>=impact;
+ const mx=w*.73,my=h*.17,r=Math.min(w,h)*.068;
+ const x=w*.40,y=h*.63,px=w*.73;
+ const size=Math.min(w*.65,h*.47);
+ c.save();
+ c.imageSmoothingEnabled=true;
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#121937');sky.addColorStop(.64,'#465279');sky.addColorStop(1,'#273c3e');
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ for(let i=0;i<30;i++){
+  c.fillStyle=i%3===0?'#a6abce':'#e2d6b1';
+  c.fillRect(w*((i*31%101)/101),h*((i*17%47)/110),i%3===0?.55:.85,.65);
+ }
+ if(!shattered){
+  const glow=c.createRadialGradient(mx,my,r*.5,mx,my,r*2.2);
+  glow.addColorStop(0,'#fff1bb83');glow.addColorStop(1,'#e7e4ba00');
+  c.fillStyle=glow;c.fillRect(mx-r*2.2,my-r*2.2,r*4.4,r*4.4);
+  c.fillStyle='#fff4cb';c.beginPath();c.arc(mx,my,r,0,Math.PI*2);c.fill();
+  c.fillStyle='#c6bca570';
+  for(const [dx,dy,k] of [[-.29,-.27,.27],[.28,.12,.31],[-.29,.46,.13]]){
+   c.beginPath();c.arc(mx+r*dx,my+r*dy,r*k,0,Math.PI*2);c.fill();
+  }
+ }else if(!moonReduced.matches&&t-impact<.55){
+  const age=t-impact;
+  c.globalAlpha=1-age/.55;c.fillStyle='#fff0ba';
+  for(let i=0;i<15;i++){
+   const angle=i*2.4,travel=r*(.4+age*(3+i%4));
+   c.fillRect(mx+Math.cos(angle)*travel,my+Math.sin(angle)*travel,1+i%3,1+i%2);
+  }
+  c.globalAlpha=1;
+ }
+ const ground=c.createLinearGradient(0,h*.52,0,h);
+ ground.addColorStop(0,'#425653');ground.addColorStop(.45,'#344240');ground.addColorStop(1,'#202f32');
+ c.fillStyle=ground;c.beginPath();
+ c.moveTo(0,h*.58);c.quadraticCurveTo(w*.46,h*.43,w,h*.57);
+ c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ const {tree}=moonArt;
+ if(tree.naturalWidth){
+  c.save();c.filter='brightness(.48) saturate(.7)';
+  for(const [at,foot,scale] of [[.02,.59,.36],[.15,.54,.22],[.94,.54,.25],[1.02,.62,.36]]){
+   const tall=h*scale,wide=tall*tree.naturalWidth/tree.naturalHeight;
+   c.drawImage(tree,w*at-wide/2,h*foot-tall,wide,tall);
+  }
+  c.restore();
+ }
+ const grow=Math.max(0,Math.min(1,(t-.22)/1.22));
+ const fade=shattered?Math.min(1,(t-impact)/.77):0;
+ if(looking||(!releasing&&grow<.37)||fade>.56){
+  const alpha=looking?1:releasing?Math.min(1,(fade-.56)/.35):1-grow/.37;
+  root.KiCast?.draw(c,'gohan',x,y,{dir:'right',alpha,fall:shattered?.85:0});
+ }
+ if(!looking&&fade<1){
+  const frame=releasing?(shattered?(fade<.49?4:5):2):grow<.41?0:grow<.78?1:t<2.5?3:2;
+  const scale=releasing?1-fade*.52:.44+grow*.56;
+  const alpha=releasing?1-fade:Math.min(1,grow*3.1);
+  c.fillStyle='rgba(19,30,40,'+alpha*.49+')';c.beginPath();
+  c.ellipse(x,y+1,size*.29*scale,3*scale,0,0,Math.PI*2);c.fill();
+  drawApe(c,frame,x,y,size*scale,alpha);
+ }
+ root.KiCast?.draw(c,'piccolo',px,y,{dir:looking?'left':'up',lean:releasing&&t<impact?.12:0});
+ if(releasing&&t<impact&&!moonReduced.matches){
+  const sx=px,sy=y-28;
+  const travel=Math.max(0,(t-.18)/(impact-.18));
+  const bx=sx+(mx-sx)*travel,by=sy+(my-sy)*travel;
+  const aura=c.createRadialGradient(bx,by,0,bx,by,9);
+  aura.addColorStop(0,'#fffef1');aura.addColorStop(.32,'#ffedb0');aura.addColorStop(1,'#ffc26000');
+  c.fillStyle=aura;c.fillRect(bx-9,by-9,18,18);
+  if(travel>0){
+   c.strokeStyle='#ffda81';c.lineWidth=1.6;c.beginPath();
+   c.moveTo(bx,by);c.lineTo(bx-(mx-sx)*.11,by-(my-sy)*.11);c.stroke();
+  }
+ }
+ c.restore();
 }
 root.KiGohanTraining={title,active,completed,available,begin,moonScene,paintMoonScene,nearby,interact,update,onDefeat,objective,objectiveTarget,objects,save,load,suspend,resume};
 })(window);

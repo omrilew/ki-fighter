@@ -201,10 +201,11 @@ async function fight(page,id){
     await interact();
     await choice('Look up');
     await page.waitForFunction(()=>KiGohanTraining.moonScene());
-    await page.waitForTimeout(350);
+    await page.locator('#kfstory-choices button:enabled').waitFor();
     await shot('04-gohan-full-moon');
     await choice('Piccolo destroys the moon');
     await choice('Continue training');
+    await page.waitForFunction(()=>KiGame.isPlaying()&&!KiGohanTraining.moonScene()&&KiGohanTraining.save().stage==='focus');
     await walk(page,2256,386,10);
     await page.keyboard.down('KeyR');
     try {
