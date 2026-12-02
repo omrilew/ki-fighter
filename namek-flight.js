@@ -247,9 +247,9 @@ function background(c,x,y,w,h){
   if(state.stage==='pulse')marker(c,at,'#f8ca74',pulseTime/PULSE_SECONDS);
  }
 }
-function map(c){
+function map(c,viewport){
  const {width,height}=c.canvas;
- if(landed()){surface().map(c);return}
+ if(landed()){surface().map(c,viewport);return}
  const view=cabinMap;
  const scale=Math.min(width/view.w,height/view.h);
  const bg=image('gravity-chamber');

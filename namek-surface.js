@@ -163,7 +163,94 @@ function background(c,x,y,w,h){
  const at=target();
  if(at)ellipse(c,{...at,rx:13,ry:6},'#ffe19c');
 }
-function map(c){
+// The overview uses the same coordinates as the shore so zooming always
+// brings the player, buildings and quest markers back to their real positions.
+const planet={x:920,y:523,radius:570};
+const distantLand=[
+ [618,187,126,83,-.22],[870,146,97,54,.18],[1072,201,135,87,.2],
+ [1271,344,95,64,1.06],[1360,588,75,131,.28],[1177,808,139,97,-.22],
+ [946,951,126,51,.24],[614,788,118,77,.45],[507,656,59,102,-.25],
+ [958,700,42,28,.36],[741,861,31,19,-.25],[480,473,44,22,-.88]
+];
+const sites=[
+ {name:'Landing Shore',x:700,y:522},
+ {name:'Bulma’s Hideout',x:bunker.x,y:bunker.y}
+];
+function worldMap(c,view){
+ const {width,height}=c.canvas;
+ const {x,y,radius}=planet;
+ const p=g().player;
+ const fit=Math.min(width,height)/(radius*2+110);
+ const scale=fit*view.zoom;
+ const paddingX=Math.min(radius,width/(2*scale));
+ const paddingY=Math.min(radius,height/(2*scale));
+ view.x=Math.max(x-radius+paddingX,Math.min(x+radius-paddingX,view.x));
+ view.y=Math.max(y-radius+paddingY,Math.min(y+radius-paddingY,view.y));
+ view.scale=scale;
+ const center=view.zoom===1?planet:view;
+ const screen=(wx,wy)=>[(wx-center.x)*scale+width/2,(wy-center.y)*scale+height/2];
+ c.fillStyle='#101c2b';c.fillRect(0,0,width,height);
+ c.fillStyle='#b0dde1';
+ for(let i=0;i<54;i++){
+  const sx=((i*163+49)%673)/673*width,sy=((i*137+37)%457)/457*height;
+  c.globalAlpha=.25+(i%5)*.13;c.fillRect(sx,sy,i%11===0?2:1,i%11===0?2:1);
+ }
+ c.globalAlpha=1;
+ c.save();
+ c.translate(width/2,height/2);c.scale(scale,scale);c.translate(-center.x,-center.y);
+ const halo=c.createRadialGradient(x,y,radius*.96,x,y,radius*1.06);
+ halo.addColorStop(0,'#76f4bc');halo.addColorStop(.53,'#72d9af62');halo.addColorStop(1,'#72d9af00');
+ ellipse(c,{x,y,rx:radius*1.06,ry:radius*1.06},halo);
+ c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.clip();
+ const ocean=c.createLinearGradient(x-radius,y-radius,x+radius,y+radius);
+ ocean.addColorStop(0,'#5db9ad');ocean.addColorStop(.46,'#337f8a');ocean.addColorStop(1,'#194757');
+ c.fillStyle=ocean;c.fillRect(x-radius,y-radius,radius*2,radius*2);
+ c.strokeStyle='#d8f9ba25';c.lineWidth=2.5;
+ for(let i=-4;i<=4;i++){
+  const cy=y+i*115;
+  c.beginPath();c.moveTo(x-radius,cy-45);c.quadraticCurveTo(x,cy+135,x+radius,cy-45);c.stroke();
+ }
+ for(const [lx,ly,rx,ry,angle] of distantLand){
+  c.fillStyle='#3c7672';c.strokeStyle='#92c0a566';c.lineWidth=3;
+  c.beginPath();
+  for(let i=0;i<36;i++){
+   const a=i*Math.PI/18,edge=1+Math.sin(i*1.13+lx)*.06+Math.cos(i*.6+ly)*.10;
+   const dx=Math.cos(a)*rx*edge,dy=Math.sin(a)*ry*edge;
+   const px=lx+dx*Math.cos(angle)-dy*Math.sin(angle),py=ly+dx*Math.sin(angle)+dy*Math.cos(angle);
+   if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
+  }
+  c.closePath();c.fill();c.stroke();
+ }
+ terrain(c);
+ c.restore();
+ const unit=Math.min(2,width/(c.canvas.clientWidth||width));
+ function caption(text,sx,sy){
+  c.font='700 '+11*unit+'px system-ui';c.textAlign='center';
+  if(sx-c.measureText(text).width/2<4||sx+c.measureText(text).width/2>width-4||sy<15||sy>height-7)return;
+  c.strokeStyle='#112836';c.lineWidth=3*unit;c.lineJoin='round';
+  c.strokeText(text,sx,sy);c.fillStyle='#fff4d4';c.fillText(text,sx,sy);
+ }
+ c.save();
+ for(const site of sites){
+  const [sx,sy]=screen(site.x,site.y);
+  c.fillStyle='#ede5cf';c.fillRect(sx-2*unit,sy-2*unit,4*unit,4*unit);
+  caption(site.name,sx,sy+16*unit);
+ }
+ const [px,py]=screen(p.x,p.y),at=target();
+ if(at){
+  const [tx,ty]=screen(at.x,at.y);
+  c.save();c.translate(tx,ty);c.rotate(Math.PI/4);
+  c.fillStyle='#ffcc65';c.strokeStyle='#46301d';c.lineWidth=1.5*unit;
+  c.fillRect(-3.5*unit,-3.5*unit,7*unit,7*unit);c.strokeRect(-3.5*unit,-3.5*unit,7*unit,7*unit);
+  c.restore();
+ }
+ ellipse(c,{x:px,y:py,rx:4*unit,ry:4*unit},'#183b43');
+ ellipse(c,{x:px,y:py,rx:2.7*unit,ry:2.7*unit},'#ffffff');
+ caption('PLANET NAMEK',width/2,20*unit);
+ c.restore();
+}
+function map(c,view){
+ if(view){worldMap(c,view);return}
  const {width,height}=c.canvas;
  const scale=Math.min(width/800,height/345);
  c.fillStyle='#245e71';c.fillRect(0,0,width,height);
@@ -198,6 +285,6 @@ function journal(){
 }
 root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,
  lastLand:()=>lastLand,objective:()=>objectiveText[stage],
- region:x=>x>980?'Bulma’s Hideout':'Namek · Landing Shore',
+ region:x=>x>980?'Bulma’s Hideout':'Planet Namek · Shore',
  save:()=>({stage,cleared:[...cleared]})};
 })(window);

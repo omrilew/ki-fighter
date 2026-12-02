@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=gestures-2"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
-html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu .km-map-tools,#kfg.otherworld-active #kfmenu .map-legend,
-#kfg.otherworld-active #kfmenu .map-destination-note{display:none}
+html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
+#kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
 #kfg.otherworld-scene .hud,#kfg.otherworld-scene .controls,#kfg.otherworld-scene .world-interact,#kfg.otherworld-scene .notice{visibility:hidden}
 #kfg #kfmenu .map-legend span.settlement::before{height:9px;background:#edb66c;border-radius:7px 7px 2px 2px}
+@media(max-width:600px){#kfg.namek-surface-active #kfmenu .km-map-tools{top:auto;bottom:10px}}
 </style><div id="kfg" style="height:100dvh;min-height:270px;position:relative;overflow:hidden;background:#183e22;color:white;font-family:system-ui;touch-action:none;user-select:none;-webkit-user-select:none">
 <style id="kf-character-menu">
 /* uses the shared toon theme tokens and primitives from ui-toon.css */
@@ -399,7 +400,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active #kfmenu
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=namek-scout-1"></script><script src="cast-toon.js?v=npc-walks-1"></script><script src="story-mode.js?v=ridge-party-1"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=ridge-party-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-surface.js?v=3"></script><script src="namek-flight.js?v=namek-surface-1"></script><script src="otherworld.js?v=king-kai-training-2"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=namek-scout-1"></script><script src="cast-toon.js?v=npc-walks-1"></script><script src="story-mode.js?v=ridge-party-1"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=ridge-party-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-surface.js?v=planet-map-1"></script><script src="namek-flight.js?v=planet-map-1"></script><script src="otherworld.js?v=king-kai-training-2"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -2589,9 +2590,13 @@ function redrawWorldMap(){
   if(menuMapCanvas.width!==width||menuMapCanvas.height!==height){
     menuMapCanvas.width=width;menuMapCanvas.height=height;
   }
+  const onNamek=window.KiNamekFlight?.landed();
+  if(onNamek!==mapView.onNamek){
+    Object.assign(mapView,{onNamek,zoom:onNamek?1:2,x:player.x,y:player.y});
+  }
   if(window.KiNamekFlight?.active()||window.KiOtherWorld?.active){
     mapView.pins=[];
-    (window.KiNamekFlight?.active()?window.KiNamekFlight:window.KiOtherWorld).map(menuMap);
+    (window.KiNamekFlight?.active()?window.KiNamekFlight:window.KiOtherWorld).map(menuMap,onNamek?mapView:undefined);
   }else drawNavigationMap(menuMap,true,cameraX(player.x),cameraY(player.y-CAMERA_LIFT));
 }
 function zoomWorldMap(zoom){
@@ -2604,7 +2609,7 @@ for(const button of journeyMenu.querySelectorAll('[data-map-action]')){
     if(action==='in'||action==='out')zoomWorldMap(mapView.zoom*(action==='in'?1.4:1/1.4));
     else{
       mapView.x=player.x;mapView.y=player.y;
-      zoomWorldMap(action==='world'?1:Math.max(2,mapView.zoom));
+      zoomWorldMap(action==='world'?1:Math.max(mapView.onNamek?3:2,mapView.zoom));
     }
   };
 }
@@ -2838,7 +2843,7 @@ function openJourneyMenu(tab='journal'){
   pressed.clear();
   for(const button of btns)button.classList.remove('down');
   mode='paused';
-  Object.assign(mapView,{zoom:2,x:player.x,y:player.y});
+  Object.assign(mapView,{zoom:window.KiNamekFlight?.landed()?1:2,x:player.x,y:player.y});
   menuSaveButton.hidden=false;menuTitleButton.hidden=false;
   selectJourneyTab(tab);
   journeyMenu.showModal();
@@ -5954,6 +5959,7 @@ function renderHUD(){
   const kiLabel=fighterIndex===2?'Ki, tap to blast or hold to charge and fire Masenko':'Ki, tap to blast or hold to charge and fire beam';
   if(kiControl.getAttribute('aria-label')!==kiLabel)kiControl.setAttribute('aria-label',kiLabel);
   const flightActive=window.KiNamekFlight?.active();
+  root.classList.toggle('namek-surface-active',!!window.KiNamekFlight?.landed());
   const nearbyResident=mode==='play'&&!flightActive&&!indoor&&!window.KiOtherWorld?.active&&window.KiExplore?.nearby();
   const flightInteract=window.KiNamekFlight?.nearby();
   const interactionLabel=!flightInteract&&(nearbyResident?.resident||nearbyResident?.contact)?'Talk':'Interact';

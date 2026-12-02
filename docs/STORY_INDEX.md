@@ -59,7 +59,7 @@ The version 6 journey save records a safe Earth location or Cedar Dojo Hall posi
 | `earth` | Planet | Starting world. Cedar Valley connects to the coast, ravine, ridge, and open-world regions. The Cedar Dojo has a playable interior. |
 | `otherworld` | Realm | Accessed after the first Raditz fight. King Yemma’s court is a cutscene location. Snake Way and King Kai’s Planet are playable. King Kai’s house marks the training hub. |
 | `gravity-ship` | Playable ship interior | Accessed from Bulma’s completed expedition handoff. The chamber has a fixed floor plan and its own map. |
-| `namek` | Planet | The Landing Shore and Bulma’s Hideout open after the gravity spar. Fly over the channels and land to interact. |
+| `namek` | Planet | The Landing Shore and Bulma’s Hideout open after the gravity spar. Fly over the channels and land to interact. The world map opens on the planet globe and can zoom into the playable shore. |
 | `planet-vegeta` | Saiyan homeworld referenced in dialogue | Raditz describes the Saiyan homeworld as destroyed. No playable map. |
 
 Earth’s **story regions** are Cedar Valley (Cedar Village, Stone Shrine, Cedar Dojo and Northern Watch), Kame Coast, Landing Ravine, and Standoff Ridge. Kame House also exists as an offshore exploration landmark with its own discovery reward. The coastal story scenes and offshore landmark are separate interactions.
