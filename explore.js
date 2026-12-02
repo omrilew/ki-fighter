@@ -74,6 +74,7 @@ const SITES=[
 ];
 
 // ------------------------------------------------------------ Dragon Balls
+const earthDragonBallsActive=()=>!root.KiSaiyanArrival?.piccoloFell();
 const BALLS=[[3350,900],[1100,3150],[5900,1000],[8550,2500],[6750,5150],[3200,3900],[2480,5480]];
 
 // ------------------------------------------------------------ enemy camps
@@ -473,7 +474,7 @@ function objects(vx,vy,w,h){
    if(!state.seen.has(s.id))mark(c,sx,sy-8);
   }});
  }
- BALLS.forEach(([x,y],i)=>{if(!state.balls.has(i)&&inView(x,y))out.push({x,y,storyDraw:c=>drawBall(c,x,y,i+1)})});
+ if(earthDragonBallsActive())BALLS.forEach(([x,y],i)=>{if(!state.balls.has(i)&&inView(x,y))out.push({x,y,storyDraw:c=>drawBall(c,x,y,i+1)})});
  for(const template of CITY_QUESTS){
   const quest=getCity(template);
   if(!quest)continue;
@@ -522,7 +523,7 @@ function nearby(){
   if(near(quest.point.x,quest.point.y,26))return {contact:quest};
  }
  for(const s of SITES)if(near(s.x+s.spot[0],s.y+s.spot[1],30))return {site:s};
- for(let i=0;i<BALLS.length;i++)if(!state.balls.has(i)&&near(BALLS[i][0],BALLS[i][1],22))return {ball:i};
+ if(earthDragonBallsActive())for(let i=0;i<BALLS.length;i++)if(!state.balls.has(i)&&near(BALLS[i][0],BALLS[i][1],22))return {ball:i};
  return null;
 }
 function read(name,lines,done){
@@ -566,7 +567,8 @@ function interact(){
  return false;
 }
 function wish(kind){
- const g=G();state.wish=true;g.closeDialog();g.addConsumable?.('senzu',3);
+ const g=G();if(!earthDragonBallsActive())return;
+ state.wish=true;g.closeDialog();g.addConsumable?.('senzu',3);
  if(kind==='power'){g.grantExperience(700);g.notice('WISH GRANTED · +700 XP')}
  else{g.collectItem('dragon_gi');g.grantExperience(200);g.notice('WISH GRANTED · DRAGON GI')}
  g.shake?.(.3);root.KiAudio?.sfx('quest');
@@ -640,7 +642,7 @@ function mapBuildings(){
  if(!placed)return [];
  return mapFootprints||(mapFootprints=SITES.flatMap(site=>(site.build||[]).map(([kind,dx,dy])=>({x:site.x+dx,y:site.y+dy,w:BUILDING[kind].solidW,h:BUILDING[kind].solidH,kind}))));
 }
-function balls(){place();return {found:state.balls.size,left:BALLS.filter((_,i)=>!state.balls.has(i)).map(([x,y])=>({x,y}))}}
+function balls(){if(!earthDragonBallsActive())return null;place();return {found:state.balls.size,left:BALLS.filter((_,i)=>!state.balls.has(i)).map(([x,y])=>({x,y}))}}
 
 // Boss signature move: a telegraphed ground slam. A red ring grows on the ground,
 // then the boss slams it: shockwave, dust, and damage to anyone still inside.

@@ -765,7 +765,15 @@ function syncLevelResources(p,refill=false){const oldMax=p.max||100,oldKi=p.mki|
 function resetParty(){fighterIndex=0;partyStats=fighters.map(f=>({level:1,xp:0,points:0,str:f.str,kistat:f.kistat,dex:f.dex}))}
 function captureParty(){if(player&&partyStats[fighterIndex])partyStats[fighterIndex]=Object.fromEntries(partyFields.map(k=>[k,player[k]]))}
 function canChangeFighter(){return !window.KiSaiyanArrival?.awaitingArrival()&&!window.KiSaiyanArrival?.active()&&!window.KiGohanTraining?.active()&&!window.KiOtherWorld?.active&&mode==='play'&&player&&player.hp>0&&partySwitchCooldown<=0&&player.attack<=0&&!player.beam&&player.beamCharge===null&&player.hurt<=0&&player.dash<=0}
-function chooseFighter(i,story=false){if((!story&&!canChangeFighter())||i===fighterIndex||!partyStats[i])return false;captureParty();fighterIndex=i;activateGear();Object.assign(player,partyStats[i]);syncLevelResources(player);player.combo=0;player.link=0;player.fly=false;player.surge=false;player.vx=0;player.vy=0;partySwitchCooldown=.75;saveJourney();notice(fighters[i].name+' · '+fighters[i].role);return true}
+const fighterCast=['goku','piccolo','gohan'];
+function fighterAvailable(i){return fighters[i]&&(fighterCast[i]!=='piccolo'||!window.KiSaiyanArrival?.piccoloFell())}
+function cycleFighter(){
+  for(let offset=1;offset<fighters.length;offset++){
+    const next=(fighterIndex+offset)%fighters.length;
+    if(fighterAvailable(next))return chooseFighter(next);
+  }
+}
+function chooseFighter(i,story=false){if(!fighterAvailable(i)||(!story&&!canChangeFighter())||i===fighterIndex||!partyStats[i])return false;captureParty();fighterIndex=i;activateGear();Object.assign(player,partyStats[i]);syncLevelResources(player);player.combo=0;player.link=0;player.fly=false;player.surge=false;player.vx=0;player.vy=0;partySwitchCooldown=.75;saveJourney();notice(fighters[i].name+' · '+fighters[i].role);return true}
 const journeySteps=['meet','recover','return','shrine','guardian','done','trial','trial-cleared','mastered'];
 refreshTitleActions();
 const shardIds=['crossing','ridge','cedars'];
@@ -1027,6 +1035,7 @@ function loadJourney(){
         const n=entry?.[k];return [k,Number.isSafeInteger(n)&&n>=(k==='xp'||k==='points'?0:1)?n:partyStats[i][k]];
       })));
       fighterIndex=Number.isInteger(data.activeFighter)?Math.max(0,Math.min(fighters.length-1,data.activeFighter)):0;
+      if(!fighterAvailable(fighterIndex))fighterIndex=0;
       Object.assign(player,partyStats[fighterIndex]);
     }else{
       partyStats[0]=Object.fromEntries(partyFields.map(k=>[k,player[k]]));
@@ -2356,7 +2365,7 @@ const kmap={
 };
 const pressed=new Set();
 window.addEventListener('keydown',e=>{
-  if(e.code==='KeyQ'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();chooseFighter((fighterIndex+1)%fighters.length);return}
+  if(e.code==='KeyQ'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cycleFighter();return}
   if(mode==='talk'||mode==='levelup')return;
   if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     if(mode==='play')openJourneyMenu('map');
@@ -3326,7 +3335,7 @@ function renderStatsTab(){
   html+=cmRow('defense','def','Defense','gear only · damage taken',cmBar('#5b8cff',def,40,0,def?'-'+def+'% damage taken':''),def?'-'+def+'%':'0%',def?'-'+def+'% from gear':'');
   html+=cmRow('dex','spd','Speed','dex · movement & strikes',cmBar('#ffc61f',p.dex,dexMax,p.dex*(e.speed-1)),p.dex,speed?(speed>0?'+':'')+speed+'% move speed from gear':'',plus('dex'),speed<0);
   if(superSaiyanUnlocked())html+=`<div class="cm-row" data-row="form"><div class="lab">${CM_STAT_ICONS.tf}<div>Transformation<em>form</em></div></div><div class="cm-form"><span class="${p.surge?'':'on'}">Base</span><span class="${p.surge?'on':''}">SSJ</span></div><div class="val"><span class="num"><b data-stat-value="form">${p.surge?'Super Saiyan':'Base'}</b></span></div></div>`;
-  html+=`<div class="cm-row cm-party-row" data-row="party"><div class="lab">${CM_STAT_ICONS.party}<div>Fighter<em>party · Q to switch</em></div></div><div class="cm-party">${fighters.map((f,i)=>`<button type="button" data-fighter="${i}" class="${i===fighterIndex?'on':''}" ${i===fighterIndex?'aria-current="true"':''}>${cmEsc(f.name)} · Lv ${partyStats[i]?.level??1}</button>`).join('')}</div><div class="val"><span class="num"><b>${cmEsc(fighter.name)}</b></span><span class="none">${cmEsc(fighter.role)}</span></div></div>`;
+  html+=`<div class="cm-row cm-party-row" data-row="party"><div class="lab">${CM_STAT_ICONS.party}<div>Fighter<em>party · Q to switch</em></div></div><div class="cm-party">${fighters.map((f,i)=>fighterAvailable(i)?`<button type="button" data-fighter="${i}" class="${i===fighterIndex?'on':''}" ${i===fighterIndex?'aria-current="true"':''}>${cmEsc(f.name)} · Lv ${partyStats[i]?.level??1}</button>`:null).join('')}</div><div class="val"><span class="num"><b>${cmEsc(fighter.name)}</b></span><span class="none">${cmEsc(fighter.role)}</span></div></div>`;
   html+=`<div class="cm-legend"><span><i></i>Bonus from equipped gear</span><span>Base bar = trained points (spend level-up points)</span></div>`;
   characterDialog.querySelector('.cm-sheet').innerHTML=html;
 }
@@ -6257,7 +6266,7 @@ function setCastCell(cell,id){
   return true;
 }
 // The active fighter's art: the cartoon Goku sheets, or the cast front view.
-const fighterCast=['goku','piccolo','gohan'];
+
 function setFighterCell(cell,pose='idle'){
   const ssj=!!player?.surge&&fighterIndex===0;
   if(fighterIndex!==0&&setCastCell(cell,fighterCast[fighterIndex]))return;
