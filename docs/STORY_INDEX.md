@@ -9,9 +9,9 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | Story ID | Chapter | Area | Playable sequence and handoff |
 | --- | --- | --- | --- |
 | <a id="saiyan-01"></a>`saiyan-01` | Chapter One · The Saiyan | Earth · Kame Island, Kame Coast, Landing Ravine, Standoff Ridge | Visit Kame House with Gohan and reunite with Master Roshi. Raditz kidnaps Gohan. Inspect the crashed pod, meet Piccolo, confront Raditz, then fight him. Piccolo’s attack fatally strikes both brothers. Raditz warns that stronger Saiyans are coming. The aftermath leads directly to the Other World sequence. |
-| <a id="saiyan-02-earth"></a>`saiyan-02-earth` | Gohan · Wilderness Training | Earth · Landing Ravine, Piccolo’s camp | Forage, drive off a wild boar, report to Piccolo, watch Gohan’s full-moon transformation, Piccolo destroy the moon, and Gohan return to normal, practice Ki focus, and spar with Piccolo. This route alternates with the brothers’ training. |
-| <a id="saiyan-02-otherworld"></a>`saiyan-02-otherworld` | Chapter Two · Rivals on Snake Way | Other World · King Yemma’s court, Snake Way, King Kai’s Planet | King Yemma lets the brothers train. Cross Snake Way and defeat its sentries, meet King Kai, catch Bubbles with Raditz, sustain Kaio-ken ×3, gather Spirit Bomb energy, and complete two Raditz spars. Finish both training routes to unlock Standoff Ridge. |
-| <a id="saiyan-03"></a>`saiyan-03` | The Saiyans Arrive | Earth · Standoff Ridge | Meet Piccolo as Gohan. Nappa attacks and Piccolo shields Gohan. Goku and Raditz return together, defeat Nappa, then face Vegeta after Vegeta turns on Nappa. Raditz actively deals damage in both fights. Goku lets Vegeta escape. Piccolo’s death takes Kami and Earth’s Dragon Balls with him. |
+| <a id="saiyan-02-earth"></a>`saiyan-02-earth` | Gohan · Wilderness Training | Earth · Landing Ravine, Piccolo’s camp | Forage, drive off a wild boar, report to Piccolo, watch Gohan’s full-moon transformation, Piccolo destroy the moon, and Gohan return to normal, practice Ki focus, and spar with Piccolo. Hold Ki to use Gohan’s Masenko. This route alternates with the brothers’ training. |
+| <a id="saiyan-02-otherworld"></a>`saiyan-02-otherworld` | Chapter Two · Rivals on Snake Way | Other World · King Yemma’s court, Snake Way, King Kai’s Planet | King Yemma lets the brothers train. Cross Snake Way and defeat its sentries, meet King Kai, catch Bubbles with Raditz, sustain Kaio-ken ×3, gather Spirit Bomb energy, and complete two Raditz spars. Snake Way guards are tougher, Bubbles is faster, and Raditz can commit through late hit reactions in the rematch. Finish both training routes to unlock Standoff Ridge. |
+| <a id="saiyan-03"></a>`saiyan-03` | The Saiyans Arrive | Earth · Standoff Ridge | Meet Piccolo as Gohan. Nappa attacks and Piccolo shields Gohan. Goku and Raditz return together, defeat Nappa, then face Vegeta after Vegeta turns on Nappa. Raditz actively deals damage in both fights, including with the twin shots of Double Sunday. Goku lets Vegeta escape. Piccolo’s death takes Kami and Earth’s Dragon Balls with him. |
 | <a id="namek-00"></a>`namek-00` | A Signal from Namek | Earth · Standoff Ridge, Landing Ravine, Kame Coast | Get the briefing from Krillin, read the pod’s navigation log, recover the emergency kit, and deliver both to Bulma. The final objective is **Namek expedition ready**. Saves that already finished the older Earth defense route can still receive Piccolo’s briefing. |
 
 ### Training handoffs
@@ -67,6 +67,10 @@ Earth’s **named terrain and waters** (from [overworld.js](../overworld.js)) in
 | `city-sunport-freight` | Missing Freight · Maren, Sunport | Check the cargo manifest, clear the Shore-road pirates and Freight yard smugglers, and return for 275 XP and the Pirate Compass. |
 
 Cedar quest behavior lives in [index.html](../index.html). Chapter One side quest definitions and rewards live in [campaign/dialogue.js](../campaign/dialogue.js) and [story-mode.js](../story-mode.js). City quests use `explore.cities` in [explore.js](../explore.js). Each follows contact → clue → two encounters → turn-in.
+
+### City residents
+
+West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch and Pell carrying supplies. Sunport has the dockworkers Neri and Sela. Their optional conversations change after the local quest is complete. The residents and their routes are defined in [explore.js](../explore.js).
 
 ### Exploration activities
 

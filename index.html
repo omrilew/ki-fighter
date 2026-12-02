@@ -397,7 +397,7 @@
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=45"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=14"></script><script src="villages.js?v=3"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=7"></script><script src="story-mode.js?v=21"></script><script src="gohan-training.js?v=moon-2"></script><script src="saiyan-arrival.js?v=brothers-1"></script><script src="expedition-prep.js?v=2"></script><script src="otherworld.js?v=9"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=45"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=15"></script><script src="villages.js?v=3"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=8"></script><script src="story-mode.js?v=22"></script><script src="gohan-training.js?v=masenko-1"></script><script src="saiyan-arrival.js?v=brothers-2"></script><script src="expedition-prep.js?v=2"></script><script src="otherworld.js?v=10"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -1355,14 +1355,11 @@ window.KiGame={
   enemies:()=>enemies,
   spawnEnemy:spawnStoryEnemy,
   moveAlly:(ally,dx,dy)=>move(ally,dx,dy),
-  allyStrike(enemy,amount){
-    // Support cannot clear an encounter while the player watches.
-    const damage=Math.min(Math.floor(amount),Math.max(0,enemy.hp-enemy.max*.2));
-    if(damage<=0)return;
-    enemy.hp-=damage;
-    enemy.flash=.16;
-    hitFx(enemy.x,enemy.y-16,damage,false);
-    window.KiAudio?.sfx?.('enemyHit');
+  allyStrike,
+  raditzVolley:(ally,target)=>{
+    const angle=Math.atan2(target.y-ally.y,target.x-ally.x);
+    fireDoubleSunday(balls,ally,angle,{target:target.id,damage:target.max*.024});
+    notice('RADITZ · DOUBLE SUNDAY!');
   },
   notice:text=>notice(text),
   grantExperience:n=>{grantExperience(n);applyLevelUps(player)},
@@ -1475,6 +1472,25 @@ function meleeHit(p){
   if(connected)window.KiAudio?.sfx?.('enemyHit');   // body impact when the strike lands
   sceneryStrike(p.x,p.y,p.attackX,p.attackY,strike.range,edge,damage);
 }
+function allyStrike(enemy,amount){
+  // Support cannot clear an encounter while the player watches.
+  const damage=Math.min(Math.floor(amount),Math.max(0,enemy.hp-enemy.max*.2));
+  if(damage<=0)return;
+  enemy.hp-=damage;
+  enemy.flash=.16;
+  hitFx(enemy.x,enemy.y-16,damage,false);
+  window.KiAudio?.sfx?.('enemyHit');
+}
+function fireDoubleSunday(shots,raditz,angle,extra){
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  for(const side of [-1,1]){
+    const launch=angle-side*.045;
+    shots.push({x:raditz.x+dx*9-dy*side*9,y:raditz.y-15+dy*9+dx*side*9,
+      dx:Math.cos(launch),dy:Math.sin(launch),time:1.25,speed:125,r:4,
+      technique:'double-sunday',...extra});
+  }
+  window.KiAudio?.sfx('kiBlast');
+}
 const kiBlast={speed:140,range:304.5};
 function fire(){
   const p=player;
@@ -1485,6 +1501,7 @@ function fire(){
   if(fighterIndex===0)window.KiAudio?.voice?.('kiBlast');   // hero voice
   autoAim(p,kiBlast.range,.55);
   p.blastPose=.15;
+  p.techniquePoseUntil=0;
   p.blastAngle=Math.atan2(p.fy,p.fx);
   const direction=castDirection(p);
   const origin=fighterIndex===0?packedHeroOrigin(p,packedHeroPose(p,true)):atlasReady(approvedHero)
@@ -1679,10 +1696,24 @@ function beginBeam(p,source){
   p.beamCharge=0;
   p.beamChargeSource=source;
   p.attack=0;
-  notice('FOCUSING KI');
+  notice(fighterIndex===2?'CHARGING MASENKO':'FOCUSING KI');
 }
 function fireChargedBeam(p){
-  if(p.ki<2){resetBeam(p);return}
+  if(p.ki<(fighterIndex===2?6:2)){resetBeam(p);notice('NOT ENOUGH KI');return}
+  if(fighterIndex===2){
+    autoAim(p,165,.62);
+    const {x,y}=masenkoOrigin(p,true);
+    p.blastAngle=Math.atan2(p.fy,p.fx);
+    p.blastPose=.30;
+    p.techniquePoseUntil=now+.30;
+    resetBeam(p);
+    spendKi(p,6);
+    balls.push({x,y,dx:p.fx,dy:p.fy,r:7,damage:31*kiPowerMultiplier(p),
+      time:1,speed:175,technique:'masenko'});
+    window.KiAudio?.sfx('kiBlast');
+    notice('MASENKO!');
+    return;
+  }
   // Lock the shot to the actual visible pose when the beam releases.
   const facing=cinematicBeamDirection(p);
   p.fx=facing.x;p.fy=facing.y;
@@ -1720,7 +1751,7 @@ function releaseBeam(p,source){
 }
 function resetBeam(p){
   if(!p)return;
-  if(p.beamCharge!==null&&msg==='FOCUSING KI')messageTimer=0;
+  if(p.beamCharge!==null&&['FOCUSING KI','CHARGING MASENKO'].includes(msg))messageTimer=0;
   if(p.beamCharge!==null&&p===player)window.KiAudio?.voiceStop?.('kamehameha');   // hero voice: cancelled charge ends the chant
   p.beam=0;
   p.beamRecoveryUntil=0;
@@ -2172,7 +2203,18 @@ function cinematicActionPhase(elapsed,duration){
  const p=lim(elapsed/Math.max(.001,duration),0,1);
  return {progress:p,stage:p<.18?0:p<.5?1:p<.84?2:3,eased:animationEase(p)};
 }
+function masenkoOrigin(p,releasing=false){
+  const height=(window.KiCast?.height('gohan')||37)*.8;
+  return {x:p.x+p.fx*(releasing?12:4),
+    y:p.y-(p.flightLift||0)-height*(releasing?.64:.99)+(releasing?p.fy*5:0)};
+}
 function renderBeamCharge(p){
+ if(fighterIndex===2){
+  const {x,y}=masenkoOrigin(p);
+  const progress=lim(p.beamCharge/beam.chargeTime,0,1);
+  renderKiOrb(x,y,2+progress*4.5,false,true);
+  return;
+ }
  const {x,y}=beamCastOrigin(p);
  const action=cinematicActionPhase(p.beamCharge,beam.chargeTime);
  // Orb stays below ~30% of the hero's height so it never hides the fighter.
@@ -2987,13 +3029,13 @@ function advanceEnemy(e,p,dt){
     const impact=attack.windup+(attack.lunge?.22:0);
     if(elapsed<impact&&attack.time>=impact){
       if(ranged){
-        const angles=attack.volley?[-.18,0,.18]:[0];
         const aim=Math.atan2(attack.y,attack.x);
-        for(const angle of angles){
+        const power=(prince?3.5:e.kind==='raditz'?2.4:e.power||1)*(e.projectilePowerScale??1);
+        if(e.kind==='raditz'&&!prince)fireDoubleSunday(enemyShots,e,aim,{power});
+        else for(const angle of attack.volley?[-.18,0,.18]:[0]){
           enemyShots.push({x:e.x+attack.x*10,y:e.y-22+attack.y*4,
-            dx:Math.cos(aim+angle),dy:Math.sin(aim+angle),time:2,power:(prince?3.5:e.kind==='raditz'?2.4:e.power||1)*(e.projectilePowerScale??1)});
+            dx:Math.cos(aim+angle),dy:Math.sin(aim+angle),time:2,power});
         }
-        if(e.kind==='raditz')window.KiAudio?.sfx('kiBlast');
       }
       else{
         const edge=Math.cos(attack.arc??(e.boss?1.03:.86));
@@ -3114,13 +3156,15 @@ if(p.beam){
   p.beamCharge+=dt;
   if(p.beamCharge>=beam.chargeTime)fireChargedBeam(p);
 }
-for(let b of balls){b.x+=b.dx*kiBlast.speed*dt;b.y+=b.dy*kiBlast.speed*dt;b.time-=dt;
+for(let b of balls){const speed=b.speed??kiBlast.speed;b.x+=b.dx*speed*dt;b.y+=b.dy*speed*dt;b.time-=dt;
 if(b.time>0&&sceneryProjectile(b,b.damage)){
   kiPulse(b.x,b.y,5,false,true);
   b.time=0;
   continue;
 }
-for(let e of enemies){if(e.hp>0&&hyp(b.x-e.x,b.y-e.y+10)<(e.boss?18:13)+b.r){const kd=b.damage;e.hp-=kd;hitFx(e.x,e.y-16,kd,false);e.flash=.18;hurtReaction(e,b.dx,b.dy);b.time=0;kiPulse(e.x,e.y-12,10,false,true);shake=.13;window.KiAudio?.sfx?.('kiImpact');break}}if(b.time>0&&solid(b.x,b.y)){kiPulse(b.x,b.y,5,false,true);b.time=0;window.KiAudio?.sfx?.('kiImpact')}}balls=balls.filter(b=>b.time>0);
+for(let e of enemies){if(e.hp>0&&(!b.target||b.target===e.id)&&hyp(b.x-e.x,b.y-e.y+10)<(e.boss?18:13)+b.r){
+ if(b.target){allyStrike(e,b.damage);b.time=0;break}
+ const kd=b.damage;e.hp-=kd;hitFx(e.x,e.y-16,kd,false);e.flash=.18;hurtReaction(e,b.dx,b.dy);b.time=0;kiPulse(e.x,e.y-12,10,false,true);shake=.13;window.KiAudio?.sfx?.('kiImpact');break}}if(b.time>0&&solid(b.x,b.y)){kiPulse(b.x,b.y,5,false,true);b.time=0;window.KiAudio?.sfx?.('kiImpact')}}balls=balls.filter(b=>b.time>0);
 for(const enemy of enemies){
   if(mode!=='play')break;
   if(enemy.hp>0&&enemy.kind!=='dummy')advanceEnemy(enemy,p,dt);
@@ -3132,7 +3176,7 @@ if(defeated.length)window.KiAudio?.sfx?.('fall');   // KO: body hits the ground
 for(let e of defeated){fallen.push({...e,walking:false,attack:null,koTime:.29});if(!e.kaiSpar)kills++;if(!e.snakeTrial&&!e.kaiSpar&&!e.gohanTrial&&!e.saiyanArrival)dropLoot(e);{const xp=grantExperience(Math.round(enemyExperience[e.kind]*(e.xpScale||1)));dustFx(e.x,e.y,9);if(xp>0)fx.push({popup:true,x:e.x,y:e.y-34,vx:0,vy:0,text:'+'+xp+' XP',time:1.2,max:1.2,crit:false,color:'#8fe8ff'})}if(e.snakeTrial||e.kaiSpar)window.KiOtherWorld?.onDefeat(e);else if(e.gohanTrial)window.KiGohanTraining?.onDefeat(e);else if(e.saiyanArrival)window.KiSaiyanArrival?.onDefeat(e);else{updateJourneyDefeat(e);window.KiStory?.onDefeat(e);window.KiExplore?.onDefeat(e);}
  if(e.id==='ridge')collectItem('wind_charm');
  if(e.id==='watch')collectItem('scholar_charm');
- if(e.id==='trial-three')collectItem('iron_weights');if(!e.defeatedByMelee)burst(e.x,e.y-16,'#ffe588',15)}enemies=enemies.filter(e=>e.hp>0);for(let q of enemyShots){q.x+=q.dx*90*dt;q.y+=q.dy*90*dt;q.time-=dt;if(q.time>0&&sceneryProjectile(q,9)){q.time=0;continue}if(hyp(q.x-p.x,q.y-p.y+12)<12&&!p.inv){damagePlayer(Math.round(4*(q.power||1)),q.dx,q.dy);q.time=0;kiPulse(p.x,p.y-12,8,true);if(p.hp<=0)end(false)}}enemyShots=enemyShots.filter(q=>q.time>0);applyLevelUps(p);if(defeated.some(e=>e.id))saveJourney()}
+ if(e.id==='trial-three')collectItem('iron_weights');if(!e.defeatedByMelee)burst(e.x,e.y-16,'#ffe588',15)}enemies=enemies.filter(e=>e.hp>0);for(let q of enemyShots){const speed=q.speed??90;q.x+=q.dx*speed*dt;q.y+=q.dy*speed*dt;q.time-=dt;if(q.time>0&&sceneryProjectile(q,9)){q.time=0;continue}if(hyp(q.x-p.x,q.y-p.y+12)<12&&!p.inv){damagePlayer(Math.round(4*(q.power||1)),q.dx,q.dy);q.time=0;kiPulse(p.x,p.y-12,8,true);if(p.hp<=0)end(false)}}enemyShots=enemyShots.filter(q=>q.time>0);applyLevelUps(p);if(defeated.some(e=>e.id))saveJourney()}
 // ---- Character menu: Gear (paper doll + inventory) and Stats tabs, one dialog.
 const characterDialog=root.querySelector('#kfcharmenu');
 const characterButton=root.querySelector('#kfcharacter-open');
@@ -4639,10 +4683,19 @@ function drawPackedHero(p){
 function character(o,type,referencePose){
   if(o.hero&&fighterIndex===2){
     const state=fighterAnimationState(o),moving=state==='walk'||state==='dash';
+    let pose;
+    if(state==='ki'){
+      if(o.beamCharge!==null)pose='masenkoGather';
+      else if(o.techniquePoseUntil>now)pose='masenkoRelease';
+      else pose='kiShot';
+    }else if(state==='attack'){
+      pose=o.attack>o.attackDuration*.82?undefined:o.strike?.includes('kick')?'kick':'punch';
+    }else if(state==='charge'||state==='transform')pose='charge';
+    else if(state==='hurt'||state==='ko'||state==='dash')pose=state;
     // Gohan always uses his own cast art, including combat and power states.
     window.KiCast?.draw(c,'gohan',o.x,o.y,{
-      dir:window.KiCast.dirTo(0,0,o.fx,o.fy),walk:moving,fly:o.fly,lift:o.flightLift,t:now,alpha:o.ghost,
-      lean:state==='attack'?.20:state==='hurt'?-.15:state==='ki'?.12:state==='charge'||state==='transform'?-.08:0,
+      dir:window.KiCast.dirTo(0,0,o.fx,o.fy),pose,walk:moving,fly:o.fly,lift:o.flightLift,t:now,alpha:o.ghost,
+      lean:state==='attack'?.20:state==='hurt'?-.15:o.beamCharge!==null?-.12:state==='ki'?.17:state==='charge'||state==='transform'?-.08:0,
       flash:state==='hurt'?.55:0,fall:state==='ko'?lim((now-(o.fallStarted??now))/.3,0,1):0
     });
     return;
@@ -4783,17 +4836,18 @@ function renderKiShot(b,enemy=false){
   c.save();
   c.translate(b.x,b.y);
   c.rotate(Math.atan2(b.dy,b.dx));
-  if(!enemy&&atlasReady(approvedEffects)){
+  if(!enemy&&!b.technique&&atlasReady(approvedEffects)){
     drawApprovedEffect(1,-15,-3,20,6);
     c.restore();
     return;
   }
-  if(!enemy&&storyReady()){
+  if(!enemy&&!b.technique&&storyReady()){
     drawStoryMotion('blast',kiBlast.range/kiBlast.speed-b.time,.245);
     c.restore();
     return;
   }
-  const r=enemy?3.8:b.r;
+  enemy=enemy||b.technique==='double-sunday';
+  const r=b.r??3.8;
   const length=r*(3.1+Math.sin(now*35)*.31);
   const outer=c.createLinearGradient(-length,0,r,0);
   outer.addColorStop(0,enemy?'#7c36c000':'#e17b1900');
@@ -5850,7 +5904,13 @@ function renderHUD(){
   const instruction=player?journeyObjectiveShort():'';
   if(objective.textContent!==instruction)objective.textContent=instruction;
   objective.hidden=!instruction||mode==='title';
-  interactButton.hidden=mode!=='play'||!((!indoor&&window.KiExpeditionPrep?.nearby())||window.KiSaiyanArrival?.nearby()||window.KiGohanTraining?.nearby()||(!window.KiSaiyanArrival?.active()&&!window.KiGohanTraining?.active()&&window.KiOtherWorld?.nearby())||(!window.KiOtherWorld?.active&&(nearbyLandmark()||window.KiStory?.nearby()||window.KiExplore?.nearby())));
+  const kiControl=root.querySelector('[data-a="ki"]');
+  const kiLabel=fighterIndex===2?'Ki, tap to blast or hold to charge and fire Masenko':'Ki, tap to blast or hold to charge and fire beam';
+  if(kiControl.getAttribute('aria-label')!==kiLabel)kiControl.setAttribute('aria-label',kiLabel);
+  const nearbyResident=mode==='play'&&!indoor&&!window.KiOtherWorld?.active&&window.KiExplore?.nearby();
+  const interactionLabel=nearbyResident?.resident||nearbyResident?.contact?'Talk':'Interact';
+  if(interactButton.textContent!==interactionLabel)interactButton.textContent=interactionLabel;
+  interactButton.hidden=mode!=='play'||!((!indoor&&window.KiExpeditionPrep?.nearby())||window.KiSaiyanArrival?.nearby()||window.KiGohanTraining?.nearby()||(!window.KiSaiyanArrival?.active()&&!window.KiGohanTraining?.active()&&window.KiOtherWorld?.nearby())||(!window.KiOtherWorld?.active&&(nearbyLandmark()||window.KiStory?.nearby()||nearbyResident)));
   hud.notice.hidden=messageTimer<=0;
   maybeShowLevelUp(boss);
   placeFloatingHud();

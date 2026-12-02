@@ -137,6 +137,47 @@ const CITY_QUESTS=[
   xp:275,item:'pirate_compass'
  }
 ];
+const cityResidents={
+ 'west-city':[
+  {id:'west-courier',name:'Ivo · Courier',sprite:'kid',route:[[-80,-77],[105,-77]],line:'The clinic relay stopped calling in. Check the cargo yard after you talk to Mira.',done:'The clinic radio is back. I can hear dispatch from the market again.'},
+  {id:'west-mechanic',name:'Tess · Mechanic',sprite:'farmer',route:[[218,96]],line:'The relay is missing its power cell. I’m keeping the bench clear until Mira gets it back.',done:'I’m checking the repaired relay on the bench. It should hold through another storm.'}
+ ],
+ northgate:[
+  {id:'north-watch',name:'Runa · Watch Patrol',sprite:'masked',route:[[-65,-109],[67,-109]],line:'Stay on the marked trail. We lost sight of the last patrol in the snow.',done:'We can patrol the whole pass again. The watch bell tells me when to turn back.'},
+  {id:'north-runner',name:'Pell · Supply Runner',sprite:'girl',route:[[108,79]],line:'I have supplies for the watch, but Tovan says the pass is closed.',done:'I’m taking the next load through the pass. The watch is expecting me.'}
+ ],
+ sunport:[
+  {id:'sunport-dockhand',name:'Neri · Dockworker',sprite:'farmer',route:[[-94,125],[101,130]],line:'The exchange logged the missing freight. Maren can tell you which cart to look for.',done:'The freight is here. I’m taking the first load down to the waterfront.'},
+  {id:'sunport-loader',name:'Sela · Dockworker',sprite:'granny',route:[[-190,67]],line:'I’m moving these crates under cover. Everything we need for the repairs was on that cart.',done:'The repair gang has its shipment. We can reopen the loading ramp before high tide.'}
+ ]
+};
+const residentRoutes=new Map();
+function residentPosition(quest,resident){
+ let route=residentRoutes.get(resident.id);
+ if(!route){
+  const city=root.KiVillages.list().find(v=>v.id===quest.city);
+  route=resident.route.map(([x,y])=>({x:x+city.x,y:y+city.y}));
+  const [a,b]=route;
+  if(b&&Array.from({length:21},(_,i)=>i/20).some(t=>root.KiVillages.solid(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)))route=[a];
+  if(root.KiVillages.solid(a.x,a.y)){
+   const clear=Array.from({length:16},(_,i)=>{
+    const angle=i*Math.PI/8;
+    return {x:a.x+Math.cos(angle)*28,y:a.y+Math.sin(angle)*28};
+   }).find(p=>!root.KiVillages.solid(p.x,p.y)&&!World().water(p.x,p.y));
+   route=[clear||quest.point];
+  }
+  residentRoutes.set(resident.id,route);
+ }
+ const [a,b]=route;
+ if(!b)return {...a,dir:'down',walking:false};
+ const distance=Math.hypot(b.x-a.x,b.y-a.y);
+ const travel=distance/15,leg=travel+1.4;
+ const outward=clock%(leg*2)<leg;
+ const progress=Math.min(1,(clock%leg)/travel);
+ const from=outward?a:b,to=outward?b:a;
+ return {x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress,
+  dir:root.KiCast.dirTo(from.x,from.y,to.x,to.y),walking:progress<1};
+}
 const cityProgress={};
 const cityPlacements=new Map();
 const citySteps=['offered','investigate','encounter','turn-in','done'];
@@ -438,6 +479,10 @@ function objects(vx,vy,w,h){
   if(!quest)continue;
   const {point,cluePoint}=quest;
   if(inView(point.x,point.y,40))out.push({...point,storyDraw:c=>drawCityTargets(c,quest)});
+  for(const resident of cityResidents[quest.city]||[]){
+   const p=residentPosition(quest,resident);
+   if(inView(p.x,p.y,40))out.push({...p,id:resident.id,storyDraw:c=>root.KiCast?.draw(c,resident.sprite,p.x,p.y,{dir:p.dir,walk:p.walking,t:clock})});
+  }
   if(cityStep(quest)==='investigate'&&inView(cluePoint.x,cluePoint.y,30))out.push({...cluePoint,storyDraw:c=>{
    World().drawKind(c,quest.clueArt,cluePoint.x,cluePoint.y);
    mark(c,cluePoint.x,cluePoint.y-17);
@@ -467,6 +512,15 @@ const near=(x,y,r)=>{const p=G().player;return Math.hypot(p.x-x,p.y-y)<r};
 function nearby(){
  if(!G()?.player)return null;
  const city=cityNearby();if(city)return {city};
+ for(const template of CITY_QUESTS){
+  const quest=getCity(template);
+  if(!quest||!near(quest.point.x,quest.point.y,350))continue;
+  for(const resident of cityResidents[quest.city]||[]){
+   const p=residentPosition(quest,resident);
+   if(near(p.x,p.y,24))return {resident,quest};
+  }
+  if(near(quest.point.x,quest.point.y,26))return {contact:quest};
+ }
  for(const s of SITES)if(near(s.x+s.spot[0],s.y+s.spot[1],30))return {site:s};
  for(let i=0;i<BALLS.length;i++)if(!state.balls.has(i)&&near(BALLS[i][0],BALLS[i][1],22))return {ball:i};
  return null;
@@ -481,6 +535,12 @@ function interact(){
  const t=nearby();if(!t)return false;
  const g=G();
  if(t.city)return cityInteract(t.city);
+ if(t.resident){read(t.resident.name,[cityStep(t.quest)==='done'?t.resident.done:t.resident.line]);return true}
+ if(t.contact){
+  const q=t.contact,stage=cityStep(q);
+  read(q.contact,[stage==='done'?q.turnIn:stage==='investigate'?q.clue+'. Let me know what you find.':'Clear both groups before you head back.']);
+  return true;
+ }
  if(t.site){
   const s=t.site,first=!state.seen.has(s.id);
   read(s.name,first?s.lines:[s.lines[0]],()=>{

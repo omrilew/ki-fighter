@@ -91,7 +91,7 @@ function interact(){
    },moonGrowth);
   });
  }else{
-  g.dialog('Piccolo','You held your ground, gathered your Ki under pressure and landed a clean hit. That’s enough for today. The Saiyans are coming. Stay close to me when they land.',[
+  g.dialog('Piccolo','You held your ground and landed a clean hit. Keep practicing the Masenko. Hold your hands high, gather your Ki, then send it forward. The Saiyans are coming. Stay close to me when they land.',[
    {label:'Finish wilderness training',primary:true,run:()=>{
     g.closeDialog();state.stage='complete';g.grantExperience(120);
     g.notice('GOHAN IS READY · +120 XP');g.save();

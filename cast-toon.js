@@ -17,11 +17,29 @@ const gohanMotion=Object.fromEntries([['idle',4,5],['walk',6,11],['fly',4,9]].ma
  const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png?v=4';
  return [action,{image,count,fps}];
 }));
+const gohanActions=new Image();
+gohanActions.src='assets/cast-toon/gohan-actions.webp';
+const gohanActionRows={charge:0,masenkoGather:1,masenkoRelease:2,punch:3,kick:4,kiShot:5,hurt:6,ko:7,dash:8};
 const directionRows={down:0,up:1,left:2,right:3};
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)*1.2?(dx<0?'left':'right'):(dy<0?'up':'down')}
 function draw(c,id,x,y,o={}){
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
+ const action=id==='gohan'?gohanActionRows[o.pose]:undefined;
+ if(action!==undefined&&gohanActions.naturalWidth){
+  const [w,h]=[GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT];
+  const facing=directionRows[dir]??0;
+  const lift=o.lift||0,scale=GOHAN_SCALE;
+  const breath=o.pose==='charge'||o.pose==='masenkoGather'?.6*Math.sin(t*14):0;
+  c.save();
+  c.globalAlpha*=o.alpha??1;
+  c.fillStyle='rgba(20,30,20,.28)';
+  c.beginPath();c.ellipse(x,y+1,8,3,0,0,Math.PI*2);c.fill();
+  c.imageSmoothingEnabled=true;
+  c.drawImage(gohanActions,facing*w,action*h,w,h,x-w*scale/2,y-lift+breath-GOHAN_FEET*scale,w*scale,h*scale);
+  c.restore();
+  return true;
+ }
  const motion=id==='gohan'&&!o.cry&&!o.talk&&!o.fall&&!o.lean&&!o.flash&&gohanMotion[o.fly?'fly':o.walk?'walk':'idle'];
  if(motion&&motion.image.naturalWidth){
   const frame=Math.floor(t*motion.fps)%motion.count,row=directionRows[dir]??0;

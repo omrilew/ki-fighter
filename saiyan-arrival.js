@@ -117,11 +117,12 @@ function updateAlly(g,boss,dt){
  if(ally.attack){
   const attack=ally.attack;
   attack.time+=dt;
-  if(!attack.hit&&attack.time>=support.windup){
+  if(!attack.hit&&attack.time>=attack.windup){
    attack.hit=true;
-   if(boss?.hp>0&&near(ally,boss,support.reach+3))g.allyStrike(boss,boss.max*.045);
+   if(boss?.hp>0&&attack.ranged&&near(ally,boss,115))g.raditzVolley(ally,boss);
+   else if(boss?.hp>0&&near(ally,boss,support.reach+3))g.allyStrike(boss,boss.max*.045);
   }
-  if(attack.time>=support.windup+support.recovery){ally.attack=null;ally.cooldown=support.cooldown}
+  if(attack.time>=attack.windup+support.recovery){ally.attack=null;ally.cooldown=support.cooldown}
   return;
  }
  const engaged=boss?.hp>0&&near(p,boss,105);
@@ -129,9 +130,10 @@ function updateAlly(g,boss,dt){
  const goal=engaged?{x:boss.x+side*16,y:boss.y+12}:{x:p.x-18,y:p.y+9};
  const dx=goal.x-ally.x,dy=goal.y-ally.y,d=Math.hypot(dx,dy);
  ally.stride=0;
- if(engaged&&near(ally,boss,support.reach)&&ally.cooldown===0){
+ if(engaged&&near(ally,boss,95)&&ally.cooldown===0){
   ally.faceAngle=Math.atan2(boss.y-ally.y,boss.x-ally.x);
-  ally.attack={time:0,windup:support.windup,hit:false};return;
+  const ranged=!near(ally,boss,support.reach);
+  ally.attack={time:0,windup:ranged?.34:support.windup,hit:false,ranged};return;
  }
  if(d>3){
   const x=ally.x,y=ally.y,step=Math.min(d,76*dt);

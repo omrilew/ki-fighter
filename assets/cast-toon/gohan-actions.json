@@ -1,0 +1,32 @@
+{
+  "actor": "gohan",
+  "artReference": "gohan-idle.png",
+  "image": "gohan-actions.webp",
+  "cell": [
+    128,
+    192
+  ],
+  "feet": [
+    64,
+    184
+  ],
+  "columns": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "rows": [
+    "charge",
+    "masenkoGather",
+    "masenkoRelease",
+    "punch",
+    "kick",
+    "kiShot",
+    "hurt",
+    "ko",
+    "dash"
+  ],
+  "scope": "Directional base-form action cels. The renderer combines these key poses with the existing idle, walk, and flight clips.",
+  "energyEffects": "Rendered independently using the character-facing direction."
+}

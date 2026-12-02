@@ -12,8 +12,8 @@ const bubblesHome={x:1510,y:310};
 const kaioRing={x:1482,y:322},spiritRing={x:1601,y:310};
 const sparRing={x:1530,y:295};
 const sparRounds={
- spar:{id:'kai-spar-raditz',name:'Raditz · Sparring',ready:'spar-ready',next:'rematch-ready',level:3,hpScale:.24},
- rematch:{id:'kai-rematch-raditz',name:'Raditz · Rematch',ready:'rematch-ready',next:'graduation',level:5,hpScale:.28}
+ spar:{id:'kai-spar-raditz',name:'Raditz · Sparring',ready:'spar-ready',next:'rematch-ready',level:3,hpScale:.42,powerScale:1.1},
+ rematch:{id:'kai-rematch-raditz',name:'Raditz · Rematch',ready:'rematch-ready',next:'graduation',level:5,hpScale:.55,powerScale:1.17,commitWindup:true}
 };
 const HOLD_KAIO=2.6,HOLD_SPIRIT=4.2;
 const SPAR_KO_SECONDS=.29;
@@ -274,7 +274,8 @@ function roadEncounter(g,p){
  gate.opponents.forEach((opponent,i)=>{
   if(state.cleared.includes(opponent.id)||g.enemies().some(e=>e.id===opponent.id))return;
   const x=gate.x-28-i*15,y=roadY(x)+(i?14:-8);
-  g.spawnEnemy({...opponent,x,y,variant:'blue-armored-trooper',snakeTrial:true,radius:76,hpScale:.82});
+  g.spawnEnemy({...opponent,x,y,variant:opponent.kind==='ninja'?'hooded-raider':'blue-armored-trooper',
+    snakeTrial:true,radius:84,hpScale:1.13,powerScale:1.12});
  });
 }
 function startSpar(stage){
@@ -333,8 +334,8 @@ function update(dt){
   if(state.gate===gates.length&&p.x>=1450){state.stage='meet';g.notice('KING KAI’S PLANET');g.save()}
  }else if(state.stage==='gravity'){
   chaseTime+=dt;
-  chaseAngle+=(state.chasePass?-.54:.44)*dt;
-  if(within(p,bubbles(),12)){
+  chaseAngle+=(state.chasePass?-.68:.56)*dt;
+  if(within(p,bubbles(),11)){
    if(!state.chasePass){
     state.chasePass=1;
     g.notice('RADITZ IS CUTTING HIM OFF');
@@ -361,7 +362,8 @@ function update(dt){
   const round=sparRounds[state.stage];
   if(round&&!g.enemies().some(e=>e.id===round.id)){
    g.spawnEnemy({id:round.id,name:round.name,kind:'raditz',boss:true,bossName:round.name,
-    x:sparRing.x+24,y:sparRing.y,level:round.level,hpScale:round.hpScale,radius:80,kaiSpar:state.stage});
+    x:sparRing.x+24,y:sparRing.y,level:round.level,hpScale:round.hpScale,powerScale:round.powerScale,
+    commitWindup:round.commitWindup,radius:86,kaiSpar:state.stage});
   }
  }
 }

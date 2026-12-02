@@ -52,7 +52,7 @@ These instructions apply whenever creating, replacing, animating, or integrating
 5. Keep existing movement, controls, collisions, camera, NPC interactions, and performance unchanged unless the task explicitly changes them.
 6. Test normal and transformed forms, each direction, every action, transitions, attacks, damage, KO, and effects. Verify on desktop Chromium and mobile viewport, including screenshots/video of the actual gameplay.
 7. Run repository smoke and browser regression checks. Do not claim visually verified or production-ready merely because a commit or static assertion succeeded.
-8. Commit on the active feature branch and leave PRs unmerged unless the user explicitly approves merging.
+8. Commit on the active feature branch. Merge tested and validated changes to `main` in the same turn. Keep changes on the feature branch when a required check fails or the owner asks to review them before merging.
 
 ## 7. Acceptance checklist
 - [ ] Recognizably the same approved character in every frame and state

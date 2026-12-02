@@ -262,9 +262,9 @@ function drawRaditzCompanion(c,o){
   c.restore();return true;
  }
  if(o.attack){
-  const {time,windup}=o.attack;
+  const {time,windup,ranged}=o.attack;
   const pose=time<windup?raditzFrame('rushTell',direction,0,time/windup)
-   :raditzFrame('rush',direction,0,Math.min(.99,(time-windup)/.22));
+   :raditzFrame(ranged?'kiShot':'rush',direction,0,Math.min(.99,(time-windup)/.22));
   if(blitRaditz(c,pose,o.x,o.y,1,0,.51))return true;
  }
  return drawRaditz(c,o);
