@@ -36,10 +36,21 @@ const relief=[
  {path:trace([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
 ];
 const patrol=[
- {id:'namek-shore-scout-west',variant:'namek-scout',x:1030,y:504,patrolRoute:[[1012,517],[1045,528],[1071,503],[1030,504]]},
- {id:'namek-shore-scout-east',variant:'namek-scout-crest',x:1183,y:493,patrolRoute:[[1212,479],[1211,518],[1173,527],[1183,493]]},
- {id:'namek-shore-scout-south',variant:'namek-scout-amber',x:1090,y:546,patrolRoute:[[1072,525],[1090,537],[1120,551],[1090,546]]}
+ {id:'namek-shore-scout-west',variant:'frieza-blue-fin',x:1030,y:504,patrolRoute:[[1012,517],[1045,528],[1071,503],[1030,504]]},
+ {id:'namek-shore-scout-east',variant:'frieza-appule',x:1183,y:493,patrolRoute:[[1212,479],[1211,518],[1173,527],[1183,493]]},
+ {id:'namek-shore-scout-south',variant:'frieza-green-horn',x:1090,y:546,patrolRoute:[[1072,525],[1090,537],[1120,551],[1090,546]]}
 ];
+// These patrols open after the briefing so the entire roster is encounterable
+// without lengthening the story fight. Cleared enemies stay cleared on reload.
+const reinforcementGroups=[
+ {x:641,y:521,units:[['crimson-crest',614,519],['lavender-spike',661,496]]},
+ {x:763,y:574,units:[['orange-cyclops',743,580],['gold-reptile',772,562]]},
+ {x:1033,y:491,units:[['four-arm',1009,474],['pink-amphibian',1052,499]]},
+ {x:1200,y:518,units:[['silver-scouter',1177,537],['tusked-heavy',1220,509]]}
+].map(group=>({...group,units:group.units.map(([name,x,y])=>({
+ id:'namek-reinforcement-'+name,variant:'frieza-'+name,x,y
+}))}));
+const enemiesById=new Set([...patrol,...reinforcementGroups.flatMap(group=>group.units)].map(enemy=>enemy.id));
 const objectiveText={
  signal:'Answer Bulma’s signal',
  hideout:'Reach Bulma’s hideout',
@@ -158,13 +169,13 @@ function paint(c,w,h){
  }
  if(scan){
   const dx=13*(1-t);
-  for(const [i,x,y] of [[0,1147+dx,513],[1,1177+dx,500],[2,1185+dx,535]]){
+  for(const [i,x,y] of [[0,1147+dx,513],[1,1177+dx,500],[2,1185+dx,526]]){
    cast.push({y,draw:()=>root.KiLibrarySprites.drawEnemy(c,{
     x,y,kind:'soldier',variant:patrol[i].variant,phase:i*.27,walking:t<.94,gait:Math.PI*2*(seconds*1.5%1)
    },'left',seconds)});
   }
   const sweep=-.65+Math.sin(seconds*2.1)*.33;
-  c.save();c.translate(1141+dx,488);c.rotate(sweep);
+  c.save();c.translate(1146+dx,488);c.rotate(sweep);
   const light=c.createLinearGradient(0,0,-85,0);
   light.addColorStop(0,'#adffc4a0');light.addColorStop(1,'#adffc400');
   c.fillStyle=light;c.beginPath();c.moveTo(0,0);c.lineTo(-85,20);c.lineTo(-85,-20);c.closePath();c.fill();
@@ -202,17 +213,23 @@ function update(){
    g().notice('OUT OF KI · BACK TO SHORE');
   }
  }
- if(stage!=='patrol')return;
- for(const scout of patrol){
-  if(!cleared.has(scout.id)&&!g().enemies().some(e=>e.id===scout.id)){
-   g().spawnEnemy({...scout,kind:'soldier',name:'Frieza Force Scout',level:8,radius:142,powerScale:.75,attackReach:29,attackWindup:.46,attackRecovery:.34,commitWindup:true});
-  }
+ if(stage==='patrol')spawnPatrol(patrol,142);
+ if(stage==='complete'&&!p.fly){
+  for(const group of reinforcementGroups)if(close(p,group,46))spawnPatrol(group.units,66);
+ }
+}
+function spawnPatrol(units,radius){
+ const game=g();
+ for(const scout of units){
+  if(cleared.has(scout.id)||game.enemies().some(enemy=>enemy.id===scout.id))continue;
+  game.spawnEnemy({...scout,kind:'soldier',name:'Frieza Force Fighter',level:8,radius,powerScale:.75,
+   attackReach:29,attackWindup:.46,attackRecovery:.34,commitWindup:true,roaming:!scout.patrolRoute});
  }
 }
 function onDefeat(e){
- if(stage!=='patrol'||!patrol.some(scout=>scout.id===e.id))return false;
+ if(!enemiesById.has(e.id))return false;
  cleared.add(e.id);
- if(cleared.size===patrol.length){
+ if(stage==='patrol'&&patrol.every(scout=>cleared.has(scout.id))){
   stage='report';
   g().notice('PATROL CLEARED · REPORT TO BULMA');
  }
@@ -220,13 +237,15 @@ function onDefeat(e){
  return true;
 }
 function retry(){
- if(stage!=='patrol')return false;
- for(const scout of patrol)g().removeEnemy(scout.id);
- g().clearCombatEffects();
- const p=g().player;
+ const game=g();
+ const live=game.enemies().filter(enemy=>enemiesById.has(enemy.id));
+ if(stage!=='patrol'&&!live.length)return false;
+ for(const enemy of live)game.removeEnemy(enemy.id);
+ game.clearCombatEffects();
+ const p=game.player;
  Object.assign(p,hideout,{vx:0,vy:0,fly:false,hp:p.max,ki:p.mki,hurt:0,inv:1});
- g().notice('BULMA PATCHED YOU UP · TRY AGAIN');
- g().save();
+ game.notice('BULMA PATCHED YOU UP · TRY AGAIN');
+ game.save();
  return true;
 }
 function solid(x,y){return !land(x,y)||inside(x,y,bunker)}
@@ -234,8 +253,8 @@ function load(data){
  scene=null;
  stage=Object.hasOwn(objectiveText,data?.stage)?data.stage:'signal';
  const ids=Array.isArray(data?.cleared)?data.cleared:[];
- cleared=new Set(patrol.filter(e=>ids.includes(e.id)).map(e=>e.id));
- if(stage==='patrol'&&cleared.size===patrol.length)stage='report';
+ cleared=new Set(ids.filter(id=>enemiesById.has(id)));
+ if(stage==='patrol'&&patrol.every(scout=>cleared.has(scout.id)))stage='report';
  lastLand=landing;
 }
 function ellipse(c,s,color,extra=0){

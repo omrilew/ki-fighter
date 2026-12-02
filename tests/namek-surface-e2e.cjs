@@ -18,10 +18,10 @@ const {chromium,devices}=require('playwright');
     window.scoutFrames={walk:new Set(),telegraph:new Set(),attack:new Set()};
     window.scoutDesigns=new Set();
     CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-     const match=image.src?.match(/assets\/namek-scout\/(violet|crest|amber)\/(walk|telegraph|attack)\.png(?:\?|$)/);
+     const match=image.src?.match(/assets\/frieza-force\/([a-z-]+)\/(idle|walk|telegraph|attack)\.png(?:\?|$)/);
      if(match&&this.canvas.id==='kfc'){
       scoutDesigns.add(match[1]);
-      scoutFrames[match[2]].add(args[0]);
+      scoutFrames[match[2]]?.add(args[0]);
      }
      return draw.call(this,image,...args);
     };
@@ -122,6 +122,24 @@ const {chromium,devices}=require('playwright');
    await load();
    await stage('complete');
    await page.screenshot({path:path.join(output,name+'-complete.png')});
+   const patrols=[[641,521,'crimson-crest','lavender-spike'],[763,574,'orange-cyclops','gold-reptile'],
+    [1033,491,'four-arm','pink-amphibian'],[1200,518,'silver-scouter','tusked-heavy']];
+   for(const [x,y,...fighters] of patrols){
+    await page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+    await page.waitForFunction(ids=>ids.every(id=>KiGame.enemies().some(e=>e.variant==='frieza-'+id)&&scoutDesigns.has(id)),fighters);
+   }
+   const optionalId='namek-reinforcement-orange-cyclops';
+   await page.evaluate(id=>{
+    const enemy=KiGame.enemies().find(e=>e.id===id);
+    enemy.hp=1;
+    Object.assign(KiGame.player,{x:enemy.x-15,y:enemy.y,vx:0,vy:0,fx:1,fy:0,faceAngle:0});
+   },optionalId);
+   await page.keyboard.press('j');
+   await page.waitForFunction(id=>KiNamekSurface.save().cleared.includes(id),optionalId);
+   await load();
+   await page.evaluate(()=>Object.assign(KiGame.player,{x:763,y:574,vx:0,vy:0}));
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.variant==='frieza-gold-reptile'));
+   assert.equal(await page.evaluate(id=>KiGame.enemies().some(e=>e.id===id),optionalId),false);
    assert.deepEqual(errors,[]);
    await page.close();
    console.log(name+' Namek shore, flight, combat, and resume passed');

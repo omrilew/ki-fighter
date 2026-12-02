@@ -1,0 +1,523 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "feet": [
+    64,
+    180
+  ],
+  "pixelFormat": "RGBA",
+  "rowOrder": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "fighters": {
+    "crimson-crest": {
+      "asset": "crimson-crest",
+      "sourceBoard": "exec-9437b3cf-0af7-41b1-ac2b-9f371410ca73.png",
+      "turnaround": "exec-b792cfb1-b002-4ae0-86bb-506d7d7548f4.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "crimson-crest/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "crimson-crest/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "crimson-crest/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "crimson-crest/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "crimson-crest/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "crimson-crest/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "lavender-spike": {
+      "asset": "lavender-spike",
+      "sourceBoard": "exec-9437b3cf-0af7-41b1-ac2b-9f371410ca73.png",
+      "turnaround": "exec-b792cfb1-b002-4ae0-86bb-506d7d7548f4.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "lavender-spike/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "lavender-spike/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "lavender-spike/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "lavender-spike/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "lavender-spike/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "lavender-spike/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "blue-fin": {
+      "asset": "blue-fin",
+      "sourceBoard": "exec-9437b3cf-0af7-41b1-ac2b-9f371410ca73.png",
+      "turnaround": "exec-b792cfb1-b002-4ae0-86bb-506d7d7548f4.png",
+      "rightView": "drawn",
+      "frames": {
+        "idle": {
+          "file": "blue-fin/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "blue-fin/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "blue-fin/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "blue-fin/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "blue-fin/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "blue-fin/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "appule": {
+      "asset": "appule",
+      "sourceBoard": "exec-9437b3cf-0af7-41b1-ac2b-9f371410ca73.png",
+      "turnaround": "exec-b792cfb1-b002-4ae0-86bb-506d7d7548f4.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "appule/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "appule/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "appule/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "appule/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "appule/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "appule/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "green-horn": {
+      "asset": "green-horn",
+      "sourceBoard": "exec-9437b3cf-0af7-41b1-ac2b-9f371410ca73.png",
+      "turnaround": "exec-b792cfb1-b002-4ae0-86bb-506d7d7548f4.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "green-horn/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "green-horn/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "green-horn/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "green-horn/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "green-horn/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "green-horn/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "orange-cyclops": {
+      "asset": "orange-cyclops",
+      "sourceBoard": "exec-06a3daec-3a38-4a7d-9a34-c146fe4a1c51.png",
+      "turnaround": "exec-ad343a0f-1e96-4e30-b6ee-d49c4738c688.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "orange-cyclops/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "orange-cyclops/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "orange-cyclops/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "orange-cyclops/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "orange-cyclops/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "orange-cyclops/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "gold-reptile": {
+      "asset": "gold-reptile",
+      "sourceBoard": "exec-06a3daec-3a38-4a7d-9a34-c146fe4a1c51.png",
+      "turnaround": "exec-ad343a0f-1e96-4e30-b6ee-d49c4738c688.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "gold-reptile/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "gold-reptile/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "gold-reptile/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "gold-reptile/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "gold-reptile/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "gold-reptile/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "four-arm": {
+      "asset": "four-arm",
+      "sourceBoard": "exec-06a3daec-3a38-4a7d-9a34-c146fe4a1c51.png",
+      "turnaround": "exec-ad343a0f-1e96-4e30-b6ee-d49c4738c688.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "four-arm/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "four-arm/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "four-arm/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "four-arm/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "four-arm/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "four-arm/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "pink-amphibian": {
+      "asset": "pink-amphibian",
+      "sourceBoard": "exec-06a3daec-3a38-4a7d-9a34-c146fe4a1c51.png",
+      "turnaround": "exec-ad343a0f-1e96-4e30-b6ee-d49c4738c688.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "pink-amphibian/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "pink-amphibian/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "pink-amphibian/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "pink-amphibian/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "pink-amphibian/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "pink-amphibian/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "silver-scouter": {
+      "asset": "silver-scouter",
+      "sourceBoard": "exec-06a3daec-3a38-4a7d-9a34-c146fe4a1c51.png",
+      "turnaround": "exec-ad343a0f-1e96-4e30-b6ee-d49c4738c688.png",
+      "rightView": "drawn",
+      "frames": {
+        "idle": {
+          "file": "silver-scouter/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "silver-scouter/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "silver-scouter/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "silver-scouter/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "silver-scouter/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "silver-scouter/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    },
+    "tusked-heavy": {
+      "asset": "tusked-heavy",
+      "sourceBoard": "exec-06a3daec-3a38-4a7d-9a34-c146fe4a1c51.png",
+      "turnaround": "exec-ad343a0f-1e96-4e30-b6ee-d49c4738c688.png",
+      "rightView": "mirrored left",
+      "frames": {
+        "idle": {
+          "file": "tusked-heavy/idle.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": true
+        },
+        "walk": {
+          "file": "tusked-heavy/walk.png",
+          "columns": 6,
+          "rows": 4,
+          "loop": true
+        },
+        "telegraph": {
+          "file": "tusked-heavy/telegraph.png",
+          "columns": 3,
+          "rows": 4,
+          "loop": false
+        },
+        "attack": {
+          "file": "tusked-heavy/attack.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        },
+        "hurt": {
+          "file": "tusked-heavy/hurt.png",
+          "columns": 2,
+          "rows": 4,
+          "loop": false
+        },
+        "ko": {
+          "file": "tusked-heavy/ko.png",
+          "columns": 4,
+          "rows": 4,
+          "loop": false
+        }
+      }
+    }
+  },
+  "timings": {
+    "idle": {
+      "periodSeconds": 1.3888888888888888
+    },
+    "walk": {
+      "speed": "distance-driven"
+    },
+    "telegraph": {
+      "durationSeconds": 0.46
+    },
+    "attack": {
+      "durationSeconds": 0.34
+    },
+    "hurt": {
+      "durationSeconds": 0.1
+    },
+    "ko": {
+      "durationSeconds": 0.29
+    }
+  }
+}

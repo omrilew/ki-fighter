@@ -41,15 +41,16 @@ const colorByRegion={
  'reef-pirate':'hue-rotate(-20deg)'
 };
 const sheets=new Map();
-const scoutSpecies={'namek-scout':'violet','namek-scout-crest':'crest','namek-scout-amber':'amber'};
+const forceAssets=['crimson-crest','lavender-spike','blue-fin','appule','green-horn','orange-cyclops','gold-reptile','four-arm','pink-amphibian','silver-scouter','tusked-heavy'];
+const scoutSpecies=new Map(forceAssets.map(name=>['frieza-'+name,name]));
 const scoutClips=['idle','walk','telegraph','attack','hurt','ko'];
 const enemyKinds=new Set(Object.keys(enemyHeight));
 function sheet(id,action,variant){
- const scout=scoutClips.includes(action)&&scoutSpecies[variant];
+ const scout=scoutClips.includes(action)&&scoutSpecies.get(variant);
  const name=id+'-'+action+(scout?'-'+scout:'');
  if(!sheets.has(name)){
   const image=new Image();
-  if(scout)image.src='assets/namek-scout/'+scout+'/'+action+'.png';
+  if(scout)image.src='assets/frieza-force/'+scout+'/'+action+'.png';
   else if(action==='telegraph'&&enemyKinds.has(id))image.src='assets/encounter-motion/'+id+'-telegraph.webp';
   else image.src=base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+id+'-'+action+'.png';
   sheets.set(name,image);
@@ -87,7 +88,7 @@ function drawVillager(c,id,x,y,o){
 function drawEnemy(c,o,dir,t){
  const size=enemyHeight[o.kind];
  if(!size)return false;
- if(scoutSpecies[o.variant])for(const clip of scoutClips)sheet(o.kind,clip,o.variant);
+ if(scoutSpecies.has(o.variant))for(const clip of scoutClips)sheet(o.kind,clip,o.variant);
  let action='idle',phase=(t*.72+o.phase)%1;
  if(o.koTime){action='ko';phase=1-o.koTime/.29}
  else if(o.hurt){action='hurt';phase=1-o.hurt/.1}
