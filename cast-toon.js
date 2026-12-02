@@ -23,6 +23,7 @@ const gohanActionRows={charge:0,masenkoGather:1,masenkoRelease:2,punch:3,kick:4,
 const directionRows={down:0,up:1,left:2,right:3};
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)*1.2?(dx<0?'left':'right'):(dy<0?'up':'down')}
 function draw(c,id,x,y,o={}){
+ if(root.KiLibrarySprites?.drawVillager(c,id,x,y,o))return true;
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
  const action=id==='gohan'?gohanActionRows[o.pose]:undefined;

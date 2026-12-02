@@ -225,7 +225,7 @@ function drawCityTargets(c,quest){
  const stage=cityStep(quest);
  const {x,y}=quest.point;
  const p=G().player;
- root.KiCast?.draw(c,quest.sprite,x,y,{dir:root.KiCast.dirTo(x,y,p.x,p.y)});
+ root.KiCast?.draw(c,quest.sprite,x,y,{dir:root.KiCast.dirTo(x,y,p.x,p.y),talk:isReading(quest.contact)});
  if(stage==='offered'||stage==='turn-in')mark(c,x,y-32);
 }
 function cityNearby(){
@@ -244,7 +244,7 @@ function cityInteract(quest){
   read(quest.contact,[quest.briefing],()=>{
    if(cityStep(quest)!=='offered')return;
    cityStage(quest,'investigate');g.notice('ACCEPTED · '+quest.title.toUpperCase());g.save();
-  });
+  },quest.sprite);
  }else if(stage==='investigate'){
   read(quest.clue,[quest.discovery],()=>{
    if(cityStep(quest)!=='investigate')return;
@@ -256,7 +256,7 @@ function cityInteract(quest){
    cityStage(quest,'done',cityProgress[quest.id].defeated);
    g.grantExperience(quest.xp);g.collectItem(quest.item);root.KiAudio?.sfx('quest');
    g.notice('COMPLETED · '+quest.title.toUpperCase());g.save();
-  });
+  },quest.sprite);
  }
  return true;
 }
@@ -482,7 +482,12 @@ function objects(vx,vy,w,h){
   if(inView(point.x,point.y,40))out.push({...point,storyDraw:c=>drawCityTargets(c,quest)});
   for(const resident of cityResidents[quest.city]||[]){
    const p=residentPosition(quest,resident);
-   if(inView(p.x,p.y,40))out.push({...p,id:resident.id,storyDraw:c=>root.KiCast?.draw(c,resident.sprite,p.x,p.y,{dir:p.dir,walk:p.walking,t:clock})});
+   if(inView(p.x,p.y,40))out.push({...p,id:resident.id,storyDraw:c=>{
+    const talk=isReading(resident.name);
+    const player=G().player;
+    const dir=talk?root.KiCast.dirTo(p.x,p.y,player.x,player.y):p.dir;
+    root.KiCast?.draw(c,resident.sprite,p.x,p.y,{dir,talk,walk:p.walking,t:talk?undefined:clock});
+   }});
   }
   if(cityStep(quest)==='investigate'&&inView(cluePoint.x,cluePoint.y,30))out.push({...cluePoint,storyDraw:c=>{
    World().drawKind(c,quest.clueArt,cluePoint.x,cluePoint.y);
@@ -526,20 +531,26 @@ function nearby(){
  if(earthDragonBallsActive())for(let i=0;i<BALLS.length;i++)if(!state.balls.has(i)&&near(BALLS[i][0],BALLS[i][1],22))return {ball:i};
  return null;
 }
-function read(name,lines,done){
+let reader=null;
+function isReading(name){
+ return reader?.name===name&&reader.button?.isConnected&&reader.button.closest('dialog')?.open;
+}
+function read(name,lines,done,speaker){
  let i=0;
  const show=()=>{const last=i===lines.length-1;
-  G().dialog(name,lines[i],[{label:last?'Done':'Next',primary:true,run:()=>{if(last){G().closeDialog();done?.()}else{i++;show()}}}])};
+  const button=G().dialog(name,lines[i],[{label:last?'Done':'Next',primary:true,run:()=>{if(last){G().closeDialog();done?.()}else{i++;show()}}}],speaker);
+  reader={name,button};
+ };
  show();
 }
 function interact(){
  const t=nearby();if(!t)return false;
  const g=G();
  if(t.city)return cityInteract(t.city);
- if(t.resident){read(t.resident.name,[cityStep(t.quest)==='done'?t.resident.done:t.resident.line]);return true}
+ if(t.resident){read(t.resident.name,[cityStep(t.quest)==='done'?t.resident.done:t.resident.line],null,t.resident.sprite);return true}
  if(t.contact){
   const q=t.contact,stage=cityStep(q);
-  read(q.contact,[stage==='done'?q.turnIn:stage==='investigate'?q.clue+'. Let me know what you find.':'Clear both groups before you head back.']);
+  read(q.contact,[stage==='done'?q.turnIn:stage==='investigate'?q.clue+'. Let me know what you find.':'Clear both groups before you head back.'],null,q.sprite);
   return true;
  }
  if(t.site){
