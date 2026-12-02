@@ -1,0 +1,11 @@
+{
+  "source": "bubbles.webp",
+  "image": "bubbles-run.png",
+  "cell": [192, 192],
+  "rows": ["down", "up", "left", "right"],
+  "feet": [96, 180],
+  "clips": {
+    "run": {"frames": [0, 1, 2, 3, 4, 5], "fps": 15, "loop": true, "facing": "velocity", "duration": 0.4, "transition": "idle on chase completion"},
+    "idle": {"image": "bubbles.webp", "facing": "right", "transition": "run on chase entry"}
+  }
+}

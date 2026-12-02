@@ -3,25 +3,33 @@
 'use strict';
 const workshop={x:1660,y:258}, consoleAt={x:700,y:506}, center={x:700,y:550};
 const landing={x:700,y:522};
-const pads=[{x:655,y:549},{x:720,y:578},{x:753,y:542}];
+const pads=[{x:655,y:549},{x:720,y:578},{x:753,y:542},{x:724,y:514},{x:657,y:521},{x:677,y:583}];
+const focusPads=[center,{x:751,y:543},{x:664,y:570}];
+const pulsePads=[{x:670,y:531},{x:723,y:565},{x:739,y:526},{x:650,y:560},{x:707,y:580}];
+const FOCUS_SECONDS=4.5,PULSE_SECONDS=2.6;
+const sparRounds=[
+ {gravity:75,level:6,hpScale:.75,powerScale:.96},
+ {gravity:100,level:8,hpScale:.82,powerScale:1.08}
+];
 const spar={id:'namek-raditz-spar',x:730,y:550};
-const steps=['footwork','focus','spar-ready','spar','arrival-ready','landed'];
+const steps=['footwork','focus','pulse','spar-ready','spar','arrival-ready','landed'];
 const labels={
- footwork:'Reach the three markers at 20× gravity',
- focus:'Charge Ki in the center at 50× gravity',
+ footwork:'Run the 20× footwork circuit',
+ focus:'Hold Charge at three 50× stations',
+ pulse:'Reach the safe ring before each gravity pulse',
  'spar-ready':'Speak to Raditz at the gravity console',
- spar:'Win the spar at 100× gravity',
+ spar:'Win the 75× and 100× spars',
  'arrival-ready':'Approach the console to land',
  landed:'Namek · Landing site'
 };
 const cabinMap={x:587,y:451,w:226,h:170};
 const shoreMap={x:475,y:315,w:450,h:448};
-const level={footwork:20,focus:50,'spar-ready':50,spar:100,'arrival-ready':1};
+const level={footwork:20,focus:50,pulse:60,'arrival-ready':1};
 const game=()=>root.KiGame;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-const fresh=()=>({stage:null,pad:0,position:null});
-let state=fresh(),progress=0,shot=null,shotAt=0,shotSpeaker=null,action=null;
+const fresh=()=>({stage:null,pad:0,focusPad:0,pulse:0,round:0,position:null});
+let state=fresh(),progress=0,pulseTime=PULSE_SECONDS,pulseFlash=0,shot=null,shotAt=0,shotSpeaker=null,action=null;
 const art=new Map();
 function image(name){
  if(!art.has(name)){
@@ -33,13 +41,24 @@ function image(name){
 }
 const active=()=>state.stage!==null;
 const ready=()=>root.KiExpeditionPrep?.completed()&&!root.KiOtherWorld?.active;
-const gravity=()=>level[state.stage]??1;
-function objective(){return ready()?(labels[state.stage]||'Meet Bulma to launch for Namek'):''}
+const round=()=>sparRounds[state.round];
+const gravity=()=>['spar-ready','spar'].includes(state.stage)?round().gravity:(level[state.stage]??1);
+function objective(){
+ if(!ready())return '';
+ switch(state.stage){
+ case 'footwork':return 'Footwork · '+state.pad+'/'+pads.length;
+ case 'focus':return 'Charge Ki · station '+(state.focusPad+1)+'/'+focusPads.length;
+ case 'pulse':return 'Reach the safe ring · '+state.pulse+'/'+pulsePads.length;
+ case 'spar':return 'Spar with Raditz · '+gravity()+'×';
+ default:return labels[state.stage]||'Meet Bulma to launch for Namek';
+ }
+}
 function target(){
  if(!ready())return null;
  switch(state.stage){
  case 'footwork':return pads[state.pad];
- case 'focus':return center;
+ case 'focus':return focusPads[state.focusPad];
+ case 'pulse':return pulsePads[state.pulse];
  case 'spar-ready':
  case 'arrival-ready':return consoleAt;
  case 'spar':return game()?.enemies().find(e=>e.id===spar.id)||spar;
@@ -87,11 +106,11 @@ function interact(){
   ],enter);
  }else if(state.stage==='spar-ready'){
   sequence([
-   ['Raditz','I used to train to survive the next order. This time I’m here because I chose to be. Turn it up to a hundred.', 'cabin'],
-   ['Goku','All right. One round at full gravity. Let’s see what we’ve got left when Namek comes into view.', 'cabin']
+   ['Raditz',state.round?'I know how you move at seventy-five. Let’s see what changes at a hundred.':'The pulse drill is done. Set it to seventy-five and try those moves against me.', 'cabin'],
+   ['Goku',state.round?'One last round. Let’s see what we’ve got left when Namek comes into view.':'All right. Don’t hold back just because we’re on the same side.', 'cabin']
   ],g=>{
    state.stage='spar';warp(g.player,center);g.clearCombatEffects();
-   g.notice('DAY SIX · SPAR AT 100× GRAVITY');g.save();
+   g.notice('DAY '+(state.round?6:4)+' · SPAR AT '+gravity()+'× GRAVITY');g.save();
   });
  }else{
   image('namek-shore');
@@ -106,28 +125,59 @@ function interact(){
  return true;
 }
 function addSpar(g){
- g.spawnEnemy({...spar,kind:'raditz',level:6,hpScale:.62,powerScale:.94,radius:105,
-  boss:true,bossName:'Raditz · Gravity Spar',shipSpar:true,commitWindup:true});
+ g.spawnEnemy({...spar,kind:'raditz',...round(),radius:105,
+  boss:true,bossName:'Raditz · '+gravity()+'× Spar',shipSpar:true,commitWindup:true});
 }
 function update(dt){
  if(!active())return;
  const g=game(),p=g.player;
  if(state.stage==='footwork'&&near(p,pads[state.pad],11)){
   if(++state.pad===pads.length){
-   state.stage='focus';g.notice('GRAVITY SET TO 50× · STEADY YOUR KI');
+   state.stage='focus';g.notice('DAY TWO · 50× GRAVITY · STEADY YOUR KI');
   }else g.notice('FOOTWORK · '+state.pad+' / '+pads.length);
   g.save();
  }else if(state.stage==='focus'){
-  progress=near(p,center,15)&&g.charging()?progress+dt:0;
-  if(progress>=3.2){progress=0;state.stage='spar-ready';g.notice('KI CONTROL COMPLETE · TALK TO RADITZ');g.save()}
+  progress=near(p,focusPads[state.focusPad],13)&&g.charging()?progress+dt:0;
+  if(progress>=FOCUS_SECONDS){
+   progress=0;
+   if(++state.focusPad===focusPads.length){
+    state.stage='pulse';pulseTime=PULSE_SECONDS;
+    g.notice('DAY THREE · 60× GRAVITY · REACH THE SAFE RING');
+   }else g.notice('MOVE TO THE NEXT KI STATION');
+   g.save();
+  }
+ }else if(state.stage==='pulse'){
+  pulseTime-=dt;
+  pulseFlash=Math.max(0,pulseFlash-dt);
+  if(pulseTime<=0){
+   const safe=near(p,pulsePads[state.pulse],15);
+   pulseTime=PULSE_SECONDS;pulseFlash=.32;
+   if(safe){
+    if(++state.pulse===pulsePads.length){
+     state.stage='spar-ready';
+     g.notice('PULSES EVADED · TALK TO RADITZ');
+    }else g.notice('PULSE EVADED · MOVE TO THE NEXT RING');
+    g.save();
+   }else{
+    p.ki=Math.max(0,p.ki-p.mki*.12);p.kiDelay=Math.max(p.kiDelay,1.4);
+    g.notice('PULSE HIT · KI LOST · TRY THIS RING AGAIN');
+   }
+  }
  }else if(state.stage==='spar'){
   if(!g.enemies().some(e=>e.id===spar.id))addSpar(g);
  }
 }
 function onDefeat(enemy){
  if(state.stage!=='spar'||enemy.id!==spar.id)return;
- const g=game();state.stage='arrival-ready';g.clearCombatEffects();
- g.grantExperience(160);g.notice('GRAVITY TRAINING COMPLETE · NAMEK IN SIGHT');g.save();
+ const g=game();g.clearCombatEffects();
+ if(state.round===0){
+  state.round=1;state.stage='spar-ready';
+  g.notice('FIRST SPAR WON · REPORT TO THE CONSOLE');
+ }else{
+  state.stage='arrival-ready';
+  g.grantExperience(200);g.notice('GRAVITY TRAINING COMPLETE · NAMEK IN SIGHT');
+ }
+ g.save();
 }
 function retry(){
  if(state.stage!=='spar')return false;
@@ -150,6 +200,10 @@ function load(data){
  state=fresh();progress=0;shot=null;action=null;
  if(!root.KiExpeditionPrep?.completed()||!steps.includes(data?.stage))return;
  state.stage=data.stage;
+ state.focusPad=clamp(Number.isInteger(data.focusPad)?data.focusPad:0,0,focusPads.length-(state.stage==='focus'?1:0));
+ state.pulse=clamp(Number.isInteger(data.pulse)?data.pulse:0,0,pulsePads.length-(state.stage==='pulse'?1:0));
+ state.round=data.round===1||(data.round===undefined&&['spar-ready','spar','arrival-ready','landed'].includes(data.stage))?1:0;
+ pulseTime=PULSE_SECONDS;
  state.pad=clamp(Number.isInteger(data.pad)?data.pad:0,0,state.stage==='footwork'?pads.length-1:pads.length);
  const pos=data.position;
  if(Number.isFinite(pos?.x)&&Number.isFinite(pos?.y)&&!solid(pos.x,pos.y))state.position=pos;
@@ -174,9 +228,17 @@ function background(c,x,y,w,h){
  const view=isLanded?shoreMap:cabinMap;
  if(bg.naturalWidth)c.drawImage(bg,view.x,view.y,view.w,view.h);
  const at=target();
+ if(state.stage==='pulse'&&at){
+  c.save();
+  c.fillStyle='rgba(238,116,78,'+(.10+.27*(1-pulseTime/PULSE_SECONDS)+pulseFlash*.9)+')';
+  c.beginPath();c.ellipse(center.x,548,83,48,0,0,Math.PI*2);
+  c.moveTo(at.x+15,at.y);c.ellipse(at.x,at.y,15,12,0,0,Math.PI*2);
+  c.fill('evenodd');c.restore();
+ }
  if(at&&state.stage!=='spar'){
   marker(c,at,'#27b4da');
-  if(state.stage==='focus'&&progress>0)marker(c,at,'#f69e50',progress/3.2);
+  if(state.stage==='focus'&&progress>0)marker(c,at,'#f69e50',progress/FOCUS_SECONDS);
+  if(state.stage==='pulse')marker(c,at,'#f8ca74',pulseTime/PULSE_SECONDS);
  }
 }
 function map(c){
@@ -310,6 +372,7 @@ function journal(){
 }
 root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,background,actors,solid,map,
  region:()=>state.stage==='landed'?'Planet Namek · Landing Site':'Gravity Ship · '+gravity()+'×',
- speed:()=>state.stage==='footwork'?.78:state.stage==='focus'?.68:state.stage==='spar'?.56:1,
+ trainingComplete:()=>['arrival-ready','landed'].includes(state.stage),
+ speed:()=>({20:.78,50:.68,60:.67,75:.62,100:.56})[gravity()]??1,
  update,onDefeat,retry,save,load,resume,journal};
 })(window);

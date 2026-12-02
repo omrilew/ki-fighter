@@ -1,3 +1,4 @@
+const {catchBubbles} = require('./king-kai-chase.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -189,10 +190,12 @@ async function spar(page,id){
     assert.equal(await page.evaluate(() => KiOtherWorld.region()), 'Snake Way');
     await page.keyboard.press('KeyF');
     assert.equal(await page.evaluate(() => KiGame.player.fly), false);
+    const currentPower=()=>page.locator('.lv-badge').getAttribute('aria-label').then(label=>Number(label.split('power ').at(-1)));
+    const basePower=await currentPower();
     await page.evaluate(()=>{KiGame.player.surge=true});
-    await page.waitForFunction(()=>document.querySelector('#kfpower-num').textContent==='127');
+    await page.waitForFunction(base=>Number(document.querySelector('.lv-badge').getAttribute('aria-label').split('power ').at(-1))>=base*49,basePower);
     await page.evaluate(()=>{KiGame.player.surge=false});
-    await page.waitForFunction(()=>document.querySelector('#kfpower-num').textContent==='100');
+    await page.waitForFunction(base=>Number(document.querySelector('.lv-badge').getAttribute('aria-label').split('power ').at(-1))===base,basePower);
     await walk(page, 373, roadY);
     await page.waitForFunction(()=>KiGame.enemies().some(enemy=>enemy.snakeTrial));
     assert(await page.evaluate(()=>KiOtherWorld.solid(433,KiGame.player.y)));
@@ -219,9 +222,12 @@ async function spar(page,id){
     await choice('Continue');
     await page.waitForFunction(() => KiOtherWorld.stage === 'gravity');
     await shot('bubbles-chase');
-    for(let i=0;i<24&&await page.evaluate(()=>KiOtherWorld.stage==='gravity');i++){
+    await catchBubbles(page);
+    await page.waitForFunction(()=>KiOtherWorld.stage==='relay');
+    await shot('gravity-relay');
+    for(let i=0;i<5;i++){
       const target=await page.evaluate(()=>KiOtherWorld.objectiveTarget());
-      await walk(page,target.x,target.y,7);
+      await walk(page,target.x,target.y,8);
     }
     await page.waitForFunction(() => KiOtherWorld.stage === 'report',null,{timeout:5000});
     assert.equal(await page.evaluate(()=>KiOtherWorld.save().chasePass),1);
@@ -294,6 +300,7 @@ async function spar(page,id){
     if(await levelUpButton.isVisible())await levelUpButton.tap();
     assert.equal(await totalXp(),beforeReward+180);
     assert.equal(await page.evaluate(() => KiOtherWorld.stage), 'complete');
+    assert.deepEqual(await page.evaluate(()=>['goku','raditz'].map(KiGame.battlePower)),[10500,9500]);
     await walk(page,1473,266);
     await interact();
     await choice('Return to Earth');

@@ -1,3 +1,4 @@
+const {catchBubbles} = require('./king-kai-chase.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,7 +13,7 @@ const dismissLevel = async page => {
   return true;
 };
 
-async function walk(page, x, y, tolerance = 13, stopAfterBubbles = false) {
+async function walk(page, x, y, tolerance = 13, whileStage = null) {
   const keys = new Set();
   const stop = async key => {
     await page.keyboard.up(key);
@@ -22,10 +23,10 @@ async function walk(page, x, y, tolerance = 13, stopAfterBubbles = false) {
     const end = Date.now() + 45000;
     while (Date.now() < end) {
       if(await dismissLevel(page))for(const key of [...keys])await stop(key);
-      const p = await page.evaluate(stopAfterBubbles => {
-        if(stopAfterBubbles && KiOtherWorld.stage !== 'gravity') return null;
+      const p = await page.evaluate(whileStage => {
+        if(whileStage && KiOtherWorld.stage !== whileStage) return null;
         return {x:KiGame.player.x,y:KiGame.player.y};
-      }, stopAfterBubbles);
+      }, whileStage);
       if(!p)return;
       const dx = x - p.x;
       const dy = (typeof y === 'function' ? y(p.x) : y) - p.y;
@@ -187,9 +188,12 @@ async function fight(page,id){
     await choice('Continue');
     await page.waitForFunction(() => KiOtherWorld.stage === 'gravity');
     await shot('bubbles-chase');
-    for(let i=0;i<24&&await page.evaluate(()=>KiOtherWorld.stage==='gravity');i++){
+    await catchBubbles(page);
+    await page.waitForFunction(()=>KiOtherWorld.stage==='relay');
+    await shot('gravity-relay');
+    for(let i=0;i<5;i++){
       const target=await page.evaluate(()=>KiOtherWorld.objectiveTarget());
-      await walk(page,target.x,target.y,7,true);
+      await walk(page,target.x,target.y,8,'relay');
     }
     await page.waitForFunction(() => KiOtherWorld.stage === 'report',null,{timeout:5000});
     assert.equal(await page.evaluate(()=>KiOtherWorld.save().chasePass),1);

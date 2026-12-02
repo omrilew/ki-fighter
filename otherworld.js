@@ -1,7 +1,8 @@
 /* Chapter Two opens after Raditz. Local coordinates, independent of Earth. */
 (function(root){
 'use strict';
-const start={x:95,y:282}, landing={x:1380,y:282}, planet={x:1528,y:282};
+const start={x:95,y:282}, landing={x:1380,y:282}, planet={x:1655,y:282};
+const planetRadius={x:235,y:173},mapWidth=1910;
 const kai={x:1567,y:244}, exit={x:1473,y:264}, house={x:1532,y:227};
 const gates=[
  {x:432,opponents:[{id:'way-guard-1',kind:'soldier',level:2}]},
@@ -10,24 +11,27 @@ const gates=[
 ];
 const bubblesHome={x:1510,y:310};
 const kaioRing={x:1482,y:322},spiritRing={x:1601,y:310};
-const sparRing={x:1530,y:295};
+const sparRing={x:1690,y:305};
+const relay=[{x:1535,y:360},{x:1697,y:397},{x:1810,y:311},{x:1735,y:176},{x:1620,y:245}];
+const RELAY_SECONDS=18;
+const chaseRoutes=[{x:1640,y:276,rx:140,ry:94,speed:94},{x:1670,y:290,rx:174,ry:117,speed:115}];
 const sparRounds={
- spar:{id:'kai-spar-raditz',name:'Raditz · Sparring',ready:'spar-ready',next:'rematch-ready',level:3,hpScale:.42,powerScale:1.1},
- rematch:{id:'kai-rematch-raditz',name:'Raditz · Rematch',ready:'rematch-ready',next:'graduation',level:5,hpScale:.55,powerScale:1.17,commitWindup:true}
+ spar:{id:'kai-spar-raditz',name:'Raditz · Sparring',ready:'spar-ready',next:'rematch-ready',level:4,hpScale:.58,powerScale:1.1},
+ rematch:{id:'kai-rematch-raditz',name:'Raditz · Rematch',ready:'rematch-ready',next:'graduation',level:6,hpScale:.73,powerScale:1.17,commitWindup:true}
 };
 const HOLD_KAIO=2.6,HOLD_SPIRIT=4.2;
 const SPAR_KO_SECONDS=.29;
-let chaseTime=0,chaseAngle=.8,practice=0,scene=null,sceneStarted=0,sceneSpeaker=null,sceneAction=null;
+let relayTime=0,chaseTime=0,chaseBlend=0,chaseAngle=.8,practice=0,scene=null,sceneStarted=0,sceneSpeaker=null,sceneAction=null;
 let partner={x:75,y:290,dir:'right',walking:false}, partnerKOTimer=0;
 const floor=76;
-const stages=['road','meet','gravity','report','kaio','spirit','spar-ready','spar','rematch-ready','rematch','graduation','complete'];
+const stages=['road','meet','gravity','relay','report','kaio','spirit','spar-ready','spar','rematch-ready','rematch','graduation','complete'];
 const title='Chapter Two · Rivals on Snake Way';
 const game=()=>root.KiGame;
 const roadY=x=>282+Math.sin(Math.PI*(x-start.x)/(landing.x-start.x)*4)*52;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const within=(p,q,r)=>distance(p,q)<r;
 let state=fresh();
-function fresh(){return {stage:'road',gate:0,station:0,cleared:[],chasePass:0,audience:false,handoff:false,rewarded:false,active:false,suspended:false,entered:false,origin:null,position:null}}
+function fresh(){return {stage:'road',gate:0,station:0,cleared:[],chasePass:0,relayPad:0,audience:false,handoff:false,rewarded:false,active:false,suspended:false,entered:false,origin:null,position:null}}
 let art;
 function sprites(){
  if(!art){
@@ -36,6 +40,7 @@ function sprites(){
    house:'assets/ki-fighter-art-library/master-art-pack/27_world/buildings/bldg-capsulehome.png',
    kai:'assets/otherworld/king-kai.webp',
    bubbles:'assets/otherworld/bubbles.webp',
+   bubblesRun:'assets/otherworld/bubbles-run.png',
    yemma:'assets/otherworld/king-yemma.webp',
    raditzWalk:'assets/otherworld/raditz-partner-walk.webp',
    tree:'assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/tree-round.png'
@@ -62,6 +67,7 @@ function objective(){
   case 'road':return blockedGate()&&game().player.x>blockedGate().x-125?'Defeat the Snake Way sentries':state.gate<gates.length?`Cross Snake Way · ${state.gate}/${gates.length}`:'Reach King Kai’s planet';
   case 'meet':return 'Meet King Kai';
   case 'gravity':return state.chasePass?'Cut off Bubbles with Raditz':'Chase Bubbles';
+  case 'relay':return relayTime>0?`Gravity relay · ${state.relayPad}/${relay.length} · ${Math.ceil(relayTime)}s`:'Start the gravity relay';
   case 'report':return 'Report to King Kai';
   case 'kaio':return 'Sustain Kaio-ken ×3';
   case 'spar-ready':return 'Talk to King Kai · first spar';
@@ -82,7 +88,7 @@ function solid(x,y){
  const block=blockedGate();
  if(block&&x>block.x-3)return true;
  return !((x>66&&x<1448&&Math.abs(y-roadY(Math.min(landing.x,x)))<floor/2)||
-    Math.hypot((x-planet.x)/131,(y-planet.y)/106)<1);
+    Math.hypot((x-planet.x)/planetRadius.x,(y-planet.y)/planetRadius.y)<1);
 }
 function checkpoint(){
  if(state.stage==='road'){
@@ -225,11 +231,11 @@ function interact(){
  }else if(state.stage==='meet'){
   playScene([
    {place:'planet',speaker:'Goku',text:'King Kai? I’ve come to train with you. Wait, is copying that monkey part of the lesson?'},
-   {place:'planet',speaker:'King Kai',text:'That’s Bubbles. Your impersonation made me laugh, so I’ll train both of you. Catch him in tenfold gravity. Raditz, help your brother close the gap.'}
-  ],()=>{state.stage='gravity';state.chasePass=0;chaseTime=0;chaseAngle=.8;g.notice('CHASE BUBBLES');g.save()});
+   {place:'planet',speaker:'King Kai',text:'That’s Bubbles. Your impersonation made me laugh, so I’ll train both of you. Catch him twice in tenfold gravity. He’s faster than you, so cut across the field instead of following his tail.'}
+  ],()=>{state.stage='gravity';state.chasePass=0;chaseTime=0;chaseBlend=0;chaseAngle=.8;g.notice('CHASE BUBBLES');g.save()});
  }else if(state.stage==='report'){
   playScene([
-   {place:'planet',speaker:'Raditz',text:'I had a clear shot and let the monkey go. Then I blocked his escape so you could reach him. Working together isn’t what I expected.'},
+   {place:'planet',speaker:'Raditz',text:'I helped cut off Bubbles, then you cleared the relay. Working together is starting to pay off.'},
    {place:'planet',speaker:'Goku',text:'You helped when you didn’t have to. That’s a start, Raditz. Let’s see what else we can learn.'},
    {place:'planet',speaker:'King Kai',text:'First, Kaio-ken. Both of you will learn it. Goku, stand in the red ring and tap the Kaio button or press G. Step up to ×3 and keep it there. Watch what it costs you.'}
   ],()=>{state.stage='kaio';practice=0;g.save()});
@@ -264,6 +270,7 @@ function interact(){
   ]);
  }else{
   const hints={
+   relay:'Cross each lit ring in order. The clock starts at the first ring.',
    gravity:'Cut across the path Bubbles is taking. Raditz will cover the other side.',
    kaio:'Stand inside the red ring, tap Kaio or press G twice, then sustain ×3.',
    spirit:'Stand in the blue ring and hold Charge or R to gather energy.',
@@ -276,10 +283,18 @@ function interact(){
 }
 function bubbles(){
  if(state.stage!=='gravity')return bubblesHome;
- return {x:1528+68*Math.cos(chaseAngle),y:292+43*Math.sin(chaseAngle)};
+ const [inner,outer]=chaseRoutes;
+ const x=inner.x+(outer.x-inner.x)*chaseBlend,y=inner.y+(outer.y-inner.y)*chaseBlend;
+ const rx=inner.rx+(outer.rx-inner.rx)*chaseBlend,ry=inner.ry+(outer.ry-inner.ry)*chaseBlend;
+ const dx=-rx*Math.sin(chaseAngle),dy=ry*Math.cos(chaseAngle);
+ const heading=state.chasePass?-1:1;
+ const dir=Math.abs(dx)>Math.abs(dy)?(dx*heading>0?'right':'left'):(dy*heading>0?'down':'up');
+ return {x:x+rx*Math.cos(chaseAngle),y:y+ry*Math.sin(chaseAngle),
+  strideRadius:Math.hypot(dx,dy),dir};
 }
 function followPartner(p,dt){
- const target=state.stage==='gravity'&&state.chasePass?{x:1490,y:305}:
+ const target=state.stage==='relay'?relay[Math.max(0,state.relayPad-1)]:
+  state.stage==='gravity'?(state.chasePass?{x:1735,y:330}:{x:1591,y:285}):
   state.stage==='kaio'?{x:1513,y:325}:state.stage==='spirit'?{x:1570,y:318}:
   p.x<1434?{x:Math.max(71,p.x-(p.fx<-.2?-20:20)),y:roadY(Math.max(71,p.x-(p.fx<-.2?-20:20)))+8}:
  {x:p.x-(p.fx<-.2?-19:19),y:p.y+8};
@@ -361,17 +376,34 @@ function update(dt){
   if(state.gate===gates.length&&p.x>=1450){state.stage='meet';g.notice('KING KAI’S PLANET');g.save()}
  }else if(state.stage==='gravity'){
   chaseTime+=dt;
-  chaseAngle+=(state.chasePass?-.68:.56)*dt;
-  if(within(p,bubbles(),11)){
+  if(state.chasePass)chaseBlend=Math.min(1,chaseBlend+dt/.55);
+  const target=bubbles();
+  chaseAngle+=(state.chasePass?-1:1)*chaseRoutes[state.chasePass].speed*dt/target.strideRadius;
+  if(within(p,bubbles(),12)){
    if(!state.chasePass){
     state.chasePass=1;
-    g.notice('RADITZ IS CUTTING HIM OFF');
+    g.notice('BUBBLES DOUBLED BACK · CUT HIM OFF');
    }else{
-    state.station=3;state.stage='report';
-    g.notice('BUBBLES CAUGHT · REPORT TO KING KAI');
+    state.stage='relay';state.relayPad=0;relayTime=0;
+    g.notice('BUBBLES CAUGHT · RUN KING KAI’S RELAY');
    }
    g.save();
-   if(state.stage==='report'&&g.trainingCut?.('otherworld','report'))return;
+  }
+ }else if(state.stage==='relay'){
+  if(state.relayPad>0){
+   relayTime-=dt;
+   if(relayTime<=0){
+    state.relayPad=0;g.notice('TIME UP · RETURN TO THE FIRST RING');g.save();
+   }
+  }
+  if(within(p,relay[state.relayPad],13)){
+   if(state.relayPad===0)relayTime=RELAY_SECONDS;
+   if(++state.relayPad===relay.length){
+    state.station=3;state.stage='report';
+    g.notice('RELAY COMPLETE · REPORT TO KING KAI');
+    g.save();
+    if(g.trainingCut?.('otherworld','report'))return;
+   }
   }
  }else if(state.stage==='kaio'){
   practice=within(p,kaioRing,14)&&p.kaioken>=3?practice+dt:0;
@@ -433,15 +465,15 @@ function background(c,x,y,w,h,showMarkers=true){
   const py=roadY(s);c.strokeStyle='#c78873';c.lineWidth=1;
   c.beginPath();c.moveTo(s,py-28);c.lineTo(s,py-12);c.moveTo(s,py+12);c.lineTo(s,py+28);c.stroke();
  }
- c.beginPath();c.ellipse(planet.x,planet.y+12,132,106,0,0,Math.PI*2);
+ c.beginPath();c.ellipse(planet.x,planet.y+12,planetRadius.x+1,planetRadius.y,0,0,Math.PI*2);
  c.fillStyle='#476142';c.fill();
- c.beginPath();c.ellipse(planet.x,planet.y,131,106,0,0,Math.PI*2);
- const grass=c.createLinearGradient(0,planet.y-106,0,planet.y+106);
+ c.beginPath();c.ellipse(planet.x,planet.y,planetRadius.x,planetRadius.y,0,0,Math.PI*2);
+ const grass=c.createLinearGradient(0,planet.y-planetRadius.y,0,planet.y+planetRadius.y);
  grass.addColorStop(0,'#c1e37e');grass.addColorStop(1,'#85b65a');c.fillStyle=grass;c.fill();
  c.strokeStyle='#5b7242';c.lineWidth=3;c.stroke();
- for(let i=0;i<66;i++){
-  const ox=Math.sin(i*12.34)*108,oy=Math.cos(i*63.75)*86;
-  if(Math.hypot(ox/120,oy/94)<1){
+ for(let i=0;i<175;i++){
+  const ox=Math.sin(i*12.34)*222,oy=Math.cos(i*63.75)*163;
+  if(Math.hypot(ox/225,oy/163)<1){
    c.fillStyle=i%4?'#75a75399':'#fff0a3';c.fillRect(planet.x+ox,planet.y+oy,3,i%4?1:2)
   }
  }
@@ -457,6 +489,7 @@ function background(c,x,y,w,h,showMarkers=true){
  if(state.stage!=='road'){
   ring(c,exit,'#ffe294',true);
   if(state.stage==='gravity')ring(c,bubbles(),'#ffe89b',true);
+  if(state.stage==='relay')relay.forEach((pad,i)=>ring(c,pad,i<state.relayPad?'#b2f2ac':'#ffe89b',i===state.relayPad));
   if(sparRounds[state.stage])ring(c,sparRing,'#f0b57e',false);
   if(state.stage==='kaio'){
    ring(c,kaioRing,'#ff7869',true);
@@ -498,13 +531,20 @@ function actors(){
  }}];
  return state.stage==='road'?companions:[...(sparRounds[state.stage]||partnerKOTimer>0?[]:companions),
   {...b,storyDraw:c=>{
-   const step=state.stage==='gravity'?Math.abs(Math.sin(chaseTime*14))*2:0;
-   image(c,art.bubbles,{x:b.x,y:b.y-step},18);
+   const run=art.bubblesRun;
+   if(state.stage==='gravity'&&run.naturalWidth){
+    const row=['down','up','left','right'].indexOf(b.dir),frame=Math.floor(chaseTime*15)%6;
+    c.imageSmoothingEnabled=true;
+    c.fillStyle='#24243952';c.beginPath();c.ellipse(b.x,b.y,7,2.4,0,0,Math.PI*2);c.fill();
+    c.drawImage(run,frame*192,row*192,192,192,b.x-12,b.y-22.5,24,24);
+   }else image(c,art.bubbles,b,18);
   }},
   {...house,storyDraw:c=>image(c,art.house,house,99)},
   {x:1437,y:233,storyDraw:c=>image(c,art.tree,{x:1437,y:233},48)},
   {x:1609,y:223,storyDraw:c=>image(c,art.tree,{x:1609,y:223},49)},
   {x:1624,y:315,storyDraw:c=>image(c,art.tree,{x:1624,y:315},38)},
+  ...[{x:1737,y:148},{x:1841,y:238},{x:1582,y:400},{x:1777,y:405}].map(tree=>({...tree,
+   storyDraw:c=>image(c,art.tree,tree,42)})),
   {...kai,storyDraw:c=>{
    image(c,art.kai,kai,33);
    if(state.stage!=='road'){
@@ -516,17 +556,18 @@ function actors(){
 function objectiveTarget(){
  if(state.stage==='road')return gates[state.gate]||landing;
  if(state.stage==='gravity')return bubbles();
+ if(state.stage==='relay')return relay[state.relayPad];
  if(state.stage==='kaio')return kaioRing;
  if(state.stage==='spirit')return spiritRing;
  if(sparRounds[state.stage])return sparRing;
  return state.stage==='complete'?exit:kai;
 }
 function map(c){
- const w=c.canvas.width,h=c.canvas.height, sx=w/1720, sy=h/540;
+ const w=c.canvas.width,h=c.canvas.height, sx=w/mapWidth, sy=h/540;
  c.fillStyle='#eec49c';c.fillRect(0,0,w,h);
  c.save();c.scale(sx,sy);
  track(c,66,1450);c.strokeStyle='#a15a70';c.lineWidth=28;c.stroke();
- c.fillStyle='#8bb65a';c.beginPath();c.ellipse(planet.x,planet.y,131,106,0,0,Math.PI*2);c.fill();
+ c.fillStyle='#8bb65a';c.beginPath();c.ellipse(planet.x,planet.y,planetRadius.x,planetRadius.y,0,0,Math.PI*2);c.fill();
  c.save();c.translate(house.x,house.y);c.scale(1,sx/sy);
  c.fillStyle='#efd6a5';c.strokeStyle='#352b25';c.lineWidth=5;c.lineJoin='round';
  c.beginPath();c.moveTo(-41,0);c.lineTo(-41,-15);
@@ -539,14 +580,15 @@ function map(c){
 }
 function save(){
  const p=game()?.player;
- return {...state,position:state.active&&p?{x:p.x,y:p.y}:state.position};
+ const {relayPad,...saved}=state; // A timed attempt restarts after reloading.
+ return {...saved,position:state.active&&p?{x:p.x,y:p.y}:state.position};
 }
 function load(data){
- state=fresh();scene=null;sceneAction=null;chaseTime=0;chaseAngle=.8;practice=0;partnerKOTimer=0;
+ state=fresh();scene=null;sceneAction=null;relayTime=0;chaseTime=0;chaseAngle=.8;practice=0;partnerKOTimer=0;
  if(!data||!stages.includes(data.stage))return;
  state.stage=data.stage;state.gate=Math.max(0,Math.min(gates.length,Number.isInteger(data.gate)?data.gate:0));
  state.station=stages.indexOf(state.stage)>=stages.indexOf('report')?3:0;
- state.chasePass=data.chasePass===1?1:0;
+ state.chasePass=data.chasePass===1?1:0;chaseBlend=state.chasePass;
  const trialIds=gates.flatMap(gate=>gate.opponents.map(enemy=>enemy.id));
  state.cleared=Array.from(new Set([
   ...gates.slice(0,state.gate).flatMap(gate=>gate.opponents.map(enemy=>enemy.id)),
@@ -689,6 +731,7 @@ function cutsceneArt(c,w,h,place){
  }
 }
 root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+ trainingComplete:()=>state.rewarded,
  kaiokenLessonActive:()=>state.active&&state.stage==='kaio',
  kaiokenLearned:()=>stages.indexOf(state.stage)>=stages.indexOf('spirit'),
  speed:()=>state.active&&game().player.x>=1434?.67:1};

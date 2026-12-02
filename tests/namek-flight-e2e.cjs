@@ -68,33 +68,61 @@ const {chromium, devices} = require('playwright');
       await load();
       assert.equal(await page.evaluate(()=>KiNamekFlight.save().pad),1);
       await shot('03-gravity-footwork');
-      await moveTo(720,578);
-      await page.waitForFunction(()=>KiNamekFlight.save().pad===2);
-      await moveTo(753,542);
+      const target=()=>page.evaluate(()=>KiNamekFlight.objectiveTarget());
+      const goToTarget=async()=>{
+        const at=await target();
+        await moveTo(at.x,at.y);
+      };
+      for(let pad=2;pad<=6;pad++){
+        await goToTarget();
+        await page.waitForFunction(pad=>KiNamekFlight.save().pad===pad,pad);
+      }
       await stage('focus');
-      await moveTo(700,550);
-      await page.keyboard.down('r');
-      await page.waitForTimeout(900);
-      await shot('04-ki-control');
+      for(let station=1;station<=3;station++){
+        await goToTarget();
+        await page.keyboard.down('r');
+        if(station===1){
+          await page.waitForTimeout(900);
+          await shot('04-ki-control');
+        }
+        if(station<3)await page.waitForFunction(station=>KiNamekFlight.save().focusPad===station,station);
+        else await stage('pulse');
+        await page.keyboard.up('r');
+      }
+      // Missing the first safe zone leaves its checkpoint in place.
+      await page.waitForTimeout(2800);
+      assert.equal(await page.evaluate(()=>KiNamekFlight.save().pulse),0);
+      await shot('05-gravity-pulse');
+      for(let pulse=1;pulse<=5;pulse++){
+        await goToTarget();
+        await page.waitForFunction(pulse=>KiNamekFlight.save().pulse===pulse,pulse);
+      }
       await stage('spar-ready');
-      await page.keyboard.up('r');
-      await moveTo(700,506);
-      await interact();
-      await choice('Next');
-      await choice('Continue');
-      await stage('spar');
-      await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-raditz-spar'));
-      await shot('05-spar-100x');
-      await load();
-      await stage('spar');
-      await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-raditz-spar'));
-      await page.evaluate(()=>{
-        const enemy=KiGame.enemies().find(e=>e.id==='namek-raditz-spar');
-        enemy.hp=1;
-        Object.assign(KiGame.player,{x:enemy.x-15,y:enemy.y,faceAngle:0,fx:1,fy:0});
-      });
-      await page.keyboard.press('j');
-      await stage('arrival-ready');
+      const powerBefore=await page.evaluate(()=>KiGame.battlePower('goku'));
+      for(let round=0;round<=1;round++){
+        await moveTo(700,506);
+        await interact();
+        await choice('Next');
+        await choice('Continue');
+        await stage('spar');
+        const enemyReady=()=>page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-raditz-spar'));
+        await enemyReady();
+        assert.match(await page.evaluate(()=>KiNamekFlight.region()),round?/100×/:/75×/);
+        await shot(round?'07-spar-100x':'06-spar-75x');
+        await load();
+        await stage('spar');
+        await enemyReady();
+        assert.equal(await page.evaluate(()=>KiNamekFlight.save().round),round);
+        await page.evaluate(()=>{
+          const enemy=KiGame.enemies().find(e=>e.id==='namek-raditz-spar');
+          enemy.hp=1;
+          Object.assign(KiGame.player,{x:enemy.x-15,y:enemy.y,faceAngle:0,fx:1,fy:0});
+        });
+        await page.keyboard.press('j');
+        await stage(round?'arrival-ready':'spar-ready');
+      }
+      assert.equal(powerBefore,10500);
+      assert.deepEqual(await page.evaluate(()=>['goku','raditz'].map(KiGame.battlePower)),[110000,100000]);
       await moveTo(700,506);
       const level=page.locator('#kflevelup-continue');
       if(await level.isVisible())await level.click();
