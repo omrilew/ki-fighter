@@ -5,10 +5,35 @@ const landing={x:700,y:522};
 const radio={x:700,y:500};
 const hideout={x:1127,y:441};
 const bunker={x:1100,y:431,rx:33,ry:15};
-const islands=[
- {x:700,y:536,rx:133,ry:87},
- {x:915,y:580,rx:52,ry:29},
- {x:1110,y:482,rx:155,ry:107}
+// Chart coordinates are also the walkable coast. Inlets and spits therefore
+// appear in exactly the same place on the shore, the minimap and the atlas.
+const shorelines=[
+ [[567,522],[584,498],[609,494],[637,465],[666,467],[687,482],[719,464],[752,461],[767,472],[773,490],[797,500],[815,522],[836,533],[820,551],[793,551],[779,566],[787,582],[763,597],[732,603],[713,616],[680,612],[656,596],[628,599],[615,581],[589,573],[579,550],[566,540]],
+ [[864,572],[889,559],[908,561],[925,549],[946,556],[956,570],[970,579],[950,589],[935,591],[924,605],[898,609],[875,596]],
+ [[950,501],[968,475],[971,450],[995,434],[1016,437],[1030,416],[1055,408],[1069,389],[1099,386],[1119,398],[1139,398],[1160,380],[1182,392],[1196,417],[1222,419],[1229,440],[1256,455],[1269,478],[1259,494],[1242,496],[1227,514],[1240,535],[1228,553],[1196,555],[1173,575],[1146,580],[1125,570],[1101,579],[1082,568],[1056,567],[1038,546],[1014,548],[997,534],[971,544],[958,532],[983,516],[984,504],[972,498]]
+].map(roundCorners);
+function roundCorners(points){
+ return points.flatMap(([x,y],i)=>{
+  const [nextX,nextY]=points[(i+1)%points.length];
+  return [[x+(nextX-x)*.18,y+(nextY-y)*.18],[nextX+(x-nextX)*.18,nextY+(y-nextY)*.18]];
+ });
+}
+function trace(points){
+ const path=new Path2D();
+ path.moveTo(...points[0]);
+ for(const point of points.slice(1))path.lineTo(...point);
+ path.closePath();
+ return path;
+}
+const shores=shorelines.map(trace);
+const landPath=new Path2D();
+for(const shore of shores)landPath.addPath(shore);
+const relief=[
+ {path:trace([[594,511],[632,475],[662,476],[687,490],[715,480],[735,487],[704,507],[665,519],[647,542],[620,538]]),color:'#397d70'},
+ {path:trace([[657,579],[690,565],[727,568],[749,553],[767,559],[764,587],[721,608],[685,606]]),color:'#84b47c'},
+ {path:trace([[986,451],[1022,445],[1047,417],[1064,419],[1076,398],[1098,394],[1115,409],[1072,431],[1061,459],[1032,472],[1003,466]]),color:'#397d70'},
+ {path:trace([[1155,400],[1182,400],[1195,426],[1211,432],[1232,454],[1220,470],[1193,462],[1178,437],[1145,434]]),color:'#397d70'},
+ {path:trace([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
 ];
 const patrol=[
  {id:'namek-shore-scout-west',x:1030,y:504},
@@ -55,7 +80,16 @@ function drawProp(c,src,x,y,size){
 }
 const g=()=>root.KiGame;
 const inside=(x,y,s)=>((x-s.x)/s.rx)**2+((y-s.y)/s.ry)**2<1;
-const land=(x,y)=>islands.some(island=>inside(x,y,island));
+function land(x,y){
+ return shorelines.some(points=>{
+  let within=false;
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+   const [ax,ay]=points[i], [bx,by]=points[j];
+   if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)within=!within;
+  }
+  return within;
+ });
+}
 const close=(p,at,r)=>Math.hypot(p.x-at.x,p.y-at.y)<r;
 let stage='signal',cleared=new Set(),lastLand=landing;
 function target(){
@@ -134,11 +168,20 @@ function ellipse(c,s,color,extra=0){
  c.fillStyle=color;c.beginPath();c.ellipse(s.x,s.y,s.rx+extra,s.ry+extra,0,0,Math.PI*2);c.fill();
 }
 function terrain(c){
- for(const island of islands){
-  ellipse(c,island,'#52a9a8',10);
-  ellipse(c,island,'#d4d78c');
-  ellipse(c,island,'#62a996',-6);
- }
+ c.save();
+ c.lineJoin='round';
+ c.strokeStyle='#398b94';c.lineWidth=17;c.stroke(landPath);
+ c.strokeStyle='#62a99d';c.lineWidth=8;c.stroke(landPath);
+ const grass=c.createLinearGradient(0,385,0,620);
+ grass.addColorStop(0,'#559b7a');grass.addColorStop(1,'#71ac89');
+ c.fillStyle=grass;c.fill(landPath);
+ c.save();c.clip(landPath);
+ for(const patch of relief){c.fillStyle=patch.color;c.fill(patch.path)}
+ c.strokeStyle='#c5c58a';c.lineWidth=3;c.stroke(landPath);
+ c.strokeStyle='#568e735f';c.lineWidth=9;c.lineCap='round';
+ c.beginPath();c.moveTo(1120,444);c.quadraticCurveTo(1110,476,1079,484);c.quadraticCurveTo(1042,492,1015,515);c.stroke();
+ c.restore();
+ c.restore();
 }
 function background(c,x,y,w,h){
  c.fillStyle='#297687';c.fillRect(x,y,w,h);
@@ -152,9 +195,7 @@ function background(c,x,y,w,h){
  terrain(c);
  const grass=tinted('assets/ground-textures.png','hue-rotate(75deg) saturate(.68)',256,true);
  if(grass){
-  c.save();c.beginPath();
-  for(const s of islands){c.moveTo(s.x+s.rx-6,s.y);c.ellipse(s.x,s.y,s.rx-6,s.ry-6,0,0,Math.PI*2)}
-  c.clip();c.globalAlpha=.55;
+  c.save();c.clip(landPath);c.globalAlpha=.30;
   for(let row=Math.floor(y/128);row<=(y+h)/128;row++){
    for(let col=Math.floor(x/128);col<=(x+w)/128;col++)c.drawImage(grass,col*128,row*128,128,128);
   }
@@ -163,63 +204,61 @@ function background(c,x,y,w,h){
  const at=target();
  if(at)ellipse(c,{...at,rx:13,ry:6},'#ffe19c');
 }
-// The overview uses the same coordinates as the shore so zooming always
-// brings the player, buildings and quest markers back to their real positions.
-const planet={x:920,y:523,radius:570};
+// Continental chart. The wider coasts give the playable region geographic
+// context, while the shore detail layer carries the actual surface geometry.
+const chart={left:210,top:55,width:1460,height:940};
 const distantLand=[
- [618,187,126,83,-.22],[870,146,97,54,.18],[1072,201,135,87,.2],
- [1271,344,95,64,1.06],[1360,588,75,131,.28],[1177,808,139,97,-.22],
- [946,951,126,51,.24],[614,788,118,77,.45],[507,656,59,102,-.25],
- [958,700,42,28,.36],[741,861,31,19,-.25],[480,473,44,22,-.88]
-];
+ [[40,-650],[693,-650],[730,-170],[694,-38],[699,55],[711,111],[660,147],[620,145],[610,184],[558,210],[531,195],[493,213],[469,253],[425,266],[408,299],[365,320],[320,302],[285,344],[210,349],[40,438]],
+ [[761,-650],[1508,-650],[1498,-214],[1447,-70],[1437,55],[1433,115],[1382,157],[1349,143],[1292,178],[1259,235],[1202,217],[1175,244],[1194,280],[1143,303],[1086,279],[1046,304],[1009,292],[991,253],[947,240],[925,197],[873,203],[846,165],[800,150],[778,55],[810,-190]],
+ [[1840,71],[1670,193],[1630,228],[1605,272],[1559,283],[1533,327],[1482,319],[1461,347],[1425,358],[1431,396],[1471,414],[1437,440],[1451,479],[1496,504],[1502,553],[1541,581],[1586,567],[1612,611],[1670,611],[1840,692]],
+ [[40,710],[210,653],[298,630],[336,662],[383,659],[426,710],[479,713],[529,741],[574,735],[615,771],[592,792],[615,814],[678,804],[715,838],[750,850],[779,893],[749,918],[763,995],[803,1122],[772,1260],[778,1650],[40,1650]],
+ [[1840,1650],[899,1650],[933,1307],[910,1162],[905,995],[904,946],[943,913],[933,887],[964,854],[1012,851],[1038,816],[1083,797],[1113,817],[1156,797],[1164,755],[1220,723],[1253,738],[1289,707],[1348,721],[1370,689],[1402,706],[1437,677],[1479,696],[1515,680],[1561,726],[1595,713],[1670,741],[1840,781]],
+ [[537,571],[513,587],[488,581],[474,557],[500,542],[532,548]],
+ [[853,715],[884,698],[925,710],[939,736],[902,753],[877,742],[859,748]],
+ [[1334,531],[1351,513],[1370,516],[1382,545],[1366,571],[1337,564]],
+ [[774,341],[794,330],[812,341],[819,365],[802,380],[776,372]]
+].map(points=>trace(roundCorners(points)));
 const sites=[
  {name:'Landing Shore',x:700,y:522},
  {name:'Bulma’s Hideout',x:bunker.x,y:bunker.y}
 ];
 function worldMap(c,view){
  const {width,height}=c.canvas;
- const {x,y,radius}=planet;
  const p=g().player;
- const fit=Math.min(width,height)/(radius*2+110);
+ const {left,top,width:chartWidth,height:chartHeight}=chart;
+ const fit=Math.min(width/chartWidth,height/chartHeight);
  const scale=fit*view.zoom;
- const paddingX=Math.min(radius,width/(2*scale));
- const paddingY=Math.min(radius,height/(2*scale));
- view.x=Math.max(x-radius+paddingX,Math.min(x+radius-paddingX,view.x));
- view.y=Math.max(y-radius+paddingY,Math.min(y+radius-paddingY,view.y));
+ const windowX=Math.min(chartWidth,width/scale);
+ const windowY=Math.min(chartHeight,height/scale);
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ view.x=clamp(view.x,left+windowX/2,left+chartWidth-windowX/2);
+ view.y=clamp(view.y,top+windowY/2,top+chartHeight-windowY/2);
  view.scale=scale;
- const center=view.zoom===1?planet:view;
- const screen=(wx,wy)=>[(wx-center.x)*scale+width/2,(wy-center.y)*scale+height/2];
- c.fillStyle='#101c2b';c.fillRect(0,0,width,height);
- c.fillStyle='#b0dde1';
- for(let i=0;i<54;i++){
-  const sx=((i*163+49)%673)/673*width,sy=((i*137+37)%457)/457*height;
-  c.globalAlpha=.25+(i%5)*.13;c.fillRect(sx,sy,i%11===0?2:1,i%11===0?2:1);
- }
- c.globalAlpha=1;
+ const screen=(x,y)=>[(x-view.x)*scale+width/2,(y-view.y)*scale+height/2];
+ const [ox,oy]=screen(left,top);
+ c.fillStyle='#173943';c.fillRect(0,0,width,height);
  c.save();
- c.translate(width/2,height/2);c.scale(scale,scale);c.translate(-center.x,-center.y);
- const halo=c.createRadialGradient(x,y,radius*.96,x,y,radius*1.06);
- halo.addColorStop(0,'#76f4bc');halo.addColorStop(.53,'#72d9af62');halo.addColorStop(1,'#72d9af00');
- ellipse(c,{x,y,rx:radius*1.06,ry:radius*1.06},halo);
- c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.clip();
- const ocean=c.createLinearGradient(x-radius,y-radius,x+radius,y+radius);
- ocean.addColorStop(0,'#5db9ad');ocean.addColorStop(.46,'#337f8a');ocean.addColorStop(1,'#194757');
- c.fillStyle=ocean;c.fillRect(x-radius,y-radius,radius*2,radius*2);
- c.strokeStyle='#d8f9ba25';c.lineWidth=2.5;
- for(let i=-4;i<=4;i++){
-  const cy=y+i*115;
-  c.beginPath();c.moveTo(x-radius,cy-45);c.quadraticCurveTo(x,cy+135,x+radius,cy-45);c.stroke();
+ c.translate(ox,oy);c.scale(scale,scale);c.translate(-left,-top);
+ const visibleLeft=view.x-width/(2*scale),visibleTop=view.y-height/(2*scale);
+ const visibleWidth=width/scale,visibleHeight=height/scale;
+ const ocean=c.createLinearGradient(left,top,left+chartWidth,top+chartHeight);
+ ocean.addColorStop(0,'#387887');ocean.addColorStop(1,'#24586b');
+ c.fillStyle=ocean;c.fillRect(visibleLeft,visibleTop,visibleWidth,visibleHeight);
+ c.strokeStyle='#bed7c914';c.lineWidth=1.5;
+ for(let x=Math.ceil(visibleLeft/120)*120;x<visibleLeft+visibleWidth;x+=120){
+  c.beginPath();c.moveTo(x,visibleTop);c.lineTo(x,visibleTop+visibleHeight);c.stroke();
  }
- for(const [lx,ly,rx,ry,angle] of distantLand){
-  c.fillStyle='#3c7672';c.strokeStyle='#92c0a566';c.lineWidth=3;
-  c.beginPath();
-  for(let i=0;i<36;i++){
-   const a=i*Math.PI/18,edge=1+Math.sin(i*1.13+lx)*.06+Math.cos(i*.6+ly)*.10;
-   const dx=Math.cos(a)*rx*edge,dy=Math.sin(a)*ry*edge;
-   const px=lx+dx*Math.cos(angle)-dy*Math.sin(angle),py=ly+dx*Math.sin(angle)+dy*Math.cos(angle);
-   if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
-  }
-  c.closePath();c.fill();c.stroke();
+ for(let y=Math.ceil(visibleTop/120)*120;y<visibleTop+visibleHeight;y+=120){
+  c.beginPath();c.moveTo(visibleLeft,y);c.lineTo(visibleLeft+visibleWidth,y);c.stroke();
+ }
+ c.lineJoin='round';
+ for(const coast of distantLand){
+  c.strokeStyle='#4a9291';c.lineWidth=14;c.stroke(coast);
+  c.fillStyle='#4a7464';c.fill(coast);
+  c.strokeStyle='#74977a';c.lineWidth=2.5;c.stroke(coast);
+  c.save();c.clip(coast);c.translate(-16,13);
+  c.strokeStyle='#8ca37b24';c.lineWidth=24;c.stroke(coast);
+  c.restore();
  }
  terrain(c);
  c.restore();
