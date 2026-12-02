@@ -38,16 +38,20 @@ const colorByRegion={
  'ravine-stalker':'hue-rotate(-32deg)','ridge-sentry':'hue-rotate(32deg)',
  'sand-reaver':'sepia(.31) saturate(.9)','frost-guard':'saturate(.64) brightness(1.10)',
  'wood-shade':'hue-rotate(88deg)','waste-ogre':'sepia(.26) saturate(1.16)',
- 'reef-pirate':'hue-rotate(-20deg)','namek-scout':'hue-rotate(58deg) saturate(.84)'
+ 'reef-pirate':'hue-rotate(-20deg)'
 };
 const sheets=new Map();
-const scoutClips=['walk','telegraph','attack'];
+const scoutSpecies={'namek-scout':'violet','namek-scout-crest':'crest','namek-scout-amber':'amber'};
+const scoutClips=['idle','walk','telegraph','attack','hurt','ko'];
+const enemyKinds=new Set(Object.keys(enemyHeight));
 function sheet(id,action,variant){
- const scout=variant==='namek-scout'&&scoutClips.includes(action);
- const name=id+'-'+action+(scout?'-namek':'');
+ const scout=scoutClips.includes(action)&&scoutSpecies[variant];
+ const name=id+'-'+action+(scout?'-'+scout:'');
  if(!sheets.has(name)){
   const image=new Image();
-  image.src=scout?'assets/namek-scout/'+action+'.png':base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+id+'-'+action+'.png';
+  if(scout)image.src='assets/namek-scout/'+scout+'/'+action+'.png';
+  else if(action==='telegraph'&&enemyKinds.has(id))image.src='assets/encounter-motion/'+id+'-telegraph.webp';
+  else image.src=base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+id+'-'+action+'.png';
   sheets.set(name,image);
  }
  return sheets.get(name);
@@ -55,7 +59,7 @@ function sheet(id,action,variant){
 const clamp=value=>Math.max(0,Math.min(1,value));
 function draw(c,id,action,x,y,dir,size,progress,o={}){
  const requested=sheet(id,action,o.variant);
- const image=requested.naturalWidth?requested:sheet(id,'idle');
+ const image=requested.naturalWidth?requested:sheet(id,'idle',o.variant);
  if(!image.naturalWidth)return;
  const count=image.naturalWidth/width;
  const frame=Math.min(count-1,Math.floor(clamp(progress)*count));
@@ -83,7 +87,7 @@ function drawVillager(c,id,x,y,o){
 function drawEnemy(c,o,dir,t){
  const size=enemyHeight[o.kind];
  if(!size)return false;
- if(o.variant==='namek-scout')for(const clip of scoutClips)sheet(o.kind,clip,o.variant);
+ if(scoutSpecies[o.variant])for(const clip of scoutClips)sheet(o.kind,clip,o.variant);
  let action='idle',phase=(t*.72+o.phase)%1;
  if(o.koTime){action='ko';phase=1-o.koTime/.29}
  else if(o.hurt){action='hurt';phase=1-o.hurt/.1}

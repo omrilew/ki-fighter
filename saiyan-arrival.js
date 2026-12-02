@@ -293,6 +293,8 @@ function drawEnemy(c,e){
  }
  const prince=e.variant==='saiyan-vegeta';
  if(!prince&&e.variant!=='saiyan-nappa')return false;
+ const angle=Math.atan2(e.attack?.y??e.fy??0,e.attack?.x??e.fx??0);
+ if(root.KiEncounterSprites?.draw(c,e,angle,performance.now()/1000))return true;
  const a=sprites(),image=prince?a.vegeta:a.nappa,height=prince?43:51;
  const attack=e.attack,fx=attack?.x??e.fx??0,fy=attack?.y??e.fy??0;
  const dir=Math.abs(fx)>Math.abs(fy)?fx<0?2:3:fy<0?1:0;

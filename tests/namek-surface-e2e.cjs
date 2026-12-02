@@ -16,9 +16,13 @@ const {chromium,devices}=require('playwright');
    await page.addInitScript(()=>{
     const draw=CanvasRenderingContext2D.prototype.drawImage;
     window.scoutFrames={walk:new Set(),telegraph:new Set(),attack:new Set()};
+    window.scoutDesigns=new Set();
     CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-     const match=image.src?.match(/assets\/namek-scout\/(walk|telegraph|attack)\.png$/);
-     if(match&&this.canvas.id==='kfc')scoutFrames[match[1]].add(args[0]);
+     const match=image.src?.match(/assets\/namek-scout\/(violet|crest|amber)\/(walk|telegraph|attack)\.png(?:\?|$)/);
+     if(match&&this.canvas.id==='kfc'){
+      scoutDesigns.add(match[1]);
+      scoutFrames[match[2]].add(args[0]);
+     }
      return draw.call(this,image,...args);
     };
     const key='ki-fighter-cedar-journey-v1';
@@ -38,7 +42,19 @@ const {chromium,devices}=require('playwright');
    }
    async function talk(){
     await page.locator('#kfinteract').click();
-    await page.locator('#kfstory-choices').getByRole('button',{name:'Continue',exact:true}).click();
+    const choices=page.locator('#kfstory-choices');
+    const next=choices.getByRole('button',{name:'Next',exact:true});
+    await page.waitForFunction(()=>KiNamekFlight.cutscene()==='surface');
+    while(await next.isVisible()){
+     await next.click();
+     if(await page.locator('#kfstory-title').textContent()==='Frieza Force Scout'){
+      await page.waitForFunction(()=>scoutDesigns.size===3);
+      await page.waitForTimeout(320);
+      await page.screenshot({path:path.join(output,name+'-scouter-cutscene.png')});
+     }
+    }
+    await choices.getByRole('button',{name:'Continue',exact:true}).click();
+    await page.waitForFunction(()=>KiGame.isPlaying()&&!KiNamekFlight.cutscene());
    }
    async function travel(key,test){
     await page.keyboard.down(key);
@@ -76,12 +92,12 @@ const {chromium,devices}=require('playwright');
    const before=await page.evaluate(()=>KiGame.player.hp);
    await talk();
    await stage('patrol');
-   await page.waitForFunction(()=>KiGame.enemies().filter(e=>e.id.startsWith('namek-shore-scout-')).length===2);
+   await page.waitForFunction(()=>KiGame.enemies().filter(e=>e.id.startsWith('namek-shore-scout-')).length===3);
    await page.waitForFunction(()=>scoutFrames.walk.size>=3&&
     scoutFrames.telegraph.size>=2&&scoutFrames.attack.size>=2);
    await page.waitForFunction(before=>KiGame.player.hp<before,before);
    await page.screenshot({path:path.join(output,name+'-patrol.png')});
-   for(const suffix of ['west','east']){
+   for(const suffix of ['west','east','south']){
     const id='namek-shore-scout-'+suffix;
     // Position for a melee strike so the test covers combat routing and save state.
     for(let attempt=0;attempt<25;attempt++){

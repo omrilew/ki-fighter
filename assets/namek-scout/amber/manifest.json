@@ -1,0 +1,56 @@
+{
+  "species": "amber",
+  "source": "assets/ki-fighter-art-library/master-art-pack/21_npc/soldier-idle.png",
+  "cell": [
+    128,
+    192
+  ],
+  "feet": [
+    64,
+    180
+  ],
+  "rows": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "clips": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 4,
+      "loop": true,
+      "timing": "idle loop"
+    },
+    "walk": {
+      "file": "walk.png",
+      "frames": 6,
+      "loop": true,
+      "timing": "distance-driven"
+    },
+    "telegraph": {
+      "file": "telegraph.png",
+      "frames": 3,
+      "loop": false,
+      "timing": "0.46 s wind-up"
+    },
+    "attack": {
+      "file": "attack.png",
+      "frames": 4,
+      "loop": false,
+      "timing": "0.34 s strike and recovery"
+    },
+    "hurt": {
+      "file": "hurt.png",
+      "frames": 2,
+      "loop": false,
+      "timing": "0.1 s stagger"
+    },
+    "ko": {
+      "file": "ko.png",
+      "frames": 4,
+      "loop": false,
+      "timing": "0.29 s knockdown"
+    }
+  }
+}

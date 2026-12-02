@@ -36,8 +36,9 @@ const relief=[
  {path:trace([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
 ];
 const patrol=[
- {id:'namek-shore-scout-west',x:1030,y:504,patrolRoute:[[1012,517],[1045,528],[1071,503],[1030,504]]},
- {id:'namek-shore-scout-east',x:1183,y:493,patrolRoute:[[1212,479],[1211,518],[1173,527],[1183,493]]}
+ {id:'namek-shore-scout-west',variant:'namek-scout',x:1030,y:504,patrolRoute:[[1012,517],[1045,528],[1071,503],[1030,504]]},
+ {id:'namek-shore-scout-east',variant:'namek-scout-crest',x:1183,y:493,patrolRoute:[[1212,479],[1211,518],[1173,527],[1183,493]]},
+ {id:'namek-shore-scout-south',variant:'namek-scout-amber',x:1090,y:546,patrolRoute:[[1072,525],[1090,537],[1120,551],[1090,546]]}
 ];
 const objectiveText={
  signal:'Answer Bulma’s signal',
@@ -102,19 +103,91 @@ function target(){
  return null;
 }
 function nearby(){return ['signal','hideout','report'].includes(stage)&&close(g().player,target(),25)&&!g().player.fly}
-function talk(who,line,next){
- g().dialog(who,line,[{label:'Continue',primary:true,run:()=>{
-  g().closeDialog();
-  stage=next;
-  g().save();
- }}]);
-}
+const scenes={
+ signal:[
+  ['shore','Raditz','That armor pattern belongs to Frieza’s troops. Keep your Ki down until we know who’s listening.'],
+  ['shore','Bulma','I’m across the channel. Follow the signal to my shelter and land out of sight.']
+ ],
+ hideout:[
+  ['shelter','Bulma','Gohan and Krillin spotted Frieza’s soldiers heading toward a village. They’re after the Dragon Balls.'],
+  ['scan','Frieza Force Scout','Two trails. One leads inland. Sweep the shelter before we report back.'],
+  ['shelter','Goku','Raditz, stay with Bulma. I’ll stop them here.']
+ ],
+ report:[
+  ['shelter','Raditz','Their orders match what Bulma heard. Frieza’s spreading his troops out to search more villages.'],
+  ['shelter','Bulma','I’ve marked the village Gohan saw. We should hear what happened before we head inland.']
+ ]
+};
+let scene=null;
 function interact(){
  if(!nearby())return false;
- if(stage==='signal')talk('Bulma','I’ve set up a hideout on the next island. Follow the signal and fly over the channel. Land before you come up to the shelter.','hideout');
- else if(stage==='hideout')talk('Bulma','Gohan and Krillin saw Frieza’s troops moving toward a village. Two scouts doubled back. Stop them before they find us.','patrol');
- else talk('Raditz','Those scouts were searching for the Dragon Balls. Bulma, mark the village Gohan saw. That’s where we go next.','complete');
+ const next={signal:'hideout',hideout:'patrol',report:'complete'}[stage];
+ const beats=scenes[stage];
+ function show(i){
+  const [shot,speaker,line]=beats[i];
+  const last=i===beats.length-1;
+  const action=g().dialog(speaker,line,[{label:last?'Continue':'Next',primary:true,run:()=>{
+   if(!last){show(i+1);return}
+   scene=null;
+   g().closeDialog();
+   stage=next;
+   g().save();
+  }}]);
+  scene={shot,speaker,action,started:performance.now()};
+ }
+ show(0);
  return true;
+}
+function cutscene(){return scene?.action?.closest('dialog')?.open?'surface':null}
+function paint(c,w,h){
+ const {shot,speaker,started}=scene;
+ const seconds=(performance.now()-started)/1000;
+ const t=1-Math.exp(-seconds*2.8);
+ const shore=shot==='shore',scan=shot==='scan';
+ const centerX=shore?704:scan?1168:1110,centerY=shore?511:scan?510:443;
+ const zoom=scan?1.34+t*.18:1.32+t*.12;
+ const focusX=centerX+(1-t)*(scan?18:-12);
+ const focusY=centerY+4-t*4;
+ const horizon=h*(w<h?.39:.52);
+ c.save();
+ c.translate(w/2,horizon);c.scale(zoom,zoom);c.translate(-focusX,-focusY);
+ background(c,focusX-w/(2*zoom),focusY-horizon/zoom,w/zoom,h/zoom,false);
+ const cast=[];
+ function actor(id,x,y,dir,walk=false){
+  cast.push({y,draw:()=>root.KiCast.draw(c,id,x,y,{dir,walk,t:seconds,talk:speaker===id[0].toUpperCase()+id.slice(1)})});
+ }
+ if(scan){
+  const dx=13*(1-t);
+  for(const [i,x,y] of [[0,1147+dx,513],[1,1177+dx,500],[2,1185+dx,535]]){
+   cast.push({y,draw:()=>root.KiLibrarySprites.drawEnemy(c,{
+    x,y,kind:'soldier',variant:patrol[i].variant,phase:i*.27,walking:t<.94,gait:Math.PI*2*(seconds*1.5%1)
+   },'left',seconds)});
+  }
+  const sweep=-.65+Math.sin(seconds*2.1)*.33;
+  c.save();c.translate(1141+dx,488);c.rotate(sweep);
+  const light=c.createLinearGradient(0,0,-85,0);
+  light.addColorStop(0,'#adffc4a0');light.addColorStop(1,'#adffc400');
+  c.fillStyle=light;c.beginPath();c.moveTo(0,0);c.lineTo(-85,20);c.lineTo(-85,-20);c.closePath();c.fill();
+  c.restore();
+ }else if(shore){
+  cast.push({y:505,draw:()=>root.KiNamekFlight.drawShip(c,700,505,64)});
+  actor('goku',692-9*(1-t),530,'right',t<.85);
+  actor('raditz',721,528,'left');
+ }else{
+  cast.push({y:bunker.y,draw:()=>root.KiToonBuildings.draw(c,'dome-hut',bunker.x,bunker.y,84)});
+  actor('goku',1108-10*(1-t),452,'right',t<.85);
+  actor('bulma',1132,447,'left');
+  actor('raditz',1083,459,'right');
+ }
+ for(const prop of props){
+  const [src,x,y,size]=prop;
+  cast.push({y,draw:()=>drawProp(c,src,x,y,size)});
+ }
+ for(const entry of cast.sort((a,b)=>a.y-b.y))entry.draw();
+ c.restore();
+ const shade=c.createLinearGradient(0,0,0,h);
+ shade.addColorStop(0,'#0a161e71');shade.addColorStop(.25,'#0a161e00');shade.addColorStop(.61,'#0a161e00');shade.addColorStop(1,'#0a161ec4');
+ c.fillStyle=shade;c.fillRect(0,0,w,h);
 }
 function flyMove(p,dx,dy){
  p.x=Math.max(539,Math.min(1282,p.x+dx));
@@ -132,7 +205,7 @@ function update(){
  if(stage!=='patrol')return;
  for(const scout of patrol){
   if(!cleared.has(scout.id)&&!g().enemies().some(e=>e.id===scout.id)){
-   g().spawnEnemy({...scout,kind:'soldier',variant:'namek-scout',name:'Frieza Force Scout',level:8,radius:142,powerScale:.75,attackReach:29,attackWindup:.46,attackRecovery:.34,commitWindup:true});
+   g().spawnEnemy({...scout,kind:'soldier',name:'Frieza Force Scout',level:8,radius:142,powerScale:.75,attackReach:29,attackWindup:.46,attackRecovery:.34,commitWindup:true});
   }
  }
 }
@@ -158,6 +231,7 @@ function retry(){
 }
 function solid(x,y){return !land(x,y)||inside(x,y,bunker)}
 function load(data){
+ scene=null;
  stage=Object.hasOwn(objectiveText,data?.stage)?data.stage:'signal';
  const ids=Array.isArray(data?.cleared)?data.cleared:[];
  cleared=new Set(patrol.filter(e=>ids.includes(e.id)).map(e=>e.id));
@@ -183,7 +257,7 @@ function terrain(c){
  c.restore();
  c.restore();
 }
-function background(c,x,y,w,h){
+function background(c,x,y,w,h,showTarget=true){
  c.fillStyle='#297687';c.fillRect(x,y,w,h);
  c.strokeStyle='#69bdc34a';c.lineWidth=2;
  for(let row=Math.floor(y/27);row<=(y+h)/27;row++){
@@ -201,7 +275,7 @@ function background(c,x,y,w,h){
   }
   c.restore();
  }
- const at=target();
+ const at=showTarget?target():null;
  if(at)ellipse(c,{...at,rx:13,ry:6},'#ffe19c');
 }
 // Continental chart. The wider coasts give the playable region geographic
@@ -322,7 +396,7 @@ function journal(){
   label:objectiveText[step],state:stage===step?'current':stage==='complete'||i<order.indexOf(stage)?'done':'pending'
  }))};
 }
-root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,
+root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
  lastLand:()=>lastLand,objective:()=>objectiveText[stage],
  region:x=>x>980?'Bulma’s Hideout':'Planet Namek · Shore',
  save:()=>({stage,cleared:[...cleared]})};

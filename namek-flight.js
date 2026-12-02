@@ -277,8 +277,9 @@ function drawShip(c,x,y,width){
  const height=width*ship.naturalHeight/ship.naturalWidth;
  c.drawImage(ship,x-width/2,y-height,width,height);
 }
-function cutscene(){return action?.isConnected&&action.closest('dialog')?.open?shot:null}
+function cutscene(){if(landed())return surface().cutscene();return action?.isConnected&&action.closest('dialog')?.open?shot:null}
 function paint(c,w,h,place){
+ if(place==='surface'){surface().paint(c,w,h);return}
  const elapsed=Math.max(0,(performance.now()-shotAt)/1000);
  const t=1-Math.exp(-elapsed*1.85),space=place==='launch'||place==='approach';
  const portraitOffset=w<h?h*.15:0;
@@ -378,7 +379,7 @@ function journal(){
   label:labels[step],state:state.stage===step?'current':steps.indexOf(state.stage)>i?'done':'pending'
  }))]};
 }
-root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,background,actors,solid,map,
+root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,drawShip,background,actors,solid,map,
  landed,region:()=>landed()?surface().region(game().player.x):'Gravity Ship · '+gravity()+'×',
  trainingComplete:()=>['arrival-ready','landed'].includes(state.stage),
  speed:()=>({20:.78,50:.68,60:.67,75:.62,100:.56})[gravity()]??1,

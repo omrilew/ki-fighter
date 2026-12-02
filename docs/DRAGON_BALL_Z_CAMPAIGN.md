@@ -15,6 +15,9 @@ A connected-world, GBA-style action RPG that retells the main Dragon Ball Z stor
 ## Chapter 2 — Namek / Frieza Saga
 Travel to Namek, explore villages and islands, gather Dragon Balls, evade Frieza's soldiers, confront the Ginyu Force, and face Frieza's escalating forms. Goku and Raditz arrive together after training aboard the gravity ship. Both awaken Super Saiyan after Frieza defeats Vegeta, while Krillin is still alive. Krillin’s later death raises the stakes of the battle and escape.
 
+Frieza comes to Namek to wish for immortality. His soldiers use scouters to find groups of Namekians while searching for the Dragon Balls. At Moori’s village, Moori destroys scouters and Gohan and Krillin rescue Dende. In the original story Goku arrives during the Ginyu Force fight. Ki Fighter’s early brothers’ landing and shoreline patrol are alternate-story events. Show the village rescue from Gohan and Krillin’s perspective and preserve Moori’s role. [Frieza’s wish](https://en.dragon-ball-official.com/news/01_1819.html) · [Moori’s village](https://en.dragon-ball-official.com/news/01_4332.html) · [Namek story recap](https://en.dragon-ball-official.com/news/01_3864.html)
+
+
 ## Chapter 3 — Android / Cell Saga
 Return to an evolving Earth. Investigate android sightings, pursue Androids 17 and 18, train in the Hyperbolic Time Chamber, and participate in the Cell Games. Introduce transformations and stronger team abilities.
 
