@@ -245,9 +245,9 @@ function interact(){
   ],()=>startSpar(rematch?'rematch':'spar'));
  }else if(state.stage==='graduation'){
   playScene([
-   {place:'planet',speaker:'King Kai',text:'Good. Kaio-ken tests your body. The Spirit Bomb takes patience and energy borrowed from living things. Neither rewards recklessness.'},
-   {place:'planet',speaker:'Raditz',text:'When they wish you back, your son will need you. If I get a chance to make things right too, I’ll take it.'},
-   {place:'planet',speaker:'Goku',text:'You’ve changed since we met. When the wish comes, we’re going back together.'}
+   {place:'planet-rescue',speaker:'Goku',text:'Bubbles! The shock from our spar knocked him over the edge!'},
+   {place:'planet-rescue',speaker:'Raditz',text:'I’ve got him. Pull Bubbles up first, Kakarot. I can hold on.'},
+   {place:'planet-reunion',speaker:'Goku',text:'We’re both getting up. And when the wish comes, we’re both going home.'}
   ],()=>{
    state.stage='complete';
    if(!state.rewarded){state.rewarded=true;g.grantExperience(180);g.notice('TRAINING COMPLETE · +180 XP')}
@@ -582,8 +582,37 @@ function halo(c,x,y){
  c.save();c.strokeStyle='#ffe9a0';c.lineWidth=1.4;
  c.beginPath();c.ellipse(x,y,6,2.1,0,0,Math.PI*2);c.stroke();c.restore();
 }
+function graduationArt(c,w,h,place,art){
+ const t=Math.max(0,(performance.now()-sceneStarted)/1000);
+ const rescue=place==='planet-rescue';
+ const ground=h*.58,edge=w*.6;
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#443b65');sky.addColorStop(.62,'#bd868e');sky.addColorStop(1,'#f1c99d');
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ c.fillStyle='#eecec07a';
+ for(let i=0;i<4;i++){
+  const x=(i*.32*w+w-(t*6)%w)%w,y=h*(.18+i*.13);
+  c.beginPath();c.ellipse(x,y,w*.16,5+i,0,0,Math.PI*2);c.fill();
+ }
+ c.fillStyle='#674247';
+ c.beginPath();c.moveTo(0,ground);c.lineTo(edge,ground);c.quadraticCurveTo(edge-3,h*.9,edge-70,h);c.lineTo(0,h);c.fill();
+ c.fillStyle='#8eaa52';
+ c.beginPath();c.moveTo(0,ground-13);c.quadraticCurveTo(edge*.54,ground-26,edge,ground);c.quadraticCurveTo(edge*.8,ground+10,0,ground+9);c.fill();
+ image(c,art.tree,{x:edge*.29,y:ground},Math.min(50,w*.24));
+ const rush=rescue?Math.min(1,t/.7):1;
+ const catchStep=rescue?Math.min(1,Math.max(0,(t-.52)/.66)):1;
+ const rx=rescue?edge-30+47*rush:edge-16;
+ const ry=rescue?ground+31*rush*rush:ground+1;
+ const bx=rescue?edge+18-9*catchStep:edge-35;
+ const by=rescue?ground-9+32*catchStep:ground;
+ root.KiCast?.draw(c,'goku',edge-43+Math.min(1,t/.5)*10,ground,{dir:'right',talk:sceneSpeaker==='Goku',lean:rescue?.18:0,t});
+ root.KiCast?.draw(c,'raditz',rx,ry,{dir:rescue?'left':'right',lean:rescue?.22:0,t});
+ image(c,art.bubbles,{x:bx,y:by},17);
+ halo(c,rx,ry-46);
+}
 function cutsceneArt(c,w,h,place){
  const art=sprites(),court=place==='court',farewell=place==='farewell';
+ if(place==='planet-rescue'||place==='planet-reunion')return graduationArt(c,w,h,place,art);
  if(place==='return-road')return returnRoad(c,w,h);
  if(place==='return-wish'){
   c.fillStyle='#362c52';c.fillRect(0,0,w,h);

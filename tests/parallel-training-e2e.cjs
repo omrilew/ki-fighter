@@ -279,9 +279,13 @@ async function fight(page,id){
     await page.waitForFunction(()=>KiOtherWorld.stage==='graduation');
     await walk(page,1562,256);
     await interact();
+    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),'planet-rescue');
     await choice('Next');
-    await shot('raditz-pledge');
+    await page.waitForTimeout(900);
+    await shot('raditz-rescues-bubbles');
     await choice('Next');
+    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),'planet-reunion');
+    await shot('brothers-reunited');
     await choice('Continue');
     await page.waitForFunction(()=>KiOtherWorld.cutscene()==='return-wish');
     await shot('07-return-wish');
