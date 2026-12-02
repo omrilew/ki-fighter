@@ -123,6 +123,33 @@ function playScene(beats,done){
  }
  show();
 }
+function returnScene(done){
+ playScene([
+  {place:'return-wish',speaker:'Master Roshi',text:'The wish is granted. Goku and Raditz are alive again. Bulma, warn the others at the ridge.'},
+  {place:'return-road',speaker:'Raditz',text:'Snake Way again. This time we run it together, all the way back.'},
+  {place:'return-road',speaker:'Goku',text:'Keep moving. Gohan and the others are counting on us.'},
+  {place:'return-ridge',speaker:'Krillin',text:'The wish worked. They still have to get here. I’ll get word to the coast.'},
+  {place:'return-ridge',speaker:'Piccolo',text:'Gohan, stay close. If the Saiyans arrive first, we hold the ridge until your father gets here.'}
+ ],done);
+}
+const returnSceneActive=()=>cutscene()?.startsWith('return-')===true;
+function returnRoad(c,w,h){
+ const elapsed=Math.max(0,(performance.now()-sceneStarted)/1000);
+ const center=115+1195*Math.exp(-elapsed*.13);
+ const y=roadY(center)-h*.52,x=center-w*.5;
+ c.save();c.translate(-x,-y);background(c,x,y,w,h,false);c.restore();
+ const first=center-w*.11,second=center+w*.12;
+ const feet={goku:{x:first-x,y:roadY(first)-y+6},raditz:{x:second-x,y:roadY(second)-y-5},elapsed};
+ for(const point of [feet.goku,feet.raditz]){
+  for(let i=0;i<4;i++){
+   const phase=(elapsed*4+i/4)%1;
+   c.fillStyle='rgba(255,233,182,'+(.28*(1-phase))+')';
+   c.beginPath();c.ellipse(point.x+8+phase*19,point.y-phase*4,1+phase*2,.9+phase,0,0,Math.PI*2);c.fill();
+  }
+ }
+ root.KiStory?.drawRaditzCompanion(c,{...feet.raditz,faceAngle:Math.PI,stride:1,distance:elapsed*118});
+ return feet;
+}
 function startChapter(){
  if(state.audience){enter();return}
  playScene([
@@ -220,7 +247,7 @@ function interact(){
   playScene([
    {place:'planet',speaker:'King Kai',text:'Good. Kaio-ken tests your body. The Spirit Bomb takes patience and energy borrowed from living things. Neither rewards recklessness.'},
    {place:'planet',speaker:'Raditz',text:'When they wish you back, your son will need you. If I get a chance to make things right too, I’ll take it.'},
-   {place:'planet',speaker:'Goku',text:'You’ve changed since we met. Keep training with me until it’s time to head back.'}
+   {place:'planet',speaker:'Goku',text:'You’ve changed since we met. When the wish comes, we’re going back together.'}
   ],()=>{
    state.stage='complete';
    if(!state.rewarded){state.rewarded=true;g.grantExperience(180);g.notice('TRAINING COMPLETE · +180 XP')}
@@ -386,7 +413,7 @@ function track(c,x1,x2){
  c.moveTo(x1,roadY(x1));
  for(let x=x1+4;x<=x2;x+=4)c.lineTo(x,roadY(x));
 }
-function background(c,x,y,w,h){
+function background(c,x,y,w,h,showMarkers=true){
  const sky=c.createLinearGradient(0,y,0,y+h);
  sky.addColorStop(0,'#d89372');sky.addColorStop(.55,'#f5bd83');sky.addColorStop(1,'#ffe5be');
  c.fillStyle=sky;c.fillRect(x,y,w,h);
@@ -418,6 +445,7 @@ function background(c,x,y,w,h){
    c.fillStyle=i%4?'#75a75399':'#fff0a3';c.fillRect(planet.x+ox,planet.y+oy,3,i%4?1:2)
   }
  }
+ if(!showMarkers)return;
  for(const [i,gate] of gates.entries())ring(c,{x:gate.x,y:roadY(gate.x)},i<state.gate?'#a5f0a2':i===state.gate&&blockedGate()?'#ff8b82':'#fff3b6',i===state.gate);
  const blocked=blockedGate();
  if(blocked){
@@ -556,6 +584,19 @@ function halo(c,x,y){
 }
 function cutsceneArt(c,w,h,place){
  const art=sprites(),court=place==='court',farewell=place==='farewell';
+ if(place==='return-road')return returnRoad(c,w,h);
+ if(place==='return-wish'){
+  c.fillStyle='#362c52';c.fillRect(0,0,w,h);
+  c.fillStyle='#354659';c.fillRect(0,h*.52,w,h*.48);
+  image(c,art.tree,{x:w*.16,y:h*.52},Math.min(w*.31,55));
+  for(let i=0;i<7;i++){
+   const x=w*.48+(i-3)*6,y=h*.51+Math.sin(i)*2;
+   c.fillStyle='#e5a955';c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();
+  }
+  root.KiCast?.draw(c,'roshi',w*.31,h*.55,{dir:'right',talk:true});
+  root.KiCast?.draw(c,'bulma',w*.67,h*.58,{dir:'left'});
+  return;
+ }
  if(place==='road'){
   const offset=roadY(w*.55)-h*.52;
   c.save();c.translate(0,-offset);background(c,0,offset,w,h);c.restore();
@@ -573,7 +614,8 @@ function cutsceneArt(c,w,h,place){
   c.fillStyle='#6e4966';c.fillRect(w*.35,h*.62,w*.30,h*.38);
   c.fillStyle='#d48c66';
   for(const x of [w*.16,w*.84]){c.fillRect(x-5,0,10,h*.62);c.fillRect(x-10,h*.61,20,5)}
-  image(c,art.yemma,{x:w*.50,y:h*.49},Math.min(w*.60,h*.9));
+  image(c,art.yemma,{x:w*.55,y:h*.49},Math.min(w*.60,h*.9));
+
  }else{
   const floorY=h*.47;
   c.fillStyle='#797950';c.beginPath();c.ellipse(w*.5,h*.66,w*.63,h*.25,0,0,Math.PI*2);c.fill();
@@ -586,11 +628,11 @@ function cutsceneArt(c,w,h,place){
    root.KiCast?.draw(c,'raditz',w*.57,floorY+24,{dir:'right',fall:.94});
   }else{
    root.KiCast?.draw(c,'piccolo',w*.36,floorY+9,{dir:'right',talk:sceneSpeaker==='Piccolo'});
-   root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:.42});
+   root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:place==='return-ridge'?0:.42});
    root.KiCast?.draw(c,'krillin',w*.70,floorY+10,{dir:'left',talk:sceneSpeaker==='Krillin'});
   }
  }
 }
-root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  speed:()=>state.active&&game().player.x>=1434?.67:1};
 })(window);

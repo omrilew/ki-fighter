@@ -137,5 +137,5 @@ function resume(){
  if(p&&at)Object.assign(p,{x:at.x,y:at.y+12,vx:0,vy:0,fly:false});
 }
 
-root.KiExpeditionPrep={title,objective,objectiveTarget,nearby,interact,objects,journal,save,load,resume};
+root.KiExpeditionPrep={title,objective,objectiveTarget,ownsKrillin:()=>available()&&!state.briefed&&briefingSpeaker()==='Krillin',nearby,interact,objects,journal,save,load,resume};
 })(window);

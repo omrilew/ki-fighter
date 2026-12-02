@@ -397,7 +397,7 @@
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=45"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=15"></script><script src="villages.js?v=3"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=8"></script><script src="story-mode.js?v=22"></script><script src="gohan-training.js?v=masenko-1"></script><script src="saiyan-arrival.js?v=toon-bosses-1"></script><script src="expedition-prep.js?v=2"></script><script src="otherworld.js?v=10"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=45"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=15"></script><script src="villages.js?v=3"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=8"></script><script src="story-mode.js?v=23"></script><script src="gohan-training.js?v=masenko-1"></script><script src="saiyan-arrival.js?v=toon-bosses-2"></script><script src="expedition-prep.js?v=3"></script><script src="otherworld.js?v=return-1"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -762,7 +762,7 @@ function formatHudNumber(n){return compactHudNumber.format(n).toLowerCase()}
 function syncLevelResources(p,refill=false){const oldMax=p.max||100,oldKi=p.mki||100;const next=maxResourceAtLevel(p.level);p.max=next;p.mki=next;p.hp=refill?next:Math.min(next,Math.round((p.hp/oldMax)*next));p.ki=refill?next:Math.min(next,Math.round((p.ki/oldKi)*next))}
 function resetParty(){fighterIndex=0;partyStats=fighters.map(f=>({level:1,xp:0,points:0,str:f.str,kistat:f.kistat,dex:f.dex}))}
 function captureParty(){if(player&&partyStats[fighterIndex])partyStats[fighterIndex]=Object.fromEntries(partyFields.map(k=>[k,player[k]]))}
-function canChangeFighter(){return !window.KiSaiyanArrival?.active()&&!window.KiGohanTraining?.active()&&!window.KiOtherWorld?.active&&mode==='play'&&player&&player.hp>0&&partySwitchCooldown<=0&&player.attack<=0&&!player.beam&&player.beamCharge===null&&player.hurt<=0&&player.dash<=0}
+function canChangeFighter(){return !window.KiSaiyanArrival?.awaitingArrival()&&!window.KiSaiyanArrival?.active()&&!window.KiGohanTraining?.active()&&!window.KiOtherWorld?.active&&mode==='play'&&player&&player.hp>0&&partySwitchCooldown<=0&&player.attack<=0&&!player.beam&&player.beamCharge===null&&player.hurt<=0&&player.dash<=0}
 function chooseFighter(i,story=false){if((!story&&!canChangeFighter())||i===fighterIndex||!partyStats[i])return false;captureParty();fighterIndex=i;activateGear();Object.assign(player,partyStats[i]);syncLevelResources(player);player.combo=0;player.link=0;player.fly=false;player.surge=false;player.vx=0;player.vy=0;partySwitchCooldown=.75;saveJourney();notice(fighters[i].name+' · '+fighters[i].role);return true}
 const journeySteps=['meet','recover','return','shrine','guardian','done','trial','trial-cleared','mastered'];
 refreshTitleActions();
@@ -1007,7 +1007,7 @@ function loadJourney(){
     const data=JSON.parse(localStorage.getItem(journeyKey));
     if(!data)return null;
     location=data.location;
-    if(['gohan','otherworld','converged'].includes(data.trainingStory))trainingStory=data.trainingStory;
+    if(['gohan','otherworld','returning','converged'].includes(data.trainingStory))trainingStory=data.trainingStory;
     window.KiStory?.load(data.story);window.KiExplore?.load(data.explore);window.KiOtherWorld?.load(data.otherworld);window.KiGohanTraining?.load(data.gohanTraining);window.KiSaiyanArrival?.load(data.saiyanArrival);window.KiExpeditionPrep?.load(data.expeditionPrep);
     // The previously shared bag originated with Goku. Restore it to his slot.
     partyGear=fighters.map((_,i)=>restoreGear(Array.isArray(data.partyGear)?data.partyGear[i]:i===0?data:null,i===0?1:0));
@@ -1253,7 +1253,7 @@ let earthRealm=null;
 let trainingStory=null;
 
 function storyBlocksDismissal(){
-  return window.KiOtherWorld?.blocksDismissal()||
+  return trainingStory==='returning'||window.KiOtherWorld?.blocksDismissal()||
     (trainingStory==='gohan'&&window.KiGohanTraining?.available());
 }
 
@@ -1273,6 +1273,7 @@ function resumeTrainingStory(){
 function resumeCampaign(location){
   const other=window.KiOtherWorld,gohan=window.KiGohanTraining,arrival=window.KiSaiyanArrival;
   if(trainingStory==='gohan'){resumeTrainingStory();return}
+  if(trainingStory==='returning'){convergeTrainingStory();return}
   other?.resume();
   if(other?.active){
     if(trainingStory===null&&gohan?.available())trainingCut('otherworld','road');
@@ -1281,17 +1282,24 @@ function resumeCampaign(location){
   gohan?.resume();
   if(gohan?.active()||mode!=='play')return;
   arrival?.resume();
-  if(restoreEarthLocation(location))return;
-  if(trainingStory==='converged'&&arrival?.save().stage==='idle')placeSaiyanRally();
-  window.KiExpeditionPrep?.resume();
+  if(!restoreEarthLocation(location)){
+    if(trainingStory==='converged'&&arrival?.awaitingArrival())placeSaiyanRally();
+    window.KiExpeditionPrep?.resume();
+  }
+  if(trainingStory==='converged'&&arrival?.awaitingArrival())chooseFighter(fighterCast.indexOf('gohan'),true);
 }
 
 function convergeTrainingStory(){
-  window.KiOtherWorld.leaveTraining();
-  trainingStory='converged';
-  placeSaiyanRally();
-  notice('STANDOFF RIDGE · MEET PICCOLO');
+  trainingStory='returning';
   saveJourney();
+  window.KiOtherWorld.returnScene(()=>{
+    window.KiOtherWorld.leaveTraining();
+    trainingStory='converged';
+    placeSaiyanRally();
+    chooseFighter(fighterCast.indexOf('gohan'),true);
+    notice('STANDOFF RIDGE · MEET PICCOLO');
+    saveJourney();
+  });
 }
 
 function trainingCut(arc,stage){
@@ -1365,7 +1373,7 @@ window.KiGame={
   selectStoryFighter:id=>chooseFighter(fighterCast.indexOf(id),true),
   switchRealm,
   trainingCut,
-  trainingParallel:()=>trainingStory==='gohan'||trainingStory==='otherworld',
+  trainingParallel:()=>['gohan','otherworld','returning'].includes(trainingStory),
   enemies:()=>enemies,
   spawnEnemy:spawnStoryEnemy,
   moveAlly:(ally,dx,dy)=>move(ally,dx,dy),
@@ -5862,7 +5870,7 @@ function drawOtherWorldHalo(x,y){
 function render(){
 const arrivalScene=mode==='talk'?window.KiSaiyanArrival?.cutscene():null;
 const gohanScene=mode==='talk'&&window.KiGohanTraining?.moonScene();
-root.classList.toggle('gohan-moon-scene',!!gohanScene);
+root.classList.toggle('gohan-moon-scene',!!gohanScene||window.KiOtherWorld?.returnSceneActive());
 if(arrivalScene||gohanScene){
   root.classList.add('otherworld-scene');
   c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
@@ -5874,7 +5882,12 @@ const scene=mode==='talk'?window.KiOtherWorld?.cutscene():null;
 root.classList.toggle('otherworld-scene',!!scene);
 if(scene&&scene!=='planet'){
   c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  window.KiOtherWorld.cutsceneArt(c,W,H,scene);
+  const returnRun=window.KiOtherWorld.cutsceneArt(c,W,H,scene);
+  if(returnRun){
+    const {x,y}=returnRun.goku;
+    drawPackedHero({x,y,hp:100,fx:-1,fy:0,faceAngle:Math.PI,cardinal:'left',walking:true,
+      beamCharge:null,walkDistance:returnRun.elapsed*120});
+  }
   if(player&&(scene==='court'||scene==='road')){
     const road=scene==='road',x=W*(road?.37:.50),y=H*(road?.54:.60);
     const facing=road?0:-Math.PI/2;

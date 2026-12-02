@@ -339,6 +339,8 @@ function placeAvailable(o){
 function npcVisible(n){
  if(n.hidden)return false;
  if(n.actor==='raditz')return !kid&&!stageAtLeast('fight');
+ if(n.actor==='gohan'&&state.stage==='victory')return false;
+ if(n.actor==='krillin'&&root.KiExpeditionPrep?.ownsKrillin())return false;
  if(n.actor==='piccolo')return !root.KiGohanTraining?.active()&&!root.KiSaiyanArrival?.ownsPiccolo?.();
  return true;
 }
@@ -350,7 +352,7 @@ function objects(){
  for(const [x,y,s,layout] of rocks)list.push({x,y,storyDraw:c=>drawRocks(c,{x,y,s,layout})});
  for(const n of npcs){
   const duplicatesPlayer=n.id==='gohan'&&!kid&&!n.cry&&G().activeFighter==='gohan';
-  if(npcVisible(n)&&!duplicatesPlayer)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
+  if(npcVisible(n)&&!duplicatesPlayer)list.push({x:n.x,y:n.y,actor:n.actor,storyDraw:c=>drawNpc(c,n)});
  }
  if(kid)list.push({x:kid.r.x,y:kid.r.y,storyDraw:drawKidnap});
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
@@ -456,6 +458,7 @@ function pickUp(o){
 // ------------------------------------------------------------- combat hooks
 function startFight(){
  const g=G();
+ g.selectStoryFighter('goku');
  g.spawnEnemy({id:'raditz',kind:'raditz',level:6,x:raditzHome.x,y:raditzHome.y,radius:150,boss:true,
   hpScale:1.10,powerScale:1.10,projectilePowerScale:1.15,commitWindup:true});
  root.KiAudio?.music('battle');
@@ -613,7 +616,7 @@ function update(dt){
 // ------------------------------------------------------------- the opening cast
 // Roshi and Krillin live at Kame House; Bulma is there for the reunion, then
 // tracks the pod from Kame Coast. Gohan follows Goku until Raditz takes him,
-// waits by Raditz on the ridge, and follows Goku again once he is saved.
+// waits by Raditz on the ridge, then belongs to the wilderness and defense chapters.
 function placeCast(dt){
  const k=kameSite(),p=G().player;
  const ro=npc('roshi'),kr=npc('krillin'),bu=npc('bulma'),go=npc('gohan');
@@ -621,6 +624,7 @@ function placeCast(dt){
  ro.hidden=kr.hidden=!k;
  if(state.stage==='journey'&&k)Object.assign(bu,{x:k.x+66,y:k.y+34});else Object.assign(bu,BULMA_HOME);
  if(kid)return;                                       // the cutscene moves Gohan
+ if(state.stage==='victory'){go.hidden=true;return}
  const kidnapped=stageAtLeast('investigate')&&!stageAtLeast('victory');
  go.hidden=kidnapped&&!stageAtLeast('confront');      // locked in the pod until the standoff
  go.cry=kidnapped;
@@ -638,6 +642,8 @@ function placeCast(dt){
 let kid=null;
 function startKidnap(){
  const g=G(),go=npc('gohan');
+ g.selectStoryFighter('goku');
+ go.hidden=false;
  kid={phase:'land',t:0,r:{x:go.x+46,y:go.y+6,lift:160},go:{x:go.x,y:go.y}};
  g.cinematic(true);root.KiAudio?.music(null);
  g.notice('A HUGE ENERGY IS COMING...');g.shake(.3);

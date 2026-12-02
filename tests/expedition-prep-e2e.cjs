@@ -48,7 +48,7 @@ async function crossRavine(page, x, y) {
         stats:{level:6,points:0,xp:0},
         story:{stage:'victory',raditzAt:[2668,270]},
         otherworld:{stage:'complete',gate:3},
-        saiyanArrival:{stage:'saiyan-victory'},
+        saiyanArrival:{stage:'saiyan-victory',piccoloFell:true},
       }));
     }, key);
     const load = async () => {
@@ -64,11 +64,12 @@ async function crossRavine(page, x, y) {
     const state = () => page.evaluate(()=>KiExpeditionPrep.save());
     const shot = name => page.screenshot({path:path.join(out,name+'.png'),scale:'css'});
     await load();
-    assert.match(await page.evaluate(()=>KiExpeditionPrep.objective()),/Piccolo/);
+    assert.match(await page.evaluate(()=>KiExpeditionPrep.objective()),/Krillin/);
+    assert.equal(await page.evaluate(()=>KiStory.objects().some(actor=>actor.actor==='krillin')),false);
     await page.evaluate(()=>Object.assign(KiGame.player,{x:2493,y:265,vx:0,vy:0}));
     await walk(page,2470,245);
     await talk('Start preparations');
-    await shot('piccolo-expedition-briefing');
+    await shot('krillin-expedition-briefing');
     assert.equal((await state()).briefed,true);
     await crossRavine(page,2170,237);
     await talk('Collect');

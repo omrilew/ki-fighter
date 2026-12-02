@@ -92,10 +92,22 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       await choice('Next');
       await shot('vegeta-retreat');
       await choice('Next');
+      assert.equal(await page.evaluate(()=>KiSaiyanArrival.cutscene()),'earth-loss');
+      const cast=await page.evaluate(()=>{
+        const original=KiCast.draw,actors=[];
+        KiCast.draw=(_canvas,id)=>{actors.push(id);return true};
+        try {
+          const canvas=document.createElement('canvas');
+          KiSaiyanArrival.paint(canvas.getContext('2d'),230,180,KiSaiyanArrival.cutscene());
+        } finally { KiCast.draw=original; }
+        return actors;
+      });
+      assert.deepEqual(cast,['goku','gohan','raditz']);
       await choice('Continue');
       assert.equal(await page.evaluate(()=>KiSaiyanArrival.completed()),true);
       assert.equal(await page.evaluate(()=>KiSaiyanArrival.piccoloFell()),true);
       assert.match(await page.evaluate(()=>KiExpeditionPrep.objective()),/Krillin/);
+      assert.equal(await page.evaluate(()=>KiStory.objects().some(o=>['piccolo','gohan','krillin'].includes(o.actor))),false);
       assert.deepEqual(errors,[]);
       await page.close();
       console.log(name+' joint return, ally damage against both bosses, reload and Namek handoff passed');

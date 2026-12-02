@@ -89,7 +89,7 @@ function interact(){
    ['Raditz','Vegeta is beaten. I’ll stay here and help the others. Earth is my home now, too.'],
    ['Goku','Let Vegeta go. You got another chance, Raditz. Maybe he’ll do something with his.'],
    ['Vegeta','You’ll regret letting me leave.','vegeta-retreat'],
-   state.piccoloFell?['Gohan','Kami vanished when Piccolo died. Earth’s Dragon Balls are gone too. There has to be another way.']:['Piccolo','A lot of people need help. When we’re ready, we need to talk about the Dragon Balls.']
+   state.piccoloFell?['Gohan','Kami vanished when Piccolo died. Earth’s Dragon Balls are gone too. There has to be another way.','earth-loss']:['Piccolo','A lot of people need help. When we’re ready, we need to talk about the Dragon Balls.']
   ],()=>{
    state.stage='saiyan-victory';
    g.grantExperience(240);g.notice('BROTHERS ON EARTH COMPLETE');g.save();
@@ -197,7 +197,7 @@ function objects(){
  if(ally&&['fight','duel'].includes(state.stage))return [{...ally,storyDraw:c=>root.KiStory?.drawRaditzCompanion(c,ally)}];
  if(atRally()){
   const cast=state.stage==='aftermath'?'raditz':state.piccoloFell?'gohan':'piccolo';
-  return [{...rally,storyDraw:c=>root.KiCast?.draw(c,cast,rally.x,rally.y,{dir:'right'})}];
+  return cast===game()?.activeFighter?[]:[{...rally,actor:cast,storyDraw:c=>root.KiCast?.draw(c,cast,rally.x,rally.y,{dir:'right'})}];
  }
  return [];
 }
@@ -247,6 +247,10 @@ function paint(c,w,h,speaker){
    c.beginPath();c.ellipse(w*.43,h*.47,10,4,-.2,0,Math.PI*2);c.fill();
    c.restore();
   }
+ }else if(speaker==='earth-loss'){
+  root.KiCast?.draw(c,'goku',w*.31,h*.54,{dir:'right'});
+  root.KiCast?.draw(c,'gohan',w*.50,h*.56,{dir:'left',talk:true});
+  root.KiCast?.draw(c,'raditz',w*.71,h*.54,{dir:'left'});
  }else if(speaker==='Goku'||speaker==='Raditz'){
   root.KiCast?.draw(c,'goku',w*.41,h*.52,{dir:'right',talk:speaker==='Goku'});
   root.KiCast?.draw(c,'raditz',w*.63,h*.54,{dir:'left',talk:speaker==='Raditz'});
@@ -281,5 +285,5 @@ function resume(){
  warp(g.player,state.position||(inFight?field:rally));
  g.selectStoryFighter(state.stage==='report'&&!state.piccoloFell?'gohan':'goku');
 }
-root.KiSaiyanArrival={title,objectives,active,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,piccoloFell:()=>state.piccoloFell,cutscene,paint,save,load,resume};
+root.KiSaiyanArrival={title,objectives,active,awaitingArrival:ready,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,piccoloFell:()=>state.piccoloFell,cutscene,paint,save,load,resume};
 })(window);
