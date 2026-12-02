@@ -7,12 +7,18 @@ const boar={id:'gohan-trial-boar',x:2335,y:341};
 const focusStone={x:2256,y:386};
 const lessonStages=['forage','boar','report','moon','focus','spar','final'];
 const title='Gohan · Wilderness Training';
+const SPAR_KO_SECONDS=.29;
 const game=()=>root.KiGame;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+function localCheckpoint(position){
+ // The arc restores to its camp when a save was made in another map or inside terrain.
+ if(!position||!near(position,camp,125)||root.KiStory?.solid(position.x,position.y))return null;
+ return {x:position.x,y:position.y};
+}
 const actor=()=>root.KiGame?.player;
-const fresh=()=>({arcVersion:2,stage:'idle',gathered:[],position:null});
-let state=fresh(),bush=null,ape=null,apeShadow=null,chargeTime=0;
-function active(){return lessonStages.includes(state.stage)}
+const fresh=()=>({arcVersion:2,stage:'idle',gathered:[],position:null,suspended:false});
+let state=fresh(),bush=null,ape=null,apeShadow=null,chargeTime=0,sparKOTimer=0;
+function active(){return !state.suspended&&lessonStages.includes(state.stage)}
 function completed(){return state.stage==='complete'}
 function available(){return state.stage==='idle'&&root.KiStory?.stage==='victory'}
 function objectiveTarget(){
@@ -22,6 +28,7 @@ function objectiveTarget(){
  return camp;
 }
 function objective(){
+ if(!active())return '';
  if(state.stage==='forage')return `Find food · ${state.gathered.length}/${berries.length}`;
  if(state.stage==='boar')return 'Drive off the wild boar';
  if(state.stage==='report')return 'Return to Piccolo';
@@ -32,10 +39,11 @@ function objective(){
  return '';
 }
 function warp(p,at){Object.assign(p,{x:at.x,y:at.y,vx:0,vy:0,fly:false})}
-function begin(){
+function begin(mandatory=false){
  if(!available())return;
  const g=game();
- g.dialog('Piccolo','Two Saiyans will be here in a year. First, learn to survive a night on your own. Find something to eat and pay attention to what’s moving in the brush.',[
+ const setting=mandatory?'Meanwhile, on Earth… ':'';
+ g.dialog('Piccolo',setting+'Two Saiyans will be here in a year. First, learn to survive a night on your own. Find something to eat and pay attention to what’s moving in the brush.',[
   {label:'Begin survival training',primary:true,run:()=>{
    g.closeDialog();
    state.stage='forage';
@@ -43,11 +51,11 @@ function begin(){
    g.selectStoryFighter('gohan');
    g.notice('THE FIRST NIGHT · FIND FOOD');g.save();
   }},
-  {label:'Later',run:g.closeDialog}
+  ...(!mandatory?[{label:'Later',run:g.closeDialog}]:[])
  ]);
 }
 function nearby(){
- const p=actor();if(!p||!active())return false;
+ const p=actor();if(!p||!active()||sparKOTimer>0)return false;
  return state.stage==='forage'?berries.some((b,i)=>!state.gathered.includes(i)&&near(p,b,20)):
   ['report','moon','final'].includes(state.stage)&&near(p,camp,28);
 }
@@ -67,6 +75,7 @@ function interact(){
    {label:'Finish the first night',primary:true,run:()=>{
     g.closeDialog();state.stage='moon';
     g.grantExperience(90);g.notice('FIRST NIGHT COMPLETE · +90 XP');g.save();
+    g.trainingCut?.('gohan','moon');
    }}
   ]);
  }else if(state.stage==='moon'){
@@ -91,19 +100,22 @@ function interact(){
    {label:'Finish wilderness training',primary:true,run:()=>{
     g.closeDialog();state.stage='complete';g.grantExperience(120);
     g.notice('GOHAN IS READY · +120 XP');g.save();
+    g.trainingCut?.('gohan','complete');
    }}
   ]);
  }
  return true;
 }
 function update(dt){
- if(!game().isPlaying())return;
+ if(!active()||!game().isPlaying())return;
  state.moonScene=false;
+ sparKOTimer=Math.max(0,sparKOTimer-dt);
  if(state.stage==='focus'){
   chargeTime=near(actor(),focusStone,18)&&game().charging()?chargeTime+dt:0;
   if(chargeTime>=2.5){
    state.stage='spar';chargeTime=0;
-   game().notice('FOCUS COMPLETE · SPAR WITH PICCOLO');game().save();
+   const g=game();g.notice('FOCUS COMPLETE · SPAR WITH PICCOLO');g.save();
+   g.trainingCut?.('gohan','spar');
   }
  }else if(state.stage==='boar'&&near(actor(),boar,190)){
   if(!game().enemies().some(e=>e.id===boar.id))
@@ -114,9 +126,11 @@ function update(dt){
  }
 }
 function onDefeat(enemy){
+ if(!active())return;
  if(state.stage==='boar'&&enemy.id===boar.id){
   state.stage='report';game().notice('BOAR DRIVEN OFF · RETURN TO PICCOLO');game().save();
  }else if(state.stage==='spar'&&enemy.id==='gohan-piccolo-spar'){
+  sparKOTimer=SPAR_KO_SECONDS;
   state.stage='final';game().notice('SPARRING COMPLETE · SPEAK TO PICCOLO');game().save();
  }
 }
@@ -126,6 +140,7 @@ function marker(c,x,y){
  c.beginPath();c.moveTo(x,y-10);c.lineTo(x+3,y-6);c.lineTo(x,y-2);c.lineTo(x-3,y-6);c.closePath();c.fill();c.stroke();c.restore();
 }
 function objects(){
+ if(!active())return [];
  if(state.stage==='forage'){
   if(!bush){bush=new Image();bush.src='assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/bush-berries.png'}
   return berries.filter((_,i)=>!state.gathered.includes(i)).map(at=>({...at,storyDraw:c=>{
@@ -142,7 +157,7 @@ function objects(){
   if(chargeTime){c.strokeStyle='#a1ecff';c.beginPath();c.arc(focusStone.x,focusStone.y-6,7,-Math.PI/2,-Math.PI/2+2*Math.PI*chargeTime/2.5);c.stroke()}
   c.restore();marker(c,focusStone.x,focusStone.y-13);
  }}];
- if(['report','moon','final'].includes(state.stage))return [{...camp,storyDraw:c=>{
+ if(sparKOTimer===0&&['report','moon','final'].includes(state.stage))return [{...camp,storyDraw:c=>{
   root.KiCast?.draw(c,'piccolo',camp.x,camp.y,{dir:'down'});
   marker(c,camp.x,camp.y-46);
  }}];
@@ -150,19 +165,28 @@ function objects(){
 }
 function save(){
  const p=actor();const {moonScene,...stored}=state;
- return {...stored,position:active()&&p?{x:p.x,y:p.y}:null};
+ return {...stored,position:active()?localCheckpoint(p):state.suspended?state.position:null};
 }
 function load(data){
- state=fresh();chargeTime=0;
+ state=fresh();chargeTime=0;sparKOTimer=0;
  if(root.KiStory?.stage!=='victory'||![...lessonStages,'complete'].includes(data?.stage))return;
  state.stage=data.stage==='complete'&&!data.arcVersion?'moon':data.stage;
  state.gathered=Array.isArray(data.gathered)?[...new Set(data.gathered.filter(i=>i===0||i===1))]:[];
- state.position=Number.isFinite(data.position?.x)&&Number.isFinite(data.position?.y)?data.position:null;
+ state.position=Number.isFinite(data.position?.x)&&Number.isFinite(data.position?.y)?localCheckpoint(data.position):null;
+ state.suspended=data.suspended===true&&lessonStages.includes(state.stage);
 }
-function resume(){
- if(!active())return;
+function suspend(){
+ if(!active())return false;
+ state.position=localCheckpoint(actor());
+ state.suspended=true;
+ return true;
+}
+function resume(fromIntercut=false){
+ if(!lessonStages.includes(state.stage)||(state.suspended&&!fromIntercut))return false;
+ state.suspended=false;
  warp(actor(),state.position||camp);
  game().selectStoryFighter('gohan');
+ return true;
 }
 function moonScene(){return !!state.moonScene&&!game().isPlaying()}
 function paintMoonScene(c,w,h){
@@ -190,5 +214,5 @@ function paintMoonScene(c,w,h){
  }
  root.KiCast?.draw(c,'piccolo',w*.72,h*.56,{dir:'left'});
 }
-root.KiGohanTraining={title,active,completed,available,begin,moonScene,paintMoonScene,nearby,interact,update,onDefeat,objective,objectiveTarget,objects,save,load,resume};
+root.KiGohanTraining={title,active,completed,available,begin,moonScene,paintMoonScene,nearby,interact,update,onDefeat,objective,objectiveTarget,objects,save,load,suspend,resume};
 })(window);

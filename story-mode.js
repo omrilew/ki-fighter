@@ -256,13 +256,6 @@ function drawNpc(c,n){
  }
  const p=G()?.player;
  if(n.actor==='raditz'){
-  if(state.stage==='victory'){
-   // he stays down where the fight ended
-   const at=state.raditzAt||raditzHome;
-   if(!root.KiCast?.draw(c,'raditz',at[0]??at.x,at[1]??at.y,{dir:'right',fall:1,t:clock}))blitRaditz(c,raditzFrame('knockdown','right',0,.99),at[0]??at.x,at[1]??at.y);
-   return;
-  }
-  if(stageAtLeast('fight'))return;
   const dir=!p?'left':dir4(Math.atan2(p.y-n.y,p.x-n.x));
   if(!root.KiCast?.draw(c,'raditz',n.x,n.y,{dir,talk:talking===n,t:clock}))blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
  }else if(root.KiCast?.has(n.actor)){
@@ -278,7 +271,6 @@ function drawNpc(c,n){
   c.fillStyle='#16291f90';c.beginPath();c.ellipse(0,3,8,3,0,0,Math.PI*2);c.fill();
   c.drawImage(art.npcs,sx,sy,w,h,-frame.feet[0]*scale,-frame.feet[1]*scale,w*scale,h*scale);c.restore();
  }
- if(n.actor==='raditz'&&state.stage==='victory')return;
  if(n.id==='gohan'&&!n.cry)return;          // the follower needs no name tag
  const top=n.y-(root.KiCast?.has(n.actor)?root.KiCast.height(n.actor)+12:(n.actor==='raditz'?60:54));
  label(c,n.name,n.x,top);
@@ -323,6 +315,12 @@ function placeAvailable(o){
  if(o.quest)return Talk.questState(storyState(),o.quest)==='active';
  return false;
 }
+function npcVisible(n){
+ if(n.hidden)return false;
+ if(n.actor==='raditz')return !kid&&!stageAtLeast('fight');
+ if(n.actor==='piccolo')return !root.KiGohanTraining?.active()&&!root.KiSaiyanArrival?.ownsPiccolo?.();
+ return true;
+}
 function objects(){
  if(!G()?.player)return [];
  const list=[];
@@ -331,7 +329,7 @@ function objects(){
  for(const [x,y,s,layout] of rocks)list.push({x,y,storyDraw:c=>drawRocks(c,{x,y,s,layout})});
  for(const n of npcs){
   const duplicatesPlayer=n.id==='gohan'&&!kid&&!n.cry&&G().activeFighter==='gohan';
-  if(!n.hidden&&!duplicatesPlayer)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
+  if(npcVisible(n)&&!duplicatesPlayer)list.push({x:n.x,y:n.y,storyDraw:c=>drawNpc(c,n)});
  }
  if(kid)list.push({x:kid.r.x,y:kid.r.y,storyDraw:drawKidnap});
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
@@ -348,7 +346,7 @@ let talking=null;
 const near=(o,r)=>{const p=G().player;return Math.hypot(p.x-o.x,p.y-o.y)<r};
 function nearby(){
  if(!G()?.player||!inStory())return null;
- for(const n of npcs){if(n.hidden||(n.actor==='raditz'&&stageAtLeast('fight'))||(n.id==='gohan'&&!n.cry))continue;if(near(n,30))return n}   // a following Gohan never takes over Interact
+ for(const n of npcs){if(!npcVisible(n)||(n.id==='gohan'&&!n.cry))continue;if(near(n,30))return n}   // a following Gohan never takes over Interact
  for(const o of places)if(near(o,26)&&(placeAvailable(o)||o.sign||o.training))return o;
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id)&&near(o,18))return o;
  return null;
@@ -437,7 +435,8 @@ function pickUp(o){
 // ------------------------------------------------------------- combat hooks
 function startFight(){
  const g=G();
- g.spawnEnemy({id:'raditz',kind:'raditz',level:6,x:raditzHome.x,y:raditzHome.y,radius:150,boss:true});
+ g.spawnEnemy({id:'raditz',kind:'raditz',level:6,x:raditzHome.x,y:raditzHome.y,radius:150,boss:true,
+  hpScale:1.10,powerScale:1.10,projectilePowerScale:1.15,commitWindup:true});
  root.KiAudio?.music('battle');
  g.notice('RADITZ ATTACKS!');
 }

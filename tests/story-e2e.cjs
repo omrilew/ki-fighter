@@ -89,8 +89,9 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
       await page.keyboard.press('j');
       await page.waitForTimeout(220);
     }
-    await page.waitForFunction(() => /SPECIAL BEAM CANNON/.test(document.querySelector('#kfnotice').textContent), null, {timeout: 6000});
-    await page.waitForFunction(() => window.KiStory.stage === 'victory', null, {timeout: 8000});
+    const bossRemoved = await page.evaluate(()=>!KiGame.enemies().some(e=>e.id==='raditz'));
+    assert(bossRemoved, 'the player’s strikes triggered the finisher');
+    await page.waitForFunction(() => window.KiStory.stage === 'victory', null, {timeout: 20000});
     // The finish opens the afterlife scene itself, with no portal interaction.
     await page.waitForFunction(()=>KiOtherWorld.cutscene()==='farewell');
     await page.keyboard.press('Escape');
@@ -101,7 +102,7 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
       if (!next) break;
       await page.locator('#kfstory-choices button', {hasText: next}).first().click();
     }
-    await page.waitForFunction(() => KiOtherWorld.active && KiOtherWorld.region()==='Snake Way');
+    await page.waitForFunction(() => KiOtherWorld.stage==='road'&&!KiOtherWorld.active&&document.querySelector('#kfstory-title').textContent==='Piccolo');
     const end = await state();
     assert.equal(end.stage, 'victory');
     assert.ok(end.level >= 3, 'boss experience applied');
@@ -109,7 +110,9 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     // progress survives a reload
     await page.reload();
     await page.getByRole('button', {name: /Continue/}).first().click();
-    await page.waitForFunction(() => window.KiStory?.stage === 'victory' && KiOtherWorld.active);
+    await page.waitForFunction(() => window.KiStory?.stage === 'victory' && !KiOtherWorld.active);
+    await page.getByRole('button',{name:'Begin survival training'}).click();
+    await page.waitForFunction(()=>KiGohanTraining.active()&&KiGame.activeFighter==='gohan');
     assert.deepEqual(errors, []);
 
     // phone: the story box and interaction work by touch

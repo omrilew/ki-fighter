@@ -1,7 +1,10 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { chromium, devices } = require('playwright');
 const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
 const key = 'ki-fighter-cedar-journey-v1';
+const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-expedition-proof';
 
 async function walk(page, x, y) {
   const held = new Set();
@@ -23,6 +26,7 @@ async function walk(page, x, y) {
 }
 
 (async () => {
+  fs.mkdirSync(out,{recursive:true});
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage(devices['iPhone 13']);
@@ -49,11 +53,13 @@ async function walk(page, x, y) {
       await page.locator('#kfstory-choices').getByRole('button',{name,exact:true}).tap();
     };
     const state = () => page.evaluate(()=>KiExpeditionPrep.save());
+    const shot = name => page.screenshot({path:path.join(out,name+'.png'),scale:'css'});
     await load();
     assert.match(await page.evaluate(()=>KiExpeditionPrep.objective()),/Piccolo/);
     await page.evaluate(()=>Object.assign(KiGame.player,{x:2493,y:265,vx:0,vy:0}));
     await walk(page,2470,245);
     await talk('Start preparations');
+    await shot('piccolo-expedition-briefing');
     assert.equal((await state()).briefed,true);
     await walk(page,2170,237);
     await talk('Collect');
@@ -69,6 +75,8 @@ async function walk(page, x, y) {
     await talk('Collect');
     await walk(page,1660,269);
     await talk('Finish preparations');
+    await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent.includes('Namek'));
+    await shot('bulma-expedition-handoff');
     const complete = await state();
     assert.deepEqual(complete,{briefed:true,parts:['pod-scanner','reserve-kit'],complete:true,checkpoint:null});
     await load();

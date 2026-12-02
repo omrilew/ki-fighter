@@ -7,7 +7,9 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-otherworld-proof';
 const saveKey = 'ki-fighter-cedar-journey-v1';
 const dismissLevel = async page => {
   const button=page.locator('#kflevelup-continue');
-  if(await button.isVisible())await button.tap();
+  if(!await button.isVisible())return false;
+  await button.tap();
+  return true;
 };
 
 async function walk(page, x, y, tolerance = 13) {
@@ -19,7 +21,7 @@ async function walk(page, x, y, tolerance = 13) {
   try {
     const end = Date.now() + 45000;
     while (Date.now() < end) {
-      await dismissLevel(page);
+      if(await dismissLevel(page))for(const key of [...keys])await stop(key);
       const p = await page.evaluate(() => ({ x: KiGame.player.x, y: KiGame.player.y }));
       const dx = x - p.x;
       const dy = (typeof y === 'function' ? y(p.x) : y) - p.y;
@@ -34,7 +36,8 @@ async function walk(page, x, y, tolerance = 13) {
       }
       await page.waitForTimeout(100);
     }
-    throw new Error(`Walking to ${x} timed out`);
+    const here = await page.evaluate(() => ({x:KiGame.player.x,y:KiGame.player.y,playing:KiGame.isPlaying(),stage:KiOtherWorld.stage}));
+    throw new Error(`Walking to ${x} timed out at ${JSON.stringify(here)}`);
   } finally {
     for (const key of keys) await stop(key);
   }
@@ -100,6 +103,16 @@ async function spar(page,id){
     page.on('pageerror', error => errors.push(error.message));
     await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
     await page.addInitScript(({ key }) => {
+      const requestFrame = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = callback => requestFrame(callback.name === 'loop' ? time => {
+        const audit = window.raditzFrameAudit;
+        if (audit) audit.draws = 0;
+        callback(time);
+        if (audit) {
+          audit.frames++;
+          audit.maxDraws = Math.max(audit.maxDraws, audit.draws);
+        }
+      } : callback);
       if (!localStorage.getItem(key))
         localStorage.setItem(key, JSON.stringify({
           version: 4, step: 'meet', story: { stage: 'victory', raditzAt: [2668, 270] },
@@ -114,16 +127,48 @@ async function spar(page,id){
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: /Continue/i }).first().tap();
       await page.waitForFunction(() => window.KiGame?.player);
+      await page.evaluate(() => {
+        const draw = KiCast.draw;
+        KiCast.draw = function (context, id, ...rest) {
+          if (id === 'raditz' && window.raditzFrameAudit) window.raditzFrameAudit.draws++;
+          return draw.call(this, context, id, ...rest);
+        };
+      });
+    };
+    const auditRaditz = () => page.evaluate(() => { window.raditzFrameAudit = { frames: 0, draws: 0, maxDraws: 0 }; });
+    const assertRaditzDraws = async (expected, message) => {
+      await page.waitForTimeout(450);
+      const audit = await page.evaluate(() => {
+        const result = window.raditzFrameAudit;
+        window.raditzFrameAudit = null;
+        return result;
+      });
+      assert(audit.frames > 0, 'The browser produced animation frames');
+      assert.equal(audit.maxDraws, expected, message);
     };
     await load();
     await page.evaluate(() => {
       const at = KiOtherWorld.portal();
       Object.assign(KiGame.player, at);
     });
+    await auditRaditz();
+    await assertRaditzDraws(0, 'The overworld has no lingering Raditz corpse');
     await interact();
+    await auditRaditz();
     await choice('Enter Snake Way');
     await page.waitForFunction(() => KiOtherWorld.cutscene() === 'farewell');
+    await assertRaditzDraws(1, 'The farewell renders its single authored Raditz body');
     await shot('after-raditz-farewell');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>KiGame.isPlaying()&&!document.querySelector('#kfstory').open);
+    await page.getByRole('button',{name:'Menu',exact:true}).tap();
+    await page.waitForFunction(()=>document.querySelector('#kfmenu').open);
+    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),null);
+    await shot('dismissed-scene-menu');
+    await page.locator('#kfmenu-close').tap();
+    await interact();
+    await choice('Enter Snake Way');
+    await page.waitForFunction(()=>KiOtherWorld.cutscene()==='farewell');
     await choice('Next');
     await page.waitForFunction(() => KiOtherWorld.cutscene() === 'ridge');
     await shot('piccolo-and-gohan');
@@ -218,28 +263,35 @@ async function spar(page,id){
     await choice('Next');
     await choice('Continue');
     await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='kai-spar-raditz'));
+    await auditRaditz();
     await spar(page,'kai-spar-raditz');
     await page.waitForFunction(()=>KiOtherWorld.stage==='rematch-ready');
+    await assertRaditzDraws(1, 'Sparring renders one Raditz through the KO transition');
     await walk(page,1562,256);
     await interact();
     await choice('Next');
     await choice('Continue');
     await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='kai-rematch-raditz'));
     await shot('raditz-rematch');
+    await auditRaditz();
     await spar(page,'kai-rematch-raditz');
     await page.waitForFunction(()=>KiOtherWorld.stage==='graduation');
+    await assertRaditzDraws(1, 'Sparring renders one Raditz through the KO transition');
     await walk(page,1562,256);
     await interact();
     await choice('Next');
     await shot('raditz-pledge');
     await choice('Next');
     const totalXp=()=>page.evaluate(()=>{
-      const {xp,level}=KiGame.player,gains=level-1;
-      return xp+55*gains+35*gains*(gains-1)/2;
+      const {xp,level}=KiGame.player;
+      let total=xp;
+      for(let ranks=0;ranks<level-1;ranks++)total+=70+49*ranks+2*ranks*ranks;
+      return total;
     });
     const beforeReward=await totalXp();
     await choice('Continue');
-    await page.locator('#kflevelup-continue').tap();
+    const levelUpButton=page.locator('#kflevelup-continue');
+    if(await levelUpButton.isVisible())await levelUpButton.tap();
     assert.equal(await totalXp(),beforeReward+180);
     assert.equal(await page.evaluate(() => KiOtherWorld.stage), 'complete');
     await walk(page,1473,266);

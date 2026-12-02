@@ -102,6 +102,165 @@ const CAMPS=[
 ];
 
 const state={seen:new Set(),balls:new Set(),wish:false,bosses:new Set()};
+const CITY_QUESTS=[
+ {city:'west-city',id:'city-west-signal',title:'The Missing Signal',contact:'Mira',sprite:'girl',
+  briefing:'Our clinic’s relay went dark during the last test. Check the service panel behind the lab. The cargo yard crews have been reporting thefts all week.',
+  clue:'Inspect the service panel',clueAt:[-124,14],clueArt:'sack',
+  discovery:'The power cell was cut out, and two sets of bootprints lead toward the yards. The clinic can get its relay back if you clear the crews out.',
+  camps:[
+   {name:'Lab-yard looters',at:[308,181],members:[['bandit','hooded-raider'],['thug','mohawk-brawler']],level:4},
+   {name:'Service-road lookouts',at:[-307,208],members:[['ninja','wood-shade'],['soldier','ridge-sentry']],level:4},
+  ],
+  turnIn:'You traced it to both crews. We got the power cell back, and the clinic is taking calls again. There’s a pair of light shoes in the workshop for you.',
+  xp:155,item:'kung_fu_shoes'
+ },
+ {city:'northgate',id:'city-north-pass',title:'Marks in the Snow',contact:'Tovan',sprite:'grandpa',
+  briefing:'The north pass is closed. The watch bell should ring every hour, but we’ve heard nothing since the snow started. Check the trail marker by the eastern yard.',
+  clue:'Read the snow trail marker',clueAt:[111,12],clueArt:'sign-post',
+  discovery:'A watch patrol was driven back by armored raiders. A wolf pack is using the unguarded track. Clear both sides so the watch can reopen the pass.',
+  camps:[
+   {name:'Pass raiders',at:[306,-150],members:[['soldier','frost-guard'],['soldier','frost-guard']],level:8},
+   {name:'Snowtrack wolf pack',at:[-311,206],members:[['bandit','blue-wolf'],['bandit','blue-wolf'],['bandit','blue-wolf']],level:7},
+  ],
+  turnIn:'The watch bell is ringing again. Our travelers can use the pass. The watch captain sent this headband down for you.',
+  xp:290,item:'summit_band'
+ },
+ {city:'sunport',id:'city-sunport-freight',title:'Missing Freight',contact:'Maren',sprite:'chef',
+  briefing:'The harbor repair gang is waiting on a shipment. Someone dumped the cargo cart in the market alley. Look for its manifest so we know which route to follow.',
+  clue:'Check the cargo manifest',clueAt:[112,11],clueArt:'crate',
+  discovery:'The cart marks split at the trade road. The tracks point to two pirate crews, each hauling part of the shipment. Clear the camps so the repair gang can collect the freight.',
+  camps:[
+   {name:'Shore-road pirates',at:[-295,192],members:[['thug','reef-pirate'],['bandit','sand-reaver']],level:8},
+   {name:'Freight yard smugglers',at:[317,188],members:[['thug','reef-pirate'],['ninja','ravine-stalker'],['bandit','sand-reaver']],level:8},
+  ],
+  turnIn:'Both shipment teams are home. We can finish the harbor repairs before the next tide. Take this compass, and thanks for looking out for us.',
+  xp:275,item:'pirate_compass'
+ }
+];
+const cityProgress={};
+const cityPlacements=new Map();
+const citySteps=['offered','investigate','encounter','turn-in','done'];
+function getCity(quest){
+ if(cityPlacements.has(quest.id))return cityPlacements.get(quest.id);
+ const city=root.KiVillages?.list().find(v=>v.id===quest.city&&v.contact);
+ if(!city)return null;
+ const offset=([dx,dy])=>({x:city.x+dx,y:city.y+dy});
+ const cluePoint=offset(quest.clueAt);
+ const camps=quest.camps.map((camp,index)=>{
+  const at=offset(camp.at);
+  const [x,y]=findLand(at.x,at.y,25);
+  const id=quest.id+'-group-'+index;
+  return {...camp,id,x,y,members:camp.members.map(([kind,variant],i)=>({id:id+'-'+i,kind,variant,
+   x:x+(i-(camp.members.length-1)/2)*29,y:y+(i%2)*16,level:camp.level,radius:95,cityQuest:quest.id}))};
+ });
+ const result={...quest,point:city.contact,cluePoint,camps};
+ cityPlacements.set(quest.id,result);
+ return result;
+}
+function cityStep(quest){return cityProgress[quest.id]?.stage||'offered'}
+function cityStage(quest,stage,defeated=[]){cityProgress[quest.id]={stage,defeated}}
+function cityTarget(quest,includeOffered){
+ const stage=cityStep(quest);
+ if(stage==='done'||stage==='offered'&&!includeOffered)return [];
+ if(stage==='offered'||stage==='turn-in')return [{...quest.point,id:quest.id,questId:quest.id,name:quest.title,state:stage}];
+ if(stage==='investigate')return [{...quest.cluePoint,id:quest.id,questId:quest.id,name:quest.clue,state:stage}];
+ return quest.camps.filter(camp=>camp.members.some(enemy=>!cityProgress[quest.id].defeated.includes(enemy.id)))
+  .map(({x,y,id,name})=>({x,y,id,questId:quest.id,name,state:stage}));
+}
+function cityTargets(){
+ return CITY_QUESTS.map(getCity).filter(Boolean).flatMap(quest=>cityTarget(quest,true));
+}
+function cityJournal(){
+ return CITY_QUESTS.map(getCity).filter(q=>q&&cityStep(q)!=='offered').map(q=>{
+  const stage=citySteps.indexOf(cityStep(q));
+  return {id:q.id,title:q.title,contact:q.contact,steps:[q.clue,...q.camps.map(c=>c.name),'Report to '+q.contact].map((label,i)=>({
+   label,state:i===0?(stage>1?'done':'current'):i===3?(stage===4?'done':stage===3?'current':'pending'):
+    (q.camps[i-1].members.every(e=>cityProgress[q.id].defeated.includes(e.id))?'done':stage===2?'current':'pending')
+  }))};
+ });
+}
+function drawCityTargets(c,quest){
+ const stage=cityStep(quest);
+ const {x,y}=quest.point;
+ const p=G().player;
+ root.KiCast?.draw(c,quest.sprite,x,y,{dir:root.KiCast.dirTo(x,y,p.x,p.y)});
+ if(stage==='offered'||stage==='turn-in')mark(c,x,y-32);
+}
+function cityNearby(){
+ for(const template of CITY_QUESTS){
+  const quest=getCity(template);
+  if(!quest)continue;
+  const stage=cityStep(quest);
+  if((stage==='offered'||stage==='turn-in')&&near(quest.point.x,quest.point.y,30))return quest;
+  if(stage==='investigate'&&near(quest.cluePoint.x,quest.cluePoint.y,26))return quest;
+ }
+ return null;
+}
+function cityInteract(quest){
+ const g=G(),stage=cityStep(quest);
+ if(stage==='offered'){
+  read(quest.contact,[quest.briefing],()=>{
+   if(cityStep(quest)!=='offered')return;
+   cityStage(quest,'investigate');g.notice('ACCEPTED · '+quest.title.toUpperCase());g.save();
+  });
+ }else if(stage==='investigate'){
+  read(quest.clue,[quest.discovery],()=>{
+   if(cityStep(quest)!=='investigate')return;
+   cityStage(quest,'encounter');g.notice('CLEAR BOTH ENCOUNTER GROUPS');g.save();
+  });
+ }else{
+  read(quest.contact,[quest.turnIn],()=>{
+   if(cityStep(quest)!=='turn-in')return;
+   cityStage(quest,'done',cityProgress[quest.id].defeated);
+   g.grantExperience(quest.xp);g.collectItem(quest.item);root.KiAudio?.sfx('quest');
+   g.notice('COMPLETED · '+quest.title.toUpperCase());g.save();
+  });
+ }
+ return true;
+}
+function updateCityEncounters(g,p,live){
+ for(const template of CITY_QUESTS){
+  if(cityStep(template)!=='encounter')continue;
+  const quest=getCity(template);
+  if(!quest)continue;
+  const {defeated}=cityProgress[quest.id];
+  for(const camp of quest.camps){
+   const distance=Math.hypot(p.x-camp.x,p.y-camp.y);
+   for(const enemy of camp.members){
+    if(defeated.includes(enemy.id))continue;
+    const exists=live.some(e=>e.id===enemy.id);
+    if(exists&&distance>850)g.removeEnemy(enemy.id);
+    else if(!exists&&distance<245)g.spawnEnemy(enemy);
+   }
+  }
+ }
+}
+function recordCityDefeat(e){
+ const template=CITY_QUESTS.find(quest=>quest.id===e.cityQuest);
+ if(!template||cityStep(template)!=='encounter')return;
+ const quest=getCity(template),progress=cityProgress[template.id];
+ if(progress.defeated.includes(e.id)||!quest?.camps.some(camp=>camp.members.some(enemy=>enemy.id===e.id)))return;
+ progress.defeated.push(e.id);
+ if(quest.camps.every(camp=>camp.members.every(enemy=>progress.defeated.includes(enemy.id)))){
+  progress.stage='turn-in';
+  G().notice('GROUPS CLEARED · REPORT TO '+quest.contact.toUpperCase());
+ }
+ G().save();
+}
+function loadCityProgress(data){
+ for(const template of CITY_QUESTS){
+  delete cityProgress[template.id];
+  const saved=data?.[template.id];
+  if(!citySteps.includes(saved?.stage)||saved.stage==='offered')continue;
+  const valid=template.camps.flatMap((camp,i)=>camp.members.map((_,j)=>template.id+'-group-'+i+'-'+j));
+  const defeated=Array.isArray(saved.defeated)?valid.filter(id=>saved.defeated.includes(id)):[];
+  let stage=saved.stage;
+  if((stage==='turn-in'||stage==='done')&&defeated.length!==valid.length)stage='encounter';
+  if(stage==='encounter'&&defeated.length===valid.length)stage='turn-in';
+  cityStage(template,stage,stage==='investigate'?[]:defeated);
+ }
+}
+
 // Region bosses guard four landmarks: big, tough, one-time fights with a unique reward.
 const BOSSES=[
  {id:'boss-ember-raptor',name:'Ember Raptor',kind:'brute',variant:'ember-raptor',at:[7850,4680],level:10,hpScale:.72,xp:300},
@@ -274,6 +433,16 @@ function objects(vx,vy,w,h){
   }});
  }
  BALLS.forEach(([x,y],i)=>{if(!state.balls.has(i)&&inView(x,y))out.push({x,y,storyDraw:c=>drawBall(c,x,y,i+1)})});
+ for(const template of CITY_QUESTS){
+  const quest=getCity(template);
+  if(!quest)continue;
+  const {point,cluePoint}=quest;
+  if(inView(point.x,point.y,40))out.push({...point,storyDraw:c=>drawCityTargets(c,quest)});
+  if(cityStep(quest)==='investigate'&&inView(cluePoint.x,cluePoint.y,30))out.push({...cluePoint,storyDraw:c=>{
+   World().drawKind(c,quest.clueArt,cluePoint.x,cluePoint.y);
+   mark(c,cluePoint.x,cluePoint.y-17);
+  }});
+ }
  for(const s of slams)if(inView(s.x,s.y))out.push({x:s.x,y:s.y-s.r,storyDraw:c=>drawSlam(c,s)});
  return out;
 }
@@ -297,6 +466,7 @@ function solid(x,y){
 const near=(x,y,r)=>{const p=G().player;return Math.hypot(p.x-x,p.y-y)<r};
 function nearby(){
  if(!G()?.player)return null;
+ const city=cityNearby();if(city)return {city};
  for(const s of SITES)if(near(s.x+s.spot[0],s.y+s.spot[1],30))return {site:s};
  for(let i=0;i<BALLS.length;i++)if(!state.balls.has(i)&&near(BALLS[i][0],BALLS[i][1],22))return {ball:i};
  return null;
@@ -310,6 +480,7 @@ function read(name,lines,done){
 function interact(){
  const t=nearby();if(!t)return false;
  const g=G();
+ if(t.city)return cityInteract(t.city);
  if(t.site){
   const s=t.site,first=!state.seen.has(s.id);
   read(s.name,first?s.lines:[s.lines[0]],()=>{
@@ -348,6 +519,7 @@ function update(dt){
  place();clock+=dt;
  const g=G(),p=g?.player;if(!p||!g.isPlaying())return;
  const live=g.enemies();
+ updateCityEncounters(g,p,live);
  updateSlams(dt);
  for(const b of BOSSES){
   if(state.bosses.has(b.id))continue;
@@ -374,6 +546,7 @@ function update(dt){
  }
 }
 function onDefeat(e){
+ if(e.cityQuest){recordCityDefeat(e);return}
  if(e.regionBoss){
   const b=BOSSES.find(o=>o.id===e.id);if(!b||state.bosses.has(b.id))return;
   state.bosses.add(b.id);const g=G();
@@ -388,17 +561,25 @@ function onDefeat(e){
 }
 
 function region(x,y){
+ const city=root.KiVillages?.cityAt(x,y);if(city)return city;
  for(const s of SITES)if(Math.hypot(x-s.x,y-s.y)<s.radius)return s.name;
  return null;
 }
-function save(){return {seen:[...state.seen],balls:[...state.balls],wish:state.wish,bosses:[...state.bosses]}}
+function save(){return {seen:[...state.seen],balls:[...state.balls],wish:state.wish,bosses:[...state.bosses],cities:Object.fromEntries(Object.entries(cityProgress).map(([id,progress])=>[id,{...progress,defeated:[...progress.defeated]}]))}}
 function load(d){
+ loadCityProgress(d?.cities);
  state.seen=new Set(Array.isArray(d?.seen)?d.seen.filter(id=>SITES.some(s=>s.id===id)):[]);
  state.balls=new Set(Array.isArray(d?.balls)?d.balls.filter(i=>Number.isInteger(i)&&i>=0&&i<7):[]);
  state.wish=!!d?.wish;
  state.bosses=new Set(Array.isArray(d?.bosses)?d.bosses.filter(id=>BOSSES.some(b=>b.id===id)):[]);
 }
 function sites(){place();return SITES.map(s=>({id:s.id,name:s.name,x:s.x,y:s.y,seen:state.seen.has(s.id)}))}
+let mapFootprints;
+function mapBuildings(){
+ place();
+ if(!placed)return [];
+ return mapFootprints||(mapFootprints=SITES.flatMap(site=>(site.build||[]).map(([kind,dx,dy])=>({x:site.x+dx,y:site.y+dy,w:BUILDING[kind].solidW,h:BUILDING[kind].solidH,kind}))));
+}
 function balls(){place();return {found:state.balls.size,left:BALLS.filter((_,i)=>!state.balls.has(i)).map(([x,y])=>({x,y}))}}
 
 // Boss signature move: a telegraphed ground slam. A red ring grows on the ground,
@@ -442,5 +623,5 @@ function drawSlam(c,s){
  c.restore();
 }
 function placeBosses(){place();for(const b of BOSSES)if(!b.pos){const s=SITES.find(o=>o.id===b.site);const at=b.at||(s?[s.x,s.y+(b.dy||100)]:null);if(at)b.pos=findLand(at[0],at[1],30)}}
-root.KiExplore={bosses:()=>(placeBosses(),BOSSES).map(b=>({id:b.id,name:b.name,pos:b.pos,defeated:state.bosses.has(b.id)})),objects,nearby,interact,update,onDefeat,solid,region,sites,balls,save,load};
+root.KiExplore={bosses:()=>(placeBosses(),BOSSES).map(b=>({id:b.id,name:b.name,pos:b.pos,defeated:state.bosses.has(b.id)})),objects,nearby,interact,update,onDefeat,solid,region,sites,balls,cityTargets,cityJournal,mapBuildings,save,load};
 })(typeof window!=='undefined'?window:globalThis);

@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const start={x:95,y:282}, landing={x:1380,y:282}, planet={x:1528,y:282};
-const kai={x:1567,y:244}, exit={x:1473,y:264};
+const kai={x:1567,y:244}, exit={x:1473,y:264}, house={x:1532,y:227};
 const gates=[
  {x:432,opponents:[{id:'way-guard-1',kind:'soldier',level:2}]},
  {x:830,opponents:[{id:'way-guard-2',kind:'soldier',level:3},{id:'way-guard-3',kind:'ninja',level:3}]},
@@ -16,8 +16,9 @@ const sparRounds={
  rematch:{id:'kai-rematch-raditz',name:'Raditz · Rematch',ready:'rematch-ready',next:'graduation',level:5,hpScale:.28}
 };
 const HOLD_KAIO=2.6,HOLD_SPIRIT=4.2;
-let chaseTime=0,chaseAngle=.8,practice=0,scene=null,sceneStarted=0,sceneSpeaker=null;
-let partner={x:75,y:290,dir:'right',walking:false};
+const SPAR_KO_SECONDS=.29;
+let chaseTime=0,chaseAngle=.8,practice=0,scene=null,sceneStarted=0,sceneSpeaker=null,sceneAction=null;
+let partner={x:75,y:290,dir:'right',walking:false}, partnerKOTimer=0;
 const floor=76;
 const stages=['road','meet','gravity','report','kaio','spirit','spar-ready','spar','rematch-ready','rematch','graduation','complete'];
 const title='Chapter Two · Rivals on Snake Way';
@@ -26,7 +27,7 @@ const roadY=x=>282+Math.sin(Math.PI*(x-start.x)/(landing.x-start.x)*4)*52;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const within=(p,q,r)=>distance(p,q)<r;
 let state=fresh();
-function fresh(){return {stage:'road',gate:0,station:0,cleared:[],chasePass:0,audience:false,handoff:false,rewarded:false,active:false,origin:null,position:null}}
+function fresh(){return {stage:'road',gate:0,station:0,cleared:[],chasePass:0,audience:false,handoff:false,rewarded:false,active:false,suspended:false,entered:false,origin:null,position:null}}
 let art;
 function sprites(){
  if(!art){
@@ -47,7 +48,7 @@ function sprites(){
 }
 function portal(){
  const story=root.KiStory;
- if(story?.stage!=='victory')return null;
+ if(story?.stage!=='victory'||game()?.trainingParallel?.())return null;
  const at=story.save().raditzAt||[2668,270];
  return {x:at[0]-28,y:at[1]+22};
 }
@@ -97,12 +98,13 @@ function placePartner(p){
 }
 function enter(){
  const g=game(),p=g.player;
+ const firstRoad=!state.entered&&state.stage==='road'&&state.gate===0;
  state.origin={x:p.x,y:p.y,fighter:g.activeFighter};
- state.active=true;
- state.handoff=false;
+ state.entered=true;state.active=true;state.suspended=false;state.handoff=false;
  g.switchRealm(true);
  warp(p,checkpoint());placePartner(p);
  g.notice(region());g.save();
+ if(firstRoad)g.trainingCut?.('otherworld','road');
 }
 function playScene(beats,done){
  const g=game();
@@ -113,10 +115,11 @@ function playScene(beats,done){
   scene=place;sceneSpeaker=speaker;
   g.dialog(speaker,text,[{label:step===beats.length-1?'Continue':'Next',primary:true,run:()=>{
    if(++step<beats.length){show();return}
-   scene=null;
+   scene=null;sceneAction=null;
    g.closeDialog();
    done();
   }}]);
+  sceneAction=root.document.querySelector('#kfstory-choices button.primary');
  }
  show();
 }
@@ -142,17 +145,39 @@ function beginAfterlife(){
  return true;
 }
 function leave(){
- const g=game(),p=g.player,origin=state.origin||portal()||{x:2635,y:288};
- state.active=false;
+ if(!state.active&&!state.suspended)return false;
+ const g=game(),wasActive=state.active;
+ const origin=state.origin||{x:2635,y:288,fighter:'goku'};
+ state.active=false;state.suspended=false;partnerKOTimer=0;
+ if(wasActive){
+  g.switchRealm(false,origin.fighter);
+  warp(g.player,origin);
+  g.notice('RETURNED TO EARTH');
+ }
+ state.origin=null;state.position=null;
+ g.save();
+ return true;
+}
+function suspend(){
+ if(!state.active)return false;
+ const g=game(),p=g.player,origin=state.origin||{x:2640,y:292,fighter:'goku'};
+ state.position={x:p.x,y:p.y};state.active=false;state.suspended=true;partnerKOTimer=0;
  g.switchRealm(false,origin.fighter);
  warp(p,origin);
- state.origin=null;state.position=null;
- g.notice('RETURNED TO EARTH');g.save();
+ return true;
 }
+function resumeTraining(){
+ if(state.active||!state.suspended)return false;
+ state.active=true;state.suspended=false;
+ resume();
+ return true;
+}
+function canLeave(){return !game()?.trainingParallel?.()}
 function nearby(){
  const p=game()?.player;if(!p)return false;
  if(!state.active){const gate=portal();return !!gate&&within(p,gate,32)}
- return (state.stage!=='road'&&(within(p,kai,30)||within(p,exit,18)))||within(p,start,22);
+ return (state.stage!=='road'&&within(p,kai,30))||
+  (canLeave()&&(within(p,start,22)||(state.stage!=='road'&&within(p,exit,18))));
 }
 function interact(){
  if(!nearby())return false;
@@ -165,7 +190,7 @@ function interact(){
    }}]:[]),
    {label:'Stay on Earth',run:g.closeDialog}
   ]);
- }else if(within(p,start,22)||within(p,exit,18)){
+ }else if(canLeave()&&(within(p,start,22)||within(p,exit,18))){
   g.dialog('Return Gate','Return to free exploration on Earth? Your story progress will remain saved here.',[
    {label:'Return to Earth',primary:true,run:()=>{g.closeDialog();leave()}},
    {label:'Keep training',run:g.closeDialog}
@@ -201,6 +226,7 @@ function interact(){
    if(!state.rewarded){state.rewarded=true;g.grantExperience(180);g.notice('TRAINING COMPLETE · +180 XP')}
    else g.notice('REMATCH TRAINING COMPLETE');
    g.save();
+   g.trainingCut?.('otherworld','complete');
   });
  }else if(state.stage==='complete'){
   g.dialog('King Kai','You finished your training. You can take another round with Raditz while you wait for the wish.',[
@@ -277,9 +303,16 @@ function onDefeat(enemy){
  if(enemy.kaiSpar){
   if(round?.id!==enemy.id)return;
   state.stage=round.next;
-  game().stopKaioken();
-  game().notice(round.next==='graduation'?'REMATCH WON · SPEAK TO KING KAI':'FIRST SPAR WON · SPEAK TO KING KAI');
-  game().save();return;
+  // The engine renders a falling Raditz through this interval. The standing
+  // companion takes over at the same position after the knockout animation.
+  partner.x=enemy.x;partner.y=enemy.y;partner.walking=false;
+  partnerKOTimer=SPAR_KO_SECONDS;
+  const g=game();
+  g.stopKaioken();
+  g.notice(round.next==='graduation'?'REMATCH WON · SPEAK TO KING KAI':'FIRST SPAR WON · SPEAK TO KING KAI');
+  g.save();
+  if(round.next==='rematch-ready')g.trainingCut?.('otherworld','rematch-ready');
+  return;
  }
  if(!state.cleared.includes(enemy.id))state.cleared.push(enemy.id);
  const gate=gates[state.gate];
@@ -291,7 +324,8 @@ function update(dt){
  if(!g.isPlaying())return;
  scene=null;
  if(!state.active)return;
- followPartner(p,dt);
+ if(partnerKOTimer>0)partnerKOTimer=Math.max(0,partnerKOTimer-dt);
+ if(partnerKOTimer===0)followPartner(p,dt);
  if(state.stage==='road'){
   roadEncounter(g,p);
   const next=gates[state.gate];
@@ -309,6 +343,7 @@ function update(dt){
     g.notice('BUBBLES CAUGHT · REPORT TO KING KAI');
    }
    g.save();
+   if(state.stage==='report'&&g.trainingCut?.('otherworld','report'))return;
   }
  }else if(state.stage==='kaio'){
   practice=within(p,kaioRing,14)&&p.kaioken>=3?practice+dt:0;
@@ -431,12 +466,12 @@ function actors(){
    c.strokeStyle='#ff7048';c.lineWidth=1.7;c.beginPath();c.ellipse(partner.x,partner.y-15,13,17,0,0,Math.PI*2);c.stroke();
   }
  }}];
- return state.stage==='road'?companions:[...(sparRounds[state.stage]?[]:companions),
+ return state.stage==='road'?companions:[...(sparRounds[state.stage]||partnerKOTimer>0?[]:companions),
   {...b,storyDraw:c=>{
    const step=state.stage==='gravity'?Math.abs(Math.sin(chaseTime*14))*2:0;
    image(c,art.bubbles,{x:b.x,y:b.y-step},18);
   }},
-  {x:1532,y:227,storyDraw:c=>image(c,art.house,{x:1532,y:227},99)},
+  {...house,storyDraw:c=>image(c,art.house,house,99)},
   {x:1437,y:233,storyDraw:c=>image(c,art.tree,{x:1437,y:233},48)},
   {x:1609,y:223,storyDraw:c=>image(c,art.tree,{x:1609,y:223},49)},
   {x:1624,y:315,storyDraw:c=>image(c,art.tree,{x:1624,y:315},38)},
@@ -457,11 +492,16 @@ function objectiveTarget(){
  return state.stage==='complete'?exit:kai;
 }
 function map(c){
- const w=c.canvas.width,h=c.canvas.height;
+ const w=c.canvas.width,h=c.canvas.height, sx=w/1720, sy=h/540;
  c.fillStyle='#eec49c';c.fillRect(0,0,w,h);
- c.save();c.scale(w/1720,h/540);
+ c.save();c.scale(sx,sy);
  track(c,66,1450);c.strokeStyle='#a15a70';c.lineWidth=28;c.stroke();
  c.fillStyle='#8bb65a';c.beginPath();c.ellipse(planet.x,planet.y,131,106,0,0,Math.PI*2);c.fill();
+ c.save();c.translate(house.x,house.y);c.scale(1,sx/sy);
+ c.fillStyle='#efd6a5';c.strokeStyle='#352b25';c.lineWidth=5;c.lineJoin='round';
+ c.beginPath();c.moveTo(-41,0);c.lineTo(-41,-15);
+ c.quadraticCurveTo(0,-52,41,-15);c.lineTo(41,0);c.closePath();c.fill();c.stroke();
+ c.fillStyle='#98785d';c.fillRect(-8,-13,16,13);c.restore();
  const p=game().player;
  const next=objectiveTarget();
  c.fillStyle='#fff0a1';c.fillRect(next.x-21,(next.y??roadY(next.x))-24,42,48);
@@ -469,10 +509,10 @@ function map(c){
 }
 function save(){
  const p=game()?.player;
- return {...state,position:state.active&&p?{x:p.x,y:p.y}:null};
+ return {...state,position:state.active&&p?{x:p.x,y:p.y}:state.position};
 }
 function load(data){
- state=fresh();scene=null;chaseTime=0;chaseAngle=.8;practice=0;
+ state=fresh();scene=null;sceneAction=null;chaseTime=0;chaseAngle=.8;practice=0;partnerKOTimer=0;
  if(!data||!stages.includes(data.stage))return;
  state.stage=data.stage;state.gate=Math.max(0,Math.min(gates.length,Number.isInteger(data.gate)?data.gate:0));
  state.station=stages.indexOf(state.stage)>=stages.indexOf('report')?3:0;
@@ -486,6 +526,8 @@ function load(data){
  state.handoff=data.handoff===true&&!state.audience&&root.KiStory?.stage==='victory';
  state.rewarded=data.rewarded===true||data.stage==='complete';
  state.active=data.active===true&&root.KiStory?.stage==='victory';
+ state.suspended=data.suspended===true&&!state.active&&state.audience;
+ state.entered=data.entered===true||state.active||state.suspended||state.gate>0||state.stage!=='road';
  state.origin=Number.isFinite(data.origin?.x)&&Number.isFinite(data.origin?.y)?data.origin:null;
  state.position=Number.isFinite(data.position?.x)&&Number.isFinite(data.position?.y)?data.position:null;
 }
@@ -496,7 +538,11 @@ function resume(){
  warp(game().player,state.position&&!solid(state.position.x,state.position.y)?state.position:checkpoint());
  placePartner(game().player);
 }
-function cutscene(){return game()?.isPlaying()?null:scene}
+function cutscene(){
+ // The story dialog replaces its choice buttons when closed or repurposed.
+ // Keep the scene tied to its own visible dialogue, including before realm entry.
+ return sceneAction?.isConnected&&sceneAction.closest('dialog')?.open?scene:null;
+}
 function sceneFade(c,w,h){
  const fade=Math.max(0,1-(performance.now()-sceneStarted)/260);
  if(!fade)return;
@@ -531,17 +577,18 @@ function cutsceneArt(c,w,h,place){
   c.fillStyle='#797950';c.beginPath();c.ellipse(w*.5,h*.66,w*.63,h*.25,0,0,Math.PI*2);c.fill();
   image(c,art.tree,{x:w*.16,y:floorY},Math.min(52,w*.32));
   image(c,art.tree,{x:w*.88,y:floorY+4},Math.min(50,w*.30));
-  root.KiCast?.draw(c,'piccolo',w*.36,floorY+9,{dir:'right',talk:sceneSpeaker==='Piccolo'});
   if(farewell){
-   root.KiCast?.draw(c,'goku',w*.49,floorY+23,{dir:'right',fall:.94});
-   root.KiCast?.draw(c,'raditz',w*.66,floorY+13,{dir:'left',fall:.89});
-   root.KiCast?.draw(c,'krillin',w*.76,floorY+1,{dir:'left',talk:true});
+   root.KiCast?.draw(c,'piccolo',w*.29,floorY,{dir:'right'});
+   root.KiCast?.draw(c,'krillin',w*.71,floorY,{dir:'left',talk:true});
+   root.KiCast?.draw(c,'goku',w*.43,floorY+24,{dir:'left',fall:.94});
+   root.KiCast?.draw(c,'raditz',w*.57,floorY+24,{dir:'right',fall:.94});
   }else{
+   root.KiCast?.draw(c,'piccolo',w*.36,floorY+9,{dir:'right',talk:sceneSpeaker==='Piccolo'});
    root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:.42});
    root.KiCast?.draw(c,'krillin',w*.70,floorY+10,{dir:'left',talk:sceneSpeaker==='Krillin'});
   }
  }
 }
-root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  speed:()=>state.active&&game().player.x>=1434?.67:1};
 })(window);

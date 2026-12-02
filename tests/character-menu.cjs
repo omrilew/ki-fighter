@@ -196,6 +196,25 @@ async function desktop(browser){
  assert.match(await menu.locator('[data-slot=armor]').innerText(),/Dragon Gi/);
  await page.keyboard.press('Escape');
 
+ // Fighters keep separate bags, equipped modifiers, and consumables across saves.
+ await page.evaluate(()=>KiGame.selectStoryFighter('gohan'));
+ assert.deepEqual((await st(page)).items,[]);
+ assert.equal((await st(page)).effects.power,1);
+ await page.evaluate(()=>{
+   window.__kiMenu.give('weighted_cape');
+   KiGame.addConsumable('senzu',2);
+ });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:/Continue/i}).first().click();
+ await page.waitForFunction(()=>window.__kiMenu?.ready()==='play');
+ assert.equal(await page.evaluate(()=>KiGame.activeFighter),'gohan');
+ assert.deepEqual((await st(page)).items,['weighted_cape']);
+ const bags=await page.evaluate(()=>JSON.parse(localStorage.getItem('ki-fighter-cedar-journey-v1')).partyGear);
+ assert.equal(bags[2].consumables.senzu,2);
+ assert.equal(bags[0].equipment.armor,saved.equipment.armor);
+ await page.evaluate(()=>KiGame.selectStoryFighter('goku'));
+ assert.deepEqual((await st(page)).equipment,saved.equipment);
+
  // a version-3 save with the old three slots loads and maps into the new slots
  const legacy=await page.evaluate(()=>{
   const m=window.__kiMenu;

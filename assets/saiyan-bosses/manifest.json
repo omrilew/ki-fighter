@@ -1,0 +1,3551 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "anchor": [
+    64,
+    180
+  ],
+  "sourceScale": 1,
+  "actors": {
+    "nappa": {
+      "source": "assets/ki-fighter-art-library/master-art-pack/23_bosses/references/a_detailed_game_sprite_sheet_image_a_polished_pix.png",
+      "sha256": "fa694b920a588f9957dac0707901331afe998f783e9353772884706339a50965",
+      "clips": {
+        "idle": {
+          "file": "nappa-idle.png",
+          "frames": 1,
+          "rows": [
+            "down",
+            "up",
+            "left",
+            "right"
+          ],
+          "loop": true,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                222,
+                890,
+                63,
+                76
+              ],
+              "sourceWindow": [
+                181,
+                863,
+                134,
+                123
+              ],
+              "durationMs": 210,
+              "bounds": [
+                63,
+                76
+              ]
+            },
+            {
+              "rect": [
+                0,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                489,
+                890,
+                63,
+                76
+              ],
+              "sourceWindow": [
+                450,
+                863,
+                133,
+                123
+              ],
+              "durationMs": 210,
+              "bounds": [
+                63,
+                76
+              ]
+            },
+            {
+              "rect": [
+                0,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                323,
+                890,
+                37,
+                78
+              ],
+              "sourceWindow": [
+                271,
+                863,
+                133,
+                123
+              ],
+              "durationMs": 210,
+              "bounds": [
+                37,
+                78
+              ]
+            },
+            {
+              "rect": [
+                0,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                396,
+                890,
+                61,
+                77
+              ],
+              "sourceWindow": [
+                360,
+                863,
+                134,
+                123
+              ],
+              "durationMs": 210,
+              "bounds": [
+                61,
+                77
+              ]
+            }
+          ]
+        },
+        "walk": {
+          "file": "nappa-walk.png",
+          "frames": 2,
+          "rows": [
+            "down",
+            "up",
+            "left",
+            "right"
+          ],
+          "loop": true,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                597,
+                44,
+                65,
+                92
+              ],
+              "sourceWindow": [
+                560,
+                29,
+                131,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                65,
+                92
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                688,
+                43,
+                58,
+                91
+              ],
+              "sourceWindow": [
+                645,
+                29,
+                131,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                58,
+                91
+              ]
+            },
+            {
+              "rect": [
+                0,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1111,
+                44,
+                61,
+                92
+              ],
+              "sourceWindow": [
+                1071,
+                29,
+                131,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                61,
+                92
+              ]
+            },
+            {
+              "rect": [
+                128,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1197,
+                43,
+                68,
+                90
+              ],
+              "sourceWindow": [
+                1156,
+                29,
+                132,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                68,
+                90
+              ]
+            },
+            {
+              "rect": [
+                0,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                773,
+                43,
+                57,
+                93
+              ],
+              "sourceWindow": [
+                730,
+                29,
+                132,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                57,
+                93
+              ]
+            },
+            {
+              "rect": [
+                128,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                858,
+                42,
+                58,
+                89
+              ],
+              "sourceWindow": [
+                815,
+                29,
+                132,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                58,
+                89
+              ]
+            },
+            {
+              "rect": [
+                0,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                939,
+                42,
+                61,
+                94
+              ],
+              "sourceWindow": [
+                900,
+                29,
+                132,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                61,
+                94
+              ]
+            },
+            {
+              "rect": [
+                128,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1025,
+                43,
+                58,
+                89
+              ],
+              "sourceWindow": [
+                986,
+                29,
+                131,
+                125
+              ],
+              "durationMs": 110,
+              "bounds": [
+                58,
+                89
+              ]
+            }
+          ]
+        },
+        "melee": {
+          "file": "nappa-melee.png",
+          "frames": 6,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                216,
+                236,
+                85,
+                86
+              ],
+              "sourceWindow": [
+                181,
+                214,
+                150,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                85,
+                86
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                320,
+                236,
+                82,
+                86
+              ],
+              "sourceWindow": [
+                288,
+                214,
+                150,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                82,
+                86
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                425,
+                237,
+                90,
+                83
+              ],
+              "sourceWindow": [
+                395,
+                214,
+                150,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                90,
+                83
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                534,
+                238,
+                83,
+                84
+              ],
+              "sourceWindow": [
+                501,
+                214,
+                150,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                83,
+                84
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                637,
+                235,
+                95,
+                87
+              ],
+              "sourceWindow": [
+                608,
+                214,
+                150,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                95,
+                87
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                748,
+                235,
+                87,
+                87
+              ],
+              "sourceWindow": [
+                715,
+                214,
+                150,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                87,
+                87
+              ]
+            }
+          ]
+        },
+        "blast": {
+          "file": "nappa-blast.png",
+          "frames": 6,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                874,
+                235,
+                85,
+                87
+              ],
+              "sourceWindow": [
+                836,
+                214,
+                155,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                85,
+                87
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                984,
+                234,
+                97,
+                89
+              ],
+              "sourceWindow": [
+                947,
+                214,
+                156,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                97,
+                89
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1103,
+                233,
+                91,
+                87
+              ],
+              "sourceWindow": [
+                1059,
+                214,
+                156,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                91,
+                87
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1207,
+                233,
+                103,
+                85
+              ],
+              "sourceWindow": [
+                1171,
+                214,
+                155,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                103,
+                85
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1320,
+                235,
+                86,
+                88
+              ],
+              "sourceWindow": [
+                1283,
+                214,
+                155,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                86,
+                88
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1430,
+                235,
+                81,
+                85
+              ],
+              "sourceWindow": [
+                1394,
+                214,
+                140,
+                126
+              ],
+              "durationMs": 65,
+              "bounds": [
+                81,
+                85
+              ]
+            }
+          ]
+        },
+        "hurt": {
+          "file": "nappa-hurt.png",
+          "frames": 4,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                762,
+                734,
+                63,
+                85
+              ],
+              "sourceWindow": [
+                730,
+                711,
+                117,
+                132
+              ],
+              "durationMs": 35,
+              "bounds": [
+                63,
+                85
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                837,
+                734,
+                56,
+                85
+              ],
+              "sourceWindow": [
+                805,
+                711,
+                117,
+                132
+              ],
+              "durationMs": 35,
+              "bounds": [
+                56,
+                85
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                905,
+                759,
+                60,
+                60
+              ],
+              "sourceWindow": [
+                880,
+                711,
+                117,
+                132
+              ],
+              "durationMs": 35,
+              "bounds": [
+                60,
+                60
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                977,
+                753,
+                60,
+                66
+              ],
+              "sourceWindow": [
+                955,
+                711,
+                117,
+                132
+              ],
+              "durationMs": 35,
+              "bounds": [
+                60,
+                66
+              ]
+            }
+          ]
+        },
+        "ko": {
+          "file": "nappa-ko.png",
+          "frames": 6,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1070,
+                733,
+                66,
+                85
+              ],
+              "sourceWindow": [
+                1040,
+                711,
+                121,
+                130
+              ],
+              "durationMs": 48,
+              "bounds": [
+                66,
+                85
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1129,
+                759,
+                72,
+                60
+              ],
+              "sourceWindow": [
+                1118,
+                711,
+                121,
+                130
+              ],
+              "durationMs": 48,
+              "bounds": [
+                72,
+                60
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1203,
+                764,
+                70,
+                58
+              ],
+              "sourceWindow": [
+                1196,
+                711,
+                120,
+                130
+              ],
+              "durationMs": 48,
+              "bounds": [
+                70,
+                58
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1278,
+                785,
+                72,
+                38
+              ],
+              "sourceWindow": [
+                1273,
+                711,
+                121,
+                130
+              ],
+              "durationMs": 48,
+              "bounds": [
+                72,
+                38
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1359,
+                787,
+                78,
+                36
+              ],
+              "sourceWindow": [
+                1351,
+                711,
+                120,
+                130
+              ],
+              "durationMs": 48,
+              "bounds": [
+                78,
+                36
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                1445,
+                794,
+                78,
+                28
+              ],
+              "sourceWindow": [
+                1428,
+                711,
+                106,
+                130
+              ],
+              "durationMs": 48,
+              "bounds": [
+                78,
+                28
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "vegeta": {
+      "source": "assets/ki-fighter-art-library/master-art-pack/23_bosses/references/a_large_detailed_sprite_sheet_image_for_vegeta_d.png",
+      "sha256": "2b3770016d8a20cfe3a1b663c8e34b0575fdcc2b7d3a794dd9cd2d640358d953",
+      "clips": {
+        "idle": {
+          "file": "vegeta-idle.png",
+          "frames": 4,
+          "rows": [
+            "down",
+            "up",
+            "left",
+            "right"
+          ],
+          "loop": true,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                205,
+                46,
+                37,
+                72
+              ],
+              "sourceWindow": [
+                172,
+                29,
+                100,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                37,
+                72
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                261,
+                46,
+                36,
+                71
+              ],
+              "sourceWindow": [
+                228,
+                29,
+                101,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                36,
+                71
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                317,
+                47,
+                36,
+                71
+              ],
+              "sourceWindow": [
+                285,
+                29,
+                100,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                36,
+                71
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                375,
+                47,
+                36,
+                71
+              ],
+              "sourceWindow": [
+                341,
+                29,
+                100,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                36,
+                71
+              ]
+            },
+            {
+              "rect": [
+                0,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                204,
+                285,
+                38,
+                74
+              ],
+              "sourceWindow": [
+                172,
+                263,
+                100,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                74
+              ]
+            },
+            {
+              "rect": [
+                128,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                260,
+                285,
+                38,
+                74
+              ],
+              "sourceWindow": [
+                228,
+                263,
+                101,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                74
+              ]
+            },
+            {
+              "rect": [
+                256,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                317,
+                285,
+                38,
+                74
+              ],
+              "sourceWindow": [
+                285,
+                263,
+                100,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                74
+              ]
+            },
+            {
+              "rect": [
+                384,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                376,
+                285,
+                38,
+                74
+              ],
+              "sourceWindow": [
+                341,
+                263,
+                100,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                74
+              ]
+            },
+            {
+              "rect": [
+                0,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                202,
+                128,
+                39,
+                66
+              ],
+              "sourceWindow": [
+                172,
+                110,
+                100,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                39,
+                66
+              ]
+            },
+            {
+              "rect": [
+                128,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                261,
+                129,
+                38,
+                65
+              ],
+              "sourceWindow": [
+                228,
+                110,
+                101,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                65
+              ]
+            },
+            {
+              "rect": [
+                256,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                318,
+                130,
+                38,
+                64
+              ],
+              "sourceWindow": [
+                285,
+                110,
+                100,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                64
+              ]
+            },
+            {
+              "rect": [
+                384,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                376,
+                128,
+                40,
+                66
+              ],
+              "sourceWindow": [
+                341,
+                110,
+                100,
+                104
+              ],
+              "durationMs": 210,
+              "bounds": [
+                40,
+                66
+              ]
+            },
+            {
+              "rect": [
+                0,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                207,
+                208,
+                39,
+                67
+              ],
+              "sourceWindow": [
+                172,
+                188,
+                100,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                39,
+                67
+              ]
+            },
+            {
+              "rect": [
+                128,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                263,
+                208,
+                38,
+                67
+              ],
+              "sourceWindow": [
+                228,
+                188,
+                101,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                67
+              ]
+            },
+            {
+              "rect": [
+                256,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                319,
+                209,
+                38,
+                66
+              ],
+              "sourceWindow": [
+                285,
+                188,
+                100,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                66
+              ]
+            },
+            {
+              "rect": [
+                384,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                377,
+                208,
+                38,
+                67
+              ],
+              "sourceWindow": [
+                341,
+                188,
+                100,
+                105
+              ],
+              "durationMs": 210,
+              "bounds": [
+                38,
+                67
+              ]
+            }
+          ]
+        },
+        "walk": {
+          "file": "vegeta-walk.png",
+          "frames": 8,
+          "rows": [
+            "down",
+            "up",
+            "left",
+            "right"
+          ],
+          "loop": true,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                499,
+                49,
+                29,
+                67
+              ],
+              "sourceWindow": [
+                464,
+                29,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                29,
+                67
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                548,
+                49,
+                29,
+                66
+              ],
+              "sourceWindow": [
+                511,
+                29,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                29,
+                66
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                596,
+                49,
+                30,
+                66
+              ],
+              "sourceWindow": [
+                558,
+                29,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                30,
+                66
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                642,
+                50,
+                30,
+                65
+              ],
+              "sourceWindow": [
+                604,
+                29,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                30,
+                65
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                689,
+                50,
+                29,
+                66
+              ],
+              "sourceWindow": [
+                651,
+                29,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                29,
+                66
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                735,
+                51,
+                29,
+                65
+              ],
+              "sourceWindow": [
+                698,
+                29,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                29,
+                65
+              ]
+            },
+            {
+              "rect": [
+                768,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                780,
+                49,
+                30,
+                66
+              ],
+              "sourceWindow": [
+                744,
+                29,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                30,
+                66
+              ]
+            },
+            {
+              "rect": [
+                896,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                825,
+                51,
+                30,
+                65
+              ],
+              "sourceWindow": [
+                791,
+                29,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                30,
+                65
+              ]
+            },
+            {
+              "rect": [
+                0,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                496,
+                288,
+                33,
+                68
+              ],
+              "sourceWindow": [
+                464,
+                263,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                33,
+                68
+              ]
+            },
+            {
+              "rect": [
+                128,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                544,
+                290,
+                33,
+                66
+              ],
+              "sourceWindow": [
+                511,
+                263,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                33,
+                66
+              ]
+            },
+            {
+              "rect": [
+                256,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                592,
+                288,
+                32,
+                68
+              ],
+              "sourceWindow": [
+                558,
+                263,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                32,
+                68
+              ]
+            },
+            {
+              "rect": [
+                384,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                639,
+                291,
+                32,
+                65
+              ],
+              "sourceWindow": [
+                604,
+                263,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                32,
+                65
+              ]
+            },
+            {
+              "rect": [
+                512,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                685,
+                290,
+                32,
+                66
+              ],
+              "sourceWindow": [
+                651,
+                263,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                32,
+                66
+              ]
+            },
+            {
+              "rect": [
+                640,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                731,
+                288,
+                32,
+                68
+              ],
+              "sourceWindow": [
+                698,
+                263,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                32,
+                68
+              ]
+            },
+            {
+              "rect": [
+                768,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                777,
+                291,
+                33,
+                65
+              ],
+              "sourceWindow": [
+                744,
+                263,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                33,
+                65
+              ]
+            },
+            {
+              "rect": [
+                896,
+                192,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                822,
+                291,
+                33,
+                65
+              ],
+              "sourceWindow": [
+                791,
+                263,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                33,
+                65
+              ]
+            },
+            {
+              "rect": [
+                0,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                493,
+                132,
+                35,
+                58
+              ],
+              "sourceWindow": [
+                464,
+                110,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                35,
+                58
+              ]
+            },
+            {
+              "rect": [
+                128,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                542,
+                134,
+                34,
+                56
+              ],
+              "sourceWindow": [
+                511,
+                110,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                56
+              ]
+            },
+            {
+              "rect": [
+                256,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                589,
+                133,
+                34,
+                57
+              ],
+              "sourceWindow": [
+                558,
+                110,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                57
+              ]
+            },
+            {
+              "rect": [
+                384,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                636,
+                135,
+                34,
+                56
+              ],
+              "sourceWindow": [
+                604,
+                110,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                56
+              ]
+            },
+            {
+              "rect": [
+                512,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                681,
+                133,
+                34,
+                57
+              ],
+              "sourceWindow": [
+                651,
+                110,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                57
+              ]
+            },
+            {
+              "rect": [
+                640,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                727,
+                134,
+                34,
+                56
+              ],
+              "sourceWindow": [
+                698,
+                110,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                56
+              ]
+            },
+            {
+              "rect": [
+                768,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                773,
+                134,
+                34,
+                56
+              ],
+              "sourceWindow": [
+                744,
+                110,
+                91,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                56
+              ]
+            },
+            {
+              "rect": [
+                896,
+                384,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                818,
+                133,
+                34,
+                57
+              ],
+              "sourceWindow": [
+                791,
+                110,
+                90,
+                104
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                57
+              ]
+            },
+            {
+              "rect": [
+                0,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                497,
+                212,
+                36,
+                59
+              ],
+              "sourceWindow": [
+                464,
+                188,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                36,
+                59
+              ]
+            },
+            {
+              "rect": [
+                128,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                547,
+                213,
+                35,
+                58
+              ],
+              "sourceWindow": [
+                511,
+                188,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                35,
+                58
+              ]
+            },
+            {
+              "rect": [
+                256,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                594,
+                214,
+                34,
+                57
+              ],
+              "sourceWindow": [
+                558,
+                188,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                57
+              ]
+            },
+            {
+              "rect": [
+                384,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                640,
+                214,
+                34,
+                58
+              ],
+              "sourceWindow": [
+                604,
+                188,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                58
+              ]
+            },
+            {
+              "rect": [
+                512,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                687,
+                213,
+                34,
+                58
+              ],
+              "sourceWindow": [
+                651,
+                188,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                58
+              ]
+            },
+            {
+              "rect": [
+                640,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                734,
+                214,
+                34,
+                57
+              ],
+              "sourceWindow": [
+                698,
+                188,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                57
+              ]
+            },
+            {
+              "rect": [
+                768,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                780,
+                213,
+                34,
+                58
+              ],
+              "sourceWindow": [
+                744,
+                188,
+                91,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                58
+              ]
+            },
+            {
+              "rect": [
+                896,
+                576,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                826,
+                214,
+                34,
+                57
+              ],
+              "sourceWindow": [
+                791,
+                188,
+                90,
+                105
+              ],
+              "durationMs": 110,
+              "bounds": [
+                34,
+                57
+              ]
+            }
+          ]
+        },
+        "punch": {
+          "file": "vegeta-punch.png",
+          "frames": 6,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                120,
+                436,
+                41,
+                63
+              ],
+              "sourceWindow": [
+                90,
+                400,
+                93,
+                117
+              ],
+              "durationMs": 65,
+              "bounds": [
+                41,
+                63
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                173,
+                430,
+                37,
+                66
+              ],
+              "sourceWindow": [
+                139,
+                400,
+                94,
+                117
+              ],
+              "durationMs": 65,
+              "bounds": [
+                37,
+                66
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                218,
+                433,
+                40,
+                62
+              ],
+              "sourceWindow": [
+                189,
+                400,
+                93,
+                117
+              ],
+              "durationMs": 65,
+              "bounds": [
+                40,
+                62
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                266,
+                435,
+                47,
+                60
+              ],
+              "sourceWindow": [
+                239,
+                400,
+                93,
+                117
+              ],
+              "durationMs": 65,
+              "bounds": [
+                47,
+                60
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                317,
+                430,
+                41,
+                65
+              ],
+              "sourceWindow": [
+                289,
+                400,
+                93,
+                117
+              ],
+              "durationMs": 65,
+              "bounds": [
+                41,
+                65
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                364,
+                430,
+                39,
+                66
+              ],
+              "sourceWindow": [
+                338,
+                400,
+                94,
+                117
+              ],
+              "durationMs": 65,
+              "bounds": [
+                39,
+                66
+              ]
+            }
+          ]
+        },
+        "kick": {
+          "file": "vegeta-kick.png",
+          "frames": 6,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                431,
+                430,
+                36,
+                64
+              ],
+              "sourceWindow": [
+                402,
+                402,
+                95,
+                115
+              ],
+              "durationMs": 65,
+              "bounds": [
+                36,
+                64
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                485,
+                428,
+                43,
+                69
+              ],
+              "sourceWindow": [
+                454,
+                402,
+                95,
+                115
+              ],
+              "durationMs": 65,
+              "bounds": [
+                43,
+                69
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                540,
+                425,
+                38,
+                72
+              ],
+              "sourceWindow": [
+                506,
+                402,
+                95,
+                115
+              ],
+              "durationMs": 65,
+              "bounds": [
+                38,
+                72
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                582,
+                422,
+                46,
+                69
+              ],
+              "sourceWindow": [
+                558,
+                402,
+                95,
+                115
+              ],
+              "durationMs": 65,
+              "bounds": [
+                46,
+                69
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                637,
+                423,
+                38,
+                68
+              ],
+              "sourceWindow": [
+                610,
+                402,
+                95,
+                115
+              ],
+              "durationMs": 65,
+              "bounds": [
+                38,
+                68
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                679,
+                429,
+                42,
+                69
+              ],
+              "sourceWindow": [
+                662,
+                402,
+                95,
+                115
+              ],
+              "durationMs": 65,
+              "bounds": [
+                42,
+                69
+              ]
+            }
+          ]
+        },
+        "guard": {
+          "file": "vegeta-guard.png",
+          "frames": 4,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                759,
+                426,
+                45,
+                71
+              ],
+              "sourceWindow": [
+                730,
+                402,
+                106,
+                115
+              ],
+              "durationMs": 85,
+              "bounds": [
+                45,
+                71
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                816,
+                426,
+                44,
+                71
+              ],
+              "sourceWindow": [
+                789,
+                402,
+                106,
+                115
+              ],
+              "durationMs": 85,
+              "bounds": [
+                44,
+                71
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                873,
+                426,
+                44,
+                71
+              ],
+              "sourceWindow": [
+                849,
+                402,
+                106,
+                115
+              ],
+              "durationMs": 85,
+              "bounds": [
+                44,
+                71
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                930,
+                425,
+                44,
+                71
+              ],
+              "sourceWindow": [
+                909,
+                402,
+                106,
+                115
+              ],
+              "durationMs": 85,
+              "bounds": [
+                44,
+                71
+              ]
+            }
+          ]
+        },
+        "charge": {
+          "file": "vegeta-charge.png",
+          "frames": 4,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                112,
+                758,
+                44,
+                70
+              ],
+              "sourceWindow": [
+                80,
+                700,
+                110,
+                147
+              ],
+              "durationMs": 90,
+              "bounds": [
+                44,
+                70
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                177,
+                758,
+                44,
+                69
+              ],
+              "sourceWindow": [
+                147,
+                700,
+                110,
+                147
+              ],
+              "durationMs": 90,
+              "bounds": [
+                44,
+                69
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                244,
+                745,
+                54,
+                83
+              ],
+              "sourceWindow": [
+                214,
+                700,
+                109,
+                147
+              ],
+              "durationMs": 90,
+              "bounds": [
+                54,
+                83
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                311,
+                740,
+                64,
+                88
+              ],
+              "sourceWindow": [
+                280,
+                700,
+                110,
+                147
+              ],
+              "durationMs": 90,
+              "bounds": [
+                64,
+                88
+              ]
+            }
+          ]
+        },
+        "galick-end": {
+          "file": "vegeta-galick-end.png",
+          "frames": 4,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                543,
+                929,
+                44,
+                64
+              ],
+              "sourceWindow": [
+                499,
+                896,
+                126,
+                117
+              ],
+              "durationMs": 55,
+              "bounds": [
+                44,
+                64
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                624,
+                925,
+                40,
+                68
+              ],
+              "sourceWindow": [
+                579,
+                896,
+                126,
+                117
+              ],
+              "durationMs": 55,
+              "bounds": [
+                40,
+                68
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                702,
+                925,
+                42,
+                69
+              ],
+              "sourceWindow": [
+                659,
+                896,
+                127,
+                117
+              ],
+              "durationMs": 55,
+              "bounds": [
+                42,
+                69
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                783,
+                928,
+                41,
+                66
+              ],
+              "sourceWindow": [
+                739,
+                896,
+                127,
+                117
+              ],
+              "durationMs": 55,
+              "bounds": [
+                41,
+                66
+              ]
+            }
+          ]
+        },
+        "hurt": {
+          "file": "vegeta-hurt.png",
+          "frames": 4,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                124,
+                573,
+                41,
+                79
+              ],
+              "sourceWindow": [
+                86,
+                552,
+                111,
+                119
+              ],
+              "durationMs": 35,
+              "bounds": [
+                41,
+                79
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                186,
+                581,
+                40,
+                71
+              ],
+              "sourceWindow": [
+                153,
+                552,
+                112,
+                119
+              ],
+              "durationMs": 35,
+              "bounds": [
+                40,
+                71
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                237,
+                576,
+                56,
+                75
+              ],
+              "sourceWindow": [
+                220,
+                552,
+                112,
+                119
+              ],
+              "durationMs": 35,
+              "bounds": [
+                56,
+                75
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                308,
+                583,
+                50,
+                68
+              ],
+              "sourceWindow": [
+                287,
+                552,
+                112,
+                119
+              ],
+              "durationMs": 35,
+              "bounds": [
+                50,
+                68
+              ]
+            }
+          ]
+        },
+        "ko": {
+          "file": "vegeta-ko.png",
+          "frames": 6,
+          "rows": [
+            "front/side"
+          ],
+          "loop": false,
+          "poses": [
+            {
+              "rect": [
+                0,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                664,
+                576,
+                43,
+                65
+              ],
+              "sourceWindow": [
+                635,
+                552,
+                100,
+                121
+              ],
+              "durationMs": 48,
+              "bounds": [
+                43,
+                65
+              ]
+            },
+            {
+              "rect": [
+                128,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                716,
+                589,
+                49,
+                55
+              ],
+              "sourceWindow": [
+                693,
+                552,
+                101,
+                121
+              ],
+              "durationMs": 48,
+              "bounds": [
+                49,
+                55
+              ]
+            },
+            {
+              "rect": [
+                256,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                776,
+                593,
+                45,
+                54
+              ],
+              "sourceWindow": [
+                752,
+                552,
+                100,
+                121
+              ],
+              "durationMs": 48,
+              "bounds": [
+                45,
+                54
+              ]
+            },
+            {
+              "rect": [
+                384,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                829,
+                620,
+                56,
+                29
+              ],
+              "sourceWindow": [
+                811,
+                552,
+                100,
+                121
+              ],
+              "durationMs": 48,
+              "bounds": [
+                56,
+                29
+              ]
+            },
+            {
+              "rect": [
+                512,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                890,
+                622,
+                54,
+                28
+              ],
+              "sourceWindow": [
+                869,
+                552,
+                101,
+                121
+              ],
+              "durationMs": 48,
+              "bounds": [
+                54,
+                28
+              ]
+            },
+            {
+              "rect": [
+                640,
+                0,
+                128,
+                192
+              ],
+              "anchor": [
+                64,
+                180
+              ],
+              "sourceRect": [
+                947,
+                626,
+                57,
+                25
+              ],
+              "sourceWindow": [
+                928,
+                552,
+                101,
+                121
+              ],
+              "durationMs": 48,
+              "bounds": [
+                57,
+                25
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

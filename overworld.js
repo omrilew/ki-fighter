@@ -305,6 +305,10 @@ function music(x,y){
 // Spots kept free of trees and rocks (landmarks, Dragon Balls); see explore.js.
 const RESERVED=[],PLAZAS=[];
 function plaza(x,y,r,ground){PLAZAS.push([x,y,r,ground||null]);chunks.clear()}
+function addRoad(points){
+ for(let i=1;i<points.length;i++)SEGS.push([...points[i-1],...points[i]]);
+ plateauCache.clear();chunks.clear();mapCanvas=null;
+}
 function reserve(x,y,r){RESERVED.push([x,y,r]);plateauCache.clear();chunks.clear()}
 const chunks=new Map();     // key -> {canvas, objects, solids}
 const queue=[];
@@ -864,6 +868,6 @@ function mapImage(valley,vw,vh){
  return mapCanvas;
 }
 
-root.KiWorld={K,kame:KAME,plateauAt,plaza,drawKind:(c,kind,x,y,scale=1,flip=false)=>drawScenery(c,{x,y,kind,scale,flip}),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
+root.KiWorld={K,kame:KAME,plateauAt,plaza,addRoad,drawKind:(c,kind,x,y,scale=1,flip=false)=>drawScenery(c,{x,y,kind,scale,flip}),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
  stats:()=>({chunks:chunks.size,queued:queue.length})};
 })(typeof window!=='undefined'?window:globalThis);
