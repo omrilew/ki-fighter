@@ -115,7 +115,7 @@ function drawPart(c,part){
 }
 function objects(){
  if(!available()||state.complete)return [];
- if(!state.briefed)return root.KiSaiyanArrival?.piccoloFell()?[{...start,storyDraw:c=>root.KiCast?.draw(c,'krillin',start.x,start.y,{dir:'down'})}]:[];
+ if(!state.briefed)return root.KiSaiyanArrival?.piccoloFell()?[{...start,conversation:true,storyDraw:c=>root.KiCast?.draw(c,'krillin',start.x,start.y,{dir:'down'})}]:[];
  return remaining().map(part=>({x:part.x,y:part.y,storyDraw:c=>drawPart(c,part)}));
 }
 function save(){

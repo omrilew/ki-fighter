@@ -9,6 +9,29 @@ const width=128,height=192,foot=180;
 const rows={down:0,up:1,left:2,right:3};
 const movement=['idle','walk','talk'];
 const villagers={farmer:'villager-1',grandpa:'villager-2',granny:'villager-3',chef:'villager-4'};
+const castWalks=new Set(['kid','masked','girl','piccolo']);
+const walkSheets=new Map();
+function drawNpcWalk(c,id,x,y,dir,scale,t,alpha=1){
+ const name=villagers[id]||id;
+ if(!villagers[id]&&!castWalks.has(id))return false;
+ if(!walkSheets.has(name)){
+  const image=new Image();
+  image.src='assets/npc-walks/'+name+'.png';
+  walkSheets.set(name,image);
+ }
+ const image=walkSheets.get(name);
+ if(!image.naturalWidth)return false;
+ const frame=Math.floor(t*9)%6;
+ c.save();
+ c.globalAlpha*=alpha;
+ c.fillStyle='rgba(20,30,20,.28)';
+ c.beginPath();c.ellipse(x,y+1,32*scale,8*scale,0,0,Math.PI*2);c.fill();
+ c.imageSmoothingEnabled=true;
+ c.drawImage(image,frame*width,(rows[dir]??0)*height,width,height,
+  x-width*scale/2,y-foot*scale,width*scale,height*scale);
+ c.restore();
+ return true;
+}
 const enemyHeight={bandit:34,thug:35,ninja:34,soldier:36,brute:38};
 const colorByRegion={
  'dune-raider':'hue-rotate(28deg)','rock-brute':'saturate(.75)',
@@ -49,9 +72,10 @@ function draw(c,id,action,x,y,dir,size,progress,o={}){
 function drawVillager(c,id,x,y,o){
  const sprite=villagers[id];
  if(!sprite||o.fall||o.flash||o.cry||o.pose||o.fly)return false;
- const action=o.talk?'talk':o.walk?'walk':'idle';
  const t=o.t??performance.now()/1000;
- draw(c,sprite,action,x,y,o.dir,41,(t*(o.talk?1.5:o.walk?1.8:.7))%1,o);
+ if(o.walk&&!o.talk&&drawNpcWalk(c,id,x,y,o.dir,41/150,t,o.alpha))return true;
+ const action=o.talk?'talk':'idle';
+ draw(c,sprite,action,x,y,o.dir,41,(t*(o.talk?1.5:.7))%1,o);
  return true;
 }
 function drawEnemy(c,o,dir,t){
@@ -75,5 +99,5 @@ function portrait(id){
  const sprite=villagers[id];
  return sprite?base+'21_npc/'+sprite+'-idle.png':null;
 }
-root.KiLibrarySprites={drawVillager,drawEnemy,portrait};
+root.KiLibrarySprites={drawNpcWalk,drawVillager,drawEnemy,portrait};
 })(window);

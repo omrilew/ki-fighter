@@ -155,14 +155,14 @@ function place(){
  for(const v of VILLAGES)build(v);
  items.sort((a,b)=>a.y-b.y);
 }
-function draw(c,o){
+function draw(c,o,conversations){
  if(o.kind.startsWith('b:'))root.KiToonBuildings.draw(c,o.kind.slice(2),o.x,o.y,o.w);
- else World().drawKind(c,o.kind,o.x,o.y,o.scale,o.flip);
+ else World().drawKind(c,o.kind,o.x,o.y,o.scale,o.flip,conversations);
 }
-function objects(vx,vy,w,h){
+function objects(vx,vy,w,h,conversations){
  place();
  const out=[],m=160;
- for(const o of items)if(o.x>vx-m&&o.x<vx+w+m&&o.y>vy-40&&o.y<vy+h+m)out.push({x:o.x,y:o.y,storyDraw:c=>draw(c,o)});
+ for(const o of items)if(o.x>vx-m&&o.x<vx+w+m&&o.y>vy-40&&o.y<vy+h+m)out.push({x:o.x,y:o.y,storyDraw:c=>draw(c,o,conversations)});
  // village name over the plaza
  for(const v of VILLAGES)if(Math.abs(v.x-(vx+w/2))<w&&Math.abs(v.y-(vy+h/2))<h)out.push({x:v.x,y:v.y-200,storyDraw:c=>sign(c,v)});
  return out;

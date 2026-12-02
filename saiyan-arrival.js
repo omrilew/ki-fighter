@@ -24,10 +24,14 @@ const objectives={
 };
 const game=()=>root.KiGame;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+function clearScenery(x,y){
+ const at={x,y};
+ return near(at,rally,22)||near(at,field,24)||near(at,vegeta,35);
+}
 const fresh=()=>({stage:'idle',position:null,piccoloFell:false,seedsCleared:[]});
 const support={reach:25,windup:.23,recovery:.39,cooldown:2.2};
 let ally=null;
-let state=fresh(),art,beat=null,beatStart=0,beatAction=null;
+let state=fresh(),art,beat=null,beatSpeaker=null,beatStart=0,beatAction=null;
 function sprites(){
  if(!art){
   art={};
@@ -70,7 +74,7 @@ function sequence(lines,done){
  let i=0;
  const show=()=>{
   const [speaker,text,scene=speaker]=lines[i];
-  beat=scene;beatStart=performance.now();
+  beat=scene;beatSpeaker=speaker;beatStart=performance.now();
   beatAction=g.dialog(speaker,text,[{label:i===lines.length-1?'Continue':'Next',primary:true,run:()=>{
    i++;
    if(i<lines.length){show();return}
@@ -101,8 +105,8 @@ function interact(){
  }else if(state.stage==='report'){
   sequence([
    ['Vegeta','You failed me, Nappa. I have no use for you now.','nappa-fate'],
-   ['Raditz','He fought for you his whole life. I know what it feels like to be disposable to you.'],
-   ['Goku','Gohan, get clear. Raditz, stay with me. We’re taking Vegeta together.']
+   ['Raditz','He fought for you his whole life. I know what it feels like to be disposable to you.', 'vegeta-standoff'],
+   ['Goku','Gohan, get clear. Raditz, stay with me. We’re taking Vegeta together.', 'vegeta-standoff']
   ],()=>{
    startBattle(g,'duel','BROTHERS ON EARTH · FIGHT VEGETA');
   });
@@ -114,8 +118,10 @@ function interact(){
   ],()=>startBattle(g,'ape','VEGETA TRANSFORMS · SURVIVE THE GREAT APE'));
  }else if(state.stage==='ape-finish'){
   sequence([
+   ['Raditz','I’ll keep his eyes on me. Yajirobe, get behind him and cut the tail!', 'ape-diversion'],
    ['Yajirobe','Hey, over here! I’m only doing this once!', 'ape-tail-cut'],
    ['Goku','Krillin, take the energy I gathered. I’m counting on you and Gohan.', 'spirit-handoff'],
+   ['Raditz','Vegeta! Over here. Krillin, throw it while he’s looking at me!', 'spirit-rebound'],
    ['Krillin','Gohan, he’s coming your way! Send it back at him!', 'spirit-rebound'],
    ['Gohan','I can do it. Dad, watch!', 'spirit-rebound']
   ],()=>{
@@ -127,6 +133,7 @@ function interact(){
   sequence([
    ['Raditz','Vegeta is beaten. I’ll stay here and help the others. Earth is my home now, too.'],
    ['Goku','Let Vegeta go. You got another chance, Raditz. Maybe he’ll do something with his.'],
+   ['Raditz','I know what he used to be to me. I’ll let him go. Come on, brother.', 'vegeta-mercy'],
    ['Vegeta','You’ll regret letting me leave.','vegeta-retreat'],
    state.piccoloFell?['Gohan','Kami vanished when Piccolo died. Earth’s Dragon Balls are gone too. There has to be another way.','earth-loss']:['Piccolo','A lot of people need help. When we’re ready, we need to talk about the Dragon Balls.']
   ],()=>{
@@ -193,9 +200,9 @@ function update(dt){
  }
  const boss=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:state.stage==='ape'?greatApe:null;
  if(!boss){ally=null;return}
- if(!near(g.player,boss,190)){ally=null;return}
  const live=g.enemies().find(e=>e.id===boss.id);
- if(live){updateAlly(g,live,dt);return}
+ if(live&&(live.engaged||near(g.player,live,190))){updateAlly(g,live,dt);return}
+ if(!near(g.player,boss,190)){ally=null;return}
  if(boss===greatApe){
   g.spawnEnemy({...boss,level:8,kind:'brute',variant:'saiyan-great-ape',boss:true,bossName:'Great Ape Vegeta',
     hpScale:.88,powerScale:1.37,attackReach:45,attackArc:1.35,attackWindup:.68,commitWindup:true,radius:105,saiyanArrival:true});
@@ -313,9 +320,19 @@ function objects(){
   return root.KiStory?.drawRaditzCompanion(c,ally);
  }}];
  if(atRally()){
-  if(state.stage==='ape-finish')return [{...rally,storyDraw:c=>drawYajirobe(c,rally.x,rally.y,0,34)}];
-  const cast=state.stage==='aftermath'||state.stage==='ape-ready'?'raditz':state.piccoloFell?'gohan':'piccolo';
-  return cast===game()?.activeFighter?[]:[{...rally,actor:cast,storyDraw:c=>root.KiCast?.draw(c,cast,rally.x,rally.y,{dir:'right'})}];
+  const cast=state.stage==='ape-finish'?'yajirobe':
+   ['report','aftermath','ape-ready'].includes(state.stage)?'raditz':state.piccoloFell?'gohan':'piccolo';
+  if(cast===game()?.activeFighter)return [];
+  return [{...rally,actor:cast,conversation:true,storyDraw:c=>{
+   if(cast==='yajirobe')drawYajirobe(c,rally.x,rally.y,0,34);
+   else{
+    const p=game().player,dir=root.KiCast?.dirTo(rally.x,rally.y,p.x,p.y);
+    root.KiCast?.draw(c,cast,rally.x,rally.y,{dir});
+   }
+   c.save();c.translate(rally.x,rally.y-40);c.rotate(Math.PI/4);
+   c.fillStyle='#ffe299';c.strokeStyle='#3c2920';c.lineWidth=1.5;
+   c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.restore();
+  }}];
  }
  return [];
 }
@@ -387,12 +404,19 @@ function paint(c,w,h,speaker){
   }
   root.KiCast?.draw(c,'piccolo',w*.53,h*.55,{dir:'left',fall:shielding?0:Math.min(.85,age*2.3),flash:shielding?.24:0});
   root.KiCast?.draw(c,'gohan',w*.72,h*.57,{dir:'left'});
- }else if(speaker==='vegeta-retreat'){
+ }else if(speaker==='vegeta-standoff'||speaker==='vegeta-mercy'||speaker==='vegeta-retreat'){
+  const mercy=speaker!=='vegeta-standoff';
+  root.KiCast?.draw(c,'goku',w*.23,h*.55,{dir:'right',talk:beatSpeaker==='Goku'});
+  root.KiCast?.draw(c,'raditz',w*.42,h*.56,{dir:'right',talk:beatSpeaker==='Raditz',lean:mercy?0:.08});
+  if(speaker!=='vegeta-retreat'){
+   bossCel(c,a.vegeta,mercy?'hurt':'idle',2,w*.72,h*.54,Math.min(46,w*.30));
+   return;
+  }
   const progress=Math.min(1,(performance.now()-beatStart)/1100);
   c.save();c.globalAlpha=1-progress*.85;
   bossCel(c,a.vegeta,'idle',1,w*(.54+.24*progress),h*(.55-.27*progress),Math.min(54,w*.35)*(1-progress*.45));
   c.restore();
- }else if(['vegeta-power-ball','vegeta-ape-rise','ape-tail-cut','spirit-handoff','spirit-rebound'].includes(speaker)){
+ }else if(['vegeta-power-ball','vegeta-ape-rise','ape-diversion','ape-tail-cut','spirit-handoff','spirit-rebound'].includes(speaker)){
   paintVegetaFinale(c,w,h,speaker,a);
  }else if(speaker==='saibamen-rise'){
   const t=(performance.now()-beatStart)/1000;
@@ -414,6 +438,8 @@ function paint(c,w,h,speaker){
   }
  }else if(speaker==='nappa-fate'){
   const age=(performance.now()-beatStart)/1000;
+  root.KiCast?.draw(c,'goku',w*.13,h*.56,{dir:'right'});
+  root.KiCast?.draw(c,'raditz',w*.25,h*.57,{dir:'right',lean:.08});
   bossCel(c,a.nappa,age<.16?'hurt':'ko',3,w*.39,h*.53,Math.min(65,w*.35));
   bossCel(c,a.vegeta,age<.14?'charge':'strike',2,w*.65,h*.51,Math.min(54,w*.35));
   if(age>.12&&age<.32){
@@ -442,13 +468,22 @@ function paint(c,w,h,speaker){
 function paintVegetaFinale(c,w,h,beat,art){
  const t=Math.max(0,(performance.now()-beatStart)/1000),ground=h*.58;
  const progress=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
- if(beat.startsWith('vegeta-')||beat==='ape-tail-cut'){
+ if(beat.startsWith('vegeta-')||beat==='ape-tail-cut'||beat==='ape-diversion'){
   const ballY=h*.19+(1-progress(0,1))*h*.17,ballX=w*.66;
   const color=c.createRadialGradient(ballX,ballY,3,ballX,ballY,40);
   color.addColorStop(0,'#fffde8');color.addColorStop(.4,'#f9d9ab');color.addColorStop(1,'#ffdba500');
   c.fillStyle=color;c.beginPath();c.arc(ballX,ballY,40,0,Math.PI*2);c.fill();
   root.KiCast?.draw(c,'goku',w*.26,ground,{dir:'right',lean:.10,t});
-  root.KiCast?.draw(c,'raditz',w*.40,ground+4,{dir:'right',lean:.09,t});
+  const diversion=beat==='ape-diversion'||beat==='ape-tail-cut';
+  const dash=beat==='ape-tail-cut'?1:progress(.10,.65);
+  const rx=w*(.40+(diversion?.11*dash:0));
+  const ry=ground+4-(diversion?9*Math.sin(Math.PI*dash):0);
+  root.KiCast?.draw(c,'raditz',rx,ry,{dir:'right',lean:diversion?.23:.09,walk:diversion&&dash<1,t});
+  if(beat==='ape-diversion'&&dash>.58){
+   c.save();c.globalAlpha=1-progress(.61,1.05);
+   c.strokeStyle='#ffdf9d';c.lineWidth=2;
+   c.beginPath();c.moveTo(rx+7,ry-19);c.lineTo(w*.61,ground-51);c.stroke();c.restore();
+  }
   if(beat==='vegeta-power-ball'){
    bossCel(c,art.vegeta,'charge',2,w*.66,ground,42);
    return;
@@ -479,6 +514,9 @@ function paintVegetaFinale(c,w,h,beat,art){
  }
  const throwProgress=beat==='spirit-rebound'?progress(.24,.69):0;
  const bounce=beat==='spirit-rebound'?progress(.69,1.25):0;
+ const flank=beat==='spirit-rebound'?progress(.06,.42):0;
+ const raditzX=w*(.87+.06*flank);
+ root.KiCast?.draw(c,'raditz',raditzX,ground+5,{dir:'left',walk:flank>0&&flank<1,talk:beatSpeaker==='Raditz',t});
  const bx=w*(.29+.24*throwProgress+.23*bounce);
  const by=ground-23-14*Math.sin(Math.PI*bounce);
  root.KiCast?.draw(c,'krillin',w*.24,ground,{dir:'right',talk:beat==='spirit-rebound',t});
@@ -518,5 +556,5 @@ function resume(){
  warp(g.player,state.position||(inFight?field:rally));
  g.selectStoryFighter(['seeds','nappa-ready'].includes(state.stage)||(state.stage==='report'&&!state.piccoloFell)?'gohan':'goku');
 }
-root.KiSaiyanArrival={title,objectives,active,awaitingArrival:ready,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,piccoloFell:()=>state.piccoloFell,cutscene,paint,save,load,resume};
+root.KiSaiyanArrival={title,objectives,clearScenery,active,awaitingArrival:ready,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,piccoloFell:()=>state.piccoloFell,cutscene,paint,save,load,resume};
 })(window);

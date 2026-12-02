@@ -1,0 +1,31 @@
+{
+  "source": "Approved in-game toon cast and Master Art Pack villagers",
+  "action": "walk",
+  "loop": true,
+  "fps": 9,
+  "frames": 6,
+  "cell": [
+    128,
+    192
+  ],
+  "feet": [
+    64,
+    180
+  ],
+  "rows": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "assets": {
+    "villager-1": "villager-1.png",
+    "villager-2": "villager-2.png",
+    "villager-3": "villager-3.png",
+    "villager-4": "villager-4.png",
+    "kid": "kid.png",
+    "masked": "masked.png",
+    "girl": "girl.png",
+    "piccolo": "piccolo.png"
+  }
+}

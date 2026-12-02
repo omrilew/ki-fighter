@@ -152,7 +152,7 @@ function objects(){
   if(chargeTime){c.strokeStyle='#a1ecff';c.beginPath();c.arc(focusStone.x,focusStone.y-6,7,-Math.PI/2,-Math.PI/2+2*Math.PI*chargeTime/2.5);c.stroke()}
   c.restore();marker(c,focusStone.x,focusStone.y-13);
  }}];
- if(sparKOTimer===0&&['report','moon','final'].includes(state.stage))return [{...camp,storyDraw:c=>{
+ if(sparKOTimer===0&&['report','moon','final'].includes(state.stage))return [{...camp,conversation:true,storyDraw:c=>{
   root.KiCast?.draw(c,'piccolo',camp.x,camp.y,{dir:'down'});
   marker(c,camp.x,camp.y-46);
  }}];

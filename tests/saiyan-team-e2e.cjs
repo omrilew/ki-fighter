@@ -41,6 +41,19 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       };
       const choice = label=>page.locator('#kfstory-choices').getByRole('button',{name:label,exact:true}).click();
       const shot = label=>page.screenshot({path:path.join(out,name+'-'+label+'.png'),scale:'css'});
+      const verifyRaditz = async (beat, label=beat) => {
+        await page.waitForFunction(beat=>KiSaiyanArrival.cutscene()===beat,beat);
+        assert.ok(await page.evaluate(()=>{
+          const draw=KiCast.draw, actors=[];
+          KiCast.draw=(_ctx,id)=>{actors.push(id);return true};
+          try {
+            KiSaiyanArrival.paint(document.createElement('canvas').getContext('2d'),230,180,KiSaiyanArrival.cutscene());
+          } finally { KiCast.draw=draw; }
+          return actors.includes('raditz');
+        }),beat+' includes Raditz');
+        await page.waitForTimeout(500);
+        await shot(label);
+      };
       const assist = async (id,label) => {
         await page.waitForFunction(()=>KiSaiyanArrival.objects().some(o=>o.attack?.kaioken));
         await shot(label+'-kaioken');
@@ -106,8 +119,11 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       await load();
       await assist('saiyan-arrival-nappa','raditz-assists-after-reload');
       await finish('saiyan-arrival-nappa');
+      assert.equal(await page.evaluate(()=>KiSaiyanArrival.objects().find(o=>o.conversation)?.actor),'raditz');
       await rally();
+      await verifyRaditz('nappa-fate');
       await choice('Next');
+      await verifyRaditz('vegeta-standoff');
       await choice('Next');
       await choice('Continue');
       await assist('saiyan-arrival-vegeta','raditz-attacks-vegeta');
@@ -125,10 +141,15 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       await page.waitForFunction(id=>KiGame.enemies().some(e=>e.id===id),ape);
       await finish(ape);
       await rally();
+      await verifyRaditz('ape-diversion');
+      await choice('Next');
       await page.waitForFunction(()=>KiSaiyanArrival.cutscene()==='ape-tail-cut');
       await page.waitForTimeout(650);
       await shot('yajirobe-tail-cut');
       await choice('Next');
+      await verifyRaditz('spirit-handoff');
+      await choice('Next');
+      await verifyRaditz('spirit-rebound','raditz-spirit-bomb-flank');
       await choice('Next');
       await page.waitForTimeout(900);
       await shot('gohan-spirit-bomb');
@@ -137,7 +158,9 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       await rally();
       await choice('Next');
       await choice('Next');
-      await shot('vegeta-retreat');
+      await verifyRaditz('vegeta-mercy');
+      await choice('Next');
+      await verifyRaditz('vegeta-retreat');
       await choice('Next');
       assert.equal(await page.evaluate(()=>KiSaiyanArrival.cutscene()),'earth-loss');
       const cast=await page.evaluate(()=>{

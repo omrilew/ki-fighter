@@ -744,21 +744,22 @@ function sprite(c,name,flip=false){
  const [sx,sw,sh,w,h]=CELL[name];
  c.save();if(flip)c.scale(-1,1);c.drawImage(forest,sx,0,sw,sh,-w/2,-h+2,w,h);c.restore();
 }
-// a fighter standing behind tall scenery shows through it
-function hides(o,w,h){
- if(h<28)return false;
+// Fade tall scenery that would cover a conversation actor or nearby fighter.
+function sceneryOpacity(o,w,h,conversations=[]){
+ if(h<28)return 1;
+ if(conversations.some(f=>f.y<o.y&&o.y-f.y<h*o.scale*.85&&Math.abs(f.x-o.x)<w*o.scale*.42))return .26;
  const g=root.KiGame,list=g?.player?[g.player,...(g.enemies?.()||[])]:[];
  for(const f of list){
   if(f.hp<=0||f.y>=o.y||o.y-f.y>h*o.scale*.85||Math.abs(f.x-o.x)>w*o.scale*.42)continue;
-  if(f===g.player||Math.hypot(f.x-g.player.x,f.y-g.player.y)<110)return true;
+  if(f===g.player||Math.hypot(f.x-g.player.x,f.y-g.player.y)<110)return .45;
  }
- return false;
+ return 1;
 }
-function drawScenery(c,o){
+function drawScenery(c,o,conversations){
  const m=SCN[o.kind];if(!m||!ready(sceneryArt))return;
  const [sx,sy,sw,sh]=m.rect,w=sw/SCN_PX,h=sh/SCN_PX;
  c.save();
- if(hides(o,w,h))c.globalAlpha=.45;c.translate(Math.round(o.x),Math.round(o.y));c.scale(o.scale,o.scale);c.imageSmoothingEnabled=SCN_TOON;
+ c.globalAlpha*=sceneryOpacity(o,w,h,conversations);c.translate(Math.round(o.x),Math.round(o.y));c.scale(o.scale,o.scale);c.imageSmoothingEnabled=SCN_TOON;
  if(m.solid||w>14)shadow(c,Math.min(w,m.solid*4+16));
  const sway=SWAY[o.kind];
  if(sway)c.transform(1,0,windAt(o.x,o.y)*sway,1,0,0);
@@ -775,9 +776,9 @@ function windAt(x,y){
  return (Math.sin(t*1.6+x*.031+y*.017)*.6+Math.sin(t*2.7+x*.07)*.25)*.035*(.35+gust);
 }
 const stairsArt=new Image();stairsArt.src='assets/terrain/stairs.png?v=1';
-function drawObject(c,o){
+function drawObject(c,o,conversations){
  if(o.kind==='stairs'){if(ready(stairsArt)){const h=FACE*2+3;c.save();c.imageSmoothingEnabled=true;c.drawImage(stairsArt,o.x-o.w/2,o.y-h,o.w,h);c.restore()}return}
- if(SCN[o.kind])return drawScenery(c,o);
+ if(SCN[o.kind])return drawScenery(c,o,conversations);
  if(!ready(forest))return;
  c.save();c.translate(Math.round(o.x),Math.round(o.y));c.scale(o.scale,o.scale);c.imageSmoothingEnabled=false;
  if(o.kind==='rocks'||o.kind==='mesa'){
@@ -793,7 +794,7 @@ function drawObject(c,o){
    c.restore();
   }
  }else{
-  if(o.kind==='oak'||o.kind==='pine'){shadow(c,CELL[o.kind][3]);if(hides(o,CELL[o.kind][3],CELL[o.kind][4]))c.globalAlpha=.45}
+  if(o.kind==='oak'||o.kind==='pine'){shadow(c,CELL[o.kind][3]);c.globalAlpha*=sceneryOpacity(o,CELL[o.kind][3],CELL[o.kind][4],conversations)}
   if(SWAY[o.kind])c.transform(1,0,windAt(o.x,o.y)*SWAY[o.kind],1,0,0);
   sprite(c,o.kind,o.flip);
  }
@@ -817,12 +818,12 @@ function drawFall(c,f){
  for(const [rx,ry,rw] of foot)for(let k=0;k<rw/3;k++){const px=rx+((k*7.3+t*9)%rw),py=ry+1+Math.sin(t*6+k)*1,r=1.2+Math.abs(Math.sin(t*4+k*1.7))*1.3;c.beginPath();c.arc(px,py,r,0,Math.PI*2);c.fill()}
  c.restore();
 }
-function objects(vx,vy,w,h){
+function objects(vx,vy,w,h,conversations){
  const out=[];
  for(const [cx,cy] of visibleChunks(vx,vy,w,h,64)){
   if(allValley(cx,cy))continue;
   const ch=chunks.get(key(cx,cy));if(!ch)continue;
-  for(const o of ch.objects)out.push({x:o.x,y:o.y,storyDraw:c=>drawObject(c,o)});
+  for(const o of ch.objects)out.push({x:o.x,y:o.y,storyDraw:c=>drawObject(c,o,conversations)});
   for(const f of ch.falls||[])out.push({x:f.x,y:f.y+FACE*2,storyDraw:c=>drawFall(c,f)});
  }
  return out;
@@ -868,6 +869,6 @@ function mapImage(valley,vw,vh){
  return mapCanvas;
 }
 
-root.KiWorld={K,kame:KAME,plateauAt,plaza,addRoad,drawKind:(c,kind,x,y,scale=1,flip=false)=>drawScenery(c,{x,y,kind,scale,flip}),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
+root.KiWorld={K,kame:KAME,plateauAt,plaza,addRoad,drawKind:(c,kind,x,y,scale=1,flip=false,conversations)=>drawScenery(c,{x,y,kind,scale,flip},conversations),sprite:kind=>SCN[kind]||null,scenery:()=>ready(sceneryArt)?{img:sceneryArt,sprites:SCN,px:SCN_PX}:null,windAt,climbBlocked,slopeFactor,heightAt,levelAt,reserve,places:PLACES,W,H,X0,Y0,VW,VH,CHUNK,sample,drawGround,objects,solid,water,region,music,mapImage,inValley,
  stats:()=>({chunks:chunks.size,queued:queue.length})};
 })(typeof window!=='undefined'?window:globalThis);

@@ -479,10 +479,10 @@ function objects(vx,vy,w,h){
   const quest=getCity(template);
   if(!quest)continue;
   const {point,cluePoint}=quest;
-  if(inView(point.x,point.y,40))out.push({...point,storyDraw:c=>drawCityTargets(c,quest)});
+  if(inView(point.x,point.y,40))out.push({...point,conversation:true,storyDraw:c=>drawCityTargets(c,quest)});
   for(const resident of cityResidents[quest.city]||[]){
    const p=residentPosition(quest,resident);
-   if(inView(p.x,p.y,40))out.push({...p,id:resident.id,storyDraw:c=>{
+   if(inView(p.x,p.y,40))out.push({...p,id:resident.id,conversation:true,storyDraw:c=>{
     const talk=isReading(resident.name);
     const player=G().player;
     const dir=talk?root.KiCast.dirTo(p.x,p.y,player.x,player.y):p.dir;
@@ -659,12 +659,12 @@ function balls(){if(!earthDragonBallsActive())return null;place();return {found:
 // then the boss slams it: shockwave, dust, and damage to anyone still inside.
 const slams=[];
 function bossSlam(b,e,p,dt){
- if(!e||e.hp<=0)return;
+ if(!e?.engaged||e.hp<=0||e.attack?.special)return;
  b.slamCd=(b.slamCd??3.5)-dt;
  const d=Math.hypot(p.x-e.x,p.y-e.y);
  if(b.slamCd<=0&&d<170){
   b.slamCd=4.2+Math.random()*1.5;
-  slams.push({x:p.x,y:p.y,r:30+b.level,t:0,warn:.85,done:false,dmg:10+b.level*1.6,boss:e});
+  slams.push({x:p.x,y:p.y,r:30+b.level,t:0,warn:.85,done:false,dmg:Math.round(7+b.level*1.1),boss:e});
  }
 }
 function updateSlams(dt){
@@ -674,7 +674,7 @@ function updateSlams(dt){
   if(!s.done&&s.t>=s.warn){
    s.done=true;g.shake?.(.22);g.dust?.(s.x,s.y,22);root.KiAudio?.sfx('kick');
    const p=g.player;
-   if(p&&!p.fly&&((p.x-s.x)/s.r)**2+((p.y-s.y)/(s.r*.5))**2<1)g.hurt(s.dmg,p.x-s.x,p.y-s.y);
+   if(s.boss.hp>0&&p&&!p.fly&&((p.x-s.x)/s.r)**2+((p.y-s.y)/(s.r*.5))**2<1)g.hurt(s.dmg,p.x-s.x,p.y-s.y);
   }
  }
  while(slams.length&&slams[0].t>s_life)slams.shift();

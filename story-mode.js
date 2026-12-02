@@ -273,7 +273,7 @@ function drawRaditzCompanion(c,o){
 function drawNpc(c,n){
  if(scene&&n.actor==='piccolo'){
   const k=Math.min(1,scene.t/.6),from={x:n.x,y:n.y},to=scene.piccolo;
-  n={...n,x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k};
+  n={...n,x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,walking:k<1,dir:root.KiCast?.dirTo(from.x,from.y,to.x,to.y)};
  }
  const p=G()?.player;
  if(n.actor==='raditz'){
@@ -352,7 +352,7 @@ function objects(){
  for(const [x,y,s,layout] of rocks)list.push({x,y,storyDraw:c=>drawRocks(c,{x,y,s,layout})});
  for(const n of npcs){
   const duplicatesPlayer=n.id==='gohan'&&!kid&&!n.cry&&G().activeFighter==='gohan';
-  if(npcVisible(n)&&!duplicatesPlayer)list.push({x:n.x,y:n.y,actor:n.actor,storyDraw:c=>drawNpc(c,n)});
+  if(npcVisible(n)&&!duplicatesPlayer)list.push({x:n.x,y:n.y,actor:n.actor,conversation:n.id!=='gohan'||n.cry,storyDraw:c=>drawNpc(c,n)});
  }
  if(kid)list.push({x:kid.r.x,y:kid.r.y,storyDraw:drawKidnap});
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});

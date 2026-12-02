@@ -1,6 +1,6 @@
 /* Cartoon cast (assets/cast-toon, scripts/build-cast-toon.py). PARTIAL pack:
- * one illustrated pose per direction; motion is procedural (idle breathing,
- * talk bob, walk hop, lean, cry shake) until animated sheets arrive.
+ * illustrated directional poses with dedicated locomotion sheets where available.
+ * Static cast uses procedural breathing and reactions.
  *   KiCast.draw(c, id, x, y, opts)  feet at (x, y)
  *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, fly, cry, lift, alpha, flash, fall 0..1, lean, t}
  *   KiCast.dirTo(fromX, fromY, toX, toY)  facing toward a point
@@ -26,6 +26,13 @@ function draw(c,id,x,y,o={}){
  if(root.KiLibrarySprites?.drawVillager(c,id,x,y,o))return true;
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
+ if(o.walk&&!o.talk&&!o.fly&&!o.cry&&!o.fall&&!o.flash){
+  if(id==='raditz'&&root.KiStory?.drawRaditzCompanion(c,{
+   x,y,faceAngle:{right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[dir],
+   stride:1,distance:t*27
+  }))return true;
+  if(root.KiLibrarySprites?.drawNpcWalk(c,id,x,y,dir,HERO_H*m.scale/meta.sourceHeight,t,o.alpha))return true;
+ }
  const action=id==='gohan'?gohanActionRows[o.pose]:undefined;
  if(action!==undefined&&gohanActions.naturalWidth){
   const [w,h]=[GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT];
