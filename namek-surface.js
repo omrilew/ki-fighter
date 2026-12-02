@@ -168,10 +168,11 @@ function paint(c,w,h){
   cast.push({y,draw:()=>root.KiCast.draw(c,id,x,y,{dir,walk,t:seconds,talk:speaker===id[0].toUpperCase()+id.slice(1)})});
  }
  if(scan){
-  const dx=13*(1-t);
+  const distance=Math.min(seconds*21,22);
+  const dx=22-distance;
   for(const [i,x,y] of [[0,1147+dx,513],[1,1177+dx,500],[2,1185+dx,526]]){
    cast.push({y,draw:()=>root.KiLibrarySprites.drawEnemy(c,{
-    x,y,kind:'soldier',variant:patrol[i].variant,phase:i*.27,walking:t<.94,gait:Math.PI*2*(seconds*1.5%1)
+    x,y,kind:'soldier',variant:patrol[i].variant,phase:i*.27,walking:distance<22,gait:distance*.30
    },'left',seconds)});
   }
   const sweep=-.65+Math.sin(seconds*2.1)*.33;
@@ -223,7 +224,7 @@ function spawnPatrol(units,radius){
  for(const scout of units){
   if(cleared.has(scout.id)||game.enemies().some(enemy=>enemy.id===scout.id))continue;
   game.spawnEnemy({...scout,kind:'soldier',name:'Frieza Force Fighter',level:8,radius,powerScale:.75,
-   attackReach:29,attackWindup:.46,attackRecovery:.34,commitWindup:true,roaming:!scout.patrolRoute});
+   attackReach:29,attackWindup:.46,attackLunge:58,attackRecovery:.34,commitWindup:true,roaming:!scout.patrolRoute});
  }
 }
 function onDefeat(e){

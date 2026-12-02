@@ -93,6 +93,10 @@ const {chromium,devices}=require('playwright');
    await talk();
    await stage('patrol');
    await page.waitForFunction(()=>KiGame.enemies().filter(e=>e.id.startsWith('namek-shore-scout-')).length===3);
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.walking&&
+    e.id.startsWith('namek-shore-scout-')&&Math.hypot(e.x-e.homeX,e.y-e.homeY)>4));
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>
+    e.attack?.lunge&&e.attack.time>e.attack.windup+.05));
    await page.waitForFunction(()=>scoutFrames.walk.size>=3&&
     scoutFrames.telegraph.size>=2&&scoutFrames.attack.size>=2);
    await page.waitForFunction(before=>KiGame.player.hp<before,before);

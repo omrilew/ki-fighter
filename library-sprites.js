@@ -50,7 +50,7 @@ function sheet(id,action,variant){
  const name=id+'-'+action+(scout?'-'+scout:'');
  if(!sheets.has(name)){
   const image=new Image();
-  if(scout)image.src='assets/frieza-force/'+scout+'/'+action+'.png';
+  if(scout)image.src='assets/frieza-force/'+scout+'/'+action+'.png?v=stride-1';
   else if(action==='telegraph'&&enemyKinds.has(id))image.src='assets/encounter-motion/'+id+'-telegraph.webp';
   else image.src=base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+id+'-'+action+'.png';
   sheets.set(name,image);
@@ -95,7 +95,7 @@ function drawEnemy(c,o,dir,t){
  else if(o.attack){
   const {time,windup}=o.attack;
   action=time<windup?'telegraph':'attack';
-  phase=action==='telegraph'?time/windup:(time-windup)/(o.attackRecovery??.22);
+  phase=action==='telegraph'?time/windup:(time-windup)/((o.attack.lunge?.22:0)+(o.attackRecovery??.22));
  }else if(o.walking||o.stride>.15){action='walk';phase=((o.gait||0)/(Math.PI*2))%1}
  const filter=[colorByRegion[o.variant],o.hurt?'brightness(1.3)':''].filter(Boolean).join(' ');
  draw(c,o.kind,action,o.x,o.y,dir,o.boss?size*1.25:size,phase,{

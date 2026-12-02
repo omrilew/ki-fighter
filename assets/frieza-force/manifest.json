@@ -511,7 +511,8 @@
       "durationSeconds": 0.46
     },
     "attack": {
-      "durationSeconds": 0.34
+      "durationSeconds": 0.56,
+      "impactSeconds": 0.22
     },
     "hurt": {
       "durationSeconds": 0.1
