@@ -13,7 +13,7 @@ A connected-world, GBA-style action RPG that retells the main Dragon Ball Z stor
 **Gameplay milestones:** Dialogue and quest journal, world travel, training challenges, first multi-phase boss, cinematic knockback and Ki beam clashes.
 
 ## Chapter 2 — Namek / Frieza Saga
-Travel to Namek, explore villages and islands, gather Dragon Balls, evade Frieza's soldiers, confront the Ginyu Force, and face Frieza's escalating forms. Unlock Super Saiyan at the climactic story event.
+Travel to Namek, explore villages and islands, gather Dragon Balls, evade Frieza's soldiers, confront the Ginyu Force, and face Frieza's escalating forms. Goku and Raditz arrive together after training aboard the gravity ship. Both awaken Super Saiyan after Frieza defeats Vegeta, while Krillin is still alive. Krillin’s later death raises the stakes of the battle and escape.
 
 ## Chapter 3 — Android / Cell Saga
 Return to an evolving Earth. Investigate android sightings, pursue Androids 17 and 18, train in the Hyperbolic Time Chamber, and participate in the Cell Games. Introduce transformations and stronger team abilities.

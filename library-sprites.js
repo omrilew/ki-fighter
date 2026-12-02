@@ -38,7 +38,7 @@ const colorByRegion={
  'ravine-stalker':'hue-rotate(-32deg)','ridge-sentry':'hue-rotate(32deg)',
  'sand-reaver':'sepia(.31) saturate(.9)','frost-guard':'saturate(.64) brightness(1.10)',
  'wood-shade':'hue-rotate(88deg)','waste-ogre':'sepia(.26) saturate(1.16)',
- 'reef-pirate':'hue-rotate(-20deg)'
+ 'reef-pirate':'hue-rotate(-20deg)','namek-scout':'hue-rotate(58deg) saturate(.84)'
 };
 const sheets=new Map();
 function sheet(id,action){

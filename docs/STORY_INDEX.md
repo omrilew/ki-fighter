@@ -1,6 +1,6 @@
 # Ki Fighter story index
 
-This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the landing on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
+This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the first shoreline patrol on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
 
 ## Main quest
 
@@ -14,6 +14,7 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | <a id="saiyan-03"></a>`saiyan-03` | The Saiyans Arrive | Earth · Standoff Ridge | Meet Piccolo as Gohan and clear the three Saibamen, then regroup. Nappa attacks and Piccolo shields Gohan. Goku and Raditz return together, defeat Nappa, then face Vegeta after Vegeta turns on Nappa. Raditz actively deals damage in both fights, including with the twin shots of Double Sunday. Both bosses use four-direction cartoon combat art. Vegeta creates an artificial moon and becomes a Great Ape for a second boss phase. Raditz draws the Great Ape’s attention so Yajirobe can cut his tail, then flanks Vegeta to give Krillin and Gohan a clear Spirit Bomb shot. Goku and Raditz agree to let Vegeta escape. Piccolo’s death takes Kami and Earth’s Dragon Balls with him. Piccolo leaves the selectable party until restored. |
 | <a id="namek-00"></a>`namek-00` | A Signal from Namek | Earth · Standoff Ridge, Landing Ravine, Kame Coast | Get the briefing from Krillin, read the pod’s navigation log, recover the emergency kit, and deliver both to Bulma. Finishing preparations unlocks **The Road to Namek**. Saves that already finished the older Earth defense route can still receive Piccolo’s briefing. |
 | <a id="namek-01"></a>`namek-01` | The Road to Namek | Kame Coast · Gravity ship · Namek landing site | Bulma, Gohan and Krillin leave aboard Kami’s ship. Raditz chooses to join Goku aboard Dr. Brief’s gravity ship. Run a six-marker footwork circuit at 20×, hold Charge at three 50× stations, dodge five pulses at 60×, then spar with Raditz at 75× and 100×. Follow Bulma’s signal to land on Namek. |
+| <a id="namek-02"></a>`namek-02` | Frieza’s Shadow | Namek · Landing Shore, Bulma’s Hideout | Answer Bulma’s signal, fly across the channel, land at her shelter, defeat both scouts, and report back. The next village expedition is planned. |
 
 ### Training handoffs
 
@@ -35,6 +36,7 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `saiyan-03` | [Saiyan arrival](../saiyan-arrival.js) | `saiyanArrival.stage`: `idle` → `seeds` → `nappa-ready` → `fight` → `report` → `duel` → `ape-ready` → `ape` → `ape-finish` → `aftermath` → `saiyan-victory`. `seedsCleared` retains defeated Saibamen. `piccoloFell` records the sacrifice and selects the Namek briefing. |
 | `namek-00` | [Expedition preparation](../expedition-prep.js) | `expeditionPrep.briefed`, `parts` (`pod-scanner`, `reserve-kit`), `checkpoint`, and `complete`. |
 | `namek-01` | [Namek flight](../namek-flight.js) | `namekFlight.stage`: `footwork` → `focus` → `pulse` → `spar-ready` → `spar` → `arrival-ready` → `landed`. `pad`, `focusPad`, `pulse`, `round`, and `position` preserve completed drills and the current spar. A timed attempt restarts on reload. Older saves already at the spar continue at 100×. Completed legacy expedition saves can launch from Bulma’s workshop. |
+| `namek-02` | [Namek surface](../namek-surface.js) | `namekFlight.surface.stage`: `signal` → `hideout` → `patrol` → `report` → `complete`. `cleared` retains defeated scouts. Older landed saves begin at the shore signal. |
 
 ### Saiyan training power milestones
 
@@ -57,7 +59,7 @@ The version 6 journey save records a safe Earth location or Cedar Dojo Hall posi
 | `earth` | Planet | Starting world. Cedar Valley connects to the coast, ravine, ridge, and open-world regions. The Cedar Dojo has a playable interior. |
 | `otherworld` | Realm | Accessed after the first Raditz fight. King Yemma’s court is a cutscene location. Snake Way and King Kai’s Planet are playable. King Kai’s house marks the training hub. |
 | `gravity-ship` | Playable ship interior | Accessed from Bulma’s completed expedition handoff. The chamber has a fixed floor plan and its own map. |
-| `namek` | Planet | The landing site opens after the gravity spar. Inland travel and settlements are future chapters. |
+| `namek` | Planet | The Landing Shore and Bulma’s Hideout open after the gravity spar. Fly over the channels and land to interact. |
 | `planet-vegeta` | Saiyan homeworld referenced in dialogue | Raditz describes the Saiyan homeworld as destroyed. No playable map. |
 
 Earth’s **story regions** are Cedar Valley (Cedar Village, Stone Shrine, Cedar Dojo and Northern Watch), Kame Coast, Landing Ravine, and Standoff Ridge. Kame House also exists as an offshore exploration landmark with its own discovery reward. The coastal story scenes and offshore landmark are separate interactions.
@@ -94,14 +96,14 @@ West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch
 ### Story-gated forms and techniques
 
 - King Kai teaches Kaio-ken to Goku and Raditz. Goku can use it from the lesson onward, and Raditz uses it during his support attacks after returning to Earth. Gohan and Piccolo do not receive it. Existing saves at `otherworld.stage` of `spirit` or later already qualify.
-- Super Saiyan is unavailable in the current campaign. The unlock belongs in the lead-up to or during the Frieza fight. The exact trigger is pending.
+- Super Saiyan is unavailable in the current campaign. The unlock belongs in the lead-up to or during the Frieza fight. The planned trigger is Frieza defeating Vegeta. Goku and Raditz both awaken while Krillin is still alive.
 
 ## Story gaps and future additions
 
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
 | Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Decide which additional Earth defenders join the invasion. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
-| Namek | Expedition preparations, two departures, the gravity-chamber chapter, and the playable landing site | Namekian settlements, Frieza patrols, the Dragon Ball race, and the Frieza saga. |
+| Namek | Expedition preparations, two departures, the gravity-chamber chapter, the playable landing site, and the shoreline patrol | Namekian settlements, advance-party chapters, the Dragon Ball race, and the Frieza saga. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 
 ## Maintaining this index

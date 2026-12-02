@@ -23,7 +23,6 @@ const labels={
  landed:'Namek · Landing site'
 };
 const cabinMap={x:587,y:451,w:226,h:170};
-const shoreMap={x:475,y:315,w:450,h:448};
 const level={footwork:20,focus:50,pulse:60,'arrival-ready':1};
 const game=()=>root.KiGame;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
@@ -40,11 +39,14 @@ function image(name){
  return art.get(name);
 }
 const active=()=>state.stage!==null;
+const landed=()=>state.stage==='landed';
+const surface=()=>root.KiNamekSurface;
 const ready=()=>root.KiExpeditionPrep?.completed()&&!root.KiOtherWorld?.active;
 const round=()=>sparRounds[state.round];
 const gravity=()=>['spar-ready','spar'].includes(state.stage)?round().gravity:(level[state.stage]??1);
 function objective(){
  if(!ready())return '';
+ if(landed())return surface().objective();
  switch(state.stage){
  case 'footwork':return 'Footwork · '+state.pad+'/'+pads.length;
  case 'focus':return 'Charge Ki · station '+(state.focusPad+1)+'/'+focusPads.length;
@@ -62,11 +64,12 @@ function target(){
  case 'spar-ready':
  case 'arrival-ready':return consoleAt;
  case 'spar':return game()?.enemies().find(e=>e.id===spar.id)||spar;
- case 'landed':return null;
+ case 'landed':return surface().target();
  default:return workshop;
  }
 }
 function nearby(){
+ if(landed())return surface().nearby();
  const p=game()?.player;
  return !!p&&ready()&&(!state.stage?near(p,workshop,27):
   ['spar-ready','arrival-ready'].includes(state.stage)&&near(p,consoleAt,24));
@@ -95,6 +98,7 @@ function enter(g){
  g.save();
 }
 function interact(){
+ if(landed())return surface().interact();
  if(!nearby())return false;
  if(!state.stage){
   sequence([
@@ -130,6 +134,7 @@ function addSpar(g){
 }
 function update(dt){
  if(!active())return;
+ if(landed()){surface().update();return}
  const g=game(),p=g.player;
  if(state.stage==='footwork'&&near(p,pads[state.pad],11)){
   if(++state.pad===pads.length){
@@ -180,6 +185,7 @@ function onDefeat(enemy){
  g.save();
 }
 function retry(){
+ if(landed())return surface().retry();
  if(state.stage!=='spar')return false;
  const g=game(),p=g.player;
  g.removeEnemy(spar.id);g.clearCombatEffects();warp(p,center);
@@ -188,15 +194,15 @@ function retry(){
  return true;
 }
 function solid(x,y){
- const landed=state.stage==='landed';
- const rx=landed?103:83,ry=landed?69:48;
- return ((x-700)/rx)**2+((y-(landed?536:548))/ry)**2>1;
+ if(landed())return surface().solid(x,y);
+ return ((x-700)/83)**2+((y-548)/48)**2>1;
 }
 function save(){
  const p=game()?.player;
- return {...state,position:active()&&p&&!solid(p.x,p.y)?{x:p.x,y:p.y}:state.position};
+ return {...state,surface:landed()?surface().save():null,position:active()&&p&&!solid(p.x,p.y)?{x:p.x,y:p.y}:landed()?surface().lastLand():state.position};
 }
 function load(data){
+ surface().load(data?.surface);
  state=fresh();progress=0;shot=null;action=null;
  if(!root.KiExpeditionPrep?.completed()||!steps.includes(data?.stage))return;
  state.stage=data.stage;
@@ -222,10 +228,10 @@ function marker(c,at,color,fraction=1){
  c.restore();
 }
 function background(c,x,y,w,h){
- const isLanded=state.stage==='landed';
- const bg=image(isLanded?'namek-shore':'gravity-chamber');
- c.fillStyle=isLanded?'#7bb750':'#192637';c.fillRect(x,y,w,h);
- const view=isLanded?shoreMap:cabinMap;
+ if(landed()){surface().background(c,x,y,w,h);return}
+ const bg=image('gravity-chamber');
+ c.fillStyle='#192637';c.fillRect(x,y,w,h);
+ const view=cabinMap;
  if(bg.naturalWidth)c.drawImage(bg,view.x,view.y,view.w,view.h);
  const at=target();
  if(state.stage==='pulse'&&at){
@@ -243,9 +249,10 @@ function background(c,x,y,w,h){
 }
 function map(c){
  const {width,height}=c.canvas;
- const landed=state.stage==='landed',view=landed?shoreMap:cabinMap;
+ if(landed()){surface().map(c);return}
+ const view=cabinMap;
  const scale=Math.min(width/view.w,height/view.h);
- const bg=image(landed?'namek-shore':'gravity-chamber');
+ const bg=image('gravity-chamber');
  c.clearRect(0,0,width,height);
  c.fillStyle='#142639';c.fillRect(0,0,width,height);
  c.save();c.translate((width-view.w*scale)/2,(height-view.h*scale)/2);c.scale(scale,scale);
@@ -260,7 +267,7 @@ function map(c){
  c.restore();
 }
 function actors(){
- if(state.stage==='landed')return [{y:503,storyDraw:c=>drawShip(c,700,507,64)}];
+ if(landed())return surface().actors(drawShip);
  if(state.stage==='spar')return [];
  const p=state.stage==='spar-ready'||state.stage==='arrival-ready'?{x:718,y:510}:{x:742,y:533};
  return [{...p,storyDraw:c=>root.KiCast?.draw(c,'raditz',p.x,p.y,{dir:'left'})}];
@@ -365,13 +372,14 @@ function paintLanding(c,w,h,elapsed){
 }
 function journal(){
  if(!ready())return null;
+ if(landed())return surface().journal();
  return {title:'The Road to Namek',steps:[{label:'Launch from Kame Coast',state:active()?'done':'current'},
  ...steps.slice(0,-1).map((step,i)=>({
   label:labels[step],state:state.stage===step?'current':steps.indexOf(state.stage)>i?'done':'pending'
  }))]};
 }
 root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,background,actors,solid,map,
- region:()=>state.stage==='landed'?'Planet Namek · Landing Site':'Gravity Ship · '+gravity()+'×',
+ landed,region:()=>landed()?surface().region(game().player.x):'Gravity Ship · '+gravity()+'×',
  trainingComplete:()=>['arrival-ready','landed'].includes(state.stage),
  speed:()=>({20:.78,50:.68,60:.67,75:.62,100:.56})[gravity()]??1,
  update,onDefeat,retry,save,load,resume,journal};
