@@ -25,6 +25,14 @@ async function walk(page, x, y) {
   }
 }
 
+async function crossRavine(page, x, y) {
+  await page.keyboard.press('KeyF');
+  await walk(page,x,y);
+  await page.keyboard.press('KeyF');
+  // Close the last few steps at the slower ground speed after landing.
+  await walk(page,x,y);
+}
+
 (async () => {
   fs.mkdirSync(out,{recursive:true});
   const browser = await chromium.launch();
@@ -44,8 +52,9 @@ async function walk(page, x, y) {
       }));
     }, key);
     const load = async () => {
-      await page.goto(url,{waitUntil:'domcontentloaded'});
-      await page.getByRole('button',{name:/Continue/i}).first().tap();
+      await page.goto(url,{waitUntil:'commit'});
+      await page.waitForFunction(()=>window.KiGame&&document.querySelector('#kfplay.tb:not(:disabled)'));
+      await page.locator('#kfplay').tap();
       await page.waitForFunction(()=>window.KiGame?.player);
     };
     const talk = async name => {
@@ -61,7 +70,7 @@ async function walk(page, x, y) {
     await talk('Start preparations');
     await shot('piccolo-expedition-briefing');
     assert.equal((await state()).briefed,true);
-    await walk(page,2170,237);
+    await crossRavine(page,2170,237);
     await talk('Collect');
     assert.deepEqual((await state()).parts,['pod-scanner']);
     const stopped = await page.evaluate(()=>({x:KiGame.player.x,y:KiGame.player.y}));
@@ -69,12 +78,7 @@ async function walk(page, x, y) {
     assert.deepEqual((await state()).parts,['pod-scanner']);
     const restored = await page.evaluate(()=>({x:KiGame.player.x,y:KiGame.player.y}));
     assert(Math.hypot(restored.x-stopped.x,restored.y-stopped.y)<2, JSON.stringify(restored));
-    // Fly over the ravine walls and forest props on the long crossing.
-    await page.keyboard.press('KeyF');
-    await walk(page,1904,250);
-    await page.keyboard.press('KeyF');
-    // Close the last few steps on foot after flight deceleration.
-    await walk(page,1904,251);
+    await crossRavine(page,1904,251);
     await talk('Collect');
     await walk(page,1660,269);
     await talk('Finish preparations');
