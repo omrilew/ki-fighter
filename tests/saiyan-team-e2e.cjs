@@ -57,10 +57,14 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       };
       const finish = async id => {
         for(let i=0;i<36;i++){
+          const level=page.locator('#kflevelup-continue');
+          if(await level.isVisible())await level.click();
           const present=await page.evaluate(id=>{
             const boss=KiGame.enemies().find(e=>e.id===id);
             if(!boss)return false;
-            Object.assign(KiGame.player,{x:boss.x-18,y:boss.y,fx:1,fy:0,hp:KiGame.player.max});
+            const side=id==='saibaman-west'?-1:1;
+            Object.assign(KiGame.player,{x:boss.x-18*side,y:boss.y,fx:side,fy:0,
+              faceAngle:side>0?0:Math.PI,hp:KiGame.player.max});
             return true;
           },id);
           if(!present)return;
@@ -72,7 +76,24 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-saiyan-team';
       await load();
       await rally();
       await choice('Next');
+      await page.waitForFunction(()=>KiSaiyanArrival.cutscene()==='saibamen-rise');
+      await page.waitForTimeout(1000);
+      await shot('saibamen-emerge');
       await choice('Next');
+      await choice('Continue');
+      assert.equal(await page.evaluate(()=>KiGame.activeFighter),'gohan');
+      for(const id of ['saibaman-east','saibaman-north','saibaman-west']){
+        await page.waitForFunction(id=>KiGame.enemies().some(e=>e.id===id),id);
+        await page.evaluate(id=>{KiGame.enemies().find(e=>e.id===id).hp=1},id);
+        await finish(id);
+        if(id==='saibaman-east'){
+          await load();
+          assert.ok(await page.evaluate(()=>KiSaiyanArrival.save().seedsCleared.includes('saibaman-east')));
+        }
+      }
+      await page.waitForFunction(()=>KiSaiyanArrival.save().stage==='nappa-ready');
+      await rally();
+      await page.waitForFunction(()=>KiSaiyanArrival.cutscene()==='piccolo-shield');
       await shot('piccolo-shields-gohan');
       await choice('Next');
       await choice('Next');

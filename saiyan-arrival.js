@@ -3,9 +3,16 @@
 'use strict';
 const rally={x:2500,y:360},field={x:2529,y:311},nappa={id:'saiyan-arrival-nappa',x:2561,y:308};
 const vegeta={id:'saiyan-arrival-vegeta',x:2569,y:319};
+const saibamen=[
+ {id:'saibaman-east',x:2559,y:322},
+ {id:'saibaman-north',x:2552,y:289},
+ {id:'saibaman-west',x:2541,y:343}
+];
 const title='The Saiyans Arrive';
 const objectives={
  idle:'Meet Piccolo at Standoff Ridge',
+ seeds:'Defeat the Saibamen',
+ 'nappa-ready':'Regroup with Piccolo',
  fight:'Fight Nappa with Raditz',
  report:'Regroup at Standoff Ridge',
  duel:'Fight Vegeta with Raditz',
@@ -13,7 +20,7 @@ const objectives={
 };
 const game=()=>root.KiGame;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
-const fresh=()=>({stage:'idle',position:null,piccoloFell:false});
+const fresh=()=>({stage:'idle',position:null,piccoloFell:false,seedsCleared:[]});
 const support={reach:25,windup:.23,recovery:.39,cooldown:2.2};
 let ally=null;
 let state=fresh(),art,beat=null,beatStart=0,beatAction=null;
@@ -24,13 +31,15 @@ function sprites(){
    art[actor]=new Image();
    art[actor].src='assets/saiyan-bosses/'+actor+'-toon.webp';
   }
+  art.saibaman=new Image();
+  art.saibaman.src='assets/saiyan-bosses/saibaman.webp';
   art.ridgeRock=new Image();
   art.ridgeRock.src='assets/ki-fighter-art-library/master-art-pack/27_world/scenery/rock.png';
  }
  return art;
 }
 function ready(){return state.stage==='idle'&&root.KiGohanTraining?.completed()&&root.KiOtherWorld?.stage==='complete'}
-function active(){return ['fight','report','duel','aftermath'].includes(state.stage)}
+function active(){return ['seeds','nappa-ready','fight','report','duel','aftermath'].includes(state.stage)}
 function completed(){return state.stage==='saiyan-victory'}
 function objective(){
  if(completed())return 'Earth defense complete';
@@ -38,11 +47,12 @@ function objective(){
 }
 function objectiveTarget(){
  if(completed())return null;
+ if(state.stage==='seeds')return saibamen.find(s=>!state.seedsCleared.includes(s.id))||rally;
  const opponent=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:null;
  return opponent?game()?.enemies().find(e=>e.id===opponent.id)||opponent:rally;
 }
 function warp(p,at){Object.assign(p,{x:at.x,y:at.y,vx:0,vy:0,fly:false})}
-function atRally(){return ready()||['report','aftermath'].includes(state.stage)}
+function atRally(){return ready()||['nappa-ready','report','aftermath'].includes(state.stage)}
 function nearby(){
  const p=game()?.player;
  return p&&!root.KiOtherWorld?.active&&atRally()&&near(p,rally,30);
@@ -67,8 +77,12 @@ function interact(){
  if(ready()){
   sequence([
    ['Piccolo','Two pods came down beyond the ridge. Stay with me, Gohan. Remember to move when you see an attack coming.'],
-   ['Vegeta','So this is the planet Raditz couldn’t handle. Nappa, show them what a Saiyan can do.'],
-   ['Nappa','I’m done waiting. Take this, kid!', 'piccolo-shield'],
+   ['Vegeta','Let’s see what this planet is worth. Nappa, plant the seeds.', 'saibamen-rise'],
+   ['Piccolo','Those things are alive. Stay light on your feet, Gohan. Don’t let them surround you.', 'saibamen-rise']
+  ],()=>startBattle(g,'seeds','THE SAIBAMEN EMERGE','gohan'));
+ }else if(state.stage==='nappa-ready'){
+  sequence([
+   ['Nappa','You beat the seeds. Let’s see how you handle a real Saiyan.', 'piccolo-shield'],
    ['Gohan','Piccolo! You took the whole blast for me.', 'piccolo-fall'],
    ['Goku','Gohan! The wish brought us both back. Raditz, take Nappa’s flank while I keep his attention.'],
    ['Raditz','Just like we practiced on King Kai’s planet. Let’s go, brother.']
@@ -97,8 +111,8 @@ function interact(){
  }
  return true;
 }
-function startBattle(g,stage,message){
- state.stage=stage;warp(g.player,field);g.clearCombatEffects();g.selectStoryFighter('goku');
+function startBattle(g,stage,message,fighter='goku'){
+ state.stage=stage;warp(g.player,field);g.clearCombatEffects();g.selectStoryFighter(fighter);
  ally=null;g.notice(message);g.save();
 }
 function updateAlly(g,boss,dt){
@@ -144,6 +158,14 @@ function update(dt){
  const g=game();
  if(!g.isPlaying())return;
  beat=null;
+ if(state.stage==='seeds'){
+  if(!near(g.player,field,175))return;
+  for(const plant of saibamen){
+   if(state.seedsCleared.includes(plant.id))continue;
+   g.spawnEnemy({...plant,kind:'thug',variant:'saiyan-saibaman',level:3,hpScale:.62,radius:55,saiyanArrival:true});
+  }
+  return;
+ }
  const boss=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:null;
  if(!boss){ally=null;return}
  if(!near(g.player,boss,190)){ally=null;return}
@@ -156,6 +178,16 @@ function update(dt){
   commitWindup:true,radius:84,saiyanArrival:true});
 }
 function onDefeat(e){
+ if(state.stage==='seeds'&&saibamen.some(plant=>plant.id===e.id)){
+  if(!state.seedsCleared.includes(e.id))state.seedsCleared.push(e.id);
+  if(state.seedsCleared.length===saibamen.length){
+   state.stage='nappa-ready';
+   game().notice('SAIBAMEN DEFEATED · REGROUP WITH PICCOLO');
+   game().clearCombatEffects();
+  }
+  game().save();
+  return;
+ }
  if(state.stage==='fight'&&e.id===nappa.id){
   state.stage='report';game().notice('NAPPA DEFEATED · REGROUP');
  }else if(state.stage==='duel'&&e.id===vegeta.id){
@@ -174,7 +206,29 @@ function bossCel(c,image,pose,dir,x,y,height){
  c.restore();
  return true;
 }
+function saibamanCel(c,image,dir,frame,x,y,height){
+ if(!image?.naturalWidth)return false;
+ const scale=height/146;
+ c.save();c.imageSmoothingEnabled=true;
+ c.drawImage(image,frame*128,dir*192,128,192,x-64*scale,y-180*scale,128*scale,192*scale);
+ c.restore();
+ return true;
+}
 function drawEnemy(c,e){
+ if(e.variant==='saiyan-saibaman'){
+  const dx=e.attack?.x??e.fx??0,dy=e.attack?.y??e.fy??0;
+  const dir=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy<0?1:0;
+  const strike=e.attack&&e.attack.time>=e.attack.windup&&e.attack.time<e.attack.windup+.18;
+  const frame=strike?3:e.walking&&!e.attack?1+Math.floor((e.gait||0)*.32)%2:0;
+  c.save();
+  if(e.koTime)c.globalAlpha*=Math.min(1,e.koTime/.29);
+  c.translate(e.x,e.y);
+  if(e.koTime)c.rotate((dir===2?-1:1)*Math.PI/2*(1-e.koTime/.29));
+  else if(e.hurt)c.rotate((dir===2?-1:1)*.15);
+  const drawn=saibamanCel(c,sprites().saibaman,dir,frame,0,0,24);
+  c.restore();
+  return drawn;
+ }
  const prince=e.variant==='saiyan-vegeta';
  if(!prince&&e.variant!=='saiyan-nappa')return false;
  const a=sprites(),image=prince?a.vegeta:a.nappa,height=prince?43:51;
@@ -244,6 +298,24 @@ function paint(c,w,h,speaker){
   c.save();c.globalAlpha=1-progress*.85;
   bossCel(c,a.vegeta,'idle',1,w*(.54+.24*progress),h*(.55-.27*progress),Math.min(54,w*.35)*(1-progress*.45));
   c.restore();
+ }else if(speaker==='saibamen-rise'){
+  const t=(performance.now()-beatStart)/1000;
+  bossCel(c,a.nappa,'idle',0,w*.75,h*.50,Math.min(52,w*.24));
+  bossCel(c,a.vegeta,'idle',0,w*.84,h*.48,Math.min(43,w*.20));
+  root.KiCast?.draw(c,'piccolo',w*.20,h*.54,{dir:'right'});
+  root.KiCast?.draw(c,'gohan',w*.32,h*.57,{dir:'right'});
+  for(let i=0;i<3;i++){
+   const x=w*(.47+i*.08),y=h*(.58+i%2*.035);
+   const lift=Math.max(0,Math.min(1,(t-.18-i*.16)/.54));
+   c.save();c.globalAlpha=lift;
+   saibamanCel(c,a.saibaman,2,lift<.9?1:0,x,y+10*(1-lift),24);
+   c.restore();
+   c.fillStyle='#e3b67c';
+   for(let j=0;j<4;j++){
+    const spread=(j-1.5)*lift*8;
+    if(lift<1)c.fillRect(x+spread,y-9*Math.sin(Math.PI*lift)-j,2,2);
+   }
+  }
  }else if(speaker==='nappa-fate'){
   const age=(performance.now()-beatStart)/1000;
   bossCel(c,a.nappa,age<.16?'hurt':'ko',3,w*.39,h*.53,Math.min(65,w*.35));
@@ -281,17 +353,18 @@ function save(){
 function load(data){
  state=fresh();ally=null;beat=null;beatAction=null;
  const stage=data?.stage==='complete'?'report':data?.stage;
- if(!['fight','report','duel','aftermath','saiyan-victory'].includes(stage)||root.KiStory?.stage!=='victory')return;
+ if(!['seeds','nappa-ready','fight','report','duel','aftermath','saiyan-victory'].includes(stage)||root.KiStory?.stage!=='victory')return;
  state.stage=stage;
  state.piccoloFell=data.piccoloFell===true;
+ state.seedsCleared=saibamen.map(plant=>plant.id).filter(id=>Array.isArray(data.seedsCleared)&&data.seedsCleared.includes(id));
  state.position=ridgeCheckpoint(data.position);
 }
 function resume(){
  if(!active())return;
  const g=game();
- const inFight=['fight','duel'].includes(state.stage);
+ const inFight=['seeds','fight','duel'].includes(state.stage);
  warp(g.player,state.position||(inFight?field:rally));
- g.selectStoryFighter(state.stage==='report'&&!state.piccoloFell?'gohan':'goku');
+ g.selectStoryFighter(['seeds','nappa-ready'].includes(state.stage)||(state.stage==='report'&&!state.piccoloFell)?'gohan':'goku');
 }
 root.KiSaiyanArrival={title,objectives,active,awaitingArrival:ready,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,piccoloFell:()=>state.piccoloFell,cutscene,paint,save,load,resume};
 })(window);

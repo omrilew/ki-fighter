@@ -1,0 +1,12 @@
+{
+  "image": "saibaman.webp",
+  "quality": "Partial enemy atlas",
+  "cell": [128, 192],
+  "feet": [64, 180],
+  "rows": ["down", "up", "left", "right"],
+  "clips": {
+    "idle": {"frames": [0], "loop": true},
+    "walk": {"frames": [1, 2], "loop": true, "timing": "Distance-driven enemy gait"},
+    "attack": {"frames": [0, 3, 0], "loop": false, "timing": "Enemy windup, strike, recovery"}
+  }
+}
