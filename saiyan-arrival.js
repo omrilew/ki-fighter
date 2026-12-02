@@ -422,9 +422,19 @@ function paintVegetaFinale(c,w,h,beat,art){
    return;
   }
   const cut=beat==='ape-tail-cut';
-  const growth=cut?1-.79*progress(1,1.7):.35+.65*progress(.08,.9);
-  if(cut&&t>=1.7)bossCel(c,art.vegeta,'hurt',2,w*.66,ground,39);
-  else apeCel(c,art.ape,cut?'tail-cut':'roar',2,Math.min(cut?5:3,Math.floor(t*7)),w*.66,ground,Math.min(105,h*.48)*growth);
+  const revert=cut?progress(1,1.7):0;
+  const apeHeight=Math.min(105,h*.48);
+  const height=cut?apeHeight+(39-apeHeight)*revert:apeHeight*(.35+.65*progress(.08,.9));
+  if(revert<1){
+   c.save();c.globalAlpha*=1-revert;
+   apeCel(c,art.ape,cut?'tail-cut':'roar',2,Math.min(cut?5:3,Math.floor(t*7)),w*.66,ground,height);
+   c.restore();
+  }
+  if(revert>0){
+   c.save();c.globalAlpha*=revert;
+   bossCel(c,art.vegeta,'hurt',2,w*.66,ground,39);
+   c.restore();
+  }
   if(cut){
    const rush=progress(.08,.64),x=w*(.90-.18*rush),y=ground-12*Math.sin(Math.PI*rush);
    drawYajirobe(c,x,y,-.20*(1-rush),32);
@@ -443,9 +453,15 @@ function paintVegetaFinale(c,w,h,beat,art){
  root.KiCast?.draw(c,'gohan',w*.53,ground,{dir:'right',pose:throwProgress>=1?'punch':undefined,t});
  root.KiCast?.draw(c,'goku',w*.12,ground+8,{dir:'right',fall:.8,t});
  bossCel(c,art.vegeta,bounce>=1?'hurt':'idle',2,w*.78,ground,40);
- const energy=c.createRadialGradient(bx,by,1,bx,by,14);
- energy.addColorStop(0,'#ffffff');energy.addColorStop(.42,'#7ee8ff');energy.addColorStop(1,'#42c4ff00');
- c.fillStyle=energy;c.beginPath();c.arc(bx,by,14,0,Math.PI*2);c.fill();
+ const impact=beat==='spirit-rebound'?progress(1.25,1.65):0;
+ if(impact<1){
+  const radius=14+impact*18;
+  const energy=c.createRadialGradient(bx,by,1,bx,by,radius);
+  energy.addColorStop(0,'#ffffff');energy.addColorStop(.42,'#7ee8ff');energy.addColorStop(1,'#42c4ff00');
+  c.save();c.globalAlpha*=1-impact;
+  c.fillStyle=energy;c.beginPath();c.arc(bx,by,radius,0,Math.PI*2);c.fill();
+  c.restore();
+ }
 }
 function ridgeCheckpoint(p){
  if(!p||!near(p,rally,125)||root.KiStory?.solid(p.x,p.y))return null;
