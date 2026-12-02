@@ -6,15 +6,16 @@ const vegeta={id:'saiyan-arrival-vegeta',x:2569,y:319};
 const title='The Saiyans Arrive';
 const objectives={
  idle:'Meet Piccolo at Standoff Ridge',
- fight:'Hold the line against Nappa',
- report:'Regroup with Piccolo',
- complete:'Meet Goku and Raditz at the ridge',
- duel:'Defeat Vegeta',
+ fight:'Fight Nappa with Raditz',
+ report:'Regroup at Standoff Ridge',
+ duel:'Fight Vegeta with Raditz',
  aftermath:'Speak to Raditz at the ridge'
 };
 const game=()=>root.KiGame;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
-const fresh=()=>({stage:'idle',position:null});
+const fresh=()=>({stage:'idle',position:null,piccoloFell:false});
+const support={reach:25,windup:.23,recovery:.39,cooldown:2.2};
+let ally=null;
 let state=fresh(),art,beat=null,beatStart=0,beatAction=null;
 function sprites(){
  if(!art){
@@ -38,7 +39,7 @@ function sprites(){
  return art;
 }
 function ready(){return state.stage==='idle'&&root.KiGohanTraining?.completed()&&root.KiOtherWorld?.stage==='complete'}
-function active(){return ['fight','report','complete','duel','aftermath'].includes(state.stage)}
+function active(){return ['fight','report','duel','aftermath'].includes(state.stage)}
 function completed(){return state.stage==='saiyan-victory'}
 function objective(){
  if(completed())return 'Earth defense complete';
@@ -50,7 +51,7 @@ function objectiveTarget(){
  return opponent?game()?.enemies().find(e=>e.id===opponent.id)||opponent:rally;
 }
 function warp(p,at){Object.assign(p,{x:at.x,y:at.y,vx:0,vy:0,fly:false})}
-function atRally(){return ready()||['report','complete','aftermath'].includes(state.stage)}
+function atRally(){return ready()||['report','aftermath'].includes(state.stage)}
 function nearby(){
  const p=game()?.player;
  return p&&!root.KiOtherWorld?.active&&atRally()&&near(p,rally,30);
@@ -76,35 +77,28 @@ function interact(){
   sequence([
    ['Piccolo','Two pods came down beyond the ridge. Stay with me, Gohan. Remember to move when you see an attack coming.'],
    ['Vegeta','So this is the planet Raditz couldn’t handle. Nappa, show them what a Saiyan can do.'],
-   ['Nappa','You two are the welcoming party? Let’s see how long you last.']
+   ['Nappa','I’m done waiting. Take this, kid!', 'piccolo-shield'],
+   ['Gohan','Piccolo! You took the whole blast for me.', 'piccolo-fall'],
+   ['Goku','Gohan! The wish brought us both back. Raditz, take Nappa’s flank while I keep his attention.'],
+   ['Raditz','Just like we practiced on King Kai’s planet. Let’s go, brother.']
   ],()=>{
-   state.stage='fight';warp(g.player,field);g.selectStoryFighter('gohan');
-   g.notice('HOLD THE LINE AGAINST NAPPA');g.save();
+   state.piccoloFell=true;
+   startBattle(g,'fight','BROTHERS ON EARTH · FIGHT NAPPA');
   });
  }else if(state.stage==='report'){
   sequence([
-   ['Vegeta','Enough, Nappa. Let them catch their breath. I want to see who else shows up.'],
-   ['Piccolo','You bought us time, Gohan. Get back to the ridge. Goku and Raditz won’t know how little time we have.'],
-   ['Gohan','I’ll be ready when they come back. We all will.']
-  ],()=>{
-   state.stage='complete';
-   g.grantExperience(180);g.notice('EARTH DEFENSE · HOLD THE LINE COMPLETE');g.save();
-  });
- }else if(state.stage==='complete'){
-  sequence([
-   ['Goku','Gohan! You held them here. Raditz and I made it back together.'],
    ['Vegeta','You failed me, Nappa. I have no use for you now.','nappa-fate'],
-   ['Raditz','Nappa’s dead. You killed one of your own. I know what it feels like to be disposable to you. I’m standing with my brother.'],
-   ['Goku','Get Gohan and Piccolo clear. I’ll face Vegeta.']
+   ['Raditz','He fought for you his whole life. I know what it feels like to be disposable to you.'],
+   ['Goku','Gohan, get clear. Raditz, stay with me. We’re taking Vegeta together.']
   ],()=>{
-   state.stage='duel';warp(g.player,field);g.clearCombatEffects();g.selectStoryFighter('goku');
-   g.notice('BROTHERS ON EARTH · DEFEAT VEGETA');g.save();
+   startBattle(g,'duel','BROTHERS ON EARTH · FIGHT VEGETA');
   });
  }else{
   sequence([
    ['Raditz','Vegeta is beaten. I’ll stay here and help the others. Earth is my home now, too.'],
-   ['Goku','You kept your promise, Raditz. Let’s get everyone somewhere safe.'],
-   ['Piccolo','A lot of people need help. When we’re ready, we need to talk about the Dragon Balls.']
+   ['Goku','Let Vegeta go. You got another chance, Raditz. Maybe he’ll do something with his.'],
+   ['Vegeta','You’ll regret letting me leave.','vegeta-retreat'],
+   state.piccoloFell?['Gohan','Kami vanished when Piccolo died. Earth’s Dragon Balls are gone too. There has to be another way.']:['Piccolo','A lot of people need help. When we’re ready, we need to talk about the Dragon Balls.']
   ],()=>{
    state.stage='saiyan-victory';
    g.grantExperience(240);g.notice('BROTHERS ON EARTH COMPLETE');g.save();
@@ -112,12 +106,51 @@ function interact(){
  }
  return true;
 }
-function update(){
+function startBattle(g,stage,message){
+ state.stage=stage;warp(g.player,field);g.clearCombatEffects();g.selectStoryFighter('goku');
+ ally=null;g.notice(message);g.save();
+}
+function updateAlly(g,boss,dt){
+ const p=g.player;
+ if(!ally)ally={x:p.x-17,y:p.y+9,faceAngle:0,attack:null,stride:0,distance:0,cooldown:.45};
+ ally.cooldown=Math.max(0,ally.cooldown-dt);
+ if(ally.attack){
+  const attack=ally.attack;
+  attack.time+=dt;
+  if(!attack.hit&&attack.time>=support.windup){
+   attack.hit=true;
+   if(boss?.hp>0&&near(ally,boss,support.reach+3))g.allyStrike(boss,boss.max*.045);
+  }
+  if(attack.time>=support.windup+support.recovery){ally.attack=null;ally.cooldown=support.cooldown}
+  return;
+ }
+ const engaged=boss?.hp>0&&near(p,boss,105);
+ const side=boss&&p.x<=boss.x?1:-1;
+ const goal=engaged?{x:boss.x+side*16,y:boss.y+12}:{x:p.x-18,y:p.y+9};
+ const dx=goal.x-ally.x,dy=goal.y-ally.y,d=Math.hypot(dx,dy);
+ ally.stride=0;
+ if(engaged&&near(ally,boss,support.reach)&&ally.cooldown===0){
+  ally.faceAngle=Math.atan2(boss.y-ally.y,boss.x-ally.x);
+  ally.attack={time:0,windup:support.windup,hit:false};return;
+ }
+ if(d>3){
+  const x=ally.x,y=ally.y,step=Math.min(d,76*dt);
+  g.moveAlly(ally,dx/d*step,dy/d*step);
+  const travel=Math.hypot(ally.x-x,ally.y-y);
+  ally.distance+=travel;
+  ally.stride=travel>0?.8:0;
+  ally.faceAngle=Math.atan2(dy,dx);
+ }
+}
+function update(dt){
  const g=game();
  if(!g.isPlaying())return;
  beat=null;
  const boss=state.stage==='fight'?nappa:state.stage==='duel'?vegeta:null;
- if(!boss||!near(g.player,boss,190)||g.enemies().some(e=>e.id===boss.id))return;
+ if(!boss){ally=null;return}
+ if(!near(g.player,boss,190)){ally=null;return}
+ const live=g.enemies().find(e=>e.id===boss.id);
+ if(live){updateAlly(g,live,dt);return}
  const prince=boss===vegeta;
  g.spawnEnemy({...boss,level:prince?7:5,kind:prince?'raditz':'brute',
   variant:prince?'saiyan-vegeta':'saiyan-nappa',boss:true,bossName:prince?'Vegeta':'Nappa',
@@ -126,11 +159,11 @@ function update(){
 }
 function onDefeat(e){
  if(state.stage==='fight'&&e.id===nappa.id){
-  state.stage='report';game().notice('NAPPA FALLS BACK · REGROUP');
+  state.stage='report';game().notice('NAPPA DEFEATED · REGROUP');
  }else if(state.stage==='duel'&&e.id===vegeta.id){
   state.stage='aftermath';game().notice('VEGETA DEFEATED · SPEAK TO RADITZ');
  }else return;
- game().clearCombatEffects();game().save();
+ ally=null;game().clearCombatEffects();game().save();
 }
 const BOSS_CELL_W=128,BOSS_CELL_H=192,BOSS_FOOT=180;
 function cell(c,image,x,y,width,direction=0,frame=0,mirror=false){
@@ -192,11 +225,12 @@ function drawEnemy(c,e){
  if(!painted)painted=cell(c,idle,e.x,e.y,idleWidth,dir,idleFrame);
  c.restore();return painted;
 }
-function ownsPiccolo(){return atRally()&&state.stage!=='aftermath'}
+function ownsPiccolo(){return state.piccoloFell||(atRally()&&state.stage!=='aftermath')}
 function objects(){
  if(root.KiOtherWorld?.active)return [];
+ if(ally&&['fight','duel'].includes(state.stage))return [{...ally,storyDraw:c=>root.KiStory?.drawRaditzCompanion(c,ally)}];
  if(atRally()){
-  const cast=state.stage==='aftermath'?'raditz':'piccolo';
+  const cast=state.stage==='aftermath'?'raditz':state.piccoloFell?'gohan':'piccolo';
   return [{...rally,storyDraw:c=>root.KiCast?.draw(c,cast,rally.x,rally.y,{dir:'right'})}];
  }
  return [];
@@ -218,7 +252,26 @@ function paint(c,w,h,speaker){
    c.drawImage(rock,w*x-size/2,h*y-height,size,height);
   }
  }
- if(speaker==='nappa-fate'){
+ if(speaker==='piccolo-shield'||speaker==='piccolo-fall'){
+  const age=(performance.now()-beatStart)/1000;
+  const shielding=speaker==='piccolo-shield';
+  const frame=clipFrame(age,.46,4);
+  if(!shielding||!cell(c,a.nappaBlast,w*.27,h*.54,Math.min(97,w*.62),0,frame))
+   cell(c,a.nappa,w*.27,h*.54,Math.min(97,w*.62));
+  if(shielding&&age>.12&&age<.52){
+   const gradient=c.createLinearGradient(w*.32,0,w*.54,0);
+   gradient.addColorStop(0,'#ffdb74');gradient.addColorStop(1,'#fff4cd');
+   c.save();c.globalAlpha=1-(age-.12)/.4;c.strokeStyle=gradient;c.lineWidth=3;
+   c.beginPath();c.moveTo(w*.32,h*.49);c.lineTo(w*.53,h*.51);c.stroke();c.restore();
+  }
+  root.KiCast?.draw(c,'piccolo',w*.53,h*.55,{dir:'left',fall:shielding?0:Math.min(.85,age*2.3),flash:shielding?.24:0});
+  root.KiCast?.draw(c,'gohan',w*.72,h*.57,{dir:'left'});
+ }else if(speaker==='vegeta-retreat'){
+  const progress=Math.min(1,(performance.now()-beatStart)/1100);
+  c.save();c.globalAlpha=1-progress*.85;
+  cell(c,a.vegeta,w*(.54+.24*progress),h*(.55-.27*progress),Math.min(100,w*.56)*(1-progress*.45),1);
+  c.restore();
+ }else if(speaker==='nappa-fate'){
   const age=(performance.now()-beatStart)/1000;
   const frame=clipFrame(age-.15,.38,6),size=Math.min(97,w*.62);
   if(!cell(c,a.nappaKO,w*.39,h*.53,size*.9,0,frame))cell(c,a.nappa,w*.39,h*.53,size);
@@ -233,7 +286,7 @@ function paint(c,w,h,speaker){
  }else if(speaker==='Goku'||speaker==='Raditz'){
   root.KiCast?.draw(c,'goku',w*.41,h*.52,{dir:'right',talk:speaker==='Goku'});
   root.KiCast?.draw(c,'raditz',w*.63,h*.54,{dir:'left',talk:speaker==='Raditz'});
-  if(state.stage==='complete')root.KiCast?.draw(c,'gohan',w*.77,h*.56,{dir:'left'});
+  if(state.stage==='idle')root.KiCast?.draw(c,'gohan',w*.77,h*.56,{dir:'left'});
  }else if(speaker==='Nappa'||speaker==='Vegeta'){
   cell(c,a.nappa,w*.39,h*.53,Math.min(97,w*.62));
   cell(c,a.vegeta,w*.65,h*.51,Math.min(100,w*.56));
@@ -250,9 +303,11 @@ function save(){
  return {...state,position:active()?ridgeCheckpoint(game()?.player):null};
 }
 function load(data){
- state=fresh();beat=null;beatAction=null;
- if(!['fight','report','complete','duel','aftermath','saiyan-victory'].includes(data?.stage)||root.KiStory?.stage!=='victory')return;
- state.stage=data.stage;
+ state=fresh();ally=null;beat=null;beatAction=null;
+ const stage=data?.stage==='complete'?'report':data?.stage;
+ if(!['fight','report','duel','aftermath','saiyan-victory'].includes(stage)||root.KiStory?.stage!=='victory')return;
+ state.stage=stage;
+ state.piccoloFell=data.piccoloFell===true;
  state.position=ridgeCheckpoint(data.position);
 }
 function resume(){
@@ -260,7 +315,7 @@ function resume(){
  const g=game();
  const inFight=['fight','duel'].includes(state.stage);
  warp(g.player,state.position||(inFight?field:rally));
- g.selectStoryFighter(['duel','aftermath'].includes(state.stage)?'goku':'gohan');
+ g.selectStoryFighter(state.stage==='report'&&!state.piccoloFell?'gohan':'goku');
 }
-root.KiSaiyanArrival={title,objectives,active,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,cutscene,paint,save,load,resume};
+root.KiSaiyanArrival={title,objectives,active,completed,objective,objectiveTarget,nearby,interact,onDefeat,update,drawEnemy,objects,ownsPiccolo,piccoloFell:()=>state.piccoloFell,cutscene,paint,save,load,resume};
 })(window);

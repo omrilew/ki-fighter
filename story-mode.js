@@ -214,9 +214,9 @@ function raditzFrame(action,direction,t,progress){
  for(const f of frames){left-=f.durationMs;if(left<0)return f}
  return frames[frames.length-1];
 }
-function blitRaditz(c,frame,x,y,alpha=1,flash=0){
+function blitRaditz(c,frame,x,y,alpha=1,flash=0,scale=RADITZ_SCALE){
  if(!frame||!ready(art.raditz))return false;
- const [sx,sy,w,h]=frame.rect,[fx,fy]=frame.feet,k=RADITZ_SCALE;
+ const [sx,sy,w,h]=frame.rect,[fx,fy]=frame.feet,k=scale;
  c.save();c.translate(Math.round(x),Math.round(y));c.imageSmoothingEnabled=false;c.globalAlpha*=alpha;
  c.fillStyle='#203e2c9e';c.beginPath();c.ellipse(0,2,12,3,0,0,Math.PI*2);c.fill();
  if(flash>0)c.filter='brightness(1.7)';
@@ -247,6 +247,27 @@ function drawRaditz(c,o){
  else frame=raditzFrame('idle',direction,clock+(o.phase||0));
  if(!blitRaditz(c,frame,o.x,o.y,1,o.flash))return false;
  return true;
+}
+
+const companionWalk=new Image();
+companionWalk.src='assets/otherworld/raditz-partner-walk.webp';
+function drawRaditzCompanion(c,o){
+ const direction=dir4(o.faceAngle);
+ if(o.stride>.15&&!o.attack&&ready(companionWalk)){
+  const row={down:0,up:1,left:2,right:3}[direction];
+  const frame=Math.floor(o.distance/3)%6;
+  c.save();c.imageSmoothingEnabled=true;
+  c.fillStyle='#24243952';c.beginPath();c.ellipse(o.x,o.y+1,9,2.8,0,0,Math.PI*2);c.fill();
+  c.drawImage(companionWalk,frame*128,row*192,128,192,o.x-16.3,o.y-46.8,32.6,48.8);
+  c.restore();return true;
+ }
+ if(o.attack){
+  const {time,windup}=o.attack;
+  const pose=time<windup?raditzFrame('rushTell',direction,0,time/windup)
+   :raditzFrame('rush',direction,0,Math.min(.99,(time-windup)/.22));
+  if(blitRaditz(c,pose,o.x,o.y,1,0,.51))return true;
+ }
+ return drawRaditz(c,o);
 }
 
 function drawNpc(c,n){
@@ -704,6 +725,6 @@ function load(data){
  for(const k of Object.keys(respawn))delete respawn[k];
 }
 
-root.KiStory={cinematic,drawRaditz,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,sideTargets,region,save,load,
+root.KiStory={cinematic,drawRaditz,drawRaditzCompanion,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,sideTargets,region,save,load,
  get stage(){return state.stage}, get kidnap(){return kid?kid.phase:null}, regions:REGIONS};
 })(typeof window!=='undefined'?window:globalThis);
