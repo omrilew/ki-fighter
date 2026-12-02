@@ -585,7 +585,7 @@ function halo(c,x,y){
 function graduationArt(c,w,h,place,art){
  const t=Math.max(0,(performance.now()-sceneStarted)/1000);
  const rescue=place==='planet-rescue';
- const ground=h*.58,edge=w*.6;
+ const ground=h*(w<h?.47:.58),edge=w*.6;
  const sky=c.createLinearGradient(0,0,0,h);
  sky.addColorStop(0,'#443b65');sky.addColorStop(.62,'#bd868e');sky.addColorStop(1,'#f1c99d');
  c.fillStyle=sky;c.fillRect(0,0,w,h);
@@ -603,7 +603,7 @@ function graduationArt(c,w,h,place,art){
  const catchStep=rescue?Math.min(1,Math.max(0,(t-.52)/.66)):1;
  const rx=rescue?edge-30+47*rush:edge-16;
  const ry=rescue?ground+31*rush*rush:ground+1;
- const bx=rescue?edge+18-9*catchStep:edge-35;
+ const bx=rescue?edge+6-10*catchStep:edge-60;
  const by=rescue?ground-9+32*catchStep:ground;
  root.KiCast?.draw(c,'goku',edge-43+Math.min(1,t/.5)*10,ground,{dir:'right',talk:sceneSpeaker==='Goku',lean:rescue?.18:0,t});
  root.KiCast?.draw(c,'raditz',rx,ry,{dir:rescue?'left':'right',lean:rescue?.22:0,t});

@@ -210,6 +210,7 @@ function cutscene(){return action?.isConnected&&action.closest('dialog')?.open?s
 function paint(c,w,h,place){
  const elapsed=Math.max(0,(performance.now()-shotAt)/1000);
  const t=1-Math.exp(-elapsed*1.85),space=place==='launch'||place==='approach';
+ const portraitOffset=w<h?h*.15:0;
  if(place==='cabin'||place==='brothers'){
   const bg=image('gravity-chamber');
   c.fillStyle='#182536';c.fillRect(0,0,w,h);
@@ -217,8 +218,8 @@ function paint(c,w,h,place){
    const scale=Math.max(w/bg.naturalWidth,h/bg.naturalHeight);
    c.drawImage(bg,(w-bg.naturalWidth*scale)/2,0,bg.naturalWidth*scale,bg.naturalHeight*scale);
   }
-  root.KiCast?.draw(c,'goku',w*.41,h*.58,{dir:'right',talk:true});
-  root.KiCast?.draw(c,'raditz',w*.59,h*.57,{dir:'left',talk:true});
+  root.KiCast?.draw(c,'goku',w*.41,h*.58-portraitOffset,{dir:'right',talk:true});
+  root.KiCast?.draw(c,'raditz',w*.59,h*.57-portraitOffset,{dir:'left',talk:true});
   return;
  }
  const sky=c.createLinearGradient(0,0,0,h);
@@ -240,11 +241,11 @@ function paint(c,w,h,place){
   drawShip(c,w*(.36+.20*t),h*(.58-.22*t),Math.min(w*.44,h*.37)*(1-.35*t));
   return;
  }
- c.fillStyle='#68835b';c.beginPath();c.ellipse(w*.37,h*.68,w*.81,h*.24,0,0,Math.PI*2);c.fill();
- drawShip(c,w*.71,h*.62,Math.min(w*.52,h*.47));
- root.KiCast?.draw(c,'bulma',w*.25,h*.63,{dir:'right',talk:true});
- root.KiCast?.draw(c,'gohan',w*.40,h*.66,{dir:'right'});
- root.KiCast?.draw(c,'krillin',w*.50,h*.62,{dir:'right'});
+ c.fillStyle='#68835b';c.beginPath();c.ellipse(w*.37,h*.68-portraitOffset,w*.81,h*.24,0,0,Math.PI*2);c.fill();
+ drawShip(c,w*.71,h*.62-portraitOffset,Math.min(w*.52,h*.47));
+ root.KiCast?.draw(c,'bulma',w*.25,h*.63-portraitOffset,{dir:'right',talk:true});
+ root.KiCast?.draw(c,'gohan',w*.40,h*.66-portraitOffset,{dir:'right'});
+ root.KiCast?.draw(c,'krillin',w*.50,h*.62-portraitOffset,{dir:'right'});
 }
 function journal(){
  if(!ready())return null;
