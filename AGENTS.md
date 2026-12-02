@@ -22,6 +22,8 @@ These instructions apply whenever creating, replacing, animating, or integrating
 - Keep large beams, auras, projectiles, impacts, and screen effects **out of character atlases**. They are separate effect assets with their own origin and timing.
 
 ## 3. Directional animation contract
+
+- Every character shown in the game, including enemies, ambient NPCs, companions and cutscene cast, must have animation. Require visible idle motion plus distinct frames for every action the character performs. Verify the actual clips during gameplay or the corresponding cutscene before shipping.
 - Every mobile character needs down/front, up/back, left, and right movement. Horizontal mirroring is permitted only when asymmetry is absent and the result remains visually correct.
 - Minimum playable fighter clips: idle, four-direction walk, run/dash, punch, kick, Ki shot, Ki charge, beam charge, beam release/sustain, hurt, knockdown/KO, and transformation if applicable.
 - NPCs require idle plus movement in every direction they actually travel, and interaction/talk if they interact. Stationary NPCs need an idle loop and at least one interaction reaction.

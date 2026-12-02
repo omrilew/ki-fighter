@@ -41,18 +41,20 @@ const colorByRegion={
  'reef-pirate':'hue-rotate(-20deg)','namek-scout':'hue-rotate(58deg) saturate(.84)'
 };
 const sheets=new Map();
-function sheet(id,action){
- const name=id+'-'+action;
+const scoutClips=['walk','telegraph','attack'];
+function sheet(id,action,variant){
+ const scout=variant==='namek-scout'&&scoutClips.includes(action);
+ const name=id+'-'+action+(scout?'-namek':'');
  if(!sheets.has(name)){
   const image=new Image();
-  image.src=base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+name+'.png';
+  image.src=scout?'assets/namek-scout/'+action+'.png':base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+id+'-'+action+'.png';
   sheets.set(name,image);
  }
  return sheets.get(name);
 }
 const clamp=value=>Math.max(0,Math.min(1,value));
 function draw(c,id,action,x,y,dir,size,progress,o={}){
- const requested=sheet(id,action);
+ const requested=sheet(id,action,o.variant);
  const image=requested.naturalWidth?requested:sheet(id,'idle');
  if(!image.naturalWidth)return;
  const count=image.naturalWidth/width;
@@ -81,17 +83,18 @@ function drawVillager(c,id,x,y,o){
 function drawEnemy(c,o,dir,t){
  const size=enemyHeight[o.kind];
  if(!size)return false;
+ if(o.variant==='namek-scout')for(const clip of scoutClips)sheet(o.kind,clip,o.variant);
  let action='idle',phase=(t*.72+o.phase)%1;
  if(o.koTime){action='ko';phase=1-o.koTime/.29}
  else if(o.hurt){action='hurt';phase=1-o.hurt/.1}
  else if(o.attack){
   const {time,windup}=o.attack;
   action=time<windup?'telegraph':'attack';
-  phase=action==='telegraph'?time/windup:(time-windup)/.22;
+  phase=action==='telegraph'?time/windup:(time-windup)/(o.attackRecovery??.22);
  }else if(o.walking||o.stride>.15){action='walk';phase=((o.gait||0)/(Math.PI*2))%1}
  const filter=[colorByRegion[o.variant],o.hurt?'brightness(1.3)':''].filter(Boolean).join(' ');
  draw(c,o.kind,action,o.x,o.y,dir,o.boss?size*1.25:size,phase,{
-  alpha:o.koTime?clamp(o.koTime/.29):1,filter
+  alpha:o.koTime?clamp(o.koTime/.29):1,filter,variant:o.variant
  });
  return true;
 }

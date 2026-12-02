@@ -14,6 +14,13 @@ const {chromium,devices}=require('playwright');
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
    await page.addInitScript(()=>{
+    const draw=CanvasRenderingContext2D.prototype.drawImage;
+    window.scoutFrames={walk:new Set(),telegraph:new Set(),attack:new Set()};
+    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+     const match=image.src?.match(/assets\/namek-scout\/(walk|telegraph|attack)\.png$/);
+     if(match&&this.canvas.id==='kfc')scoutFrames[match[1]].add(args[0]);
+     return draw.call(this,image,...args);
+    };
     const key='ki-fighter-cedar-journey-v1';
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({
      version:6,step:'meet',trainingStory:'converged',story:{stage:'victory'},
@@ -66,9 +73,13 @@ const {chromium,devices}=require('playwright');
     await travel('ArrowLeft',()=>KiNamekSurface.nearby());
    }
    await page.screenshot({path:path.join(output,name+'-hideout.png')});
+   const before=await page.evaluate(()=>KiGame.player.hp);
    await talk();
    await stage('patrol');
    await page.waitForFunction(()=>KiGame.enemies().filter(e=>e.id.startsWith('namek-shore-scout-')).length===2);
+   await page.waitForFunction(()=>scoutFrames.walk.size>=3&&
+    scoutFrames.telegraph.size>=2&&scoutFrames.attack.size>=2);
+   await page.waitForFunction(before=>KiGame.player.hp<before,before);
    await page.screenshot({path:path.join(output,name+'-patrol.png')});
    for(const suffix of ['west','east']){
     const id='namek-shore-scout-'+suffix;

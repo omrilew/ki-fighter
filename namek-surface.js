@@ -36,8 +36,8 @@ const relief=[
  {path:trace([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
 ];
 const patrol=[
- {id:'namek-shore-scout-west',x:1030,y:504},
- {id:'namek-shore-scout-east',x:1183,y:493}
+ {id:'namek-shore-scout-west',x:1030,y:504,patrolRoute:[[1012,517],[1045,528],[1071,503],[1030,504]]},
+ {id:'namek-shore-scout-east',x:1183,y:493,patrolRoute:[[1212,479],[1211,518],[1173,527],[1183,493]]}
 ];
 const objectiveText={
  signal:'Answer Bulma’s signal',
@@ -132,7 +132,7 @@ function update(){
  if(stage!=='patrol')return;
  for(const scout of patrol){
   if(!cleared.has(scout.id)&&!g().enemies().some(e=>e.id===scout.id)){
-   g().spawnEnemy({...scout,kind:'soldier',variant:'namek-scout',name:'Frieza Force Scout',level:8,radius:76,powerScale:.75,commitWindup:true});
+   g().spawnEnemy({...scout,kind:'soldier',variant:'namek-scout',name:'Frieza Force Scout',level:8,radius:142,powerScale:.75,attackReach:29,attackWindup:.46,attackRecovery:.34,commitWindup:true});
   }
  }
 }
