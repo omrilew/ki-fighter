@@ -1,0 +1,49 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "anchor": [
+    64,
+    180
+  ],
+  "columns": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "rows": [
+    "idle",
+    "stepA",
+    "stepB",
+    "hurt",
+    "windup",
+    "strike",
+    "charge",
+    "ko"
+  ],
+  "actors": {
+    "vegeta": "vegeta-toon.webp",
+    "nappa": "nappa-toon.webp"
+  },
+  "source": "Original stylized artwork created for Ki Fighter.",
+  "walkCycle": [
+    "stepA",
+    "stepB"
+  ],
+  "meleeSequence": [
+    "windup",
+    "strike",
+    "idle"
+  ],
+  "rangedSequence": [
+    "charge",
+    "strike",
+    "idle"
+  ],
+  "defeatSequence": [
+    "hurt",
+    "ko"
+  ]
+}

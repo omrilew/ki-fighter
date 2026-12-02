@@ -397,7 +397,7 @@
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=45"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=15"></script><script src="villages.js?v=3"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=8"></script><script src="story-mode.js?v=22"></script><script src="gohan-training.js?v=masenko-1"></script><script src="saiyan-arrival.js?v=brothers-2"></script><script src="expedition-prep.js?v=2"></script><script src="otherworld.js?v=10"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=45"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="encounter-sprites.js?v=2"></script><script src="explore.js?v=15"></script><script src="villages.js?v=3"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="cast-toon.js?v=8"></script><script src="story-mode.js?v=22"></script><script src="gohan-training.js?v=masenko-1"></script><script src="saiyan-arrival.js?v=toon-bosses-1"></script><script src="expedition-prep.js?v=2"></script><script src="otherworld.js?v=10"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -1035,21 +1035,35 @@ function loadJourney(){
   return location;
 }
 const worldEnemyHealth={bandit:27,thug:59,ninja:32,soldier:29,brute:158,raditz:220,dummy:24};
+function encounterHealth(enemy,base){
+  if(enemy.kind==='dummy'||enemy.snakeTrial||enemy.kaiSpar)return Math.round(base);
+  return Math.round(base*(enemy.boss||enemy.kind==='brute'?1.65:1.48));
+}
+function encounterPower(enemy,base){
+  if(enemy.kind==='dummy'||enemy.snakeTrial||enemy.kaiSpar)return base;
+  return base*(enemy.boss||enemy.kind==='brute'?1.22:1.16);
+}
+function hitDamage(enemy,amount,seconds){
+  if(!enemy.boss)return amount;
+  // Keep a boss fight readable even when the active fighter has much higher stats.
+  return Math.min(amount,enemy.max*(seconds===undefined?.13:.40*seconds));
+}
 function spawnJourneyEnemies(){
   const guardianOpen=journeyStep==='guardian',dojoOpen=journeyStep==='trial';
-  enemies=encounters.filter(e=>(e.id!=='guardian'||guardianOpen)&&(!e.id.startsWith('trial-')||dojoOpen)&&!clearedCamps.has(e.id)).map((e,i)=>({
-    ...e,homeX:e.x,homeY:e.y,hp:e.health??worldEnemyHealth[e.kind],max:e.health??worldEnemyHealth[e.kind],
-    flank:i%2?-1:1,boss:e.kind==='brute',fx:0,fy:1,faceAngle:Math.PI/2,walking:false,
-    stride:0,gait:0,hurt:0,flash:0,cd:.35,phase:i,engaged:false,returning:false,alertUntil:0
-  }));
+  enemies=encounters.filter(e=>(e.id!=='guardian'||guardianOpen)&&(!e.id.startsWith('trial-')||dojoOpen)&&!clearedCamps.has(e.id)).map((e,i)=>{
+    const hp=encounterHealth(e,e.health??worldEnemyHealth[e.kind]);
+    return {...e,homeX:e.x,homeY:e.y,hp,max:hp,power:encounterPower(e,e.power??1),
+      flank:i%2?-1:1,boss:e.kind==='brute',fx:0,fy:1,faceAngle:Math.PI/2,walking:false,
+      stride:0,gait:0,hurt:0,flash:0,cd:.35,phase:i,engaged:false,returning:false,alertUntil:0};
+  });
   window.KiStory?.spawn();
 }
 // Story mode adds its own enemies (camps, training dummies, Raditz).
 function spawnStoryEnemy(e){
   if(enemies.some(o=>o.id===e.id))return;
   // Story camps carry a level: +35% health, +25% damage and +30% XP per level.
-  const lv=e.level||1,hp=Math.round(worldEnemyHealth[e.kind]*(1+.35*(lv-1))*(e.hpScale||1));
-  enemies.push({...e,homeX:e.x,homeY:e.y,hp,max:hp,power:(1+.25*(lv-1))*(e.powerScale??1),xpScale:1+.3*(lv-1),
+  const lv=e.level||1,hp=encounterHealth(e,worldEnemyHealth[e.kind]*(1+.35*(lv-1))*(e.hpScale??1));
+  enemies.push({...e,homeX:e.x,homeY:e.y,hp,max:hp,power:encounterPower(e,(1+.25*(lv-1))*(e.powerScale??1)),xpScale:1+.3*(lv-1),
     flank:enemies.length%2?-1:1,boss:!!e.boss,fx:-1,fy:0,faceAngle:Math.PI,walking:false,
     stride:0,gait:0,hurt:0,flash:0,cd:.6,phase:enemies.length,engaged:false,returning:false,alertUntil:0});
 }
@@ -1460,10 +1474,11 @@ function meleeHit(p){
     if(e.hp<=0)continue;
     const dx=e.x-p.x,dy=e.y-p.y,d=hyp(dx,dy);
     if(!insideStrike(dx,dy,p.attackX,p.attackY,strike.range+(e.boss?9:0),edge))continue;
-    e.hp-=damage;
+    const dealt=hitDamage(e,damage);
+    e.hp-=dealt;
     if(e.hp<=0)e.defeatedByMelee=true;
     e.flash=.16;
-    hitFx(e.x-dx/(d||1)*5,e.y-17-dy/(d||1)*3,damage,p.combo===3);
+    hitFx(e.x-dx/(d||1)*5,e.y-17-dy/(d||1)*3,dealt,p.combo===3);
     hitStop=Math.max(hitStop,p.combo===3?.085:.045);
     if(hurtReaction(e,dx,dy))move(e,dx/(d||1)*9,dy/(d||1)*9);
     shake=.1;
@@ -1790,8 +1805,9 @@ function beamHit(dt){
   for(const e of enemies){
     if(e.hp<=0)continue;
     if(!(arrived&&e===blocker)&&!insideBeam(e.x-origin.x,e.y+poseHeight(-15)-origin.y,dx,dy,shape,e.boss?11:8))continue;
-    e.hp-=damage;
-    e.beamAcc=(e.beamAcc||0)+damage;
+    const dealt=hitDamage(e,damage,dt);
+    e.hp-=dealt;
+    e.beamAcc=(e.beamAcc||0)+dealt;
     if(!e.hurt&&e.flash<=0){
       hurtReaction(e,dx,dy);
       e.flash=.19;
@@ -3164,7 +3180,7 @@ if(b.time>0&&sceneryProjectile(b,b.damage)){
 }
 for(let e of enemies){if(e.hp>0&&(!b.target||b.target===e.id)&&hyp(b.x-e.x,b.y-e.y+10)<(e.boss?18:13)+b.r){
  if(b.target){allyStrike(e,b.damage);b.time=0;break}
- const kd=b.damage;e.hp-=kd;hitFx(e.x,e.y-16,kd,false);e.flash=.18;hurtReaction(e,b.dx,b.dy);b.time=0;kiPulse(e.x,e.y-12,10,false,true);shake=.13;window.KiAudio?.sfx?.('kiImpact');break}}if(b.time>0&&solid(b.x,b.y)){kiPulse(b.x,b.y,5,false,true);b.time=0;window.KiAudio?.sfx?.('kiImpact')}}balls=balls.filter(b=>b.time>0);
+ const kd=hitDamage(e,b.damage);e.hp-=kd;hitFx(e.x,e.y-16,kd,false);e.flash=.18;hurtReaction(e,b.dx,b.dy);b.time=0;kiPulse(e.x,e.y-12,10,false,true);shake=.13;window.KiAudio?.sfx?.('kiImpact');break}}if(b.time>0&&solid(b.x,b.y)){kiPulse(b.x,b.y,5,false,true);b.time=0;window.KiAudio?.sfx?.('kiImpact')}}balls=balls.filter(b=>b.time>0);
 for(const enemy of enemies){
   if(mode!=='play')break;
   if(enemy.hp>0&&enemy.kind!=='dummy')advanceEnemy(enemy,p,dt);
@@ -6261,8 +6277,8 @@ const storyPortrait=storyPanel.querySelector('.ks-portrait'),storyCell=storyPort
 const specialStoryPortraits={
   'King Kai':['assets/otherworld/king-kai.webp','North Kai',256/269,'100% 100%'],
   'King Yemma':['assets/otherworld/king-yemma.webp','Judge of the Other World',1.07,'100% 100%'],
-  'Vegeta':['assets/ki-fighter-art-library/master-art-pack/23_bosses/vegeta-idle.png','Saiyan prince',128/192,'400% 400%'],
-  'Nappa':['assets/ki-fighter-art-library/master-art-pack/23_bosses/nappa-idle.png','Saiyan warrior',128/192,'100% 400%']
+  'Vegeta':['assets/saiyan-bosses/vegeta-toon.webp','Saiyan prince',128/192,'400% 800%'],
+  'Nappa':['assets/saiyan-bosses/nappa-toon.webp','Saiyan warrior',128/192,'400% 800%']
 };
 const speakerRoles={goku:'Saiyan martial artist',ren:'Cedar Village elder',sora:'Cedar Dojo master'};
 function speakerFor(name){

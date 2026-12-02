@@ -20,18 +20,9 @@ let state=fresh(),art,beat=null,beatStart=0,beatAction=null;
 function sprites(){
  if(!art){
   art={};
-  // Transparent cels extracted directly from the uploaded Master Pack
-  // reference boards. Source paths and hashes are in the asset manifest.
-  for(const [key,asset] of Object.entries({
-   nappa:'nappa-idle',nappaWalk:'nappa-walk',nappaMelee:'nappa-melee',
-   nappaBlast:'nappa-blast',nappaHurt:'nappa-hurt',nappaKO:'nappa-ko',
-   vegeta:'vegeta-idle',vegetaWalk:'vegeta-walk',vegetaPunch:'vegeta-punch',
-   vegetaKick:'vegeta-kick',vegetaCharge:'vegeta-charge',vegetaGalickEnd:'vegeta-galick-end',
-   vegetaGuard:'vegeta-guard',
-   vegetaHurt:'vegeta-hurt',vegetaKO:'vegeta-ko'
-  })){
-   art[key]=new Image();
-   art[key].src='assets/saiyan-bosses/'+asset+'.png';
+  for(const actor of ['nappa','vegeta']){
+   art[actor]=new Image();
+   art[actor].src='assets/saiyan-bosses/'+actor+'-toon.webp';
   }
   art.ridgeRock=new Image();
   art.ridgeRock.src='assets/ki-fighter-art-library/master-art-pack/27_world/scenery/rock.png';
@@ -168,64 +159,37 @@ function onDefeat(e){
  ally=null;game().clearCombatEffects();game().save();
 }
 const BOSS_CELL_W=128,BOSS_CELL_H=192,BOSS_FOOT=180;
-function cell(c,image,x,y,width,direction=0,frame=0,mirror=false){
+const poseRows={idle:0,stepA:1,stepB:2,hurt:3,windup:4,strike:5,charge:6,ko:7};
+function bossCel(c,image,pose,dir,x,y,height){
  if(!image?.naturalWidth)return false;
- // Clip scale is based on original painted height, independent of cell padding.
- const k=width/160;
- c.save();c.translate(x,y);
- if(mirror)c.scale(-1,1);
- c.imageSmoothingEnabled=true;
- c.drawImage(image,frame*BOSS_CELL_W,direction*BOSS_CELL_H,BOSS_CELL_W,BOSS_CELL_H,
-  -BOSS_CELL_W*k/2,-BOSS_FOOT*k,BOSS_CELL_W*k,BOSS_CELL_H*k);
- c.restore();return true;
-}
-function clipFrame(time,span,count){
- return Math.min(count-1,Math.floor(Math.max(0,time)/span*count));
+ const k=height/148;
+ c.save();c.imageSmoothingEnabled=true;
+ c.drawImage(image,dir*BOSS_CELL_W,poseRows[pose]*BOSS_CELL_H,BOSS_CELL_W,BOSS_CELL_H,
+  x-BOSS_CELL_W*k/2,y-BOSS_FOOT*k,BOSS_CELL_W*k,BOSS_CELL_H*k);
+ c.restore();
+ return true;
 }
 function drawEnemy(c,e){
- if(e.variant!=='saiyan-nappa'&&e.variant!=='saiyan-vegeta')return false;
- const a=sprites(),prince=e.variant==='saiyan-vegeta',idle=prince?a.vegeta:a.nappa;
- const fx=e.attack?.x??e.fx??0,fy=e.attack?.y??e.fy??0;
- const side=Math.abs(fx)>Math.abs(fy);
- const dir=side?(fx<0?2:3):fy<0?1:0;
- const idleFrame=prince?Math.floor(performance.now()/210)%4:0;
- const idleWidth=prince?105:94,combatWidth=prince?105:84;
- c.save();c.globalAlpha*=e.koTime?Math.min(1,e.koTime/.29):1;
- let painted=false;
- if(e.koTime){
-  const clip=prince?a.vegetaKO:a.nappaKO;
-  painted=cell(c,clip,e.x,e.y,combatWidth,0,clipFrame(.29-e.koTime,.29,6),fx<0);
- }else if(e.hurt){
-  if(dir!==1){
-   const clip=prince?a.vegetaHurt:a.nappaHurt;
-   painted=cell(c,clip,e.x,e.y,combatWidth,0,clipFrame(.14-e.hurt,.14,4),fx<0);
-  }
- }else if(e.attack&&dir!==1){
-  const {time,windup,ranged,lunge}=e.attack;
-  if(prince&&ranged){
-   const charging=time<windup;
-   const clip=charging?a.vegetaCharge:a.vegetaGalickEnd;
-   const frame=charging?clipFrame(time,windup,4):clipFrame(time-windup,.22,4);
-   painted=cell(c,clip,e.x,e.y,combatWidth,0,frame,fx<0);
-  }else if(prince&&dir===0&&time<windup){
-   painted=cell(c,a.vegetaGuard,e.x,e.y,combatWidth,0,clipFrame(time,windup,4));
-  }else{
-   const clip=prince?(side?a.vegetaPunch:a.vegetaKick)
-    :(ranged?a.nappaBlast:a.nappaMelee);
-   const impact=windup+(lunge?.22:0);
-   const strike=time<impact?clipFrame(time,impact,2):2+clipFrame(time-impact,.22,4);
-   painted=cell(c,clip,e.x,e.y,combatWidth,0,strike,fx<0);
-  }
+ const prince=e.variant==='saiyan-vegeta';
+ if(!prince&&e.variant!=='saiyan-nappa')return false;
+ const a=sprites(),image=prince?a.vegeta:a.nappa,height=prince?43:51;
+ const attack=e.attack,fx=attack?.x??e.fx??0,fy=attack?.y??e.fy??0;
+ const dir=Math.abs(fx)>Math.abs(fy)?fx<0?2:3:fy<0?1:0;
+ let pose='idle';
+ if(e.koTime)pose=e.koTime>.22?'hurt':'ko';
+ else if(e.hurt)pose='hurt';
+ else if(attack){
+  const impact=attack.windup+(attack.lunge?.22:0);
+  pose=attack.time<impact?(attack.ranged?'charge':'windup'):attack.time<impact+.15?'strike':'idle';
  }else if(e.walking){
-  const count=prince?8:2;
-  const walkFrame=Math.floor((e.gait||0)*count/(Math.PI*2))%count;
-  const walkWidth=prince?(side?119:109):81;
-  // Both side pairs on Nappa's authored walk board face right.
-  painted=cell(c,prince?a.vegetaWalk:a.nappaWalk,e.x,e.y,walkWidth,dir,walkFrame,!prince&&dir===2);
+  const phase=(e.gait||0)/(Math.PI*2);
+  pose=Math.floor(phase*2)%2?'stepB':'stepA';
  }
- // The authored boards supply front/side combat and a separate rear stance.
- if(!painted)painted=cell(c,idle,e.x,e.y,idleWidth,dir,idleFrame);
- c.restore();return painted;
+ c.save();
+ if(e.koTime)c.globalAlpha*=Math.min(1,e.koTime/.29);
+ const painted=bossCel(c,image,pose,dir,e.x,e.y,height);
+ c.restore();
+ return painted;
 }
 function ownsPiccolo(){return state.piccoloFell||(atRally()&&state.stage!=='aftermath')}
 function objects(){
@@ -257,9 +221,8 @@ function paint(c,w,h,speaker){
  if(speaker==='piccolo-shield'||speaker==='piccolo-fall'){
   const age=(performance.now()-beatStart)/1000;
   const shielding=speaker==='piccolo-shield';
-  const frame=clipFrame(age,.46,4);
-  if(!shielding||!cell(c,a.nappaBlast,w*.27,h*.54,Math.min(97,w*.62),0,frame))
-   cell(c,a.nappa,w*.27,h*.54,Math.min(97,w*.62));
+  const pose=!shielding?'idle':age<.12?'charge':'strike';
+  bossCel(c,a.nappa,pose,3,w*.27,h*.54,Math.min(65,w*.35));
   if(shielding&&age>.12&&age<.52){
    const gradient=c.createLinearGradient(w*.32,0,w*.54,0);
    gradient.addColorStop(0,'#ffdb74');gradient.addColorStop(1,'#fff4cd');
@@ -271,13 +234,12 @@ function paint(c,w,h,speaker){
  }else if(speaker==='vegeta-retreat'){
   const progress=Math.min(1,(performance.now()-beatStart)/1100);
   c.save();c.globalAlpha=1-progress*.85;
-  cell(c,a.vegeta,w*(.54+.24*progress),h*(.55-.27*progress),Math.min(100,w*.56)*(1-progress*.45),1);
+  bossCel(c,a.vegeta,'idle',1,w*(.54+.24*progress),h*(.55-.27*progress),Math.min(54,w*.35)*(1-progress*.45));
   c.restore();
  }else if(speaker==='nappa-fate'){
   const age=(performance.now()-beatStart)/1000;
-  const frame=clipFrame(age-.15,.38,6),size=Math.min(97,w*.62);
-  if(!cell(c,a.nappaKO,w*.39,h*.53,size*.9,0,frame))cell(c,a.nappa,w*.39,h*.53,size);
-  cell(c,a.vegeta,w*.65,h*.51,Math.min(100,w*.56));
+  bossCel(c,a.nappa,age<.16?'hurt':'ko',3,w*.39,h*.53,Math.min(65,w*.35));
+  bossCel(c,a.vegeta,age<.14?'charge':'strike',2,w*.65,h*.51,Math.min(54,w*.35));
   if(age>.12&&age<.32){
    c.save();
    c.fillStyle='#f2bcff';
@@ -290,8 +252,8 @@ function paint(c,w,h,speaker){
   root.KiCast?.draw(c,'raditz',w*.63,h*.54,{dir:'left',talk:speaker==='Raditz'});
   if(state.stage==='idle')root.KiCast?.draw(c,'gohan',w*.77,h*.56,{dir:'left'});
  }else if(speaker==='Nappa'||speaker==='Vegeta'){
-  cell(c,a.nappa,w*.39,h*.53,Math.min(97,w*.62));
-  cell(c,a.vegeta,w*.65,h*.51,Math.min(100,w*.56));
+  bossCel(c,a.nappa,'idle',0,w*.39,h*.53,Math.min(65,w*.35));
+  bossCel(c,a.vegeta,'idle',0,w*.65,h*.51,Math.min(54,w*.35));
  }else{
   root.KiCast?.draw(c,'piccolo',w*.41,h*.52,{dir:'right',talk:speaker==='Piccolo'});
   root.KiCast?.draw(c,'gohan',w*.62,h*.54,{dir:'left',talk:speaker==='Gohan'});
