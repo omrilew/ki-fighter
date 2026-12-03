@@ -35,6 +35,8 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through Break the Formation (`stage`) |
 | chapter-test.js | KiChapterTest | in-memory chapter sessions: `list`, `seed(id)` |
 
+Cutscene status and known problems for every scene: [docs/CUTSCENES.md](docs/CUTSCENES.md).
+
 ## World and art
 - **World:**
   - overworld.js (KiWorld: chunks and terrain);
