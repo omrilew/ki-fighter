@@ -23,7 +23,8 @@ for(const [clip,count] of Object.entries(motion?.clips||{})){
 function sprite(id){
  if(!sheets.has(id)){
   const image=new Image();
-  image.src='assets/encounter-motion/'+id+'.webp'+(id==='frieza-dodoria'?'?v=grounded-2':'');
+  const version=id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':'';
+  image.src='assets/encounter-motion/'+id+'.webp'+version;
   sheets.set(id,image);
  }
  return sheets.get(id);
@@ -53,7 +54,7 @@ function pose(o,angle,t){
   else{
    const lunge=attack.lunge?.22:0;
    const recovery=attack.special?.55:profile.recovery;
-   const strike=attack.special?.mouth&&atlas?.clips.beam?'beam':'attack';
+   const strike=attack.special?.mouth&&atlas?.clips.beam?'beam':attack.special&&atlas?.clips.special?'special':'attack';
    const strikeEnd=lunge+(atlas?.clips[strike].duration??recovery);
    clip=strike;phase=elapsed/strikeEnd;
    if(atlas&&elapsed>=strikeEnd){
