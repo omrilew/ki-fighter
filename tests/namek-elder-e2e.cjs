@@ -65,7 +65,7 @@ const {chromium,devices}=require('playwright');
    await stage('audience');
    await page.evaluate(()=>Object.assign(KiGame.player,{x:1371,y:317,vx:0,vy:0}));
    await interact(async()=>{
-    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/namek-elder/guru.png')));
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname.endsWith('/namek-elder/guru.png')));
     await page.waitForTimeout(350);
     await shot('guru-and-dragon-ball');
    });
