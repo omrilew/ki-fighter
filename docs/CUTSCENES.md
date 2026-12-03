@@ -23,6 +23,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | PR #53 |
 | namek-nail | Nail joins with Piccolo and Goku returns to Western Shoal | namek-nail.js (`paint`) | Staged, awaiting owner review | Nail’s injury pose is posed from his existing atlas. Frieza’s approach is shown by a distant light and a reaction shot. | Namek 15 |
 | namek-frieza-second | Second-form reveal and Piccolo’s intervention | namek-frieza.js (`paintSecond`) | Staged, awaiting owner review | Piccolo forces Frieza back and covers Vegeta. Form three is the next handoff. | The Emperor Unbound |
+| namek-frieza-third | Third-form reveal, Piccolo evades, final-form warning | namek-frieza.js (`paintThird`) | Staged, awaiting owner review | Raditz and Goku cover Piccolo on Western Shoal. | Under Fire |
 | namek-frieza | Frieza arrives and begins transforming | namek-frieza.js (`paint`) | Staged, awaiting owner review | Only first-form Frieza appears in this chapter; the second-form reveal follows. | The Emperor Arrives |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
@@ -117,6 +118,17 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: `tests/saiyan-team-e2e.cjs` captures the diversion. The Frieza second-form test exercises the new companion walk and Double Sunday windup and release.
 - Proof: `raditz-motion-proof/`.
 - Still open: the broader Saiyan battle staging issues remain listed above.
+
+### Third-form artwork redraw — 2026-12-03
+- The reveal and fight share a dedicated third-form atlas and profile portrait.
+- Test: `tests/namek-frieza-third-e2e.cjs` checks distinct grounded poses, palm anchors, and the chapter playthrough.
+- Proof: `frieza-third-redraw-proof/animation-poses.png` and the desktop and mobile gameplay captures.
+
+### namek-frieza-third — 2026-12-03
+- PR: [Under Fire](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Ffrieza-third).
+- Third-form transformation and Piccolo’s dodge lead into combat. After the duel, the group regroups before Frieza’s final transformation.
+- Test: `tests/namek-frieza-third-e2e.cjs` checks the reveal, duel, Raditz’s support, retry, and ending resume.
+- Proof: `frieza-third-proof/desktop-and-mobile.jpg` and the mobile gameplay recording.
 
 ### namek-frieza-second — 2026-12-03
 - PR / commit: [The Emperor Unbound](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-frieza-second).

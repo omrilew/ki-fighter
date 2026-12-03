@@ -44,5 +44,6 @@
   "tests/ux-polish-e2e.cjs",
   "tests/cutscene-frames-earth-e2e.cjs",
   "tests/cutscene-frames-otherworld-e2e.cjs",
-  "tests/cutscene-frames-namek-e2e.cjs"
+  "tests/cutscene-frames-namek-e2e.cjs",
+  "tests/namek-frieza-third-e2e.cjs"
 ]

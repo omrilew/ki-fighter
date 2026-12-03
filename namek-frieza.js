@@ -73,5 +73,36 @@ function paintSecond(c,w,h,background,scene,first,second,drawVegeta,report){
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
-root.KiFriezaChapter={actors,paint,paintSecond};
+function paintThird(c,w,h,background,scene,second,third,drawVegeta,report){
+ const {shot,speaker,line,start,sceneStart}=scene;
+ const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
+ const change=!report&&line===0?clamp(t/1.05):1;
+ const evade=!report&&line===1?clamp(t/.66):!report&&line>1?1:0;
+ const baseline=h*(w<h?.44:.49),k=(w<h?.87:.95)+.07*(1-Math.exp(-elapsed*2));
+ const x=shot.x+42,y=shot.y-11;
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
+ background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
+ drawVegeta(c,{x:shot.x-24,y:shot.y-11,angle:0,talk:speaker==='Vegeta'},elapsed);
+ cast(c,'goku',shot.x-15,shot.y+16,elapsed,{dir:'right'});
+ cast(c,'raditz',shot.x+12,shot.y+23,elapsed,{dir:'right',talk:speaker==='Raditz'});
+ cast(c,'piccolo',shot.x-2-23*evade,shot.y+4+evade*5,elapsed,
+  {dir:evade>0&&evade<1?'left':'right',walk:evade>0&&evade<1,talk:speaker==='Piccolo'});
+ const firing=!report&&line===1&&t<.4;
+ const enemy={...(change<.60?second:third),x,y,visualLift:Math.sin(change*Math.PI)*13,
+  talk:speaker===third.bossName};
+ if(firing)Object.assign(enemy,{poseClip:'beam',poseProgress:t/.4});
+ root.KiEncounterSprites.draw(c,enemy,Math.PI,elapsed);
+ if(firing){
+  const muzzle=root.KiEncounterSprites.muzzle({...enemy,faceAngle:Math.PI},elapsed);
+  c.save();c.translate(x+(muzzle?.x??0),y+(muzzle?.y??-22));
+  c.globalAlpha=1-clamp(t/.4);
+  c.lineCap='round';c.strokeStyle='#e87aff';c.lineWidth=7;
+  c.beginPath();c.moveTo(0,0);c.lineTo(-86*t/.4,0);c.stroke();
+  c.strokeStyle='#fff0ff';c.lineWidth=2;c.stroke();c.restore();
+ }
+ if(change<1||report&&line===2)pressure(c,x,y,elapsed,change<1?Math.sin(change*Math.PI):clamp(t)*.70);
+ c.restore();
+ root.KiNamekVisuals.lens(c,w,h);
+}
+root.KiFriezaChapter={actors,paint,paintSecond,paintThird};
 })(window);

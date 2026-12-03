@@ -63,16 +63,20 @@ const {chromium,devices}=require('playwright');
    });
    assert.equal(water,false);
    assert.ok(dx<-35&&Math.abs(dy)<12,'new objective is west of the cache on the same island');
+   const atLanding=()=>page.waitForFunction(()=>{
+    const p=KiGame.player,target=KiNamekRelay.target();
+    return Math.hypot(target.x-p.x,target.y-p.y)<12;
+   },null,{timeout:4500});
    if(mobile){
     const cdp=await page.context().newCDPSession(page);
     const box=await page.locator('.stick').boundingBox();
     const point={x:box.x+box.width*.17,y:box.y+box.height*(.50+dy/Math.hypot(dx,dy)*.33)};
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
-    await page.locator('#kfinteract').waitFor({state:'visible',timeout:4500});
+    await atLanding();
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    }else{
     await page.keyboard.down('ArrowLeft');
-    await page.locator('#kfinteract').waitFor({state:'visible',timeout:4500});
+    await atLanding();
     await page.keyboard.up('ArrowLeft');
    }
    await interact();
