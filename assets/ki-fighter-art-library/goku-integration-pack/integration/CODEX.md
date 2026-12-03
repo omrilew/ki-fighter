@@ -1,4 +1,0 @@
-# Codex integration handoff
-Use the existing root 18 sheets as baseline candidates, not automatic replacements. For SSJ sustained beam fire, prefer integration/goku-ssj-beamfire.png and its metadata. Keep existing charge until separate charge poses pass visual tests. Movement candidates remain optional.
-Frame grid 128x192; row order down/up/left/right. Feet anchor (64,180). Play frame 0 once, then loop 1–3. Render one character sprite only. Draw energy separately; use fixed origins during sustain, rear beam behind character. Normal charge has no aura.
-Audit: idle and firing heights both 150px; all firing alpha bounds end at y=180. Front and side palms visible, rear occluded. Anchors are visual estimates, not exact verified joints. No anatomy redraw was performed in this revision. Test beam alignment at actual game scale, all directions, transitions and mobile controls before replacing live assets. Preserve existing assets and rollback path. No game tests performed.

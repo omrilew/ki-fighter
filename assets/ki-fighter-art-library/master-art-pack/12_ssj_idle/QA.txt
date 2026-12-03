@@ -1,1 +1,0 @@
-16 nonempty cells; binary alpha; bottom bound 180 (exclusive). Background segmented from RGB checkerboard; resized. Visual and gameplay QA pending.
