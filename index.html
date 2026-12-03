@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=minimap-2"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=nozoom-1"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
@@ -2387,6 +2387,8 @@ function releaseLostTouches(e){
 }
 window.addEventListener('touchend',releaseLostTouches,{passive:true,capture:true});
 window.addEventListener('touchcancel',releaseLostTouches,{passive:true,capture:true});
+// iOS Safari ignores touch-action for double-tap and pinch zoom: cancel those gestures at the document.
+for(const type of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 // Back up touch-action on mobile browsers that still zoom after quick taps.
 let previousPlayTap=null;
 root.addEventListener('touchend',event=>{
@@ -6568,7 +6570,7 @@ function refreshKaiokenButton(){
   for(const el of kaiokenHelp)el.toggleAttribute('hidden',hidden);
 }
 if(kaiokenButton){
-  let pressTimer=null,pressPointer=null,longPressed=false;
+  let pressTimer=null,pressPointer=null,longPressed=false,lastPointerStep=-1e9;
   kaiokenButton.addEventListener('pointerdown',e=>{
     if(mode!=='play'||pressPointer!==null||e.button!==0)return;
     e.preventDefault();
@@ -6580,11 +6582,11 @@ if(kaiokenButton){
     kaiokenButton.addEventListener(type,e=>{
       if(e.pointerId!==pressPointer)return;
       pressPointer=null;
-      if(pressTimer){clearTimeout(pressTimer);pressTimer=null;if(type==='pointerup'&&!longPressed)kaiokenStep(player)}
+      if(pressTimer){clearTimeout(pressTimer);pressTimer=null;if(type==='pointerup'&&!longPressed){lastPointerStep=performance.now();kaiokenStep(player)}}
     });
   }
   /* Keyboard activation of the focused button (Enter/Space) has detail 0. */
-  kaiokenButton.addEventListener('click',e=>{if(e.detail===0)kaiokenStep(player)});
+  kaiokenButton.addEventListener('click',e=>{if(e.detail===0&&performance.now()-lastPointerStep>800)kaiokenStep(player)});
   kaiokenButton.addEventListener('contextmenu',e=>e.preventDefault());
 }
 /* G: tap steps up; X (or holding G for half a second) turns it off. Shift is dash, so no Shift+G.

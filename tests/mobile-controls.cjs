@@ -121,6 +121,18 @@ async function doubleTapCheck(browser,viewport){
   },point);
   assert.deepEqual(cancelled,[false,true],JSON.stringify({point,cancelled}));
  }
+ // Two rapid taps on an action button are two actions (not 1 or 3-4) and never zoom.
+ await page.evaluate(()=>{window.__hitDowns=0;document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('[data-a=hit]');
+  if(b&&window.__kiControls.state().held.includes('hit'))window.__hitDowns++;
+ })});
+ await page.waitForTimeout(500);
+ await tap(points[0]);
+ await tap(points[0]);
+ await page.waitForTimeout(400);
+ const actions=await page.evaluate(()=>({n:window.__hitDowns,scale:visualViewport.scale}));
+ assert.equal(actions.n,2,JSON.stringify(actions));
+ assert.ok(Math.abs(actions.scale-1)<.01,JSON.stringify(actions));
  assert.deepEqual(errors,[]);
  await context.close();
  console.log(viewport.join('x')+' double taps on Strike, between actions and above the cluster stayed at scale 1');
