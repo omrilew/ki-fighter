@@ -489,44 +489,59 @@ const FINISH_AT=.28;
 const GOHAN_STRIKE=1.12, GOKU_GRAB=1.73, BEAM_FIRE=4.05, SCENE_END=6.2;
 const sceneProgress=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)));
 const easeOut=t=>1-(1-t)**3;
+// Directed by KiCutscene: letterbox, wide framing of Goku/Raditz/Piccolo, charge build-up, white-flash release, impact, fade, camera return.
+// scene.t is the choreography clock (drives the sprites and effects); beats wait on it with sceneAt().
+function sceneAt(at){
+ return new Promise(res=>{if(!scene||scene.t>=at||root.KiCutscene.state().skipped)res();else scene.waits.push({at,res})});
+}
+
 function beginFinisher(e){
  const g=G();
  const side=e.x+110<2740?1:-1;            // Piccolo stands on this side
- scene={t:0,side,raditz:{x:e.x,y:e.y},piccolo:{x:e.x+side*56,y:e.y},cues:new Set()};
+ scene={t:0,side,raditz:{x:e.x,y:e.y},piccolo:{x:e.x+side*56,y:e.y},cues:new Set(),waits:[]};
  g.removeEnemy('raditz');
  // Goku starts at a distance and closes in once Gohan hits Raditz.
  Object.assign(g.player,{x:e.x-side*26,y:e.y-1,vx:0,vy:0,fx:side,fy:0,faceAngle:side>0?0:Math.PI,cardinal:'right',walking:false,walkSettle:0,stride:0,attack:0,hurt:0});
- g.cinematic(true);
- root.KiAudio?.music(null);
+ const r=scene.raditz,p=scene.piccolo;
+ const mid={x:(r.x+p.x)/2-side*6,y:r.y-20};               // frames Goku, Raditz and Piccolo together
+ const hand={x:p.x-side*5,y:p.y-27};
+ const line=(who,text)=>({who,text,auto:1.4});
+ root.KiCutscene.play([
+  {music:{stop:true,duck:false},camera:{x:mid.x,y:mid.y,zoom:1.12,dur:1.2},say:line('GOHAN','Get away from my dad!')},
+  {call:()=>sceneAt(GOHAN_STRIKE)},
+  {sfx:'hit',shake:{amp:.8,dur:.18},flash:.08,camera:{x:r.x,y:r.y-20,zoom:1.3,dur:.3}},
+  {call:()=>sceneAt(GOKU_GRAB)},
+  {camera:{x:mid.x,y:mid.y,zoom:1.22,dur:.6},say:line('GOKU','Piccolo, now!')},
+  {call:()=>sceneAt(2.45)},
+  {sfx:['charge'],shake:{amp:.3,dur:.2},camera:{x:(hand.x+r.x)/2,y:hand.y,zoom:1.4,dur:1.1}},
+  {call:()=>sceneAt(3.2)},
+  {sfx:'charge',shake:{amp:.4,dur:.25}},
+  {call:()=>sceneAt(3.35)},
+  {camera:{x:mid.x,y:mid.y-4,zoom:1.3,dur:.5},say:line('PICCOLO','Special Beam Cannon!')},
+  {call:()=>sceneAt(BEAM_FIRE)},
+  {sfx:'beam',flash:{dur:.45},shake:{amp:1.6,dur:.9},camera:{x:mid.x,y:mid.y-4,zoom:1.55,dur:.25,ease:'out'}},
+  {call:()=>sceneAt(BEAM_FIRE+.22)},
+  {sfx:'hit',shake:{amp:1.2,dur:.6},camera:{x:r.x,y:r.y-22,zoom:1.45,dur:.5}},
+  {call:()=>sceneAt(SCENE_END-.8)},
+  {fade:{to:'white',dur:.7}},
+  {call:()=>sceneAt(SCENE_END)},
+  {call:()=>{const at=scene?scene.raditz:r;scene=null;finishRaditz(at.x,at.y)},fade:{to:null,dur:.8}},
+ ]).then(()=>root.KiOtherWorld?.beginAfterlife());
 }
 function cinematic(dt){
  if(kid){kidnapStep(dt);return}
  if(!scene)return;
- scene.t+=dt;
- const t=scene.t,g=G();
- const cue=(at,name,fn)=>{if(t>=at&&!scene.cues.has(name)){scene.cues.add(name);fn()}};
- const {raditz:r,side}=scene;
- g.player.x=r.x-side*(26-18*easeOut(sceneProgress(t,GOHAN_STRIKE,GOKU_GRAB)));
- cue(.08,'gohan',()=>g.notice('GOHAN: GET AWAY FROM MY DAD!'));
- cue(GOHAN_STRIKE,'strike',()=>{root.KiAudio?.sfx('hit');g.shake(.18)});
- cue(GOKU_GRAB,'hold',()=>g.notice('GOKU: PICCOLO, NOW!'));
- cue(2.45,'charge',()=>root.KiAudio?.sfx('charge'));
- cue(3.35,'call',()=>g.notice('PICCOLO: SPECIAL BEAM CANNON!'));
- cue(BEAM_FIRE,'fire',()=>{root.KiAudio?.sfx('beam');g.shake(.22)});
- if(t>=SCENE_END){
-  const at=scene.raditz;
-  scene=null;
-  g.cinematic(false);
-  finishRaditz(at.x,at.y);
-  root.KiOtherWorld?.beginAfterlife();
- }
+ if(!root.KiCutscene.state().line)scene.t+=dt;      // choreography holds while a line is on screen
+ const w=scene.waits;
+ for(const x of w.slice())if(scene.t>=x.at||root.KiCutscene.state().skipped){w.splice(w.indexOf(x),1);x.res()}
 }
-// Charge orb, spiral beam and flash, drawn in world space above everything.
+// Charge orb, layered beam, impact burst and debris, drawn in world space above everything.
+// Beam anchor is the fingertip hand anchor (fx,fy); the tip travels, nothing is tiled.
 function drawScene(c){
  if(!scene)return;
  const {t:elapsed,side,raditz:r,piccolo:p}=scene;
- const t=elapsed-BEAM_FIRE+2.4;
- const fx=p.x-side*5,fy=p.y-27;               // two fingers at the forehead / chest height of the target               // fingertips at the forehead
+ const fx=p.x-side*5,fy=p.y-27;               // two fingers at the forehead / chest height of the target
+ const dir=-side;
  c.save();c.imageSmoothingEnabled=true;
  const hit=sceneProgress(elapsed,GOHAN_STRIKE,GOHAN_STRIKE+.34);
  if(elapsed>=GOHAN_STRIKE&&hit<1){
@@ -536,29 +551,64 @@ function drawScene(c){
   c.beginPath();c.ellipse(r.x,r.y-16,4+22*hit,3+10*hit,0,0,Math.PI*2);c.stroke();
   c.globalAlpha=1;
  }
- if(t>.7&&t<2.45){
-  const k=Math.min(1,(t-.7)/1.5),rad=1+k*1.6+Math.sin(t*40)*.4;
-  c.fillStyle='#fff6b0';c.beginPath();c.arc(fx,fy,rad,0,Math.PI*2);c.fill();
-  c.strokeStyle='#ffd34d';c.lineWidth=.6;c.beginPath();c.arc(fx,fy,rad+1.2+Math.sin(t*25)*.5,0,Math.PI*2);c.stroke();
-  for(let i=0;i<6;i++){const a=t*9+i*1.05,d=3+((t*30+i*7)%6);c.fillStyle=i%2?'#ffe98a':'#ffffff';c.fillRect(Math.round(fx+Math.cos(a)*d),Math.round(fy+Math.sin(a)*d*.7),1,1)}
+ const glow=(x,y,rad,col,a)=>{const gr=c.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=a;c.fillStyle=gr;c.beginPath();c.arc(x,y,rad,0,Math.PI*2);c.fill();c.globalAlpha=1};
+ // charge: glow grows at the hand, sparks stream in, orb shivers
+ const ct=elapsed-2.35;
+ if(ct>0&&elapsed<BEAM_FIRE+.15){
+  const k=Math.min(1,ct/1.5),rel=elapsed>=BEAM_FIRE?Math.max(0,1-(elapsed-BEAM_FIRE)/.15):1;
+  const rad=(1+k*1.8+Math.sin(elapsed*40)*.35)*rel;
+  glow(fx,fy,rad*5,'rgba(255,236,120,.9)',.35+.25*k);
+  glow(fx,fy,rad*2.6,'#fff6b0',.8);
+  c.fillStyle='#fff';c.beginPath();c.arc(fx,fy,rad*.8,0,Math.PI*2);c.fill();
+  c.strokeStyle='#ffd34d';c.lineWidth=.6;c.beginPath();c.arc(fx,fy,rad+1.4+Math.sin(elapsed*25)*.5,0,Math.PI*2);c.stroke();
+  c.globalAlpha=.9*rel;
+  for(let i=0;i<10;i++){
+   const ph=((elapsed*1.6+i*.173)%1),a=i*2.4+elapsed*3,d=(1-ph)*(5+8*k);
+   c.fillStyle=i%2?'#ffe98a':'#ffffff';c.fillRect(fx+Math.cos(a)*d-.4,fy+Math.sin(a)*d*.7-.4,.8,.8);
+  }
+  c.globalAlpha=1;
  }
- if(t>=2.4&&t<3.4){
-  const k=Math.min(1,(t-2.4)/.18),fade=t>3.1?1-(t-3.1)/.3:1;
-  const len=100*k,dir=-side,x0=dir>0?fx:fx-len;
+ // beam: soft outer glow, plasma body with a shimmering edge, white-hot core, travelling tip
+ const bt=elapsed-BEAM_FIRE;
+ if(bt>=0&&bt<1.1){
+  const k=Math.min(1,bt/.2),fade=bt>.75?Math.max(0,1-(bt-.75)/.35):1;
+  const len=100*(1-(1-k)**2),thick=(.55+.45*Math.min(1,bt/.12))*fade;
+  const x0=fx,x1=fx+dir*len;
+  const edge=(amp,ph)=>{c.beginPath();c.moveTo(x0,fy);for(let i=0;i<=24;i++){const u=i/24,x=x0+dir*len*u;c.lineTo(x,fy+Math.sin(u*14-elapsed*38+ph)*amp*Math.min(1,u*4))}};
   c.globalAlpha=fade;
-  c.fillStyle='#ffe066';c.fillRect(x0,fy-1.4,len,2.8);
-  c.fillStyle='#fffbe0';c.fillRect(x0,fy,len,1);
-  for(let i=0;i<len;i+=.85){
-   const ph=i*.22-t*30,y=Math.sin(ph)*3,front=Math.cos(ph)>0;
-   c.fillStyle=front?'#c78bff':'#7a3fb8';
-   c.fillRect(Math.round(fx+dir*i),Math.round(fy+y),1,1);
+  c.lineCap='round';c.lineJoin='round';
+  for(const [w,col,a,amp] of [[9,'rgba(168,92,255,.22)',1,.4],[6,'rgba(190,130,255,.45)',1,.7],[3.8,'#ffe066',1,.5]]){
+   edge(amp*thick,w);c.strokeStyle=col;c.globalAlpha=fade*a;c.lineWidth=w*thick;c.stroke();
   }
-  if(dir>0?fx+len>=r.x:fx-len<=r.x){
-   c.fillStyle='#ffffff';c.beginPath();c.arc(r.x,fy,2.5+Math.sin(t*50),0,Math.PI*2);c.fill();
-   c.strokeStyle='#ffe066';c.lineWidth=.7;c.beginPath();c.arc(r.x,fy,4+((t*60)%4),0,Math.PI*2);c.stroke();
+  c.globalAlpha=fade;
+  edge(.3*thick,2);c.strokeStyle='#fffbe0';c.lineWidth=2*thick;c.stroke();
+  c.beginPath();c.moveTo(x0,fy);c.lineTo(x1,fy);c.strokeStyle='#fff';c.lineWidth=.9*thick;c.stroke();
+  if(k<1){glow(x1,fy,6,'#ffffff',.9*fade);}
+  glow(fx,fy,5*thick,'#fff6b0',.8*fade);
+  c.globalAlpha=1;
+  // impact on Raditz once the tip arrives
+  if(len>=Math.abs(r.x-fx)){
+   const ik=Math.max(0,Math.min(1,(bt-.12)/.9));
+   glow(r.x,fy,10+9*Math.sin(Math.PI*Math.min(1,ik*1.6)),'#ffffff',.85*(1-ik*.6));
+   c.strokeStyle='#ffe066';c.globalAlpha=.8*(1-ik);c.lineWidth=1.2*(1-ik)+.2;
+   c.beginPath();c.arc(r.x,fy,3+22*ik,0,Math.PI*2);c.stroke();
+   c.globalAlpha=1;
+   // debris and dust, deterministic from the beam clock
+   const dt2=Math.max(0,bt-.12);
+   for(let i=0;i<14;i++){
+    const a=i*1.9+.4,sp=26+(i*13%22),life=Math.max(0,1-dt2/(.7+(i%3)*.15));
+    if(!life)continue;
+    const px=r.x+Math.cos(a)*sp*dt2*.9+dir*(-8)*dt2,py=r.y-8+Math.sin(a)*sp*dt2*.5+(60*dt2*dt2)-(i%2?10*dt2:0);
+    c.globalAlpha=life;c.fillStyle=i%3?'#9b6a3a':'#d9b27a';c.fillRect(px-.7,py-.7,1.4,1.4);
+   }
+   for(let i=0;i<5;i++){
+    const life=Math.max(0,1-dt2/1);if(!life)continue;
+    const a=(i-2)*.55,px=r.x+Math.cos(a)*(8+dt2*18)*(i%2?1:-1),py=r.y+4-dt2*5;
+    glow(px,py,3+dt2*5,'rgba(222,200,160,.9)',.35*life);
+   }
+   c.globalAlpha=1;
   }
  }
- if(t>=2.42&&t<2.82){c.globalAlpha=Math.max(0,.26-(t-2.42)*.68);c.fillStyle='#ffffff';c.fillRect(r.x-500,r.y-400,1000,800)}
  c.restore();
 }
 function drawSceneActors(c){
