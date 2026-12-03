@@ -1,1 +1,81 @@
-window.KiGuldoMotion={"cell":[128,192],"directions":["front","rear","left","right"],"feet":[64,180],"design":"Four-eyed green face, gold shoulder armor and ivory gloves","clips":{"idle":{"start":0,"count":4,"duration":1.33,"loop":true,"next":"idle"},"walk":{"start":4,"count":6,"duration":0.48,"loop":true,"next":"walk"},"telegraph":{"start":10,"count":3,"duration":0.58,"loop":false,"next":"attack"},"attack":{"start":13,"count":4,"duration":0.22,"loop":false,"next":"recovery"},"hurt":{"start":17,"count":2,"duration":0.1,"loop":false,"next":"idle"},"ko":{"start":19,"count":4,"duration":0.29,"loop":false,"next":null},"charge":{"start":23,"count":3,"duration":0.85,"loop":false,"next":"attack"},"recovery":{"start":26,"count":3,"duration":0.33,"loop":false,"next":"idle"},"talk":{"start":29,"count":3,"duration":0.72,"loop":true,"next":"talk"}},"anchors":{"idle":[[{"feet":[64,180],"center":[64,127],"leftHand":[38,142],"rightHand":[90,142],"muzzle":null},{"feet":[64,180],"center":[64,125],"leftHand":[38,140],"rightHand":[90,140],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,139],"rightHand":[90,139],"muzzle":null},{"feet":[64,180],"center":[64,126],"leftHand":[38,141],"rightHand":[90,141],"muzzle":null}],[{"feet":[64,180],"center":[64,127],"leftHand":[38,142],"rightHand":[90,142],"muzzle":null},{"feet":[64,180],"center":[64,125],"leftHand":[38,140],"rightHand":[90,140],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,139],"rightHand":[90,139],"muzzle":null},{"feet":[64,180],"center":[64,126],"leftHand":[38,141],"rightHand":[90,141],"muzzle":null}],[{"feet":[64,180],"center":[62,127],"leftHand":[41,142],"rightHand":[83,142],"muzzle":null},{"feet":[64,180],"center":[62,125],"leftHand":[41,140],"rightHand":[83,140],"muzzle":null},{"feet":[64,180],"center":[62,124],"leftHand":[41,139],"rightHand":[83,139],"muzzle":null},{"feet":[64,180],"center":[62,126],"leftHand":[41,141],"rightHand":[83,141],"muzzle":null}],[{"feet":[64,180],"center":[66,127],"leftHand":[45,142],"rightHand":[87,142],"muzzle":null},{"feet":[64,180],"center":[66,125],"leftHand":[45,140],"rightHand":[87,140],"muzzle":null},{"feet":[64,180],"center":[66,124],"leftHand":[45,139],"rightHand":[87,139],"muzzle":null},{"feet":[64,180],"center":[66,126],"leftHand":[45,141],"rightHand":[87,141],"muzzle":null}]],"walk":[[{"feet":[64,180],"center":[64,127],"leftHand":[38,142.0],"rightHand":[90,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,143.33],"rightHand":[90,134.67],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,143.33],"rightHand":[90,134.67],"muzzle":null},{"feet":[64,180],"center":[64,127],"leftHand":[38,142.0],"rightHand":[90,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,134.67],"rightHand":[90,143.33],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,134.67],"rightHand":[90,143.33],"muzzle":null}],[{"feet":[64,180],"center":[64,127],"leftHand":[38,142.0],"rightHand":[90,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,143.33],"rightHand":[90,134.67],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,143.33],"rightHand":[90,134.67],"muzzle":null},{"feet":[64,180],"center":[64,127],"leftHand":[38,142.0],"rightHand":[90,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,134.67],"rightHand":[90,143.33],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,134.67],"rightHand":[90,143.33],"muzzle":null}],[{"feet":[64,180],"center":[62,127],"leftHand":[41,142.0],"rightHand":[83,142.0],"muzzle":null},{"feet":[64,180],"center":[62,124],"leftHand":[41,143.33],"rightHand":[83,134.67],"muzzle":null},{"feet":[64,180],"center":[62,124],"leftHand":[41,143.33],"rightHand":[83,134.67],"muzzle":null},{"feet":[64,180],"center":[62,127],"leftHand":[41,142.0],"rightHand":[83,142.0],"muzzle":null},{"feet":[64,180],"center":[62,124],"leftHand":[41,134.67],"rightHand":[83,143.33],"muzzle":null},{"feet":[64,180],"center":[62,124],"leftHand":[41,134.67],"rightHand":[83,143.33],"muzzle":null}],[{"feet":[64,180],"center":[66,127],"leftHand":[45,142.0],"rightHand":[87,142.0],"muzzle":null},{"feet":[64,180],"center":[66,124],"leftHand":[45,143.33],"rightHand":[87,134.67],"muzzle":null},{"feet":[64,180],"center":[66,124],"leftHand":[45,143.33],"rightHand":[87,134.67],"muzzle":null},{"feet":[64,180],"center":[66,127],"leftHand":[45,142.0],"rightHand":[87,142.0],"muzzle":null},{"feet":[64,180],"center":[66,124],"leftHand":[45,134.67],"rightHand":[87,143.33],"muzzle":null},{"feet":[64,180],"center":[66,124],"leftHand":[45,134.67],"rightHand":[87,143.33],"muzzle":null}]],"telegraph":[[{"feet":[64,180],"center":[64,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124.5],"leftHand":[35.5,129.0],"rightHand":[92.5,129.0],"muzzle":null},{"feet":[64,180],"center":[64,122.0],"leftHand":[33.0,116.0],"rightHand":[95.0,116.0],"muzzle":null}],[{"feet":[64,180],"center":[64,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124.5],"leftHand":[35.5,129.0],"rightHand":[92.5,129.0],"muzzle":null},{"feet":[64,180],"center":[64,122.0],"leftHand":[33.0,116.0],"rightHand":[95.0,116.0],"muzzle":null}],[{"feet":[64,180],"center":[62,127.0],"leftHand":[41.0,142.0],"rightHand":[83.0,142.0],"muzzle":null},{"feet":[64,180],"center":[62,124.5],"leftHand":[38.5,129.0],"rightHand":[85.5,129.0],"muzzle":null},{"feet":[64,180],"center":[62,122.0],"leftHand":[36.0,116.0],"rightHand":[88.0,116.0],"muzzle":null}],[{"feet":[64,180],"center":[66,127.0],"leftHand":[45.0,142.0],"rightHand":[87.0,142.0],"muzzle":null},{"feet":[64,180],"center":[66,124.5],"leftHand":[42.5,129.0],"rightHand":[89.5,129.0],"muzzle":null},{"feet":[64,180],"center":[66,122.0],"leftHand":[40.0,116.0],"rightHand":[92.0,116.0],"muzzle":null}]],"attack":[[{"feet":[64,180],"center":[64.0,122],"leftHand":[24.2,116],"rightHand":[103.8,116],"muzzle":null},{"feet":[64,180],"center":[64,122],"leftHand":[17,116],"rightHand":[111,116],"muzzle":null},{"feet":[64,180],"center":[64.0,122],"leftHand":[18.28,116],"rightHand":[109.72,116],"muzzle":null},{"feet":[64,180],"center":[64.0,122],"leftHand":[21.48,116],"rightHand":[106.52,116],"muzzle":null}],[{"feet":[64,180],"center":[64.0,122],"leftHand":[24.2,116],"rightHand":[103.8,116],"muzzle":null},{"feet":[64,180],"center":[64,122],"leftHand":[17,116],"rightHand":[111,116],"muzzle":null},{"feet":[64,180],"center":[64.0,122],"leftHand":[18.28,116],"rightHand":[109.72,116],"muzzle":null},{"feet":[64,180],"center":[64.0,122],"leftHand":[21.48,116],"rightHand":[106.52,116],"muzzle":null}],[{"feet":[64,180],"center":[59.8,122],"leftHand":[25.0,116],"rightHand":[77.0,116],"muzzle":null},{"feet":[64,180],"center":[58,122],"leftHand":[16,116],"rightHand":[68,116],"muzzle":null},{"feet":[64,180],"center":[58.32,122],"leftHand":[17.6,116],"rightHand":[69.6,116],"muzzle":null},{"feet":[64,180],"center":[59.12,122],"leftHand":[21.6,116],"rightHand":[73.6,116],"muzzle":null}],[{"feet":[64,180],"center":[68.2,122],"leftHand":[51.0,116],"rightHand":[103.0,116],"muzzle":null},{"feet":[64,180],"center":[70,122],"leftHand":[60,116],"rightHand":[112,116],"muzzle":null},{"feet":[64,180],"center":[69.68,122],"leftHand":[58.4,116],"rightHand":[110.4,116],"muzzle":null},{"feet":[64,180],"center":[68.88,122],"leftHand":[54.4,116],"rightHand":[106.4,116],"muzzle":null}]],"hurt":[[{"feet":[64,180],"center":[64.0,133.0],"leftHand":[38.0,148.0],"rightHand":[90.0,148.0],"muzzle":null},{"feet":[64,180],"center":[64.0,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null}],[{"feet":[64,180],"center":[64.0,133.0],"leftHand":[38.0,148.0],"rightHand":[90.0,148.0],"muzzle":null},{"feet":[64,180],"center":[64.0,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null}],[{"feet":[64,180],"center":[68.0,133.0],"leftHand":[47.0,148.0],"rightHand":[89.0,148.0],"muzzle":null},{"feet":[64,180],"center":[62.0,127.0],"leftHand":[41.0,142.0],"rightHand":[83.0,142.0],"muzzle":null}],[{"feet":[64,180],"center":[60.0,133.0],"leftHand":[39.0,148.0],"rightHand":[81.0,148.0],"muzzle":null},{"feet":[64,180],"center":[66.0,127.0],"leftHand":[45.0,142.0],"rightHand":[87.0,142.0],"muzzle":null}]],"ko":[[{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]}],[{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]}],[{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]}],[{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]},{"feet":[64,180]}]],"charge":[[{"feet":[64,180],"center":[64,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124.5],"leftHand":[35.5,129.0],"rightHand":[92.5,129.0],"muzzle":null},{"feet":[64,180],"center":[64,122.0],"leftHand":[33.0,116.0],"rightHand":[95.0,116.0],"muzzle":null}],[{"feet":[64,180],"center":[64,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null},{"feet":[64,180],"center":[64,124.5],"leftHand":[35.5,129.0],"rightHand":[92.5,129.0],"muzzle":null},{"feet":[64,180],"center":[64,122.0],"leftHand":[33.0,116.0],"rightHand":[95.0,116.0],"muzzle":null}],[{"feet":[64,180],"center":[62,127.0],"leftHand":[41.0,142.0],"rightHand":[83.0,142.0],"muzzle":null},{"feet":[64,180],"center":[62,124.5],"leftHand":[38.5,129.0],"rightHand":[85.5,129.0],"muzzle":null},{"feet":[64,180],"center":[62,122.0],"leftHand":[36.0,116.0],"rightHand":[88.0,116.0],"muzzle":null}],[{"feet":[64,180],"center":[66,127.0],"leftHand":[45.0,142.0],"rightHand":[87.0,142.0],"muzzle":null},{"feet":[64,180],"center":[66,124.5],"leftHand":[42.5,129.0],"rightHand":[89.5,129.0],"muzzle":null},{"feet":[64,180],"center":[66,122.0],"leftHand":[40.0,116.0],"rightHand":[92.0,116.0],"muzzle":null}]],"recovery":[[{"feet":[64,180],"center":[64,122.0],"leftHand":[33.0,116.0],"rightHand":[95.0,116.0],"muzzle":null},{"feet":[64,180],"center":[64,124.5],"leftHand":[35.5,129.0],"rightHand":[92.5,129.0],"muzzle":null},{"feet":[64,180],"center":[64,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null}],[{"feet":[64,180],"center":[64,122.0],"leftHand":[33.0,116.0],"rightHand":[95.0,116.0],"muzzle":null},{"feet":[64,180],"center":[64,124.5],"leftHand":[35.5,129.0],"rightHand":[92.5,129.0],"muzzle":null},{"feet":[64,180],"center":[64,127.0],"leftHand":[38.0,142.0],"rightHand":[90.0,142.0],"muzzle":null}],[{"feet":[64,180],"center":[62,122.0],"leftHand":[36.0,116.0],"rightHand":[88.0,116.0],"muzzle":null},{"feet":[64,180],"center":[62,124.5],"leftHand":[38.5,129.0],"rightHand":[85.5,129.0],"muzzle":null},{"feet":[64,180],"center":[62,127.0],"leftHand":[41.0,142.0],"rightHand":[83.0,142.0],"muzzle":null}],[{"feet":[64,180],"center":[66,122.0],"leftHand":[40.0,116.0],"rightHand":[92.0,116.0],"muzzle":null},{"feet":[64,180],"center":[66,124.5],"leftHand":[42.5,129.0],"rightHand":[89.5,129.0],"muzzle":null},{"feet":[64,180],"center":[66,127.0],"leftHand":[45.0,142.0],"rightHand":[87.0,142.0],"muzzle":null}]],"talk":[[{"feet":[64,180],"center":[64,127],"leftHand":[38,142],"rightHand":[90,142],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,139],"rightHand":[90,130],"muzzle":null},{"feet":[64,180],"center":[64,126],"leftHand":[38,141],"rightHand":[90,141],"muzzle":null}],[{"feet":[64,180],"center":[64,127],"leftHand":[38,142],"rightHand":[90,142],"muzzle":null},{"feet":[64,180],"center":[64,124],"leftHand":[38,139],"rightHand":[90,130],"muzzle":null},{"feet":[64,180],"center":[64,126],"leftHand":[38,141],"rightHand":[90,141],"muzzle":null}],[{"feet":[64,180],"center":[62,127],"leftHand":[41,142],"rightHand":[83,142],"muzzle":null},{"feet":[64,180],"center":[62,124],"leftHand":[41,139],"rightHand":[83,130],"muzzle":null},{"feet":[64,180],"center":[62,126],"leftHand":[41,141],"rightHand":[83,141],"muzzle":null}],[{"feet":[64,180],"center":[66,127],"leftHand":[45,142],"rightHand":[87,142],"muzzle":null},{"feet":[64,180],"center":[66,124],"leftHand":[45,139],"rightHand":[87,130],"muzzle":null},{"feet":[64,180],"center":[66,126],"leftHand":[45,141],"rightHand":[87,141],"muzzle":null}]]}};
+window.KiGuldoMotion={
+  "cell":[128, 192],
+  "directions":["front", "rear", "left", "right"],
+  "feet":[64, 180],
+  "design":"Approved four-eyed Guldo in ivory and gold armor.",
+  "baseHeights":[120, 120, 120, 120],
+  "clips":{
+    "idle":{"start": 0, "count": 2, "duration": 1.33, "loop": true, "next": "idle"},
+    "walk":{"start": 2, "count": 4, "duration": 0.48, "loop": true, "next": "walk"},
+    "telegraph":{"start": 6, "count": 2, "duration": 0.58, "loop": false, "next": "attack"},
+    "attack":{"start": 8, "count": 3, "duration": 0.22, "loop": false, "next": "recovery"},
+    "hurt":{"start": 11, "count": 2, "duration": 0.1, "loop": false, "next": "idle"},
+    "ko":{"start": 13, "count": 3, "duration": 0.29, "loop": false, "next": null},
+    "charge":{"start": 16, "count": 3, "duration": 0.85, "loop": false, "next": "special"},
+    "special":{"start": 19, "count": 3, "duration": 0.22, "loop": false, "next": "recovery"},
+    "recovery":{"start": 22, "count": 2, "duration": 0.33, "loop": false, "next": "idle"},
+    "talk":{"start": 24, "count": 3, "duration": 0.72, "loop": true, "next": "talk"}
+  },
+  "anchors":{
+    "idle":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "walk":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "telegraph":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "attack":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "hurt":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "ko":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "charge":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "special":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "recovery":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}]
+    ],
+    "talk":[
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}],
+      [{"feet": [64, 180]}, {"feet": [64, 180]}, {"feet": [64, 180]}]
+    ]
+  }
+};
