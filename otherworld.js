@@ -42,7 +42,7 @@ function sprites(){
    bubbles:'assets/otherworld/bubbles.webp',
    bubblesRun:'assets/otherworld/bubbles-run.png',
    yemma:'assets/otherworld/king-yemma.webp',
-   raditzWalk:'assets/otherworld/raditz-partner-walk.webp',
+   raditzWalk:'assets/otherworld/raditz-partner-walk.webp?v=grounded-1',
    tree:'assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/tree-round.png'
   })){
    art[key]=new Image();

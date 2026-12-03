@@ -14,7 +14,7 @@ const ready=()=>art.complete&&art.naturalWidth>0;
 const HERO_H=41;      // on-screen height of the hero in world px (cartoon Goku)
 const GOHAN_FRAME_WIDTH=128,GOHAN_FRAME_HEIGHT=192,GOHAN_FEET=184,GOHAN_SCALE=HERO_H/meta.sourceHeight*.92;
 const gohanMotion=Object.fromEntries([['idle',4,5],['walk',6,11],['fly',4,9]].map(([action,count,fps])=>{
- const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png?v=4';
+ const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png?v='+ (action==='walk'?'5':'4');
  return [action,{image,count,fps,scale:GOHAN_SCALE,feet:GOHAN_FEET}];
 }));
 // Goku in cutscenes and story scenes uses the same approved toon sheets as the
@@ -60,7 +60,8 @@ function draw(c,id,x,y,o={}){
  // never swaps to a differently proportioned static view mid-conversation.
  const motion=castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':'idle'];
  if(motion&&motion.image.naturalWidth){
-  const frame=Math.floor(t*motion.fps)%motion.count,row=directionRows[dir]??0;
+  const phase=id==='gohan'&&motion===gohanMotion.walk&&o.gait!==undefined?o.gait/(2*Math.PI):t*motion.fps/motion.count;
+  const frame=Math.floor(phase*motion.count)%motion.count,row=directionRows[dir]??0;
   const lift=o.lift||0,shadow=Math.max(.4,1-lift/40),k=motion.scale;
   const bob=o.talk&&!o.walk?-Math.abs(Math.sin(t*7)):0,lean=o.lean||0;
   const [fw,fh]=[GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT];

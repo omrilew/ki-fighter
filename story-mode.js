@@ -250,7 +250,7 @@ function drawRaditz(c,o){
 }
 
 const companionWalk=new Image();
-companionWalk.src='assets/otherworld/raditz-partner-walk.webp';
+companionWalk.src='assets/otherworld/raditz-partner-walk.webp?v=grounded-1';
 function drawRaditzCompanion(c,o){
  const direction=dir4(o.faceAngle);
  if(o.stride>.15&&!o.attack&&ready(companionWalk)){

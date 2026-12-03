@@ -26,20 +26,18 @@ with Image.open(SOURCE) as source:
         first = layer(pose, (0, 147, 128 if side else 64, FOOT))
         second = ImageEnhance.Brightness(first).enhance(.72) if side else layer(pose, (64, 147, 128, FOOT))
         hips = ((61, 148), (65, 148)) if side else ((51, 148), (76, 148))
-        for col, angle in enumerate((-15, -6, 11, 15, 6, -11)):
+        for col, angle in enumerate((-13, -5, 9, 13, 5, -9)):
             frame = Image.new("RGBA", CELL)
             # Alternate which foot is planted and which travels across it.
-            leg_layers = [(first, hips[0], angle, (0, 4, 9, 0, 0, 0)[col]),
-                          (second, hips[1], -angle, (0, 0, 0, 0, 4, 9)[col])]
+            leg_layers = [(first, hips[0], angle, (0, 3, 6, 0, 0, 0)[col]),
+                          (second, hips[1], -angle, (0, 0, 0, 0, 3, 6)[col])]
             if side:
                 leg_layers.reverse()
             for leg, hip, swing, lift in leg_layers:
-                frame.alpha_composite(leg.rotate(swing, Image.Resampling.BICUBIC, center=hip), (0, -lift))
-            frame.alpha_composite(upper, (0, (0, -1, -2, 0, -1, -2)[col]))
-            bottom = frame.getchannel("A").getbbox()[3]
-            if bottom != FOOT:
-                grounded = Image.new("RGBA", CELL)
-                grounded.alpha_composite(frame, (0, FOOT - bottom))
-                frame = grounded
+                posed = leg.rotate(swing, Image.Resampling.BICUBIC, center=hip)
+                solid = posed.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+                bottom = solid.getbbox()[3]
+                frame.alpha_composite(posed, (0, FOOT - bottom - lift))
+            frame.alpha_composite(upper)
             sheet.paste(frame, (col * 128, row * 192))
     sheet.save(OUTPUT, lossless=True)
