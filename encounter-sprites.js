@@ -57,7 +57,9 @@ function pose(o,angle,t){
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;
  let clip='idle',phase=(t*.75+(o.phase||0))%1,lift=0;
- if(o.transformProgress!=null&&atlas?.clips.transform){clip='transform';phase=o.transformProgress}
+ if(o.poseClip&&atlas?.clips[o.poseClip]){clip=o.poseClip;phase=o.poseProgress}
+ else if(o.transformProgress!=null&&atlas?.clips.transform){clip='transform';phase=o.transformProgress}
+ else if(o.groundedProgress!=null){clip='ko';phase=o.groundedProgress}
  else if(o.koTime){clip='ko';phase=1-o.koTime/.29}
  else if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
  else if(atlas&&o.talk){clip='talk';phase=(t/atlas.clips.talk.duration)%1}

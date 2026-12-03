@@ -92,7 +92,7 @@ const {chromium,devices}=require('playwright');
    await at(923,623);
    await interact('aftermath');
    await state('bodySwapNext');
-   await page.locator('#kftbc-continue').click();
+   assert.equal(await page.locator('#kftbc').evaluate(el=>el.open),false);
    assert.deepEqual(await page.evaluate(()=>KiNamekRelay.save().balls),[2]);
    assert.deepEqual(errors,[]);
    const video=page.video();
