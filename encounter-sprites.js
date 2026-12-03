@@ -23,7 +23,7 @@ for(const [clip,count] of Object.entries(motion?.clips||{})){
 function sprite(id){
  if(!sheets.has(id)){
   const image=new Image();
-  image.src='assets/encounter-motion/'+id+'.webp'+(id==='frieza-dodoria'?'?v=approved-1':'');
+  image.src='assets/encounter-motion/'+id+'.webp'+(id==='frieza-dodoria'?'?v=grounded-2':'');
   sheets.set(id,image);
  }
  return sheets.get(id);
