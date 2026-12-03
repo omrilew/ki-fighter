@@ -326,7 +326,7 @@ const sites=[
  {name:'Bulma’s Hideout',x:bunker.x,y:bunker.y},{name:'Grand Elder’s Refuge',...elder().house},
  {name:'Frieza Force Relay',...relay().relay},
  {name:'Southern Basin',...relay().basin},
- {name:'Needle Ridge',...relay().ridge}
+ {name:'Needle Ridge',...relay().ridge},{name:'Western Shoal',...relay().westernShoal}
 ];
 function worldMap(c,view){
  const {width,height}=c.canvas;
@@ -376,10 +376,7 @@ function worldMap(c,view){
   c.strokeText(text,sx,sy);c.fillStyle='#fff4d4';c.fillText(text,sx,sy);
  }
  c.save();
- for(const site of sites){
-  if(site.name==='Frieza Force Relay'&&!relayOpen())continue;
-  if(site.name==='Southern Basin'&&!relay().basinOpen())continue;
-  if(site.name==='Needle Ridge'&&!relay().ridgeOpen())continue;
+ for(const site of mapSites()){
   const [sx,sy]=screen(site.x,site.y);
   c.fillStyle='#ede5cf';c.fillRect(sx-2*unit,sy-2*unit,4*unit,4*unit);
   caption(site.name,sx,sy+16*unit);
@@ -444,7 +441,7 @@ function minimapLayer(c){
 }
 const mapKey=()=>[relayOpen(),relay().basinOpen()].join();
 function mapSites(){
- return sites.filter(site=>!(site.name==='Frieza Force Relay'&&!relayOpen())&&!(site.name==='Southern Basin'&&!relay().basinOpen())&&!(site.name==='Needle Ridge'&&!relay().ridgeOpen()));
+ return sites.filter(site=>!(site.name==='Frieza Force Relay'&&!relayOpen())&&!(site.name==='Southern Basin'&&!relay().basinOpen())&&!(site.name==='Needle Ridge'&&!relay().ridgeOpen())&&!(site.name==='Western Shoal'&&!relay().westernOpen()));
 }
 // Optional Frieza Force patrols roaming the shore after the briefing.
 function sideTargets(){
@@ -483,6 +480,6 @@ root.KiNamekSurface={water:(x,y)=>!land(x,y),overlay:(c,x,y,w,h)=>scenery()?.ove
  mapBounds,minimapLayer,mapKey,mapSites,sideTargets,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),
- region:(x,y)=>y>444&&x>1497?'Needle Ridge':y>422&&x>1318&&x<1491?'Southern Basin':x>1458?'Frieza Force Relay':x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
+ region:(x,y)=>relay().westernOpen()&&x>865&&x<985&&y>575&&land(x,y)?'Western Shoal':y>444&&x>1497?'Needle Ridge':y>422&&x>1318&&x<1491?'Southern Basin':x>1458?'Frieza Force Relay':x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
  save:()=>({stage,cleared:[...cleared],village:village().save(),elder:elder().save(),relay:relay().save()})};
 })(window);
