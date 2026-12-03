@@ -5,8 +5,30 @@ on:
     branches: [main, feature/story-campaign]
   workflow_dispatch:
 jobs:
+  select:
+    name: Select browser tests
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.pick.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            tests=$(git diff --name-only "origin/${BASE_REF}...HEAD" | node scripts/select-tests.cjs)
+          else
+            tests=$(node scripts/select-tests.cjs --all)
+          fi
+          echo "$tests"
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
   browser:
     name: ${{ matrix.test }}
+    needs: select
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
@@ -14,50 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test:
-          - tests/browser.cjs
-          - tests/chapter-test-e2e.cjs
-          - tests/character-menu.cjs
-          - tests/cities-e2e.cjs
-          - tests/enemy-motion-e2e.cjs
-          - tests/expedition-prep-e2e.cjs
-          - tests/hero-render.cjs
-          - tests/journey-location-e2e.cjs
-          - tests/kaioken-e2e.cjs
-          - tests/kamehameha-e2e.cjs
-          - tests/king-kai-chase.cjs
-          - tests/menus.cjs
-          - tests/mobile-controls.cjs
-          - tests/namek-dodoria-e2e.cjs
-          - tests/namek-zarbon-e2e.cjs
-          - tests/namek-western-e2e.cjs
-          - tests/namek-recoome-e2e.cjs
-          - tests/namek-ginyu-duo-e2e.cjs
-          - tests/namek-captain-e2e.cjs
-          - tests/namek-body-change-e2e.cjs
-          - tests/namek-wishes-e2e.cjs
-          - tests/namek-nail-e2e.cjs
-          - tests/namek-frieza-e2e.cjs
-          - tests/namek-frieza-second-e2e.cjs
-          - tests/namek-elder-e2e.cjs
-          - tests/namek-flight-e2e.cjs
-          - tests/namek-guldo-e2e.cjs
-          - tests/namek-relay-e2e.cjs
-          - tests/namek-surface-e2e.cjs
-          - tests/parallel-training-e2e.cjs
-          - tests/raditz-finisher-e2e.cjs
-          - tests/ridge-combat-e2e.cjs
-          - tests/saiyan-loss-e2e.cjs
-          - tests/saiyan-team-e2e.cjs
-          - tests/signatures-and-residents-e2e.cjs
-          - tests/story-e2e.cjs
-          - tests/cutscene-director-e2e.cjs
-          - tests/cutscene-finisher-e2e.cjs
-          - tests/cutscene-saiyan-e2e.cjs
-          - tests/cutscene-otherworld-e2e.cjs
-          - tests/minimap-e2e.cjs
-          - tests/active-fighter-sprite-e2e.cjs
-          - tests/ux-polish-e2e.cjs
+        test: ${{ fromJson(needs.select.outputs.tests) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
