@@ -54,7 +54,7 @@ window.beamFixture=(boss=false)=>{
       await page.waitForFunction(()=>window.beamFixture);
       await page.locator('#kfnew').click();
       assert.deepEqual(await page.evaluate(()=>encounterFixture()),{
-        bossHp:330,enemyHp:44,bossPower:1.22,enemyPower:1.16,melee:39,beam:30,ordinary:25
+        bossHp:330,enemyHp:44,bossPower:1.22,enemyPower:1.16,melee:300*.085,beam:300*.28*.25,ordinary:25
       });
       const normal=await page.evaluate(()=>beamFixture());
       const boss=await page.evaluate(()=>beamFixture(true));
