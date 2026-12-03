@@ -11,6 +11,8 @@ const {chromium,devices}=require('playwright');
   for(const [name,profile] of [['desktop',{viewport:{width:1100,height:750}}],['mobile',devices['iPhone 13']]]){
    const page=await browser.newPage(profile),errors=[];
    page.on('pageerror',error=>errors.push(error.message));
+   // Default Resource Timing buffer holds 250 entries; the Namek build loads ~250 before the audience, so guru.png would be dropped.
+   await page.addInitScript(()=>performance.setResourceTimingBufferSize(5000));
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
    await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    await page.locator('#kfchapter-open').click();
