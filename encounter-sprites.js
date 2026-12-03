@@ -32,7 +32,7 @@ for(const [clip,count] of Object.entries(motion?.clips||{})){
 function sprite(id){
  if(!sheets.has(id)){
   const image=new Image();
-  const version=id==='frieza-third'?'?v=full-body-1':id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':'';
+  const version=id==='frieza-third'?'?v=full-body-2':id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':'';
   image.src='assets/encounter-motion/'+id+'.webp'+version;
   sheets.set(id,image);
  }
