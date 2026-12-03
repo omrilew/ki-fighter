@@ -57,15 +57,24 @@ const {chromium,devices}=require('playwright');
     return {dx:t.x-p.x,dy:t.y-p.y,hp:p.hp,water:KiNamekSurface.water(p.x,p.y),solid:KiNamekSurface.solid(t.x,t.y)};
    });
    const approach=async(flying,limit)=>{
-    let view=await delta(),crossed=false;
+    let view=await delta();
+    if(flying)await page.evaluate(()=>{
+     window.nailChannelCrossed=false;
+     const sample=()=>{
+      const p=KiGame.player;
+      if(!p.fly||window.nailChannelCrossed)return;
+      window.nailChannelCrossed=KiNamekSurface.water(p.x,p.y);
+      requestAnimationFrame(sample);
+     };
+     sample();
+    });
     assert.equal(view.solid,false,'the quest target is walkable');
     for(let attempt=0;Math.hypot(view.dx,view.dy)>limit&&attempt<60;attempt++){
-     if(view.water)crossed=true;
      await steer(view.dx,view.dy,Math.hypot(view.dx,view.dy)>100?180:65);
      view=await delta();
     }
     assert.ok(Math.hypot(view.dx,view.dy)<=limit,'reached the quest target: '+JSON.stringify(view));
-    if(flying){assert.equal(view.water,false,'landed above shore');assert.equal(crossed,true,'crossed the channel in flight')}
+    if(flying){assert.equal(view.water,false,'landed above shore');assert.equal(await page.evaluate(()=>window.nailChannelCrossed),true,'crossed the channel in flight')}
    };
    const fly=async(on)=>{
     if(mobile)await page.locator('[data-a=fly]').tap();else await page.keyboard.press('f');
