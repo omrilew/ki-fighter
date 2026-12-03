@@ -21,17 +21,32 @@ const {chromium,devices}=require('playwright');
     localStorage.setItem('ki-fighter-cedar-journey-v1',JSON.stringify({...save,tbc:'ginyu-body-change'}));
    });
    const action=mobile?'tap':'click';
+   // Wait until the target is visible, enabled, not covered and has a stable box for two frames, then act.
+   const press=async(selector,ready)=>{
+    const locator=page.locator(selector).first();
+    await locator.waitFor({state:'visible',timeout:15000});
+    if(ready)await page.waitForFunction(ready,null,{timeout:15000});
+    await page.waitForFunction(selector=>{
+     const el=document.querySelector(selector);
+     if(!el||el.disabled||el.hidden)return false;
+     const r=el.getBoundingClientRect(),box=[r.x,r.y,r.width,r.height].join(),stable=el.__lastBox===box;
+     el.__lastBox=box;
+     const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return r.width>0&&stable&&!!top&&(top===el||el.contains(top));
+    },selector,{timeout:15000,polling:'raf'});
+    await locator[action]({timeout:15000});
+   };
    const continueSave=async()=>{
     await page.reload({waitUntil:'domcontentloaded'});
-    await page.locator('#kfplay')[action]();
+    await press('#kfplay',()=>!document.querySelector('#kfplay').disabled&&!!window.KiGame&&!!window.KiNamekRelay);
    };
    const waitStage=stage=>page.waitForFunction(stage=>KiNamekRelay.save().stage===stage,stage);
    const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
-   const interact=()=>page.locator('#kfinteract')[action]();
+   const interact=()=>press('#kfinteract',()=>!!KiGame.isPlaying());
    const choice=page.locator('#kfstory-choices button');
    const line=async(pattern)=>{
     assert.match(await page.locator('#kfstory-text').innerText(),pattern);
-    await choice[action]();
+    await press('#kfstory-choices button');
    };
    await continueSave();
    await waitStage('porungaNext');
