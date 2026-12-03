@@ -8,6 +8,9 @@ These instructions apply whenever creating, replacing, animating, or integrating
 - Art style (owner decision, 2026-11-28): **chunky cartoon / toon style**, like a polished casual mobile game. This replaces the earlier GBA pixel-art direction; pixel assets stay only until their cartoon replacement lands.
 - Top-down 3/4 camera. Rounded, chunky proportions (head about a third of body height), bold dark outlines of consistent weight (about 3 px at a 128 px wide cell), bright saturated colours, soft cel shading: one base tone, one shadow tone, one highlight, plus a soft ambient-occlusion shadow at the feet.
 - No photographic textures, noisy gradients, or pixel-art dithering mixed into toon assets. Scenery, buildings, UI and characters must share the same outline weight, light direction (top-left) and palette saturation.
+- **Match the approved in-game cast before building a new atlas.** Use rendered Goku, Raditz, and the closest approved character in the same role as the visual benchmark. At the same camera zoom and intended world scale, compare anatomy, silhouette, stance, facial features, costume construction, outline weight, and the placement of light and shadow. Preserve the new character’s own build and distinguishing features.
+- **Require character-specific artwork in every direction and pose.** Draw a coherent head, neck, torso, shoulders, hands, knees, and feet, with believable joint placement and foreshortening for the pose. Give clothing and armor readable seams, overlaps, and material shading. Generic rounded primitives, palette swaps, and reused silhouettes are suitable for blocking out a pose and fail production review when they remain visible as the finished character. A reusable rig may supply timing and anchors. Each character still needs its own finished drawings.
+- **Use a visual check before integration and before merging.** First review a side-by-side of front, rear, and both profiles, plus one moving or attack pose, against the approved cast at gameplay size. Then inspect desktop and mobile captures of the completed character next to that cast, using a clip for motion. Hold the asset from `main` if its rendering, proportions, or motion still look out of place, even when atlas and gameplay tests pass.
 - Keep one canonical character design sheet specifying hair, face, outfit, proportions, accessories, color palette, and transformation differences. Every animation must depict **the same character**.
 - A transformation changes explicitly approved features (e.g., hair, aura, colors), not identity, body scale, costume geometry, or alignment.
 - Match the game's existing on-screen character footprint. Do **not** increase sprite size to make a pose fit; adjust the source artwork inside the fixed cell.
@@ -60,7 +63,7 @@ These instructions apply whenever creating, replacing, animating, or integrating
 - [ ] Recognizably the same approved character in every frame and state
 - [ ] Correct 3/4 perspective and consistent native display scale
 - [ ] Exact cell dimensions, grid manifest, and transparent clean PNG
-- [ ] Cartoon style matches the world: outline weight, light direction, saturation
+- [ ] Side-by-side comparison at gameplay scale confirms character-specific anatomy, costume detail, perspective, outlines, and shading match the quality of the approved cast
 - [ ] Feet baseline stable; no clipping or jitter
 - [ ] All required directions and action clips exist and animate
 - [ ] Correct independent Ki, melee, and beam poses
