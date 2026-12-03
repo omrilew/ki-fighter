@@ -421,7 +421,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
     <div class="kl-btns"><button id="kftbc-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="assets/encounter-motion/manifest.js?v=2"></script><script src="assets/encounter-motion/ginyu-guldo.js?v=approved-1"></script><script src="assets/encounter-motion/frieza-dodoria.js?v=grounded-2"></script><script src="assets/encounter-motion/frieza-zarbon.js?v=2"></script><script src="assets/encounter-motion/frieza-zarbon-beast.js?v=2"></script><script src="encounter-sprites.js?v=zarbon-1"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=5"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=village-1"></script><script src="cast-toon.js?v=grounded-1"></script><script src="story-mode.js?v=grounded-1"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=ux2-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-visuals.js?v=1"></script><script src="namek-scenery.js?v=western-1"></script><script src="namek-village.js?v=dende-1"></script><script src="namek-elder.js?v=nail-guru-1"></script><script src="namek-relay.js?v=western-1"></script><script src="namek-surface.js?v=western-1"></script><script src="chapter-test.js?v=western-1"></script><script src="namek-flight.js?v=minimap-2-ground-2"></script><script src="otherworld.js?v=grounded-1"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="vendor/jszip.min.js?v=3.10.1"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="assets/encounter-motion/manifest.js?v=2"></script><script src="assets/encounter-motion/ginyu-guldo.js?v=approved-1"></script><script src="assets/encounter-motion/frieza-dodoria.js?v=grounded-2"></script><script src="assets/encounter-motion/frieza-zarbon.js?v=2"></script><script src="assets/encounter-motion/frieza-zarbon-beast.js?v=2"></script><script src="encounter-sprites.js?v=zarbon-1"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=5"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=toon-1"></script><script src="assets/campaign-cast/master-ren/manifest.js?v=toon-1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=village-1"></script><script src="cast-toon.js?v=grounded-1"></script><script src="story-mode.js?v=grounded-1"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=ux2-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-visuals.js?v=1"></script><script src="namek-scenery.js?v=western-1"></script><script src="namek-village.js?v=dende-1"></script><script src="namek-elder.js?v=nail-guru-1"></script><script src="namek-relay.js?v=western-1"></script><script src="namek-surface.js?v=western-1"></script><script src="chapter-test.js?v=western-1"></script><script src="namek-flight.js?v=minimap-2-ground-2"></script><script src="otherworld.js?v=grounded-1"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="vendor/jszip.min.js?v=3.10.1"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -5184,8 +5184,6 @@ ssjUnifiedAtlas.src='assets/ssj-unified-production.png?v=unified-20261123';
 const normalMovementAtlas=new Image();normalMovementAtlas.src='assets/normal-movement-4x4.png?v=navy-hair-4';
 const ssjTransformationAtlas=ssjUnifiedAtlas;
 const dojoMasterFrames=[0,1,2,3].map(i=>{const img=new Image();img.src='assets/dojo-master-production-'+i+'.svg?v=1';return img});
-const mentorArt=new Image();
-mentorArt.src='assets/mentor.webp';
 const worldSpriteFrames={cottage:0,hall:1,tent:2,sign:3,fire:4,shrine:5};
 function drawWorldLabel(text,x,y){
   c.font='bold 4.8px Verdana,system-ui';   // world units: about 30 px on a 1280 px screen
@@ -5230,9 +5228,6 @@ function drawWorldObject(o){
       if(sora){}
       else if(atlasReady(dojoMasterFrames[gesture])){
         c.drawImage(dojoMasterFrames[gesture],-17,-48+bob,34,48);
-      }else if(atlasReady(mentorArt)){
-        const frame=gesture===1?2:gesture===2?3:Math.sin(t*2)>0?0:1;
-        c.drawImage(mentorArt,frame*192,0,192,192,-23,-45+bob,46,46);
       }else{
         c.fillStyle='#293c55';c.fillRect(-9,-22+bob,18,20);
         c.fillStyle='#e5b98d';c.fillRect(-7,-35+bob,14,13);
@@ -5250,12 +5245,8 @@ function drawWorldObject(o){
     c.beginPath();
     c.ellipse(0,2,8,2.6,0,0,Math.PI*2);
     c.fill();
-    if(atlasReady(mentorArt)){
-      const greeting=mentorGestureUntil-storyClock;
-      const frame=greeting>0?(greeting>.37?2:3):storyClock%3.9>3.72?1:0;
-      c.drawImage(mentorArt,frame*192,0,192,192,-19,-34,38,38);
-    }
-    drawWorldLabel('Master Ren',0,-32);
+    const ren=drawMasterRen();
+    drawWorldLabel('Master Ren',0,ren?-38:-32);
     c.restore();
     return;
   }
@@ -5406,7 +5397,7 @@ function drawDojoBuilding(){
 // ---- Cedar Dojo hall interior (same texture sheet as the facade)
 // Master Sora atlas (assets/campaign-cast/master-sora): idle, bows once when
 // Goku first walks up, talks while his conversation is open.
-const masterSoraArt=new Image();masterSoraArt.src='assets/campaign-cast/master-sora/master-sora.png?v=1';
+const masterSoraArt=new Image();masterSoraArt.src='assets/campaign-cast/master-sora/master-sora.png?v=toon-1';
 const masterSoraState={near:false,bowAt:-9};
 function drawMasterSora(o){
   const m=window.KiMasterSora;if(!m||!atlasReady(masterSoraArt))return false;
@@ -5418,9 +5409,27 @@ function drawMasterSora(o){
   if(storyPanel.open&&near)clip=m.clips.talk;
   else if(bowT<bowLen){clip=bow;t=bowT}
   const i=clip.loop?Math.floor(t*clip.fps)%clip.frames.length:Math.min(clip.frames.length-1,Math.floor(t*clip.fps));
-  // his figure fills 84 px of the cell where Goku's fills 62: scale him to Goku's height (a touch shorter)
-  const f=clip.frames[i],[cw,ch]=m.cell,[fx,fy]=m.feet,k=packedHeroScale*packedHeroHeightRatio*62/84*.98;
+  // toon cell: scale his figure (m.figureHeight px) to Goku's on-screen height (62 legacy px), a touch shorter
+  const f=clip.frames[i],[cw,ch]=m.cell,[fx,fy]=m.feet,k=packedHeroScale*packedHeroHeightRatio*62/m.figureHeight*.98;
+  const smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
   c.drawImage(masterSoraArt,(f%m.columns)*cw,Math.floor(f/m.columns)*ch,cw,ch,-fx*k,-fy*k+1,cw*k,ch*k);
+  c.imageSmoothingEnabled=smooth;
+  return true;
+}
+// Master Ren toon atlas (assets/campaign-cast/master-ren): idle loop, greets
+// when Goku talks to him (mentorGestureUntil), faces the camera (stationary).
+const masterRenArt=new Image();masterRenArt.src='assets/campaign-cast/master-ren/master-ren.png?v=toon-1';
+function drawMasterRen(){
+  const m=window.KiMasterRen;if(!m||!atlasReady(masterRenArt))return false;
+  const greeting=mentorGestureUntil-storyClock;
+  let clip=m.clips.idle,t=storyClock;
+  if(greeting>0){clip=m.clips.greet;t=Math.max(0,1.4-greeting)}
+  const i=clip.loop?Math.floor(t*clip.fps)%clip.frames.length:Math.min(clip.frames.length-1,Math.floor(t*clip.fps));
+  // a hunched elder: about 90% of Goku's on-screen height
+  const f=clip.frames[i],[cw,ch]=m.cell,[fx,fy]=m.feet,k=packedHeroScale*packedHeroHeightRatio*62/m.figureHeight*.9;
+  const smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
+  c.drawImage(masterRenArt,(f%m.columns)*cw,Math.floor(f/m.columns)*ch,cw,ch,-fx*k,-fy*k+1,cw*k,ch*k);
+  c.imageSmoothingEnabled=smooth;
   return true;
 }
 function drawDojoInterior(){
