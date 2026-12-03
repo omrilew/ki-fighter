@@ -20,7 +20,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-relay | Namek relay | namek-relay.js (~87) | Needs work | overlaps | — |
 | ginyu-body-change | Ginyu's Body Change | namek-relay.js (Captain Ginyu chapter, PR #49) | Not reviewed | added after the 2026-12 review; needs a director pass check | — |
 | ginyu-restore | Goku intercepts Body Change | namek-relay.js (`swapEnd`) | Staged, awaiting owner review | Uses the Namek cinematic renderer. Long speaker names elide on narrow phones. | PR #51 |
-| namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | Namek 14 |
+| namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | PR #53 |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -37,7 +37,7 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Still open:
 
 ### namek-wishes — 2026-12-03
-- PR / commit: The Wishes of Namek.
+- PR / commit: [PR #53](https://github.com/omrilew/ki-fighter/pull/53)
 - What was wrong: the story stopped before Dende could use the collected Dragon Balls.
 - What changed: a wide camera frames the original Porunga sprite and the cast under the darkened sky. The timed entrance, glowing Dragon Balls, and fade mark the summoning, wishes, and Guru’s death. A separate shore shot shows the restored Piccolo approaching Goku.
 - Test: `tests/namek-wishes-e2e.cjs` captures the ceremony and Piccolo’s arrival on desktop and mobile. It also covers old saves and resuming the walk to Piccolo.
