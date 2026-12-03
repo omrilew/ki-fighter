@@ -739,6 +739,11 @@ function sideTargets(id){
  if(id==='pod-scrap')return pickups.filter(item=>!state.collected.has(item.id));
  return camps.filter(camp=>regionAt(camp.x,camp.y)?.id===RAIDER_REGION);
 }
+// Friendly characters for the minimap; quest marks a side quest they can still give.
+function mapNpcs(){
+ return npcs.filter(n=>n.actor!=='raditz'&&npcVisible(n)&&(n.x||n.y)).map(n=>({id:n.id,x:n.x,y:n.y,name:n.name,
+  quest:(Talk.characters[n.actor]?.topics||[]).some(t=>t.start&&Talk.questState(storyState(),t.start)==='none')}));
+}
 function region(x,y=0){return regionAt(x,y)?.name||null}
 
 // ------------------------------------------------------------- save / load
@@ -757,6 +762,6 @@ function load(data){
  for(const k of Object.keys(respawn))delete respawn[k];
 }
 
-root.KiStory={cinematic,drawRaditz,drawRaditzCompanion,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,sideTargets,region,save,load,
+root.KiStory={cinematic,drawRaditz,drawRaditzCompanion,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,sideTargets,mapNpcs,region,save,load,
  get stage(){return state.stage}, get kidnap(){return kid?kid.phase:null}, regions:REGIONS};
 })(typeof window!=='undefined'?window:globalThis);

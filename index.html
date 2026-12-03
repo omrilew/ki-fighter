@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=chapter-test-1"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=minimap-2"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
@@ -195,9 +195,10 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
     <p id="kfobjective" class="world-objective" hidden></p>
   </div>
   <div class="hud-world">
-    <div class="boss-bar" id="kfboss" hidden><span id="kfboss-name"></span><div class="boss-meter"><i id="kfboss-meter"></i><span id="kfboss-pct"></span></div></div><button id="kfminimap" class="minimap" type="button" aria-label="Open world map" hidden>
-      <canvas id="kfminimap-view" width="312" height="168" aria-hidden="true"></canvas>
-    </button>
+    <div class="boss-bar" id="kfboss" hidden><span id="kfboss-name"></span><div class="boss-meter"><i id="kfboss-meter"></i><span id="kfboss-pct"></span></div></div><div id="kfminimap" class="minimap" hidden>
+      <button id="kfminimap-zoom" class="minimap-view" type="button" aria-label="Minimap zoom: normal. Tap to change zoom, hold to open the world map."><canvas id="kfminimap-view" width="312" height="168" aria-hidden="true"></canvas></button>
+      <button id="kfminimap-open" class="minimap-open" type="button" aria-label="Open world map" title="World map (M)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6.5l5-2 7 2.5 5-2v13l-5 2-7-2.5-5 2z" fill="#fff3c9" stroke="#34221E" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 4.5v13M15.5 7v13" stroke="#34221E" stroke-width="1.8"/></svg></button>
+    </div>
     <div class="counters"><span id="kfregion">Cedar Village</span><span id="kfko">0 KO</span></div>
   </div>
   </div>
@@ -412,7 +413,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="assets/encounter-motion/manifest.js?v=2"></script><script src="assets/encounter-motion/ginyu-guldo.js?v=1"></script><script src="assets/encounter-motion/frieza-dodoria.js?v=1"></script><script src="encounter-sprites.js?v=dodoria-1"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=village-1"></script><script src="cast-toon.js?v=npc-walks-1"></script><script src="story-mode.js?v=ridge-party-1"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=boss-motion-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-visuals.js?v=1"></script><script src="namek-village.js?v=namek-art-1"></script><script src="namek-elder.js?v=namek-art-1"></script><script src="namek-relay.js?v=dodoria-2"></script><script src="namek-surface.js?v=dodoria-1"></script><script src="chapter-test.js?v=dodoria-1"></script><script src="namek-flight.js?v=relay-1"></script><script src="otherworld.js?v=king-kai-training-2"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="assets/encounter-motion/manifest.js?v=2"></script><script src="assets/encounter-motion/ginyu-guldo.js?v=1"></script><script src="assets/encounter-motion/frieza-dodoria.js?v=1"></script><script src="encounter-sprites.js?v=dodoria-1"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=village-1"></script><script src="cast-toon.js?v=npc-walks-1"></script><script src="story-mode.js?v=minimap-2"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=boss-motion-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-visuals.js?v=1"></script><script src="namek-village.js?v=namek-art-1"></script><script src="namek-elder.js?v=namek-art-1"></script><script src="namek-relay.js?v=dodoria-2"></script><script src="namek-surface.js?v=minimap-2"></script><script src="chapter-test.js?v=dodoria-1"></script><script src="namek-flight.js?v=minimap-2"></script><script src="otherworld.js?v=minimap-2"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -740,7 +741,7 @@ function playerRegion(){
   const x=player?.x??0,y=player?.y??0;
   return (window.KiNamekFlight?.active()&&window.KiNamekFlight.region())||window.KiOtherWorld?.region()||(indoor?'Cedar Dojo · Hall':window.KiStory?.region(x,y)||window.KiExplore?.region(x,y)||window.KiWorld?.region(x,y)||(x>1060?'Cedar Dojo':x>843?'Stone Shrine':x>325?'Cedar Forest':'Cedar Village'));
 }
-function start(){chapterIndicator.hidden=!chapterTest;indoor=false;doorFade=0;doorLock=0;lastEarthLocation=null;lastSavedPosition=null;autosaveElapsed=0;summaryCharacter.hidden=true;resetScenery();resetStick();stopKi();setPowers(false);player={x:154,y:298,hp:100,max:100,healDelay:0,kiDelay:0,rechargeVisual:0,blastPose:0,hurt:0,facing:1,faceAngle:Math.PI/2,stride:0,gait:0,ki:100,mki:100,level:1,xp:0,str:1,kistat:1,dex:1,points:0,vx:0,vy:0,beam:0,beamCharge:null,beamAge:0,fx:0,fy:1,walking:false,attack:0,cd:0,combo:0,link:0,inv:0,dash:0,dashCD:0,fly:false,surge:false,surgeFlare:0,hyper:0,hyperReady:false,hyperWave:0,charge:0};enemies=[];fallen=[];balls=[];enemyShots=[];fx=[];kills=0;mode='play';modal.style.display='none';held.clear();resetParty();const location=loadJourney();loot=[];refreshSenzu();spawnJourneyEnemies();resumeCampaign(location);notice(playerRegion().toUpperCase());window.KiAudio?.music(window.KiOtherWorld?.active?null:'village')}
+function start(){chapterIndicator.hidden=!chapterTest;indoor=false;doorFade=0;doorLock=0;lastEarthLocation=null;lastSavedPosition=null;autosaveElapsed=0;summaryCharacter.hidden=true;resetScenery();resetStick();stopKi();setPowers(false);player={x:154,y:298,hp:100,max:100,healDelay:0,kiDelay:0,rechargeVisual:0,blastPose:0,hurt:0,facing:1,faceAngle:Math.PI/2,stride:0,gait:0,ki:100,mki:100,level:1,xp:0,str:1,kistat:1,dex:1,points:0,vx:0,vy:0,beam:0,beamCharge:null,beamAge:0,fx:0,fy:1,walking:false,attack:0,cd:0,combo:0,link:0,inv:0,dash:0,dashCD:0,fly:false,surge:false,surgeFlare:0,hyper:0,hyperReady:false,hyperWave:0,charge:0};enemies=[];fallen=[];balls=[];enemyShots=[];fx=[];kills=0;mode='play';modal.style.display='none';held.clear();resetParty();const location=loadJourney();loot=[];refreshSenzu();spawnJourneyEnemies();resumeCampaign(location);refreshSideQuestTracking(true);notice(playerRegion().toUpperCase());window.KiAudio?.music(window.KiOtherWorld?.active?null:'village')}
 function end(win){if(!win&&(window.KiNamekFlight?.retry()||window.KiOtherWorld?.retrySpar()))return;if(!win){player.fallStarted=now;window.KiAudio?.sfx?.('fall');if(fighterIndex===0)window.KiAudio?.voice?.('ko')}summaryCharacter.hidden=false;resetStick();stopKi();resetBeam(player);setPowers(false);mode='end';showEndScreen(win)}const playButton=root.querySelector('#kfplay'),newButton=root.querySelector('#kfnew'),titleOptions=root.querySelector('#kftitle-options');
 let chapterTest=null;
 const chapterDialog=root.querySelector('#kfchapter-test');
@@ -1045,7 +1046,7 @@ function saveJourney(){
   try{
     const data={
       version:6,location:captureEarthLocation(),step:journeyStep,cleared:[...clearedCamps],...savedGear(partyGear[fighterIndex]),partyGear:partyGear.map(savedGear),discipline,activeFighter:fighterIndex,party:(captureParty(),partyStats),
-      stats:Object.fromEntries(persistentStats.map(key=>[key,player[key]])),region:playerRegion(),story:window.KiStory?.save(),explore:window.KiExplore?.save(),otherworld:window.KiOtherWorld?.save(),trainingStory,gohanTraining:window.KiGohanTraining?.save(),saiyanArrival:window.KiSaiyanArrival?.save(),expeditionPrep:window.KiExpeditionPrep?.save(),namekFlight:window.KiNamekFlight?.save()
+      stats:Object.fromEntries(persistentStats.map(key=>[key,player[key]])),region:playerRegion(),story:window.KiStory?.save(),explore:window.KiExplore?.save(),otherworld:window.KiOtherWorld?.save(),trainingStory,gohanTraining:window.KiGohanTraining?.save(),saiyanArrival:window.KiSaiyanArrival?.save(),expeditionPrep:window.KiExpeditionPrep?.save(),namekFlight:window.KiNamekFlight?.save(),trackedSideQuest
     };
     if(chapterTest)chapterTest.save=structuredClone(data);
     else localStorage.setItem(journeyKey,JSON.stringify(data));
@@ -1057,12 +1058,15 @@ function loadJourney(){
   journeyStep='meet';
   discipline='balanced';
   clearedCamps=new Set();partyGear=fighters.map((_,i)=>emptyGear(i===0?1:0));activateGear();
-  trainingStory=null;earthRealm=null;root.classList.remove('otherworld-active');window.KiStory?.load(null);window.KiExplore?.load(null);window.KiOtherWorld?.load(null);window.KiGohanTraining?.load(null);window.KiSaiyanArrival?.load(null);window.KiExpeditionPrep?.load(null);window.KiNamekFlight?.load(null);
+  trainingStory=null;earthRealm=null;trackedSideQuest=null;sideQuestOrder=[];autoTrackOnStart=false;root.classList.remove('otherworld-active');window.KiStory?.load(null);window.KiExplore?.load(null);window.KiOtherWorld?.load(null);window.KiGohanTraining?.load(null);window.KiSaiyanArrival?.load(null);window.KiExpeditionPrep?.load(null);window.KiNamekFlight?.load(null);
   let location=null;
   try{
     const data=chapterTest?.save??JSON.parse(localStorage.getItem(journeyKey));
     if(!data)return null;
     location=data.location;
+    // Saves from before tracking was stored pick the latest running side quest.
+    if(typeof data.trackedSideQuest==='string')trackedSideQuest=data.trackedSideQuest;
+    else autoTrackOnStart=!Object.hasOwn(data,'trackedSideQuest');
     if(['gohan','otherworld','returning','converged'].includes(data.trainingStory))trainingStory=data.trainingStory;
     window.KiStory?.load(data.story);window.KiExplore?.load(data.explore);window.KiOtherWorld?.load(data.otherworld);window.KiGohanTraining?.load(data.gohanTraining);window.KiSaiyanArrival?.load(data.saiyanArrival);window.KiExpeditionPrep?.load(data.expeditionPrep);window.KiNamekFlight?.load(data.namekFlight);
     // The previously shared bag originated with Goku. Restore it to his slot.
@@ -3311,7 +3315,7 @@ function damagePlayer(amount,dx=0,dy=0){
 function update(dt){now+=dt;
   if(stickPointer!==null&&performance.now()-stickLastEvent>8000)resetStick();
   if(mode!=='play'&&stickPointer!==null)resetStick();
-  partySwitchCooldown=Math.max(0,partySwitchCooldown-dt);if(player?.hyperWave>0)player.hyperWave=Math.max(0,player.hyperWave-dt);if(messageTimer>0)messageTimer-=dt;shake=Math.max(0,shake-dt);for(let f of fx){if(f.popup){f.x+=f.vx*dt;f.y-=22*dt*(f.time/f.max+.2)}else if(f.levelUp){if(player){f.x=player.x;f.y=player.y}}else if(f.pebble){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy*=1-dt*.9;if(f.time<.25)f.vy+=160*dt}else if(f.dust){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-dt*3}else if(!f.pulse&&!f.beamTrace&&!f.spark&&!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=125*dt;if(f.debris)f.rotation+=f.spin*dt}f.time-=dt}fx=fx.filter(f=>f.time>0);if(mode==='cinematic'){window.KiStory?.cinematic(dt);return}if(mode!=='play')return;autosaveJourney(dt);storyClock+=dt;if(mode==='play')dayClock+=dt;updateAfterimages(dt);updateLoot(dt);
+  partySwitchCooldown=Math.max(0,partySwitchCooldown-dt);if(player?.hyperWave>0)player.hyperWave=Math.max(0,player.hyperWave-dt);if(messageTimer>0)messageTimer-=dt;shake=Math.max(0,shake-dt);for(let f of fx){if(f.popup){f.x+=f.vx*dt;f.y-=22*dt*(f.time/f.max+.2)}else if(f.levelUp){if(player){f.x=player.x;f.y=player.y}}else if(f.pebble){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy*=1-dt*.9;if(f.time<.25)f.vy+=160*dt}else if(f.dust){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-dt*3}else if(!f.pulse&&!f.beamTrace&&!f.spark&&!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=125*dt;if(f.debris)f.rotation+=f.spin*dt}f.time-=dt}fx=fx.filter(f=>f.time>0);if(mode==='cinematic'){window.KiStory?.cinematic(dt);return}if(mode!=='play')return;autosaveJourney(dt);tickSideQuestTracking(dt);storyClock+=dt;if(mode==='play')dayClock+=dt;updateAfterimages(dt);updateLoot(dt);
 for(const enemy of fallen)enemy.koTime-=dt;
 fallen=fallen.filter(enemy=>enemy.koTime>0);
 for(const prop of breakableProps){
@@ -5471,7 +5475,6 @@ function drawWorldWater(view){
   c.restore();
 }
 const minimapPanel=root.querySelector('#kfminimap');
-minimapPanel.onclick=()=>openJourneyMenu('map');
 const minimapCanvas=root.querySelector('#kfminimap-view');
 const minimapInk=minimapCanvas.getContext('2d');
 const minimapTerrain=document.createElement('canvas');
@@ -5534,6 +5537,7 @@ const valleyMapBuildings=worldObjects.filter(o=>o.solidW&&o.solidH)
   .map(o=>({x:o.x,y:o.y,w:o.solidW,h:o.solidH,kind:o.world}));
 valleyMapBuildings.push({x:1269,y:200,w:272,h:38,kind:'dojo'});
 function minimapObjectives(){
+  if(window.KiOtherWorld?.active){const at=window.KiOtherWorld.mapTarget?.();return at?[at]:[]}
   const flightTarget=window.KiNamekFlight?.objectiveTarget();
   if(flightTarget||window.KiNamekFlight?.active())return flightTarget?[flightTarget]:[];
   const expedition=window.KiExpeditionPrep?.objectiveTarget();
@@ -5564,9 +5568,10 @@ function sealMapTargets(){
   }
 }
 function sideQuestMarkers(){
-  const markers=(window.KiExplore?.cityTargets?.()||[]).map(({id,questId,name,x,y})=>({id:questId||id,label:name,x,y}));
+  // running: started and unfinished. City quests not yet accepted are only offers (their giver).
+  const markers=(window.KiExplore?.cityTargets?.()||[]).map(({id,questId,name,x,y,state})=>({id:questId||id,label:name,x,y,running:state!=='offered'}));
   for(const [id,quest] of Object.entries(window.KFDialogue?.quests||{})){
-    for(const target of window.KiStory?.sideTargets(id)||[])markers.push({...target,id,label:quest.title});
+    for(const target of window.KiStory?.sideTargets(id)||[])markers.push({...target,id,label:quest.title,running:true});
   }
   if(window.KiStory?.objective()){
     for(const target of sealMapTargets())markers.push({...target,id:'cedar-seal',label:'The Cedar Seal'});
@@ -5577,25 +5582,35 @@ function sideQuestMarkers(){
   }
   return markers.map(o=>!indoor&&inDojoRoom(o.x,o.y)?{...o,x:dojoDoor.x,y:dojoDoor.y}:o);
 }
-function drawMapMarker(ink,x,y,playerX,playerY,color,inside,unit,cw,ch,expanded){
-  const edge=12*unit;
-  const radius=(expanded?5.75:3.6)*unit;
+// Quest marker: a diamond on the target when it is on the map, otherwise an
+// arrow pinned to the map edge on the line from the player toward it.
+// Returns where it was drawn so callers can place a distance tag beside it.
+function drawMapMarker(ink,x,y,playerX,playerY,color,inside,unit,cw,ch,expanded,{size=1,alpha=1,edge=12}={}){
+  edge*=unit;
+  const radius=(expanded?5.75:3.6)*unit*size;
+  const dx=x-playerX,dy=y-playerY,angle=Math.atan2(dy,dx);
+  let at=[x,y];
   ink.save();
-  ink.fillStyle=color;ink.strokeStyle='#34221e';ink.lineWidth=2*unit;ink.lineJoin='round';
+  ink.globalAlpha*=alpha;
+  ink.fillStyle=color;ink.strokeStyle='#34221e';ink.lineWidth=2*unit*Math.min(1,size+.15);ink.lineJoin='round';
   if(inside){
     ink.translate(x,y);ink.rotate(Math.PI/4);
     ink.fillRect(-radius,-radius,2*radius,2*radius);ink.strokeRect(-radius,-radius,2*radius,2*radius);
+    ink.fillStyle='#ffffffb0';ink.fillRect(-radius*.55,-radius*.55,radius*.5,radius*.5);
   }else{
-    const dx=x-playerX,dy=y-playerY;
     const tx=dx>0?(cw-edge-playerX)/dx:dx<0?(edge-playerX)/dx:Infinity;
     const ty=dy>0?(ch-edge-playerY)/dy:dy<0?(edge-playerY)/dy:Infinity;
     const t=Math.max(0,Math.min(tx,ty));
-    ink.translate(lim(playerX+dx*t,edge,cw-edge),lim(playerY+dy*t,edge,ch-edge));
-    ink.rotate(Math.atan2(dy,dx));ink.beginPath();ink.moveTo(8*unit,0);
-    ink.lineTo(-6*unit,-5*unit);ink.lineTo(-3*unit,0);ink.lineTo(-6*unit,5*unit);
+    at=[lim(playerX+dx*t,edge,cw-edge),lim(playerY+dy*t,edge,ch-edge)];
+    const k=unit*size;
+    ink.translate(...at);
+    ink.rotate(angle);ink.beginPath();ink.moveTo(8*k,0);
+    ink.lineTo(-6*k,-5*k);ink.lineTo(-3*k,0);ink.lineTo(-6*k,5*k);
     ink.closePath();ink.fill();ink.stroke();
+    ink.fillStyle='#ffffffa0';ink.beginPath();ink.moveTo(5*k,-.6*k);ink.lineTo(-4.2*k,-3.6*k);ink.lineTo(-2.4*k,-.6*k);ink.closePath();ink.fill();
   }
   ink.restore();
+  return {x:at[0],y:at[1],angle,inside};
 }
 // Map roofs use world footprints and stay legible at the minimap's small scale.
 function drawMapBuildings(ink,project,scale){
@@ -5655,16 +5670,340 @@ function mapLabelPainter(ink,unit,markers){
     return true;
   };
 }
-function drawMinimap(viewX,viewY){
-  minimapPanel.hidden=!player||mode==='title'||!settings.minimap||indoor;
-  if(!minimapPanel.hidden){
-    if(window.KiNamekFlight?.active())window.KiNamekFlight.map(minimapInk);
-    else if(window.KiOtherWorld?.active)window.KiOtherWorld.map(minimapInk);
-    else drawNavigationMap(minimapInk,false,viewX,viewY);
+// ---- Minimap ---------------------------------------------------------------
+// One render path for every realm: Earth, the Cedar Dojo hall, the gravity
+// ship, the Namek surface and Other World. A realm supplies its bounds and a
+// static background layer (cached once); quest markers, characters and the
+// player arrow are shared overlays. North is always up.
+const MINIMAP_ZOOMS=[{id:'near',label:'Near',k:.6},{id:'normal',label:'Normal',k:1},{id:'far',label:'Far',k:1.8}];
+const minimapZoomKey='ki-fighter-minimap-zoom-v1';
+const MAP_FONT='"Trebuchet MS",Verdana,system-ui,sans-serif';
+const MAP_INK='#34221e',MAP_MAIN='#ffd66b',MAP_SIDE='#77dfff';
+let minimapZoom=1,minimapZoomShown=-1e9,minimapMarkerDebug=[],minimapSceneId=null,minimapDrawn=-1e9;
+try{const saved=MINIMAP_ZOOMS.findIndex(z=>z.id===localStorage.getItem(minimapZoomKey));if(saved>=0)minimapZoom=saved}catch{}
+const minimapZoomButton=root.querySelector('#kfminimap-zoom');
+function labelMinimapZoom(){
+  minimapZoomButton.setAttribute('aria-label','Minimap zoom: '+MINIMAP_ZOOMS[minimapZoom].label.toLowerCase()+'. Tap to change zoom, hold to open the world map.');
+  minimapPanel.dataset.zoom=MINIMAP_ZOOMS[minimapZoom].id;
+}
+labelMinimapZoom();
+function cycleMinimapZoom(){
+  minimapZoom=(minimapZoom+1)%MINIMAP_ZOOMS.length;
+  minimapZoomShown=performance.now();minimapDrawn=-1e9;
+  try{localStorage.setItem(minimapZoomKey,MINIMAP_ZOOMS[minimapZoom].id)}catch{}
+  labelMinimapZoom();
+}
+{
+  // Tap: zoom. Hold: world map (the map button and M key open it too).
+  let holdTimer=0,longPress=false;
+  minimapZoomButton.addEventListener('pointerdown',event=>{
+    if(event.button>0)return;
+    longPress=false;clearTimeout(holdTimer);
+    holdTimer=setTimeout(()=>{longPress=true;openJourneyMenu('map')},550);
+  });
+  for(const type of ['pointerup','pointercancel','pointerleave'])minimapZoomButton.addEventListener(type,()=>clearTimeout(holdTimer));
+  minimapZoomButton.addEventListener('click',()=>{if(longPress){longPress=false;return}cycleMinimapZoom()});
+  minimapZoomButton.addEventListener('contextmenu',event=>event.preventDefault());
+}
+root.querySelector('#kfminimap-open').onclick=()=>openJourneyMenu('map');
+
+// Side quest tracking: the journal's choice is saved with the journey; when
+// none is tracked, a newly started side quest is tracked automatically.
+let sideQuestOrder=[],sideQuestClock=0,autoTrackOnStart=false;
+function runningSideQuests(){return [...new Set(sideQuestMarkers().filter(m=>m.running).map(m=>m.id))]}
+function refreshSideQuestTracking(initial=false){
+  if(!player)return;
+  const markers=sideQuestMarkers();
+  const running=[...new Set(markers.filter(m=>m.running).map(m=>m.id))];
+  const fresh=running.filter(id=>!sideQuestOrder.includes(id));
+  sideQuestOrder=sideQuestOrder.filter(id=>running.includes(id)).concat(fresh);
+  if(initial){
+    if(autoTrackOnStart)trackedSideQuest=sideQuestOrder.at(-1)||null;
+    autoTrackOnStart=false;
+    return;
   }
+  if(trackedSideQuest&&!markers.some(m=>m.id===trackedSideQuest))trackedSideQuest=sideQuestOrder.at(-1)||null;
+  else if(!trackedSideQuest&&fresh.length)trackedSideQuest=fresh.at(-1);
+}
+function tickSideQuestTracking(dt){
+  sideQuestClock+=dt;
+  if(sideQuestClock<.5)return;
+  sideQuestClock=0;
+  refreshSideQuestTracking();
+}
+
+const minimapLayers=new Map();
+function cachedMapLayer(id,key,bounds,scale,paint){
+  let layer=minimapLayers.get(id);
+  if(layer?.key!==key){
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(bounds.w*scale);canvas.height=Math.ceil(bounds.h*scale);
+    const g=canvas.getContext('2d');
+    g.scale(scale,scale);g.translate(-bounds.x,-bounds.y);
+    paint(g);
+    layer={key,canvas,bounds};
+    minimapLayers.set(id,layer);
+  }
+  return layer;
+}
+// Draw only the visible part of an image covering the world rectangle `b`.
+function drawMapImage(ink,image,b,P,s){
+  const cw=ink.canvas.width,ch=ink.canvas.height;
+  const [x0,y0]=P(b.x,b.y),x1=x0+b.w*s,y1=y0+b.h*s;
+  const dx0=Math.max(0,x0),dy0=Math.max(0,y0),dx1=Math.min(cw,x1),dy1=Math.min(ch,y1);
+  if(dx1<=dx0||dy1<=dy0)return;
+  const kx=image.width/(x1-x0),ky=image.height/(y1-y0);
+  const sx=lim((dx0-x0)*kx,0,image.width-1),sy=lim((dy0-y0)*ky,0,image.height-1);
+  const sw=Math.min(image.width-sx,(dx1-dx0)*kx),sh=Math.min(image.height-sy,(dy1-dy0)*ky);
+  ink.drawImage(image,sx,sy,sw,sh,dx0,dy0,dx1-dx0,dy1-dy0);
+}
+function paintDojoMap(g){
+  const r=DOJO_ROOM,cx=r.x+r.w/2,floorTop=r.y+r.wall;
+  g.fillStyle='#4a3028';g.fillRect(r.x-60,r.y-60,r.w+120,r.h+120);
+  g.fillStyle='#9b6542';g.fillRect(r.x+6,r.y+10,r.w-12,r.wall-10);
+  g.fillStyle='#e0b981';g.fillRect(r.x+14,floorTop,r.w-28,r.h-r.wall-8);
+  g.strokeStyle='#c99a63';g.lineWidth=3;
+  for(let y=floorTop+26;y<r.y+r.h-10;y+=26){g.beginPath();g.moveTo(r.x+14,y);g.lineTo(r.x+r.w-14,y);g.stroke()}
+  g.fillStyle='#b9d79d';g.fillRect(cx-90,floorTop+80,180,110);
+  g.strokeStyle=MAP_INK;g.lineWidth=5;g.strokeRect(cx-90,floorTop+80,180,110);
+  g.fillStyle='#a8734c';g.fillRect(cx-34,floorTop,68,46);g.strokeRect(cx-34,floorTop,68,46);
+  g.fillStyle='#6d4630';
+  for(const px of [r.x+46,r.x+r.w-46]){g.beginPath();g.arc(px,floorTop+40,9,0,Math.PI*2);g.fill();g.stroke()}
+  g.lineWidth=7;g.strokeRect(r.x+14,floorTop,r.w-28,r.h-r.wall-8);
+  g.fillStyle='#f6dc9c';g.fillRect(dojoDoor.inX-26,r.y+r.h-14,52,16);
+  g.lineWidth=5;g.strokeRect(dojoDoor.inX-26,r.y+r.h-14,52,16);
+}
+function minimapScene(){
+  const flight=window.KiNamekFlight,other=window.KiOtherWorld;
+  if(flight?.active()&&flight.landed()&&window.KiNamekSurface?.mapBounds){
+    const S=window.KiNamekSurface,b=S.mapBounds;
+    return {id:'namek',span:700,bounds:b,base:'#2f7487',
+      layer:()=>cachedMapLayer('namek',S.mapKey(),{x:b.x-200,y:b.y-200,w:b.w+400,h:b.h+400},.8,S.minimapLayer),
+      sites:S.mapSites().map(site=>({...site,kind:"site"})),side:S.sideTargets().map(t=>({...t,running:true}))};
+  }
+  if(flight?.active()&&flight.cabin){
+    const cab=flight.cabin();
+    return {id:'ship',fixed:true,bounds:cab,base:'#142639',
+      paint:(ink,P,s)=>{if(cab.image.naturalWidth)drawMapImage(ink,cab.image,cab,P,s)}};
+  }
+  if(other?.active&&other.mapBounds){
+    const b=other.mapBounds;
+    return {id:'otherworld',span:900,bounds:b,base:'#f3c99a',
+      layer:()=>cachedMapLayer('otherworld','static',{x:b.x-200,y:b.y-200,w:b.w+400,h:b.h+400},.5,other.minimapLayer)};
+  }
+  if(indoor){
+    return {id:'dojo',fixed:true,bounds:{x:DOJO_ROOM.x-8,y:DOJO_ROOM.y-4,w:DOJO_ROOM.w+16,h:DOJO_ROOM.h+12},base:'#4a3028',earthQuests:true,
+      layer:()=>cachedMapLayer('dojo','static',{x:DOJO_ROOM.x-60,y:DOJO_ROOM.y-60,w:DOJO_ROOM.w+120,h:DOJO_ROOM.h+120},.8,paintDojoMap),
+      npcs:[{x:dojoMaster.x,y:dojoMaster.y,name:'Dojo Master'}]};
+  }
+  return {id:'earth',span:1400,bounds:{x:MX0,y:MY0,w:MW-MX0,h:MH-MY0},base:'#0b1424',earth:true,earthQuests:true};
+}
+const mapDistance=metres=>metres>=1000?(metres/1000).toFixed(metres>=9950?0:1)+'km':Math.max(5,Math.round(metres/5)*5)+'m';
+function drawMapSkull(ink,x,y,unit){
+  ink.save();ink.translate(x,y);ink.scale(unit,unit);
+  ink.fillStyle='#ff5b4a';ink.strokeStyle=MAP_INK;ink.lineWidth=1.6;
+  ink.beginPath();ink.arc(0,0,5.6,0,Math.PI*2);ink.fill();ink.stroke();
+  ink.fillStyle='#fff3e6';ink.beginPath();ink.arc(0,-.6,3.4,0,Math.PI*2);ink.fill();ink.fillRect(-2,1.4,4,2.2);
+  ink.fillStyle=MAP_INK;ink.fillRect(-2.1,-1.6,1.6,1.7);ink.fillRect(.5,-1.6,1.6,1.7);ink.fillRect(-.4,2.2,.8,1.4);
+  ink.restore();
+}
+function drawMinimap(viewX,viewY){
+  minimapPanel.hidden=!player||mode==='title'||!settings.minimap;
+  if(minimapPanel.hidden)return;
+  // ~30 fps is plenty for the minimap and halves its cost on phones.
+  const stamp=performance.now();
+  if(stamp-minimapDrawn<30&&stamp>=minimapDrawn)return;
+  minimapDrawn=stamp;
+  const ink=minimapInk,canvas=minimapCanvas;
+  const ratio=Math.min(window.devicePixelRatio||1,2),cssW=canvas.clientWidth,cssH=canvas.clientHeight;
+  if(cssW&&cssH){
+    const w=Math.round(cssW*ratio),h=Math.round(cssH*ratio);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  }
+  const cw=canvas.width,ch=canvas.height,unit=cssW?cw/cssW:1.6;
+  const scene=minimapScene(),b=scene.bounds;
+  minimapSceneId=scene.id;
+  let s,wx,wy;
+  if(scene.fixed){
+    s=Math.min(cw/b.w,ch/b.h);
+    wx=b.x+b.w/2-cw/s/2;wy=b.y+b.h/2-ch/s/2;
+  }else{
+    s=cw/(scene.span*MINIMAP_ZOOMS[minimapZoom].k);
+    const ww=cw/s,wh=ch/s;
+    wx=ww>=b.w?b.x+(b.w-ww)/2:lim(player.x-ww/2,b.x,b.x+b.w-ww);
+    wy=wh>=b.h?b.y+(b.h-wh)/2:lim(player.y-wh/2,b.y,b.y+b.h-wh);
+  }
+  const P=(x,y)=>[(x-wx)*s,(y-wy)*s];
+  const inView=(x,y,margin=0)=>x>=margin&&x<=cw-margin&&y>=margin&&y<=ch-margin;
+  ink.save();
+  ink.setTransform(1,0,0,1,0,0);
+  ink.imageSmoothingEnabled=true;
+  ink.fillStyle=scene.base;ink.fillRect(0,0,cw,ch);
+  if(scene.earth){
+    const world=window.KiWorld?.mapImage(minimapTerrain,VW*mapRatio,VH*mapRatio);
+    if(world)drawMapImage(ink,world,b,P,s);
+    else drawMapImage(ink,minimapTerrain,{x:0,y:0,w:VW,h:VH},P,s);
+    drawMapBuildings(ink,P,s);
+  }else if(scene.layer){
+    const layer=scene.layer();
+    drawMapImage(ink,layer.canvas,layer.bounds,P,s);
+  }else scene.paint?.(ink,P,s);
+  // soft inner shade under the frame
+  const shade=ink.createLinearGradient(0,0,0,7*unit);
+  shade.addColorStop(0,'#0000004a');shade.addColorStop(1,'#00000000');
+  ink.fillStyle=shade;ink.fillRect(0,0,cw,7*unit);
+  if(!scene.fixed){
+    const [vx,vy]=P(viewX,viewY);
+    ink.strokeStyle='#fff7df66';ink.lineWidth=unit;ink.strokeRect(vx,vy,W*s,H*s);
+  }
+  const occupied=[];
+  const free=box=>!occupied.some(o=>box[0]<o[2]&&box[2]>o[0]&&box[1]<o[3]&&box[3]>o[1]);
+  // Tag: a small rounded label, kept inside the map and away from other tags.
+  const tag=(text,x,y,{color='#fff0cf',size=8,force=false,anchor='center'}={})=>{
+    ink.font='800 '+(size*unit).toFixed(1)+'px '+MAP_FONT;ink.textBaseline='middle';ink.textAlign='center';
+    const half=ink.measureText(text).width/2+3.5*unit,tall=(size/2+2.5)*unit;
+    let cx=anchor==='left'?x+half:anchor==='right'?x-half:x;
+    cx=lim(cx,half+2*unit,cw-half-2*unit);const cy=lim(y,tall+2*unit,ch-tall-2*unit);
+    const box=[cx-half,cy-tall,cx+half,cy+tall];
+    if(half*2>cw*.7||(!force&&!free(box)))return false;
+    occupied.push(box);
+    ink.fillStyle='#34221ee0';ink.beginPath();
+    if(ink.roundRect)ink.roundRect(box[0],box[1],half*2,tall*2,tall);else ink.rect(box[0],box[1],half*2,tall*2);
+    ink.fill();
+    ink.fillStyle=color;ink.fillText(text,cx,cy+.4*unit);
+    return true;
+  };
+  const [px,py]=P(player.x,player.y);
+  occupied.push([px-7*unit,py-7*unit,px+7*unit,py+7*unit]);
+  // Points of interest: settlements and sites.
+  const pois=scene.earth?[
+    ...(window.KiVillages?.list?.()||[]).map(town=>({x:town.x,y:town.y,name:town.name,kind:town.city?'city':'town'})),
+    ...(window.KiExplore?.sites?.()||[]).map(site=>({x:site.x,y:site.y,name:site.name,kind:'site',seen:site.seen}))
+  ]:scene.sites||[];
+  const poiLabels=[];
+  for(const poi of pois){
+    const [x,y]=P(poi.x,poi.y);
+    if(!inView(x,y,4*unit))continue;
+    if(poi.kind==='site'){
+      ink.fillStyle=poi.seen===false?'#ffda7e':'#f4ead0';ink.strokeStyle=MAP_INK;ink.lineWidth=1.3*unit;
+      ink.beginPath();ink.arc(x,y,2.6*unit,0,Math.PI*2);ink.fill();ink.stroke();
+    }else drawSettlementPin(ink,x,y,unit*.62,poi.kind==='city');
+    poiLabels.push({...poi,sx:x,sy:y,d:hyp(poi.x-player.x,poi.y-player.y)});
+  }
+  // Friendly characters: quest givers carry a "!".
+  const npcs=scene.npcs||(scene.earth?[
+    {x:mentor.x,y:mentor.y,name:'Master Ren'},
+    ...(window.KiStory?.mapNpcs?.()||[]),
+    ...(window.KiExplore?.cityTargets?.()||[]).filter(t=>t.state==='offered').map(t=>({x:t.x,y:t.y,name:t.name,quest:true}))
+  ]:[]);
+  for(const npc of npcs){
+    const [x,y]=P(npc.x,npc.y);
+    if(!inView(x,y,2*unit))continue;
+    ink.strokeStyle=MAP_INK;ink.lineWidth=1.3*unit;
+    if(npc.quest){
+      ink.fillStyle=MAP_MAIN;ink.beginPath();ink.arc(x,y,4.4*unit,0,Math.PI*2);ink.fill();ink.stroke();
+      ink.fillStyle=MAP_INK;ink.font='900 '+(7*unit).toFixed(1)+'px '+MAP_FONT;ink.textAlign='center';ink.textBaseline='middle';
+      ink.fillText('!',x,y+.4*unit);
+    }else{
+      ink.fillStyle='#8fe39a';ink.beginPath();ink.arc(x,y,2.5*unit,0,Math.PI*2);ink.fill();ink.stroke();
+    }
+  }
+  // Enemies nearby: red dots; bosses get a skull.
+  const bossDots=[];
+  for(const enemy of enemies){
+    if(enemy.hp<=0||enemy.koTime||enemy.kind==='dummy')continue;
+    const [x,y]=P(enemy.x,enemy.y);
+    if(!inView(x,y,2*unit))continue;
+    if(enemy.boss){bossDots.push([x,y]);continue}
+    ink.fillStyle='#ff5b4a';ink.strokeStyle='#4d1e1a';ink.lineWidth=1.2*unit;
+    ink.beginPath();ink.arc(x,y,2.2*unit,0,Math.PI*2);ink.fill();ink.stroke();
+  }
+  if(scene.earth)for(const boss of window.KiExplore?.bosses?.()||[]){
+    if(boss.defeated||!boss.pos)continue;
+    const [x,y]=P(...boss.pos);
+    if(inView(x,y,4*unit)&&!bossDots.some(([bx,by])=>hyp(bx-x,by-y)<12*unit))bossDots.push([x,y]);
+  }
+  for(const [x,y] of bossDots){drawMapSkull(ink,x,y,unit);occupied.push([x-6*unit,y-6*unit,x+6*unit,y+6*unit])}
+  // Quest markers. Inside the dojo hall, outdoor targets lead through its door.
+  const route=target=>{
+    if(indoor&&!inDojoRoom(target.x,target.y)){
+      return {...target,x:dojoDoor.inX,y:dojoDoor.inY+400,via:'door',
+        distance:hyp(player.x-dojoDoor.inX,player.y-dojoDoor.inY)+hyp(target.x-dojoDoor.x,target.y-dojoDoor.y)};
+    }
+    return {...target,distance:hyp(target.x-player.x,target.y-player.y)};
+  };
+  const valid=t=>t&&Number.isFinite(t.x)&&Number.isFinite(t.y);
+  const nameOf=target=>{
+    const own=target.name||target.label;
+    if(own)return own;
+    const near=pois.find(poi=>hyp(poi.x-target.x,poi.y-target.y)<60);
+    return near?.name||'';
+  };
+  const mains=minimapObjectives().filter(valid).map(route).sort((a,b)=>a.distance-b.distance);
+  const sides=(scene.earthQuests?sideQuestMarkers():[]).concat(scene.side||[]).filter(valid).map(route);
+  const nearestById=new Map();
+  for(const target of sides.sort((a,b)=>a.distance-b.distance))if(!nearestById.has(target.id))nearestById.set(target.id,target);
+  const tracked=nearestById.get(trackedSideQuest);
+  const others=[...nearestById.values()].filter(t=>t!==tracked&&t.running).slice(0,tracked?2:3);
+  const debug=[];
+  const margin=8*unit;
+  const plot=(target,kind,color,size,alpha,showTag)=>{
+    const [x,y]=P(target.x,target.y);
+    const inside=target.via!=='door'&&inView(x,y,margin);
+    const at=drawMapMarker(ink,x,y,px,py,color,inside,unit,cw,ch,false,{size,alpha,edge:9});
+    let text='';
+    if(showTag){
+      const name=nameOf(target),distance=mapDistance(target.distance/4);
+      if(inside){if(kind==='main'&&name)text=name}
+      else text=target.via==='door'?'Exit · '+distance:name&&kind==='main'?name+' · '+distance:distance;
+      if(text){
+        const options={color:kind==='main'?'#ffe7a3':'#c9f4ff',size:kind==='main'?8:7.5};
+        const cos=Math.cos(at.angle),sin=Math.sin(at.angle);
+        // Beside the marker: behind the arrow, then to either side of it, then further back.
+        const spots=inside?[[0,-11],[0,11]]:[[-cos*15,-sin*15],[-cos*12-sin*15,-sin*12+cos*15],[-cos*12+sin*15,-sin*12-cos*15],[-cos*28,-sin*28]];
+        const points=spots.map(([dx,dy])=>[at.x+dx*unit,at.y+dy*unit]);
+        // Full text if it fits, else the distance alone; off-map arrows always keep their distance.
+        const placed=points.some(([tx,ty])=>tag(text,tx,ty,options))||(!inside&&text!==distance&&points.some(([tx,ty])=>tag(distance,tx,ty,options)));
+        if(!placed&&!inside){
+          const [tx,ty]=points.reduce((best,point)=>hyp(point[0]-px,point[1]-py)>hyp(best[0]-px,best[1]-py)?point:best);
+          tag(distance,tx,ty,{...options,force:true});
+        }
+      }
+    }
+    occupied.push([at.x-6*unit,at.y-6*unit,at.x+6*unit,at.y+6*unit]);
+    debug.push({id:target.id||null,kind,tracked:target===tracked,label:nameOf(target),x:target.x,y:target.y,inside,edge:!inside,
+      sx:Math.round(at.x),sy:Math.round(at.y),angle:at.angle,distance:Math.round(target.distance),text,via:target.via||null});
+  };
+  for(const target of others)plot(target,'side',MAP_SIDE,.72,.6,false);
+  for(const target of mains.slice(1,4)){
+    const [x,y]=P(target.x,target.y);
+    if(target.via!=='door'&&inView(x,y,margin))plot(target,'main-extra',MAP_MAIN,.7,.75,false);
+  }
+  if(tracked)plot(tracked,'side',MAP_SIDE,.95,1,true);
+  if(mains[0])plot(mains[0],'main',MAP_MAIN,1.15,1,true);
+  // Place names last, only where there is room.
+  for(const poi of poiLabels.sort((a,b)=>Number(b.kind!=='site')-Number(a.kind!=='site')||a.d-b.d).slice(0,3)){
+    if(!tag(poi.name,poi.sx,poi.sy+(poi.kind==='site'?9:12)*unit,{size:7}))tag(poi.name,poi.sx,poi.sy-(poi.kind==='site'?9:12)*unit,{size:7});
+  }
+  // North mark and the zoom badge.
+  ink.font='900 '+(8*unit).toFixed(1)+'px '+MAP_FONT;ink.textAlign='center';ink.textBaseline='middle';
+  ink.lineJoin='round';ink.strokeStyle=MAP_INK;ink.lineWidth=2.6*unit;
+  ink.strokeText('N',7.5*unit,8.5*unit);ink.fillStyle='#fff3d6';ink.fillText('N',7.5*unit,8.5*unit);
+  if(!scene.fixed&&performance.now()-minimapZoomShown<1300)tag('Zoom · '+MINIMAP_ZOOMS[minimapZoom].label,cw/2,ch-9*unit,{force:true,size:8});
+  // The player: a heading arrow (where Goku faces or moves).
+  const heading=player.walking||hyp(player.vx||0,player.vy||0)>8?Math.atan2(player.vy||player.fy||0,player.vx||player.fx||0):player.faceAngle;
+  ink.translate(px,py);
+  ink.fillStyle='#ffffff55';ink.beginPath();ink.arc(0,0,7.5*unit,0,Math.PI*2);ink.fill();
+  ink.rotate(Number.isFinite(heading)?heading:Math.PI/2);ink.scale(unit,unit);
+  ink.fillStyle='#ffffff';ink.strokeStyle=MAP_INK;ink.lineWidth=1.8;ink.lineJoin='round';
+  ink.beginPath();ink.moveTo(7,0);ink.lineTo(-4.8,-5);ink.lineTo(-2.4,0);ink.lineTo(-4.8,5);ink.closePath();
+  ink.fill();ink.stroke();
+  ink.fillStyle='#4fb4ff';ink.beginPath();ink.moveTo(4.6,0);ink.lineTo(-2.6,-2.6);ink.lineTo(-1.2,0);ink.closePath();ink.fill();
+  ink.restore();
+  minimapMarkerDebug=debug;
 }
 function drawNavigationMap(ink,expanded,viewX,viewY){
-  // Minimap: a 1400 px window around the player. World map: the whole planet.
+  // The journey menu world map (the HUD minimap is drawMinimap). Whole planet, pannable.
   const cw=ink.canvas.width,ch=ink.canvas.height;
   const world=window.KiWorld?.mapImage(minimapTerrain,VW*mapRatio,VH*mapRatio);
   let wx=MX0,wy=MY0,ww=MW-MX0,wh=MH-MY0,s,ox=0,oy=0;
@@ -6241,6 +6580,9 @@ window.addEventListener('keyup',e=>{
 });
 /* Test/inspection API: multiplier (0 when off) plus derived state. */
 Object.assign(window.KiGame,{
+  // Read-only minimap inspection for tests: drawn quest markers, scene and zoom.
+  minimapMarkers:()=>minimapMarkerDebug.map(m=>({...m})),
+  minimapState:()=>({scene:minimapSceneId,zoom:MINIMAP_ZOOMS[minimapZoom].id,trackedSideQuest,running:runningSideQuests()}),
   kaioken:()=>player?.kaioken||0,
   kaiokenState:()=>({mult:player?.kaioken||0,power:kaiokenPower(player),speed:kaiokenSpeed(player),drainPerSecond:player?.kaioken?kaiokenDrain[player.kaioken]:0,tired:player?.kaiokenTired||0})
 });
