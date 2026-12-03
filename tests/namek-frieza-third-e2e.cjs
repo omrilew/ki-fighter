@@ -62,6 +62,12 @@ const {chromium,devices}=require('playwright');
     const {cell,clips}=KiFriezaThirdMotion;
     if(sprite.naturalWidth!==Object.values(clips).reduce((n,c)=>n+c.count,0)*cell[0]||sprite.naturalHeight!==cell[1]*4)
      throw new Error('Third-form Frieza atlas differs from the manifest');
+    for(const faceAngle of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+     for(const poseClip of ['charge','beam']){
+      const muzzle=KiEncounterSprites.muzzle({variant:'frieza-third',faceAngle,poseClip,poseProgress:.7},0);
+      if(!muzzle||muzzle.y>=0)throw new Error('Death Cannon must align with the palm in every direction');
+     }
+    }
    });
    await interact();
    await page.waitForTimeout(1400);
