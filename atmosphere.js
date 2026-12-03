@@ -4,7 +4,7 @@
  * below the HUD, in world coordinates.
  *
  *   KiAtmos.draw(c, viewX, viewY, viewW, viewH, kind)
- *     kind: 'leaves' | 'petals' | 'snow' | 'sand' | 'fireflies' | 'spray' | null
+ *     kind: 'leaves' | 'petals' | 'snow' | 'sand' | 'fireflies' | 'spray' | 'pollen' | null
  *   KiAtmos.kindAt(biome)  -> the particle kind for an overworld biome
  */
 (function(root){
@@ -19,7 +19,9 @@ const KINDS={
  snow:{count:60,colors:['#ffffff','#eef6ff','#dbe8f5'],size:[.8,1.6],fall:[12,24],drift:[-4,6]},
  sand:{count:46,colors:['#e8c89a','#d9b27a','#f2dcb4'],size:[.6,1.1],fall:[-2,3],drift:[40,70],streak:true},
  fireflies:{count:16,colors:['#fff6a0','#d8ff8a'],size:[.9,1.3],fall:[-3,3],drift:[-4,4],glow:true},
- spray:{count:9,colors:['#eaf8fa','#cfe9ee'],size:[.4,.7],fall:[-8,4],drift:[10,20],fade:true}
+ spray:{count:9,colors:['#eaf8fa','#cfe9ee'],size:[.4,.7],fall:[-8,4],drift:[10,20],fade:true},
+ // Namek: Ajissa pollen drifting on a light breeze, softly lit by the suns
+ pollen:{count:14,colors:['#fff8c4','#e4ffd0','#c9f7ff'],size:[.6,1],fall:[-2,3],drift:[4,10],glow:true,steady:true}
 };
 const r=(a,b)=>a+Math.random()*(b-a);
 function spawn(p,k,vx,vy,w,h,anywhere){
@@ -71,7 +73,7 @@ function draw(c,vx,vy,w,h,kind,options={}){
    p.x+=(p.vx+sway*.4)*dt;p.y+=(p.vy+(K.glow?Math.cos(t+p.ph)*3:0))*dt;
    if(p.age>p.life||p.x<vx-40||p.x>vx+w+40||p.y>vy+h+20||p.y<vy-30)spawn(p,current,vx,vy,w,h,false);
    let a=mix*Math.min(1,p.age*2,(p.life-p.age)*1.5);
-   if(K.glow)a*=.4+.6*Math.max(0,Math.sin(t*2.6+p.ph*3));
+   if(K.glow)a*=K.steady?.55+.25*Math.sin(t*1.3+p.ph*3):.4+.6*Math.max(0,Math.sin(t*2.6+p.ph*3));
    if(K.fade)a*=.45;
    if(a<=.02)continue;
    c.globalAlpha=a;c.fillStyle=p.c;

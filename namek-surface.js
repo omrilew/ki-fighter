@@ -64,6 +64,7 @@ const objectiveText={
  complete:'Explore the Namek shore'
 };
 const visuals=()=>root.KiNamekVisuals;
+const scenery=()=>root.KiNamekScenery;
 const props=[
  ['tree',632,521,28],['tree',650,508,20],['rocks',759,484,21],
  ['tree',783,551,23],['shrubs',702,578,25],['rocks',746,592,19],['shrubs',921,580,18],
@@ -256,7 +257,7 @@ function retry(){
  game.save();
  return true;
 }
-function solid(x,y){return !land(x,y)||inside(x,y,bunker)||inside(x,y,{...elder().house,rx:29,ry:10})||inside(x,y,{...relay().relay,rx:23,ry:9})||(relay().basinOpen()&&inside(x,y,relay().pod))||village().houses.some(hut=>inside(x,y,{...hut,rx:14,ry:7}))}
+function solid(x,y){return !land(x,y)||!!scenery()?.blocked(x,y)||inside(x,y,bunker)||inside(x,y,{...elder().house,rx:29,ry:10})||inside(x,y,{...relay().relay,rx:23,ry:9})||(relay().basinOpen()&&inside(x,y,relay().pod))||village().houses.some(hut=>inside(x,y,{...hut,rx:14,ry:7}))}
 function load(data){
  village().load(data?.village);
  elder().load(data?.elder);
@@ -295,9 +296,15 @@ function terrain(c,clock){
 }
 function background(c,x,y,w,h,showTarget=true){
  const fx=visuals(),t=fx.clock();
- fx.water(c,x,y,w,h,t);
- terrain(c,t);
- fx.floorDetail(c,x,y,w,h,landPath);
+ if(scenery()){
+  scenery().ground(c,x,y,w,h);
+  // cutscenes sort their own cast: only scenery standing behind them is drawn here
+  if(!showTarget)scenery().backdrop(c,x,y,w,h);
+ }else{
+  fx.water(c,x,y,w,h,t);
+  terrain(c,t);
+  fx.floorDetail(c,x,y,w,h,landPath);
+ }
  const at=showTarget?target():null;
  if(at)fx.beacon(c,at,t);
 }
@@ -447,7 +454,9 @@ function sideTargets(){
   .map(group=>({x:group.x,y:group.y,id:'namek-patrols',label:'Frieza patrol'}));
 }
 function actors(drawShip){
+ const p=g().player;
  return [
+  ...(scenery()&&p?scenery().props({x:p.x-190,y:p.y-270,w:380,h:480}):[]),
   ...village().actors(),
   ...(stage==='complete'&&village().completed()?elder().actors(hideout):[]),
   ...(stage==='complete'&&relayOpen()?relay().actors(refugeContact):[]),
@@ -467,7 +476,11 @@ function journal(){
   label:objectiveText[step],state:stage===step?'current':stage==='complete'||i<order.indexOf(stage)?'done':'pending'
  }))};
 }
-root.KiNamekSurface={water:(x,y)=>!land(x,y),target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
+scenery()?.setup({shorelines,landPath,legacy:[
+ ...props.map(([kind,x,y,size])=>({kind,x,y,size})),
+ ...(relay().scenery?.()||[])
+]});
+root.KiNamekSurface={water:(x,y)=>!land(x,y),overlay:(c,x,y,w,h)=>scenery()?.overlay(c,x,y,w,h),target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
  mapBounds,minimapLayer,mapKey,mapSites,sideTargets,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),

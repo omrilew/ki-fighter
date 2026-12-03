@@ -182,7 +182,7 @@ function retry(){
  g.save();
  return true;
 }
-function scenery(c){
+function relayScenery(c){
  root.KiNamekVisuals.building(c,'hall',relay.x,relay.y,74);
  const t=performance.now()/1000;
  c.save();
@@ -197,18 +197,24 @@ function drawBall(c,t){
  if(!image.naturalWidth)return;
  c.drawImage(image,cache.x-6,cache.y-13+Math.sin(t*3)*1.3,12,12);
 }
+const basinProps=[['tree',1343,462,27],['rocks',1469,486,22],['shrubs',1427,521,22],['rocks',1359,507,14],['tree',1458,520,25]];
+const ridgeProps=[['tree',1523,488,24],['rocks',1562,468,30],['shrubs',1553,542,24],['rocks',1615,464,31],['tree',1628,525,27],['rocks',1640,503,19]];
+const campProps=[['tree',1491,320,27],['rocks',1520,371,21],['shrubs',1552,365,17],['tree',1635,314,29],['rocks',1627,365,22],['shrubs',1562,293,17]];
+// Footprints of these props, for scenery collision (basin and ridge only while shown).
+function scenery(){
+ const list=(props,when)=>props.map(([kind,x,y,size])=>({kind,x,y,size,when}));
+ return [...list(campProps),...list(basinProps,basinOpen),...list(ridgeProps,ridgeOpen)];
+}
 function basinActors(){
  return [
   {y:pod.y,storyDraw:c=>root.KiToonBuildings.draw(c,'pod',pod.x,pod.y,34)},
-  ...[['tree',1343,462,27],['rocks',1469,486,22],['shrubs',1427,521,22],
-   ['rocks',1359,507,14],['tree',1458,520,25]].map(([kind,x,y,size])=>({
+  ...basinProps.map(([kind,x,y,size])=>({
     y,storyDraw:c=>root.KiNamekVisuals.draw(c,kind,x,y,size)
    }))
  ];
 }
 function ridgeActors(){
- return [['tree',1523,488,24],['rocks',1562,468,30],['shrubs',1553,542,24],
-  ['rocks',1615,464,31],['tree',1628,525,27],['rocks',1640,503,19]].map(([kind,x,y,size])=>({
+ return ridgeProps.map(([kind,x,y,size])=>({
    y,storyDraw:c=>root.KiNamekVisuals.draw(c,kind,x,y,size)
   }));
 }
@@ -219,10 +225,7 @@ function drawGuldo(c,x,y,t,talk=false){
  root.KiEncounterSprites.draw(c,{variant:guldo.variant,x,y,talk},Math.PI,t);
 }
 function actors(from){
- const list=[{y:relay.y,storyDraw:scenery},...[
-  ['tree',1491,320,27],['rocks',1520,371,21],['shrubs',1552,365,17],
-  ['tree',1635,314,29],['rocks',1627,365,22],['shrubs',1562,293,17]
- ].map(([kind,x,y,size])=>({y,storyDraw:c=>root.KiNamekVisuals.draw(c,kind,x,y,size)}))];
+ const list=[{y:relay.y,storyDraw:relayScenery},...campProps.map(([kind,x,y,size])=>({y,storyDraw:c=>root.KiNamekVisuals.draw(c,kind,x,y,size)}))];
  if(basinOpen())list.push(...basinActors());
  if(ridgeOpen())list.push(...ridgeActors());
  const pursuing=stage==='ridge'?ridge:stage==='tail'?(runner||ridge):stage==='confront'?dodoria:null;
@@ -245,7 +248,7 @@ function paint(c,w,h,background){
  const k=1.27+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.4:.52);
  c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
  background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
- if(shot===camp||shot===cache)scenery(c);
+ if(shot===camp||shot===cache)relayScenery(c);
  else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',1100,431,84);
  else if(shot===basin||shot===rally){
   for(const prop of basinActors())prop.storyDraw(c);
@@ -268,7 +271,7 @@ function paint(c,w,h,background){
  root.KiNamekVisuals.lens(c,w,h);
 }
 root.KiNamekRelay={
- relay,basin,pod,basinOpen,ridge,ridgeOpen,target,nearby,interact,update,defeat,retry,actors,paint,
+ relay,basin,pod,basinOpen,ridge,ridgeOpen,scenery,target,nearby,interact,update,defeat,retry,actors,paint,
  cutscene:()=>scene?.button?.closest('dialog')?.open?'relay':null,
  save:()=>({stage,balls:shipmentRecovered()?[2]:[]}),
  load(data){stage=order.includes(data?.stage)?data.stage:'briefing';scene=null;ally=null;runner=null},
