@@ -106,10 +106,10 @@ const POS={
  arrival:{piccolo:at(-40,8),gohan:at(-22,16),nappa:at(34,-2),vegeta:at(64,-12),seeds:[at(6,4),at(20,-12),at(16,20)]},
  shield:{nappa:at(46,-4),piccolo0:at(-52,2),piccolo:at(-10,8),gohan:at(-28,12),goku:at(-72,12),raditz:at(-52,22)},
  fate:{goku:at(-44,10),raditz:at(-26,18),nappa:at(14,-2),vegeta:at(58,-10)},
- ape:{goku:at(-46,-4),raditz:at(-28,2),vegeta:at(36,-10)},
+ ape:{goku:at(-58,-4),raditz:at(-26,2),vegeta:at(36,-10)},   // ~10 px clear between Goku and Raditz
  finale:{ape:at(40,-10),raditz0:at(-30,4),raditz:at(-12,4),raditzFlank:at(80,8),yajirobe0:at(140,-6),yajirobe:at(98,-4),
   goku:at(-66,10),krillin:at(-48,2),gohan:at(-10,14),dodge:at(60,-30)},
- after:{goku:at(-40,10),raditz:at(-20,16),gohan:at(-58,18),piccolo:at(-58,18),vegeta:at(40,-6)}
+ after:{goku:at(-46,10),raditz:at(-20,16),gohan:at(-70,18),piccolo:at(-70,18),vegeta:at(36,-6)}
 };
 function interact(){
  if(!nearby())return false;
@@ -152,7 +152,7 @@ function interact(){
  }else if(state.stage==='ape-ready'){
   const P=POS.ape,ape=P.vegeta;
   direct('ape',[
-   line('vegeta-power-ball','Vegeta','This planet has no moon? Fine. I’ll make my own.',cam(mid(P.raditz,ape),-34,1.15)),
+   line('vegeta-power-ball','Vegeta','This planet has no moon? Fine. I’ll make my own.',cam(mid(P.goku,ape),-34,1.15)),
    {call:()=>moment('vegeta-ape-rise'),camera:{x:ape.x-10,y:ape.y-58,zoom:1,dur:.9},sfx:'transform',wait:.8},
    {shake:{dur:.35},sfx:'land',wait:.5},
    {shake:{dur:.4},sfx:'land',wait:.5},
@@ -191,8 +191,8 @@ function interact(){
    line('aftermath','Raditz','Vegeta is beaten. I’ll stay here and help the others. Earth is my home now, too.',cam(mid(P.goku,P.raditz),-22,1.3)),
    line('aftermath','Goku','Let Vegeta go. You got another chance, Raditz. Maybe he’ll do something with his.',cam(mid(P.goku,P.vegeta),-22,1.15)),
    line('vegeta-mercy','Raditz','I know what he used to be to me. I’ll let him go. Come on, brother.',cam(mid(P.raditz,P.vegeta),-22,1.2)),
-   line('vegeta-retreat','Vegeta','You’ll regret letting me leave.',cam(P.vegeta,-40,1.15)),
-   {call:()=>moment('vegeta-retreat','Vegeta'),camera:cam(P.vegeta,-70,1.05,1),sfx:'takeoff',wait:1},
+   line('vegeta-retreat','Vegeta','You’ll regret letting me leave.',cam(mid(P.gohan,P.vegeta),-30,.9)),
+   {call:()=>moment('vegeta-liftoff'),camera:cam(P.vegeta,-70,1.05,1),sfx:'takeoff',wait:1.4},   // lifts off after his line
    line(state.piccoloFell?'earth-loss':'piccolo-talk',last[0],last[1],cam(mid(P.gohan,P.raditz),-22,1.3))
   ],()=>{
    state.stage='saiyan-victory';
@@ -689,7 +689,8 @@ function stageObjects(){
   cast('goku',P.goku,{dir:'right'});cast('raditz',P.raditz,{dir:'right',lean:m==='vegeta-mercy'?0:.04});
   cast('gohan',P.gohan,{dir:'right'});
   if(m==='piccolo-talk')cast('piccolo',{x:P.piccolo.x-16,y:P.piccolo.y-4},{dir:'right'});
-  if(m==='vegeta-retreat'){
+  if(m==='vegeta-retreat')boss(a.vegeta,'idle',2,P.vegeta,VEGETA_H);   // faces the brothers, on screen for his whole line
+  else if(m==='vegeta-liftoff'){
    const k=pr(0,1.4);
    boss(a.vegeta,'idle',1,{x:P.vegeta.x+40*k,y:P.vegeta.y},VEGETA_H*(1-k*.3),{lift:90*easeIn(k),alpha:1-k*.9});
   }else if(!['earth-loss','piccolo-talk'].includes(m))boss(a.vegeta,'hurt',2,P.vegeta,VEGETA_H);

@@ -693,7 +693,7 @@ function paint(c,w,h,background){
  // When Vegeta walks in after the swap, the camera pulls back to hold all four.
  const pullBack=shot===swapEnd&&scene.line===2?1-Math.exp(-t*2.4):0;
  const k=1.27+(1-Math.exp(-t*3))*.13-pullBack*.25,baseline=h*(w<h?.4:.52);
- const cameraX=shot.x+((shot===duoGate||captainScene)&&w<h?8:swapScene&&w<h?4:0)+pullBack*10;
+ const cameraX=shot.x+((shot===duoGate||captainScene)&&w<h?8:swapScene&&w<h?-2:0)+pullBack*10;
  // Ginyu stands taller than the cast, so his scenes sit a little higher in frame.
  const cameraY=shot.y-(captainScene||swapScene?4:0);
  c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-cameraY);
