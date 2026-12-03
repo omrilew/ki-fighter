@@ -77,8 +77,22 @@ const boxCovers = page => page.evaluate(() => {
     return {id: o.id, l: cx + (o.x - w - st.cam.x) * ux, r: cx + (o.x + w - st.cam.x) * ux, t: cy + (y - o.h - st.cam.y) * uy, b: cy + (y - st.cam.y) * uy};
   }).filter(o => o.r > 0 && o.l < innerWidth && Math.min(o.r, b.right) - Math.max(o.l, b.left) > 2 && Math.min(o.b, b.bottom) - Math.max(o.t, b.top) > 2)
     .map(o => `${o.id}:${Math.round(o.b - b.top)}px`);
-  return {who: st.who, moment: KiSaiyanArrival.cutscene(), box: true, covered};
+  // painted silhouette of each body (alpha bounds of its own draw), in screen px
+  const rects = {};
+  for (const o of KiSaiyanArrival.objects()) {
+    if (!o.id || o.id === 'ape' || !o.storyDraw) continue;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 400;
+    const c = cv.getContext('2d'); c.translate(200 - o.x, 300 - o.y); o.storyDraw(c);
+    const d = c.getImageData(0, 0, 400, 400).data; let l = 1e9, r = -1, t = 1e9, bt = -1;
+    for (let y = 0; y < 400; y++) for (let x = 0; x < 400; x++) if (d[(y * 400 + x) * 4 + 3] > 40) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); bt = Math.max(bt, y); }
+    if (r < 0) continue;
+    rects[o.id] = {l: cx + (l - 200 + o.x - st.cam.x) * ux, r: cx + (r - 200 + o.x - st.cam.x) * ux, t: cy + (t - 300 + o.y - st.cam.y) * uy, b: cy + (bt - 300 + o.y - st.cam.y) * uy};
+  }
+  return {who: st.who, moment: KiSaiyanArrival.cutscene(), box: true, covered, rects, boxTop: b.top, barPx: st.barPx, vw: innerWidth};
 });
+// a painted body sits fully inside the camera, below the top bar and above the dialogue box
+// (its soft ground shadow may graze the box edge by a few px)
+const framed = (f, id) => { const r = f.rects[id]; return !!r && r.l >= 0 && r.r <= f.vw && r.t >= f.barPx && r.b <= f.boxTop + 6; };
 async function watch(page, shots, framing) {
   let last = '';
   for (let i = 0; i < 400 && await page.evaluate(() => KiCutscene.active()); i++) {
@@ -171,7 +185,30 @@ async function watch(page, shots, framing) {
         assert.deepEqual(results.skip.player, results.watch.player);
         assert.equal(results.watch.save.stage, stage === 'report' ? 'duel' : 'aftermath');
       }
-      console.log(name + ' Saiyan cutscenes: letterbox, Great Ape scale, Nappa blast, Spirit Bomb, skip = watch, camera return passed');
+
+      // 3. Great Ape lines: Goku and Raditz silhouettes stay apart and framed. Vegeta's retreat line: he stays on screen.
+      for (const stage of ['ape-ready', 'aftermath']) {
+        page = await open(browser, profile, stage);
+        const framing = [];
+        await watch(page, {}, framing);
+        for (const f of framing) assert.deepEqual(f.covered, [], `${name} ${stage}: dialogue box covers ${f.covered} during ${f.who}'s line (${f.moment})`);
+        if (stage === 'ape-ready') {
+          assert.ok(framing.length >= 3, `ape lines sampled (${framing.length})`);
+          for (const f of framing) {
+            for (const id of ['goku', 'raditz']) assert.ok(framed(f, id), `${name} ${f.moment}: ${id} framed above the box ${JSON.stringify(f.rects[id])}`);
+            const gap = f.rects.raditz.l - f.rects.goku.r;
+            assert.ok(gap >= 12, `${name} ${f.moment}: Goku and Raditz silhouettes ${gap.toFixed(0)} px apart`);
+          }
+        } else {
+          const v = framing.find(f => f.who === 'Vegeta');
+          assert.equal(v?.moment, 'vegeta-retreat');
+          assert.ok(framed(v, 'vegeta'), `${name}: Vegeta on screen during his retreat line ${JSON.stringify(v.rects.vegeta)}`);
+        }
+        await finish(page);
+        assert.deepEqual(page.errors, []);
+        await page.close();
+      }
+      console.log(name + ' Saiyan cutscenes: letterbox, Great Ape scale, Nappa blast, Spirit Bomb, skip = watch, camera return, ape spacing, Vegeta retreat framing passed');
     }
   } finally {
     await browser.close();
