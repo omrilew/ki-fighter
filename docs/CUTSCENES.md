@@ -22,6 +22,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | ginyu-restore | Goku intercepts Body Change | namek-relay.js (`swapEnd`) | Staged, awaiting owner review | Uses the Namek cinematic renderer. Long speaker names elide on narrow phones. | PR #51 |
 | namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | PR #53 |
 | namek-nail | Nail joins with Piccolo and Goku returns to Western Shoal | namek-nail.js (`paint`) | Staged, awaiting owner review | Nail’s injury pose is posed from his existing atlas. Frieza’s approach is shown by a distant light and a reaction shot. | Namek 15 |
+| namek-frieza | Frieza arrives and begins transforming | namek-frieza.js (`paint`) | Staged, awaiting owner review | Only first-form Frieza appears in this chapter; the second-form reveal follows. | The Emperor Arrives |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -36,6 +37,14 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### namek-frieza — 2026-12-03
+- PR / commit: [The Emperor Arrives](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-frieza).
+- What was wrong: the campaign ended when Raditz spotted Frieza over the water.
+- What changed: Frieza descends into the frame opposite Goku, Raditz and Vegeta. The aftermath returns to a wider confrontation as a rising aura marks the start of Frieza’s transformation. Both scenes use the first-form combat atlas.
+- Test: `tests/namek-frieza-e2e.cjs` captures the arrival, Death Beam and aftermath on desktop and mobile. It verifies old saves, a real ally volley and the transformation handoff.
+- Proof: `namek-frieza-proof/desktop-and-mobile.jpg` and the desktop and mobile playthroughs attached to the chapter delivery.
+- Still open: the second-form reveal and battle follow in the next chapter.
 
 ### namek-nail — 2026-12-03
 - PR / commit: [The Last Guardian](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-nail).
