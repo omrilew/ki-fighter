@@ -23,7 +23,7 @@ for(const [clip,count] of Object.entries(motion?.clips||{})){
 function sprite(id){
  if(!sheets.has(id)){
   const image=new Image();
-  image.src='assets/encounter-motion/'+id+'.webp';
+  image.src='assets/encounter-motion/'+id+'.webp'+(id==='frieza-dodoria'?'?v=approved-1':'');
   sheets.set(id,image);
  }
  return sheets.get(id);
@@ -53,10 +53,11 @@ function pose(o,angle,t){
   else{
    const lunge=attack.lunge?.22:0;
    const recovery=attack.special?.55:profile.recovery;
-   const strikeEnd=lunge+(atlas?.clips.attack.duration??recovery);
-   clip='attack';phase=elapsed/strikeEnd;
+   const strike=attack.special?.mouth&&atlas?.clips.beam?'beam':'attack';
+   const strikeEnd=lunge+(atlas?.clips[strike].duration??recovery);
+   clip=strike;phase=elapsed/strikeEnd;
    if(atlas&&elapsed>=strikeEnd){
-    clip='recovery';
+    clip=strike==='beam'&&atlas.clips.beamRecovery?'beamRecovery':'recovery';
     phase=(elapsed-strikeEnd)/Math.max(.07,lunge+recovery-strikeEnd);
    }
    if(lunge&&elapsed<lunge)lift=Math.sin(elapsed/lunge*Math.PI)*5;
