@@ -125,7 +125,7 @@ function paintFinal(c,w,h,background,scene,third,finalForm,drawVegeta,report){
  const charge=ignition>0&&ignition<1;
  const surge=ignition>.56;
  const x=shot.x+43,y=shot.y-12;
- const baseline=h*(w<h?.43:.50),k=(w<h?.91:1.08)+Math.min(.12,elapsed*.023);
+ const baseline=h*(w<h?.43:.40),k=(w<h?.91:1.08)+Math.min(.12,elapsed*.023);
  const shake=charge?Math.sin(t*58)*Math.sin(ignition*Math.PI)*1.8:0;
  c.save();c.translate(w/2+shake,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
  background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
