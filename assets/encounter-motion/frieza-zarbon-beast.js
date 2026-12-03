@@ -1,0 +1,81 @@
+window.KiZarbonBeastMotion{
+  "cell":[128, 192],
+  "directions":["front", "rear", "left", "right"],
+  "feet":[64, 180],
+  "design":"Approved Zarbon with green braid, blue cape and gold armor trim.",
+  "baseHeights":[120, 120, 120, 120],
+  "clips":{
+    "idle":{"start":0,"count":3,"duration":1.35,"loop":true,"next":"idle"},
+    "walk":{"start":3,"count":4,"duration":0.49,"loop":true,"next":"walk"},
+    "telegraph":{"start":7,"count":2,"duration":0.52,"loop":false,"next":"attack"},
+    "attack":{"start":9,"count":2,"duration":0.23,"loop":false,"next":"recovery"},
+    "recovery":{"start":11,"count":2,"duration":0.3,"loop":false,"next":"idle"},
+    "hurt":{"start":13,"count":2,"duration":0.1,"loop":false,"next":"idle"},
+    "ko":{"start":15,"count":2,"duration":0.29,"loop":false,"next":null},
+    "charge":{"start":17,"count":2,"duration":0.85,"loop":false,"next":"special"},
+    "talk":{"start":19,"count":4,"duration":0.75,"loop":true,"next":"talk"},
+    "special":{"start":23,"count":2,"duration":0.3,"loop":false,"next":"recovery"}
+  },
+  "anchors":{
+    "idle":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "walk":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "telegraph":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "attack":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "recovery":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "hurt":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "ko":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "charge":[
+      [{"feet":[64,180],"center":[64,128],"muzzle":[78,125],"rightHand":[78,125]},{"feet":[64,180],"center":[64,128],"muzzle":[78,125],"rightHand":[78,125]}],
+      [{"feet":[64,180],"center":[64,128],"muzzle":[84,125],"rightHand":[84,125]},{"feet":[64,180],"center":[64,128],"muzzle":[84,126],"rightHand":[84,126]}],
+      [{"feet":[64,180],"center":[64,128],"muzzle":[29,125],"rightHand":[29,125]},{"feet":[64,180],"center":[64,128],"muzzle":[20,125],"rightHand":[20,125]}],
+      [{"feet":[64,180],"center":[64,128],"muzzle":[94,125],"rightHand":[94,125]},{"feet":[64,180],"center":[64,128],"muzzle":[107,126],"rightHand":[107,126]}]
+    ],
+    "talk":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ],
+    "special":[
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}],
+      [{"feet":[64,180],"center":[64,128]},{"feet":[64,180],"center":[64,128]}]
+    ]
+  }
+};

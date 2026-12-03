@@ -1,6 +1,6 @@
 # Ki Fighter story index
 
-This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the Frieza Force relay, Guldo and Dodoria on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
+This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the Frieza Force relay, Guldo, Dodoria and Zarbon on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
 
 ## Main quest
 
@@ -19,7 +19,8 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | <a id="namek-04"></a>`namek-04` | The Grand Elder | Namek · Grand Elder’s Refuge | Speak with Dende after the rescue, fly east as Gohan, meet Nail and defeat two pursuers. Guru unlocks Gohan’s potential and entrusts the One-Star Dragon Ball to the group. |
 | <a id="namek-05"></a>`namek-05` | The Stolen Shipment | Namek · Frieza Force Relay | After Guru’s audience, speak to Raditz at the refuge. Fly across the eastern channel and raid the relay as Goku with Raditz providing support. Defeat the sentry and captain, then recover the Two-Star Dragon Ball. The distress call leads to the Ginyu Force’s arrival. |
 | <a id="namek-06"></a>`namek-06` | The Ginyu Force Arrives | Namek · Southern Basin | Warn Bulma at the hideout, then intercept Guldo before he can lead the Force to the two secured Dragon Balls. Dodge his Psychic Hold, fight alongside Raditz, and regroup as the other four pods close in. |
-| <a id="namek-07"></a>`namek-07` | Dodoria’s Pursuit | Namek · Needle Ridge | After Guldo, speak to Raditz in the Southern Basin, fly east to Needle Ridge, and follow Dodoria on foot. Dodge his rushes and Mouth Blast while Raditz fights alongside Goku. Defeat Dodoria and recover the lead on Zarbon. A one-time “To be continued” card (Zarbon arrives in the next chapter) follows, and the objective then reads “Explore Namek — more coming soon”. |
+| <a id="namek-07"></a>`namek-07` | Dodoria’s Pursuit | Namek · Needle Ridge | After Guldo, speak to Raditz in the Southern Basin, fly east to Needle Ridge, and follow Dodoria on foot. Dodge his rushes and Mouth Blast while Raditz fights alongside Goku. Defeat Dodoria and recover the lead on Zarbon. Follow that lead to **Zarbon’s Hunt**.
+| <a id="namek-08"></a>`namek-08` | Zarbon’s Hunt | Namek · eastern Needle Ridge | Intercept Zarbon before he can reach the Grand Elder. Fight alongside Raditz, avoid Elegant Blaster, then face Zarbon’s transformed form and its Savage Shockwave. Check his scouter with Raditz to learn where Vegeta and the remaining Ginyu Force are heading. | |
 
 ### Training handoffs
 
@@ -45,7 +46,8 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `namek-03` | [Namek village](../namek-village.js) | `namekFlight.surface.village` keeps the quest stage, defeated guards and Dende’s position. The flashback restores Gohan on reload and returns to Goku on completion. |
 | `namek-04` | [Grand Elder route](../namek-elder.js) | `namekFlight.surface.elder` persists the route stage and defeated pursuers. The completed audience grants the story Dragon Ball and sets Gohan’s campaign base power to 14,000. |
 | `namek-05` | [Frieza Force relay](../namek-relay.js) | `namekFlight.surface.relay` saves the active encounter or completed recovery. The chapter grants the Two-Star Dragon Ball once. |
-| `namek-06`, `namek-07` | [Frieza Force relay](../namek-relay.js) (same controller) | Same `namekFlight.surface.relay.stage`, continued: `complete` → `intercept` → `guldo` → `regroup` → `reinforcements` → `ridge` → `tail` → `confront` → `dodoria` → `debrief` → `zarbon`. `zarbon` is the terminal stage (Dodoria defeated, Zarbon sighted); it is never shown as the current objective. At `zarbon` the end-of-content card opens once and, on Continue, sets the top-level journey save field `tbc: true` (absent in older saves, which show the card once); the objective then reads “Explore Namek — more coming soon”. The full relay order is `briefing` → `approach` → `sentry` → `captain` → `recover` → `complete` and then the list above. |
+| `namek-06`, `namek-07` | [Frieza Force relay](../namek-relay.js) (same controller) | Same `namekFlight.surface.relay.stage`, continued: `complete` → `intercept` → `guldo` → `regroup` → `reinforcements` → `ridge` → `tail` → `confront` → `dodoria` → `debrief` → `zarbon`. The full relay starts at `briefing` → `approach` → `sentry` → `captain` → `recover`. |
+| `namek-08` | [Zarbon’s Hunt](../namek-relay.js) | The same save continues from `zarbon` → `zarbonDuel` → `zarbonTransform` → `zarbonBeast` → `zarbonReport` → `ginyuNext`. Old saves at `zarbon` enter the chapter directly. Retry resets the current combat phase. The ending card at `ginyuNext` records `tbc: "zarbon"`. |
 
 ### Saiyan training power milestones
 
