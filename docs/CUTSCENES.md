@@ -46,6 +46,11 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Proof: `raditz-motion-proof/`.
 - Still open: the broader Saiyan battle staging issues remain listed above.
 
+### Third-form artwork redraw — 2026-12-03
+- The reveal and fight share a dedicated third-form atlas and profile portrait.
+- Test: `tests/namek-frieza-third-e2e.cjs` checks distinct grounded poses, palm anchors, and the chapter playthrough.
+- Proof: `frieza-third-redraw-proof/animation-poses.png` and the desktop and mobile gameplay captures.
+
 ### namek-frieza-third — 2026-12-03
 - PR: [Under Fire](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Ffrieza-third).
 - Third-form transformation and Piccolo’s dodge lead into combat. After the duel, the group regroups before Frieza’s final transformation.

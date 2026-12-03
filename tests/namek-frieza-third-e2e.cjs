@@ -62,6 +62,23 @@ const {chromium,devices}=require('playwright');
     const {cell,clips}=KiFriezaThirdMotion;
     if(sprite.naturalWidth!==Object.values(clips).reduce((n,c)=>n+c.count,0)*cell[0]||sprite.naturalHeight!==cell[1]*4)
      throw new Error('Third-form Frieza atlas differs from the manifest');
+    const canvas=document.createElement('canvas');
+    const [width,height]=cell;
+    canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    for(let row=0;row<4;row++){
+     const {start,count}=clips.walk;
+     const poses=new Set();
+     for(let frame=0;frame<count;frame++){
+      ctx.clearRect(0,0,width,height);
+      ctx.drawImage(sprite,(start+frame)*width,row*height,width,height,0,0,width,height);
+      const mask=[];
+      const lowerBody=ctx.getImageData(0,145,width,height-145).data;
+      for(let i=3;i<lowerBody.length;i+=4)mask.push(lowerBody[i]>128?1:0);
+      poses.add(mask.join(''));
+     }
+     if(poses.size!==count)throw new Error('Walk requires distinct leg poses in each direction');
+    }
     for(const faceAngle of [0,Math.PI/2,Math.PI,-Math.PI/2]){
      for(const poseClip of ['charge','beam']){
       const muzzle=KiEncounterSprites.muzzle({variant:'frieza-third',faceAngle,poseClip,poseProgress:.7},0);
