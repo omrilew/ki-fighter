@@ -24,6 +24,7 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | File | Global | Covers |
 |---|---|---|
 | story-mode.js | KiStory | Chapter One stages, `targets()`, `sideTargets()` |
+| cutscene-director.js | KiCutscene | shared cutscene engine: `play(beats)` timeline (camera, shake, fade, flash, say, sfx, music, call), letterbox, HUD hide, typewriter dialogue with voice blips, Skip button/Esc, `active()`, `skip()`. Engine hook: `camera(px,py)` in `render()`. Used by `startKidnap` in story-mode.js |
 | campaign/dialogue.js | KFDialogue | dialogue lines and Chapter One side quests |
 | gohan-training.js | KiGohanTraining | Gohan's wilderness training |
 | otherworld.js | KiOtherWorld | Snake Way and King Kai |

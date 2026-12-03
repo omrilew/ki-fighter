@@ -45,6 +45,7 @@ jobs:
           - tests/saiyan-team-e2e.cjs
           - tests/signatures-and-residents-e2e.cjs
           - tests/story-e2e.cjs
+          - tests/cutscene-director-e2e.cjs
           - tests/minimap-e2e.cjs
           - tests/active-fighter-sprite-e2e.cjs
           - tests/ux-polish-e2e.cjs

@@ -45,11 +45,10 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     await page.waitForTimeout(300);
     await talk();
     await page.waitForFunction(() => KiStory.kidnap === 'talk', null, {timeout: 6000});
-    for (let i = 0; i < 12; i++) {
-      const list = await choices();
-      const next = list.find(t => t === 'Next' || t === 'Continue');
-      if (!next) break;
-      await page.locator('#kfstory-choices button', {hasText: next}).first().click();
+    // the directed cutscene: tap the dialogue box through every line
+    for (const end = Date.now() + 45000; Date.now() < end && await page.evaluate(() => KiCutscene.active());) {
+      if (await page.locator('#kfcs-box.on').count()) await page.locator('#kfcs-box').click({timeout: 1500}).catch(() => {});
+      else await page.waitForTimeout(120);
     }
     await page.waitForFunction(() => KiStory.stage === 'investigate', null, {timeout: 8000});
     // Kame Coast: Bulma tracks the pod and offers two side quests

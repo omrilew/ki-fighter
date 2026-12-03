@@ -365,10 +365,12 @@ function drawBuilding(c,kind,x,y){
  c.restore();
 }
 function label(c,text,x,y){
+ if(root.KiCutscene?.hideLabels())return;
  c.save();c.font='bold 5.2px Verdana,system-ui';c.textAlign='center';c.lineWidth=1.7;c.lineJoin='round';
  c.strokeStyle='#1c271f';c.fillStyle='#ffe5a7';c.strokeText(text,x,y);c.fillText(text,x,y);c.restore();
 }
 function mark(c,x,y){
+ if(root.KiCutscene?.hideLabels())return;
  const bob=Math.sin(clock*5.5)*1.5;
  c.save();c.textAlign='center';c.font='bold 11px system-ui';c.lineWidth=3;c.strokeStyle='#1c271f';c.fillStyle='#ffd36b';
  c.strokeText('?',x,y+bob);c.fillText('?',x,y+bob);c.restore();
