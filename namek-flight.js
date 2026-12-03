@@ -334,9 +334,16 @@ function paintPlanet(c,w,h,t,elapsed){
  c.fillStyle=halo;c.beginPath();c.arc(x,y,r*1.18,0,Math.PI*2);c.fill();
  c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
  c.fillStyle='#4fbc9d';c.fillRect(x-r,y-r,r*2,r*2);
- c.fillStyle='#a2d981';
- for(const [dx,dy,width,height] of [[-.55,-.33,.81,.22],[.57,.15,.73,.24],[-.22,.57,.62,.18]]){
-  c.beginPath();c.ellipse(x+r*dx,y+r*dy,r*width,r*height,-.34,0,Math.PI*2);c.fill();
+ const continentalEdges=[
+  [[-.93,-.58],[-.69,-.75],[-.43,-.67],[-.33,-.54],[-.12,-.49],[-.18,-.32],[-.44,-.24],[-.54,-.10],[-.71,-.18],[-.83,-.30],[-1,-.34]],
+  [[.16,-.50],[.40,-.61],[.48,-.44],[.78,-.34],[.92,-.13],[.73,-.08],[.62,.15],[.37,.20],[.18,.08],[.29,-.12],[.10,-.26]],
+  [[-.28,.34],[-.02,.27],[.14,.40],[.45,.36],[.64,.53],[.46,.69],[.32,.77],[.03,.70],[-.09,.60],[-.41,.59]]
+ ];
+ for(const coast of continentalEdges){
+  c.fillStyle='#a2d981';c.strokeStyle='#c6eda088';c.lineWidth=r*.025;
+  c.beginPath();
+  coast.forEach(([dx,dy],i)=>i?c.lineTo(x+r*dx,y+r*dy):c.moveTo(x+r*dx,y+r*dy));
+  c.closePath();c.fill();c.stroke();
  }
  c.strokeStyle='#e5ffd491';c.lineWidth=Math.max(1,r*.06);c.lineCap='round';
  for(let i=0;i<3;i++){
@@ -353,7 +360,9 @@ function paintLanding(c,w,h,elapsed){
  c.fillStyle='#96ce63';c.fillRect(0,0,w,h);
  if(shore.naturalWidth){
   const scale=Math.max(w/shore.naturalWidth,h/shore.naturalHeight);
-  c.drawImage(shore,(w-shore.naturalWidth*scale)/2,0,shore.naturalWidth*scale,shore.naturalHeight*scale);
+  const pan=(1-Math.exp(-elapsed*.85))*h*.025;
+  const sh=shore.naturalHeight*scale;
+  c.drawImage(shore,(w-shore.naturalWidth*scale)/2,Math.min(0,(h-sh)/2+pan),shore.naturalWidth*scale,sh);
  }
  const x=w*.53,y=h*(w<h?.50:.62),width=Math.min(w*.42,h*.40);
  const descent=clamp(elapsed/1.25,0,1);

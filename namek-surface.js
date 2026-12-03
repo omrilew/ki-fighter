@@ -60,38 +60,23 @@ const objectiveText={
  report:'Report to Bulma',
  complete:'Explore the Namek shore'
 };
-const vegetation='assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/';
+const visuals=()=>root.KiNamekVisuals;
 const props=[
- ['prop-round-1.png',631,545,39],['prop-round-1.png',783,563,35],
- ['bush-flowers.png',702,591,19],['bush-flowers.png',933,586,18],
- ['prop-round-1.png',1008,458,41],['prop-round-1.png',1204,439,44],
- ['prop-round-1.png',1142,551,37],['bush-flowers.png',1203,529,22],
- ['bush-flowers.png',1041,535,17],['bush-flowers.png',1153,411,15]
+ ['tree',632,521,28],['tree',650,508,20],['rocks',759,484,21],
+ ['tree',783,551,23],['shrubs',702,578,25],['rocks',746,592,19],['shrubs',921,580,18],
+ ['tree',1006,463,26],['tree',1204,447,30],['rocks',1168,412,17],
+ ['tree',1143,552,25],['shrubs',1199,527,22],['rocks',1044,524,19],['shrubs',1161,443,17],
+ ['tree',1025,305,22],['tree',1035,322,16],['rocks',1163,320,18],['shrubs',1092,337,21],
+ ['tree',1290,333,24],['tree',1318,305,20],['rocks',1409,315,18],
+ ['tree',1409,352,25],['shrubs',1357,365,22],['rocks',1344,374,20]
 ];
-const art=new Map();
-function tinted(src,filter,size,atlas=false){
- if(!art.has(src)){
-  const asset={canvas:null};
-  art.set(src,asset);
-  const image=new Image();
-  image.onload=()=>{
-   const canvas=document.createElement('canvas');
-   canvas.width=canvas.height=size;
-   const ink=canvas.getContext('2d');
-   ink.filter=filter;
-   if(atlas)ink.drawImage(image,0,0,256,256,0,0,size,size);
-   else ink.drawImage(image,0,0,size,size);
-   asset.canvas=canvas;
-  };
-  image.src=src;
- }
- return art.get(src).canvas;
-}
-function drawProp(c,src,x,y,size){
- const filter=src.startsWith('prop-')?'hue-rotate(72deg) saturate(.78)':'hue-rotate(32deg)';
- const im=tinted(vegetation+src,filter,128);
- if(im)c.drawImage(im,x-size/2,y-size,size,size);
-}
+const trails=[
+ [[1125,443],[1111,464],[1087,492],[1056,508],[1032,519]],
+ [[1081,335],[1099,320],[1106,299],[1123,285]],
+ [[1101,318],[1126,324],[1158,329]],
+ [[1326,350],[1343,343],[1356,331],[1372,317]],
+ [[680,532],[709,545],[739,551],[765,562]]
+];
 const g=()=>root.KiGame;
 const village=()=>root.KiNamekVillage;
 const elder=()=>root.KiNamekElder;
@@ -198,20 +183,18 @@ function paint(c,w,h,shotId){
   actor('goku',692-9*(1-t),530,'right',t<.85);
   actor('raditz',721,528,'left');
  }else{
-  cast.push({y:bunker.y,draw:()=>root.KiToonBuildings.draw(c,'dome-hut',bunker.x,bunker.y,84)});
+  cast.push({y:bunker.y,draw:()=>visuals().building(c,'hall',bunker.x,bunker.y,84)});
   actor('goku',1108-10*(1-t),452,'right',t<.85);
   actor('bulma',1132,447,'left');
   actor('raditz',1083,459,'right');
  }
  for(const prop of props){
   const [src,x,y,size]=prop;
-  cast.push({y,draw:()=>drawProp(c,src,x,y,size)});
+  cast.push({y,draw:()=>visuals().draw(c,src,x,y,size)});
  }
  for(const entry of cast.sort((a,b)=>a.y-b.y))entry.draw();
  c.restore();
- const shade=c.createLinearGradient(0,0,0,h);
- shade.addColorStop(0,'#0a161e71');shade.addColorStop(.25,'#0a161e00');shade.addColorStop(.61,'#0a161e00');shade.addColorStop(1,'#0a161ec4');
- c.fillStyle=shade;c.fillRect(0,0,w,h);
+ visuals().lens(c,w,h);
 }
 function flyMove(p,dx,dy){
  p.x=Math.max(539,Math.min(inland()===elder()?1456:1282,p.x+dx));
@@ -279,42 +262,35 @@ function load(data){
 function ellipse(c,s,color,extra=0){
  c.fillStyle=color;c.beginPath();c.ellipse(s.x,s.y,s.rx+extra,s.ry+extra,0,0,Math.PI*2);c.fill();
 }
-function terrain(c){
+function terrain(c,clock){
  c.save();
  c.lineJoin='round';
- c.strokeStyle='#398b94';c.lineWidth=17;c.stroke(landPath);
- c.strokeStyle='#62a99d';c.lineWidth=8;c.stroke(landPath);
- const grass=c.createLinearGradient(0,385,0,620);
- grass.addColorStop(0,'#559b7a');grass.addColorStop(1,'#71ac89');
+ c.strokeStyle='#235675';c.lineWidth=24;c.stroke(landPath);
+ c.strokeStyle='#369da2';c.lineWidth=19;c.stroke(landPath);
+ c.strokeStyle='#68bdae';c.lineWidth=9;c.stroke(landPath);
+ if(clock!==undefined)visuals().shoreline(c,landPath,clock);
+ const grass=c.createLinearGradient(0,220,0,620);
+ grass.addColorStop(0,'#83baa7');grass.addColorStop(.42,'#609a94');grass.addColorStop(1,'#528e93');
  c.fillStyle=grass;c.fill(landPath);
  c.save();c.clip(landPath);
+ c.save();
+ if(clock!==undefined)c.globalAlpha=.65;
  for(const patch of relief){c.fillStyle=patch.color;c.fill(patch.path)}
- c.strokeStyle='#c5c58a';c.lineWidth=3;c.stroke(landPath);
- c.strokeStyle='#568e735f';c.lineWidth=9;c.lineCap='round';
- c.beginPath();c.moveTo(1120,444);c.quadraticCurveTo(1110,476,1079,484);c.quadraticCurveTo(1042,492,1015,515);c.stroke();
+ c.restore();
+ c.strokeStyle='#d1cc9d';c.lineWidth=7;c.stroke(landPath);
+ c.strokeStyle='#ecda9f85';c.lineWidth=2;c.stroke(landPath);
+ if(clock!==undefined)for(const path of trails)visuals().trail(c,path);
+
  c.restore();
  c.restore();
 }
 function background(c,x,y,w,h,showTarget=true){
- c.fillStyle='#297687';c.fillRect(x,y,w,h);
- c.strokeStyle='#69bdc34a';c.lineWidth=2;
- for(let row=Math.floor(y/27);row<=(y+h)/27;row++){
-  for(let col=Math.floor(x/58)-1;col<=(x+w)/58;col++){
-   const px=col*58+(row%2)*24,py=row*27;
-   c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px+8,py-3,px+18,py);c.stroke();
-  }
- }
- terrain(c);
- const grass=tinted('assets/ground-textures.png','hue-rotate(75deg) saturate(.68)',256,true);
- if(grass){
-  c.save();c.clip(landPath);c.globalAlpha=.30;
-  for(let row=Math.floor(y/128);row<=(y+h)/128;row++){
-   for(let col=Math.floor(x/128);col<=(x+w)/128;col++)c.drawImage(grass,col*128,row*128,128,128);
-  }
-  c.restore();
- }
+ const fx=visuals(),t=fx.clock();
+ fx.water(c,x,y,w,h,t);
+ terrain(c,t);
+ fx.floorDetail(c,x,y,w,h,landPath);
  const at=showTarget?target():null;
- if(at)ellipse(c,{...at,rx:13,ry:6},'#ffe19c');
+ if(at)fx.beacon(c,at,t);
 }
 // Continental chart. The wider coasts give the playable region geographic
 // context, while the shore detail layer carries the actual surface geometry.
@@ -423,9 +399,9 @@ function actors(drawShip){
  return [
   ...village().actors(),
   ...(stage==='complete'&&village().completed()?elder().actors(hideout):[]),
-  ...props.map(([src,x,y,size])=>({y,storyDraw:c=>drawProp(c,src,x,y,size)})),
+  ...props.map(([src,x,y,size])=>({y,storyDraw:c=>visuals().draw(c,src,x,y,size)})),
   {y:501,storyDraw:c=>drawShip(c,700,505,64)},
-  {y:bunker.y,storyDraw:c=>root.KiToonBuildings.draw(c,'dome-hut',bunker.x,bunker.y,84)},
+  {y:bunker.y,storyDraw:c=>visuals().building(c,'hall',bunker.x,bunker.y,84)},
   {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+12,hideout.y-2,{dir:'down'})},
   stage==='signal'||stage==='hideout'
    ?{y:525,storyDraw:c=>root.KiCast?.draw(c,'raditz',725,525,{dir:'right'})}
@@ -440,7 +416,7 @@ function journal(){
  }))};
 }
 root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
- lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
+ drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),
  region:(x,y)=>x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
  save:()=>({stage,cleared:[...cleared],village:village().save(),elder:elder().save()})};

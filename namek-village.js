@@ -23,12 +23,14 @@ function body(c,actor,t,step=false){
  const action=step?'walk':'idle';
  if(!art[action]){
   art[action]=new Image();
-  art[action].src='assets/namek-village/dende-'+action+'.png';
+  art[action].src='assets/namek-village/dende-'+action+'.png?v=2';
  }
  const image=art[action];
  if(!image.naturalWidth)return;
- const frame=step?Math.floor(t*8)%4:Math.floor(t*2)%2;
+ const frame=step?Math.floor((actor.travel??0)/3.6)%3:Math.floor(t*2)%2;
+ c.save();c.imageSmoothingEnabled=true;
  c.drawImage(image,frame*128,(actor.row??0)*192,128,192,actor.x-13,actor.y-36,25.6,38.4);
+ c.restore();
 }
 function target(hideout){
  const points={available:hideout,approach:square,
@@ -98,7 +100,11 @@ function update(dt){
  const speed=Math.min(dist-13,76*dt)/dist;
  dende.row=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy<0?1:0;
  // Dende can steer around a house with the same collision as the player.
+ const {x,y}=dende;
  g().moveAlly(dende,dx*speed,dy*speed);
+ const traveled=Math.hypot(dende.x-x,dende.y-y);
+ dende.walking=traveled>.001;
+ dende.travel=(dende.travel??0)+traveled;
 }
 function defeat(enemy){
  if(stage!=='fight'||!guard.some(e=>e.id===enemy.id))return false;
@@ -125,7 +131,7 @@ function load(value){
  scene=null;
 }
 function actors(){
- const placement=huts.map(({x,y})=>({y,storyDraw:c=>root.KiToonBuildings.draw(c,'dome-hut',x,y,53)}));
+ const placement=huts.map(({x,y})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,x===1117?'hall':'hut',x,y,x===1117?60:53)}));
  if(active()){
   placement.push({y:shelter.y,storyDraw:c=>root.KiCast.draw(c,'krillin',shelter.x,shelter.y,{dir:'left'})});
   placement.push({y:dende.y,storyDraw:c=>body(c,dende,performance.now()/1000,dende.walking)});
@@ -147,16 +153,14 @@ function paint(c,w,h,background,hideout){
   {id:'goku',x:place.x-15,y:place.y+9},
   {id:'gohan',x:place.x,y:place.y+13}
  ]:[{id:'krillin',x:place.x+23,y:place.y+2},{id:'gohan',x:place.x-12+ease*6,y:place.y+8}];
- const layers=shot==='hideout'?[{y:place.y-8,storyDraw:c=>root.KiToonBuildings.draw(c,'dome-hut',place.x-26,place.y-8,84)}]:
-  huts.map(({x,y})=>({y,storyDraw:c=>root.KiToonBuildings.draw(c,'dome-hut',x,y,53)}));
+ const layers=shot==='hideout'?[{y:place.y-8,storyDraw:c=>root.KiNamekVisuals.building(c,'hall',place.x-26,place.y-8,84)}]:
+  huts.map(({x,y})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,x===1117?'hall':'hut',x,y,x===1117?60:53)}));
  if(shot!=='hideout')layers.push({y:place.y+11,storyDraw:c=>body(c,{x:place.x+7,y:place.y+11},elapsed)});
  for(const actor of cast)layers.push({y:actor.y,storyDraw:c=>root.KiCast.draw(c,actor.id,actor.x,actor.y,{
   t:elapsed,dir:actor.x<place.x?'right':'left',talk:speaker.toLowerCase()===actor.id})});
  for(const layer of layers.sort((a,b)=>a.y-b.y))layer.storyDraw(c);
  c.restore();
- const shade=c.createLinearGradient(0,0,0,h);
- shade.addColorStop(0,'#0a161e45');shade.addColorStop(.54,'#0a161e00');shade.addColorStop(1,'#0a161ec4');
- c.fillStyle=shade;c.fillRect(0,0,w,h);
+ root.KiNamekVisuals.lens(c,w,h);
 }
 function journal(){
  return {title:'Rescue Dende',steps:steps.slice(0,-1).map((step,i)=>({

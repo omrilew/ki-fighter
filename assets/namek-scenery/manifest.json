@@ -1,0 +1,50 @@
+{
+  "hut": {
+    "file": "hut.webp",
+    "dimensions": [
+      313,
+      325
+    ],
+    "anchor": "bottom-center"
+  },
+  "hall": {
+    "file": "hall.webp",
+    "dimensions": [
+      433,
+      320
+    ],
+    "anchor": "bottom-center"
+  },
+  "sanctuary": {
+    "file": "sanctuary.webp",
+    "dimensions": [
+      443,
+      410
+    ],
+    "anchor": "bottom-center"
+  },
+  "tree": {
+    "file": "tree.webp",
+    "dimensions": [
+      296,
+      448
+    ],
+    "anchor": "bottom-center"
+  },
+  "rocks": {
+    "file": "rocks.webp",
+    "dimensions": [
+      448,
+      315
+    ],
+    "anchor": "bottom-center"
+  },
+  "shrubs": {
+    "file": "shrubs.webp",
+    "dimensions": [
+      410,
+      316
+    ],
+    "anchor": "bottom-center"
+  }
+}

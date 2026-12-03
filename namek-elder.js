@@ -22,8 +22,8 @@ function draw(c,id,x,y,elapsed=0,gesture=false){
  const sprite=images[id];
  if(!sprite.naturalWidth)return;
  const width=id==='guru'?65:40;
- const frame=gesture?(Math.floor(elapsed*2.8)%2):0;
- const bob=gesture?0:Math.sin(elapsed*2)*.3;
+ const frame=gesture&&elapsed>.32?1:0;
+ const bob=Math.sin(elapsed*2)*.3;
  c.save();c.imageSmoothingEnabled=true;
  c.drawImage(sprite,frame*128,0,128,192,x-width/2,y-width*180/128+bob,width,width*1.5);
  c.restore();
@@ -105,7 +105,7 @@ function load(data){
  scene=null;
 }
 function actors(hideout){
- const objects=[{y:house.y,storyDraw:c=>root.KiToonBuildings.draw(c,'dome-hut',house.x,house.y,102)}];
+ const objects=[{y:house.y,storyDraw:c=>root.KiNamekVisuals.building(c,'sanctuary',house.x,house.y,102)}];
  if(stage==='briefing'){
   objects.push({y:hideout.y+9,storyDraw:c=>root.KiNamekVillage.drawDende(c,{x:hideout.x-18,y:hideout.y+9},performance.now()/1000)});
  }else if(stage==='approach'||stage==='defense'){
@@ -133,8 +133,14 @@ function paint(c,w,h,background,hideout){
    c.fillStyle='#91a49a';c.fillRect(at.x+dx-4,at.y-33,8,3);
   }
   draw(c,'guru',at.x+17,at.y-3,t,true);
+  if(scene.shot==='audience'){
+   const glow=c.createRadialGradient(at.x-20,at.y-25,1,at.x-20,at.y-25,27);
+   glow.addColorStop(0,'#fff4ad90');glow.addColorStop(1,'#ffe98b00');
+   c.save();c.globalAlpha=.45+.35*Math.sin(t*3)**2;c.fillStyle=glow;
+   c.fillRect(at.x-48,at.y-53,56,56);c.restore();
+  }
  }else if(scene.shot==='gate'){
-  root.KiToonBuildings.draw(c,'dome-hut',house.x,house.y,102);
+  root.KiNamekVisuals.building(c,'sanctuary',house.x,house.y,102);
   draw(c,'nail',at.x+16,at.y-4,t,scene.speaker==='Nail');
  }else root.KiCast.draw(c,'bulma',at.x+20,at.y,{dir:'left',t});
  root.KiCast.draw(c,'gohan',at.x-24,at.y+12,{dir:'right',t,talk:scene.speaker==='Gohan'});
@@ -144,6 +150,7 @@ function paint(c,w,h,background,hideout){
   if(ball.naturalWidth)c.drawImage(ball,x-5,y-5,10,10);
  }
  c.restore();
+ root.KiNamekVisuals.lens(c,w,h);
 }
 root.KiNamekElder={
  house,nearby,target,interact,update,defeat,retry,actors,paint,load,

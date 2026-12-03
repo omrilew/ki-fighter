@@ -15,7 +15,15 @@ const {chromium,devices}=require('playwright');
    page.on('pageerror',e=>errors.push(e.message));
    page.on('dialog',dialog=>dialog.accept());
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
-   await page.addInitScript(({key,original})=>localStorage.setItem(key,original),{key,original});
+   await page.addInitScript(({key,original})=>{
+    localStorage.setItem(key,original);
+    window.dendeWalkFrames=new Set();
+    const draw=CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+     if(image.src?.includes('dende-walk.png'))dendeWalkFrames.add(args[0]);
+     return draw.call(this,image,...args);
+    };
+   },{key,original});
    await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    const start=async id=>{
     await page.locator('#kfchapter-open').click();
@@ -84,6 +92,8 @@ const {chromium,devices}=require('playwright');
      return Math.hypot(d.x-x,d.y-y)<18;
     },[x,y]);
    }
+   assert.ok(await page.evaluate(()=>dendeWalkFrames.size>=2));
+   assert.ok(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/namek-scenery/hut.webp'))));
    await page.screenshot({path:path.join(output,name+'-dende-rescued.png')});
    await interact();
    await stage('complete');
