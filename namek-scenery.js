@@ -85,7 +85,7 @@ const PLATES=[[1560,300],[1570,292],[1603,296],[1612,306]];
 const PUDDLES=[[1349,470,6,2.6],[1466,505,5,2.2],[1402,530,6,2.4],[1356,525,4,1.8]];
 
 // ------------------------------------------------------------ setup
-let geo=null,islands=[],faceTop=null,faceLip=null,foamLine=null,foamDash=null,faceEdge=null,terracePath=null,scale=8;
+let geo=null,islands=[],foamPts=[],faceTop=null,faceLip=null,foamLine=null,foamDash=null,faceEdge=null,terracePath=null,scale=8;
 const PROPS=[],GRID=new Map(),rejected=[];
 function setup(data){
  geo=data;
@@ -103,7 +103,7 @@ function setup(data){
 // line runs along the bank's foot on the south and the turf's lip on the north.
 // Foam and outlines then need no clipping each frame.
 function edges(){
- foamLine=new Path2D();foamDash=new Path2D();faceEdge=new Path2D();
+ foamLine=new Path2D();foamDash=new Path2D();faceEdge=new Path2D();foamPts=[];
  for(const pts of geo.shorelines){
   const top=[],bottom=[];
   for(let i=0;i<pts.length;i++){
@@ -123,6 +123,7 @@ function edges(){
     if(!q){open=false;continue}
     const [x,y,nx,ny]=q;
     if(open)path.lineTo(x+nx*off,y+ny*off);else{path.moveTo(x+nx*off,y+ny*off);open=true}
+    if(path===foamDash)foamPts.push(x+nx*off,y+ny*off);
    }
   };
   runs(top,foamLine,1.9);runs(bottom,foamLine,1.9);
@@ -360,6 +361,8 @@ function sprite(kind,variant){
  const canvas=document.createElement('canvas');canvas.width=cw*RES;canvas.height=ch*RES;
  const g=canvas.getContext('2d');
  g.scale(RES,RES);g.translate(cw/2,ch-foot);
+ const k=KINDS[kind];
+ if(k.solid||k.tall)shadows(g,0,0,k.solid?k.solid[0]*1.5:4);
  const height=KINDS[kind].draw(g,variant,mulberry(variant*977+kind.length*131+7));
  const out={canvas,ax:cw/2,ay:ch-foot,w:cw,h:ch,height};
  sprites.set(key,out);
@@ -387,7 +390,6 @@ function opacity(o,s){
 }
 function drawProp(c,o){
  const s=sprite(o.kind,o.variant),k=KINDS[o.kind];
- if(k.solid||k.tall)shadows(c,o.x,o.y,(k.solid?k.solid[0]*1.5:4)*o.scale);
  c.save();
  c.globalAlpha*=opacity(o,s);
  c.translate(o.x,o.y);
@@ -512,7 +514,7 @@ function props(view){
  const out=[];
  for(const o of PROPS){
   if(view&&(o.x<view.x-40||o.x>view.x+view.w+40||o.y<view.y-6||o.y>view.y+view.h+70))continue;
-  out.push({y:o.y,storyDraw:c=>drawProp(c,o)});
+  out.push(o.drawable||(o.drawable={y:o.y,storyDraw:c=>drawProp(c,o)}));
  }
  return out;
 }
@@ -524,7 +526,7 @@ function backdrop(c,x,y,w,h){
 // ------------------------------------------------------------ ground chunks
 const chunks=new Map(),queue=[];
 let res=0;
-const MAX_CHUNKS=()=>res>=6?18:28;
+const MAX_CHUNKS=()=>res>=5?24:48;
 function blobs(g,x0,y0,step,test,color,radius){
  g.fillStyle=color;g.beginPath();
  for(let y=Math.floor((y0-radius)/step)*step;y<y0+CHUNK+radius;y+=step)
@@ -612,6 +614,9 @@ function paintChunk(cx,cy){
   // sunlit lip along the island edge
   g.strokeStyle=C.rim;g.lineWidth=2.2;g.stroke(geo.landPath);
   g.restore();
+  // static foam band and the crisp outlines are baked too: the live frame only adds sparkle
+  g.strokeStyle='#e9fbf1';g.globalAlpha=.55;g.lineWidth=2.8;g.stroke(foamLine);g.globalAlpha=1;
+  g.strokeStyle=OUT;g.lineWidth=LINE;g.stroke(faceEdge);g.stroke(geo.landPath);
  }
  // water sparkle positions for the live layer
  const r=mulberry(cx*7919+cy*104729+3);
@@ -620,7 +625,12 @@ function paintChunk(cx,cy){
   if(onLand(x,y)||onLand(x,y-FACE-6))continue;
   glints.push(x,y,r()*6.283,r());
  }
- return {canvas,glints};
+ const foam=[];
+ for(let k=0;k<foamPts.length;k+=6){
+  const x=foamPts[k],y=foamPts[k+1];
+  if(x>=x0&&x<x0+CHUNK&&y>=y0&&y<y0+CHUNK)foam.push(x,y,hash(x,y)*6.283);
+ }
+ return {canvas,glints,foam};
 }
 function onTerraceFace(x,y){
  const d=((x-TERRACE.x)/TERRACE.rx)**2+((y-TERRACE.y-TERRACE.face)/TERRACE.ry)**2;
@@ -730,32 +740,35 @@ function ground(c,x,y,w,h){
   if(!ch&&painted<2){ch=chunk(cx,cy,true);painted++}
   if(ch)c.drawImage(ch.canvas,cx*CHUNK,cy*CHUNK,CHUNK+.05,CHUNK+.05);
   else{c.fillStyle=C.sea;c.fillRect(cx*CHUNK,cy*CHUNK,CHUNK,CHUNK);c.fillStyle=C.turf;c.save();c.beginPath();c.rect(cx*CHUNK,cy*CHUNK,CHUNK,CHUNK);c.clip();c.fill(geo.landPath);c.restore()}
-  if(ch)glint(c,ch.glints,t,x,y,w,h);
+  if(ch)glint(c,ch,t,x,y,w,h);
  }
  // prefetch one chunk of the ring around the view
  if(!painted)for(let cy=r0-1;cy<=r1+1&&!painted;cy++)for(let cx=c0-1;cx<=c1+1;cx++){
   if(cx>=c0&&cx<=c1&&cy>=r0&&cy<=r1)continue;
   if(!chunks.has(cx+','+cy)){chunk(cx,cy,true);painted++;break}
  }
- // shore foam breathing at the water line, then crisp outlines on top
- c.lineJoin='round';c.lineCap='round';
- c.strokeStyle='#e9fbf1';c.globalAlpha=.5+.2*Math.sin(t*1.3);c.lineWidth=2.6+1*Math.sin(t*1.1);c.stroke(foamLine);
- c.globalAlpha=.85;c.strokeStyle='#ffffff';c.lineWidth=.9;c.setLineDash([5,7,2,6]);c.lineDashOffset=-t*3;c.stroke(foamDash);c.setLineDash([]);
- c.globalAlpha=1;
- c.strokeStyle=OUT;c.lineWidth=LINE;c.stroke(faceEdge);c.stroke(geo.landPath);
  c.restore();
 }
-function glint(c,list,t,vx,vy,w,h){
- if(!list.length)return;
+// Living water with plain rect fills only: crests drift on open water and
+// foam flecks rise and fade along the baked foam band.
+function glint(c,ch,t,vx,vy,w,h){
+ const list=ch.glints,foam=ch.foam;
+ c.fillStyle='#ffffff';
+ for(let k=0;k<foam.length;k+=3){
+  const x=foam[k],y=foam[k+1];
+  if(x<vx-3||x>vx+w+3||y<vy-3||y>vy+h+3)continue;
+  const a=Math.sin(t*1.8+foam[k+2]);
+  if(a<.1)continue;
+  c.globalAlpha=a*.85;c.fillRect(x-1.3+Math.sin(t+foam[k+2])*.6,y-.35,2.6,.7);
+ }
  for(let k=0;k<list.length;k+=4){
   const x=list[k],y=list[k+1],ph=list[k+2],kind=list[k+3];
   if(x<vx-4||x>vx+w+4||y<vy-4||y>vy+h+4)continue;
-  const swell=Math.sin(t*.9+x*.045+y*.02+ph);
   if(kind<.7){
-   if(swell<.35)continue;
-   // a rolling wave crest: a small light arc that rises and fades
-   c.strokeStyle='#b9f0e2';c.globalAlpha=(swell-.35)*1.1;c.lineWidth=.7;
-   c.beginPath();c.moveTo(x-2.4,y+.4);c.quadraticCurveTo(x,y-.8-swell*.4,x+2.4,y+.4);c.stroke();
+   const swell=Math.sin(t*.9+x*.045+y*.02+ph);
+   if(swell<.45)continue;
+   c.fillStyle='#b9f0e2';c.globalAlpha=(swell-.45)*1.4;
+   c.fillRect(x-2.2,y,4.4,.55);c.fillRect(x-1.2,y-.5,2.4,.5);
   }else{
    const s=Math.sin(t*2.3+ph*3.7);
    if(s<.9)continue;
@@ -768,21 +781,8 @@ function glint(c,list,t,vx,vy,w,h){
 
 // ------------------------------------------------------------ atmosphere
 function overlay(c,x,y,w,h){
- // cloud shadows and drifting Ajissa pollen share the Earth weather layer
- root.KiAtmos?.draw(c,x,y,w,h,'pollen');
- const m=c.getTransform();
- c.save();c.setTransform(1,0,0,1,0,0);
- const W=c.canvas.width,H=c.canvas.height;
- // Namek's suns never set: a soft green-gold daylight from two suns above the view
- if(!low()){
-  for(const [sx,a] of [[W*.1,.16],[W*.88,.1]]){
-   const r=Math.min(W,H)*.5,glow=c.createRadialGradient(sx,-r*.25,0,sx,-r*.25,r);
-   glow.addColorStop(0,'rgba(238,255,196,'+a+')');glow.addColorStop(1,'rgba(238,255,196,0)');
-   c.fillStyle=glow;c.fillRect(Math.max(0,sx-r),0,r*2,r*.8);
-  }
- }
- c.restore();
- c.setTransform(m);
+ // drifting Ajissa pollen on the shared weather layer (a capped particle count)
+ root.KiAtmos?.draw(c,x,y,w,h,'pollen',{clouds:false});
 }
 root.KiNamekScenery={setup,ground,props,blocked,overlay,backdrop,zone,
  debug:()=>({props:PROPS.length,rejected:rejected.slice(),chunks:chunks.size,res,list:PROPS.map(o=>({kind:o.kind,x:o.x,y:o.y,rx:o.rx,ry:o.ry}))}),

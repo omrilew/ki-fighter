@@ -21,7 +21,7 @@ const KINDS={
  fireflies:{count:16,colors:['#fff6a0','#d8ff8a'],size:[.9,1.3],fall:[-3,3],drift:[-4,4],glow:true},
  spray:{count:9,colors:['#eaf8fa','#cfe9ee'],size:[.4,.7],fall:[-8,4],drift:[10,20],fade:true},
  // Namek: Ajissa pollen drifting on a light breeze, softly lit by the suns
- pollen:{count:26,colors:['#fff8c4','#e4ffd0','#c9f7ff'],size:[.6,1],fall:[-2,3],drift:[4,10],glow:true,steady:true}
+ pollen:{count:14,colors:['#fff8c4','#e4ffd0','#c9f7ff'],size:[.6,1],fall:[-2,3],drift:[4,10],glow:true,steady:true}
 };
 const r=(a,b)=>a+Math.random()*(b-a);
 function spawn(p,k,vx,vy,w,h,anywhere){
