@@ -275,7 +275,7 @@ function drawNpc(c,n){
   if(!root.KiCast?.draw(c,'raditz',n.x,n.y,{dir,talk:talking===n,t:clock}))blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
  }else if(root.KiCast?.has(n.actor)){
   const dir=!p?'down':root.KiCast.dirTo(n.x,n.y,p.x,p.y);
-  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n||!!n.speaking,lean:n.lean,walk:n.walking,fly:n.flying,lift:n.lift||0,t:clock,cry:n.cry});
+  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n||!!n.speaking,lean:n.lean,walk:n.walking,fly:n.flying,lift:n.lift||0,t:clock,cry:n.cry,talkClip:!!kid&&!!n.speaking});
  }else{
   const sprite=root.KFCampaignCast?.getSprite(n.actor);
   if(!sprite||!ready(art.npcs))return;
@@ -348,7 +348,7 @@ function objects(){
   const duplicatesPlayer=n.id==='gohan'&&!kid&&!n.cry&&G().activeFighter==='gohan';
   if(npcVisible(n)&&!duplicatesPlayer)list.push({x:n.x,y:n.y,actor:n.actor,conversation:n.id!=='gohan'||n.cry,storyDraw:c=>drawNpc(c,n)});
  }
- if(kid)list.push({x:kid.r.x,y:kid.r.y,storyDraw:drawKidnap});
+ if(kid)list.push({x:kid.r.x,y:kid.r.y,lift:kid.r.lift,conversation:true,storyDraw:drawKidnap});
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id))list.push({x:o.x,y:o.y,storyDraw:c=>drawPickup(c,o)});
  if(scene){
@@ -735,7 +735,7 @@ function startKidnap(){
  const B={x:k.x+4,y:k.y+58};
  const st={gohan:{x:B.x-46,y:B.y+2},roshi:{x:B.x-26,y:B.y-3},goku:{x:B.x-6,y:B.y+3},krillin:{x:B.x+12,y:B.y-3},raditz:{x:B.x+47,y:B.y+3},bulma:{x:B.x+66,y:B.y-3}};
  Object.assign(p,{x:st.goku.x,y:st.goku.y,vx:0,vy:0});
- Object.assign(go,st.gohan);
+ Object.assign(go,st.gohan,{walking:false,flying:false,lift:0});   // a follower caught mid-step must not walk in place
  const L=st.raditz;
  kid={phase:'land',t:0,r:{x:L.x,y:L.y,lift:160},go:{x:go.x,y:go.y},who:'',st};
  const cast={Goku:p,Krillin:kr,Roshi:ro,Gohan:go,Raditz:kid.r};
@@ -786,17 +786,20 @@ function kidnapStep(dt){
  else if(kid.phase==='grab'){
   const k=Math.min(1,kid.t/.45);
   go.x=kid.go.x+(kid.r.x-8-kid.go.x)*k;go.y=kid.go.y+(kid.r.y-kid.go.y)*k;go.cry=true;go.walking=false;
+  if(k>=1){go.hidden=true;kid.carry=true}            // Raditz now holds him: one carry sprite, no second Gohan
  }else if(kid.phase==='fly'){
   const k=Math.min(2.4,kid.t)/2;
+  go.hidden=true;kid.carry=true;
   kid.r.lift=Math.min(220,k*k*240);kid.r.x+=dt*160*k;kid.r.y-=dt*90*k;
-  go.x=kid.r.x-8;go.y=kid.r.y;go.lift=kid.r.lift+6;
+  go.x=kid.r.x;go.y=kid.r.y;
  }
 }
 function drawKidnap(c){
  if(!kid)return;
  const p=G().player,dir=kid.phase==='fly'?'right':root.KiCast?.dirTo(kid.r.x,kid.r.y,p.x,p.y);
  if(kid.r.lift>4){c.save();c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(kid.r.x-8+i*5,kid.r.y-kid.r.lift-48);c.lineTo(kid.r.x-8+i*5-(kid.phase==='fly'?14:0),kid.r.y-kid.r.lift-48+(kid.phase==='fly'?6:-18));c.stroke()}c.restore()}
- root.KiCast?.draw(c,'raditz',kid.r.x,kid.r.y,{dir,lift:kid.r.lift,talk:kid.phase==='talk'&&kid.who==='Raditz',t:clock});
+ const talk=kid.phase==='talk'&&kid.who==='Raditz';
+ root.KiCast?.draw(c,'raditz',kid.r.x,kid.r.y,{dir,lift:kid.r.lift,talk,talkClip:talk,carry:!!kid.carry,fly:!!kid.carry&&kid.phase==='fly',t:clock});
 }
 
 // ------------------------------------------------------------- HUD hooks
