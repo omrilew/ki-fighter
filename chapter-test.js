@@ -7,8 +7,10 @@ const clearedEarth={
 };
 const expedition={briefed:true,complete:true,parts:['pod-scanner','reserve-kit']};
 const earth=(x,y)=>({area:'earth',x,y});
+// positions are written in the original chart units and scaled with the islands
 const namek=(surface,position)=>({
- ...clearedEarth,expeditionPrep:expedition,namekFlight:{stage:'landed',surface,position}
+ ...clearedEarth,expeditionPrep:expedition,namekFlight:{stage:'landed',surface:{...surface,coords:root.KiNamekGeo.COORDS},
+  position:position&&root.KiNamekGeo.migrate(position)}
 });
 const entries=[
  ['cedar','Cedar Village',1,{}],

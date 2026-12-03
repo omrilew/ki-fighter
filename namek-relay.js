@@ -2,56 +2,57 @@
 (function(root){
 'use strict';
 const game=()=>root.KiGame;
-const camp={x:1511,y:347},relay={x:1584,y:302},cache={x:1584,y:330};
-const hideout={x:1127,y:441},basin={x:1376,y:482},guldoSpot={x:1418,y:476};
-const pod={x:1436,y:449,rx:10,ry:6};
+const {X,Y,at,place,prop}=root.KiNamekGeo;
+const camp=at(1511,347),relay=at(1584,302),cache=at(1584,330);
+const hideout=at(1127,441),basin=at(1376,482),guldoSpot=at(1418,476);
+const pod=place({x:1436,y:449,rx:10,ry:6});
 const guldo={id:'namek-ginyu-guldo',...guldoSpot,kind:'soldier',variant:'ginyu-guldo',
  name:'Guldo',bossName:'Guldo',boss:true,radius:130};
-const ridge={x:1516,y:518},duel={x:1581,y:500},debrief={x:1569,y:524};
-const dodoria={id:'namek-frieza-dodoria',x:1608,y:496,kind:'soldier',variant:'frieza-dodoria',
+const ridge=at(1516,518),duel=at(1581,500),debrief=at(1569,524);
+const dodoria={id:'namek-frieza-dodoria',...at(1608,496),kind:'soldier',variant:'frieza-dodoria',
  name:'Dodoria',bossName:'Dodoria',boss:true,radius:146};
-const zarbonGate={x:1559,y:517},zarbonReport={x:1569,y:524};
-const zarbon={id:'namek-frieza-zarbon',x:1595,y:510,kind:'soldier',variant:'frieza-zarbon',
+const zarbonGate=at(1559,517),zarbonReport=at(1569,524);
+const zarbon={id:'namek-frieza-zarbon',...at(1595,510),kind:'soldier',variant:'frieza-zarbon',
  name:'Zarbon',bossName:'Zarbon',boss:true,radius:146};
 const beast={...zarbon,id:'namek-frieza-zarbon-beast',variant:'frieza-zarbon-beast',bossName:'Zarbon · Transformed'};
 const zarbonObjectives={zarbon:'Intercept Zarbon at Needle Ridge',zarbonDuel:'Defeat Zarbon',
  zarbonTransform:'Zarbon is transforming',zarbonBeast:'Defeat transformed Zarbon',
  zarbonReport:'Speak to Raditz'};
-const westernShoal={x:915,y:615},westernBeach={x:693,y:570},westernReport={x:688,y:590};
-const vegeta={x:939,y:615,variant:'saiyan-vegeta'};
+const westernShoal=at(915,615),westernBeach=at(693,570),westernReport=at(688,590);
+const vegeta={...at(939,615),variant:'saiyan-vegeta'};
 const trackers=[
- {id:'namek-western-tracker',x:723,y:578,kind:'ninja',variant:'frieza-silver-scouter',
+ {id:'namek-western-tracker',...at(723,578),kind:'ninja',variant:'frieza-silver-scouter',
   name:'Scouter Tracker',bossName:'Scouter Tracker',boss:true,radius:122},
- {id:'namek-western-captain',x:731,y:594,kind:'soldier',variant:'frieza-four-arm',
+ {id:'namek-western-captain',...at(731,594),kind:'soldier',variant:'frieza-four-arm',
   name:'Search Captain',bossName:'Search Captain',boss:true,radius:126}
 ];
 const westernObjectives={ginyuNext:'Find Vegeta on the western shoal',westernBeach:'Land on the southern beach',
  westernTracker:'Defeat the scouter tracker',westernCaptain:'Defeat the search captain',
  westernReport:'Regroup with Vegeta'};
-const recoomeGate={x:669,y:562},recoomeReport={x:678,y:576};
-const recoome={id:'namek-ginyu-recoome',x:708,y:568,kind:'soldier',variant:'ginyu-recoome',
+const recoomeGate=at(669,562),recoomeReport=at(678,576);
+const recoome={id:'namek-ginyu-recoome',...at(708,568),kind:'soldier',variant:'ginyu-recoome',
  name:'Recoome',bossName:'Recoome',boss:true,radius:142};
 const recoomeObjectives={recoomeNext:'Intercept Recoome on the beach',recoomeFight:'Defeat Recoome',
  recoomeReport:'Check in with Vegeta'};
-const duoGate={x:898,y:612},duoReport={x:913,y:625};
+const duoGate=at(898,612),duoReport=at(913,625);
 const [burter,jeice]=[
- {id:'namek-ginyu-burter',x:926,y:604,kind:'soldier',variant:'ginyu-burter',name:'Burter',bossName:'Burter',boss:true,radius:150,
+ {id:'namek-ginyu-burter',...at(926,604),kind:'soldier',variant:'ginyu-burter',name:'Burter',bossName:'Burter',boss:true,radius:150,
   level:16,hpScale:2.9,powerScale:.62,specialCd:2.7,commitWindup:true},
- {id:'namek-ginyu-jeice',x:948,y:628,kind:'ninja',variant:'ginyu-jeice',name:'Jeice',bossName:'Jeice',boss:true,radius:150,
+ {id:'namek-ginyu-jeice',...at(948,628),kind:'ninja',variant:'ginyu-jeice',name:'Jeice',bossName:'Jeice',boss:true,radius:150,
   level:16,hpScale:2.6,powerScale:.60,specialCd:.25,attackLunge:0,commitWindup:true}
 ];
 const duoObjectives={jeiceBurterNext:'Intercept Jeice and Burter on Western Shoal',duoFight:'Break the Ginyu formation',
  duoBurter:'Defeat Burter',duoJeice:'Defeat Jeice',duoReport:'Regroup with Vegeta',ginyuCaptainNext:'The Ginyu formation is broken'};
-const trail=[ridge,{x:1547,y:507},duel];
+const trail=[ridge,at(1547,507),duel];
 const fighters=[
- {id:'namek-relay-sentry',x:1545,y:336,kind:'soldier',variant:'frieza-green-horn',name:'Relay Sentry',radius:115},
- {id:'namek-relay-captain',x:1607,y:342,kind:'ninja',variant:'frieza-tusked-heavy',name:'Relay Captain',bossName:'Relay Captain',boss:true,radius:130}
+ {id:'namek-relay-sentry',...at(1545,336),kind:'soldier',variant:'frieza-green-horn',name:'Relay Sentry',radius:115},
+ {id:'namek-relay-captain',...at(1607,342),kind:'ninja',variant:'frieza-tusked-heavy',name:'Relay Captain',bossName:'Relay Captain',boss:true,radius:130}
 ];
 const objectives={briefing:'Speak to Raditz at the refuge',approach:'Scout the Frieza Force relay',
  sentry:'Clear the relay entrance',captain:'Defeat the relay captain',recover:'Recover the stolen Dragon Ball'};
 const ginyuObjectives={complete:'Warn Bulma at the hideout',intercept:'Intercept the pod in the southern basin',
  guldo:'Defeat Guldo',regroup:'Speak to Raditz'};
-const rally={x:1392,y:496};
+const rally=at(1392,496);
 const dodoriaObjectives={reinforcements:'Speak to Raditz in the basin',ridge:'Land at Needle Ridge',
  tail:'Follow Dodoria along the ridge',confront:'Confront Dodoria',dodoria:'Defeat Dodoria',
  debrief:'Speak to Raditz'};
@@ -328,9 +329,9 @@ function drawBall(c,t){
  if(!image.naturalWidth)return;
  c.drawImage(image,cache.x-6,cache.y-13+Math.sin(t*3)*1.3,12,12);
 }
-const basinProps=[['tree',1343,462,27],['rocks',1469,486,22],['shrubs',1427,521,22],['rocks',1359,507,14],['tree',1458,520,25]];
-const ridgeProps=[['tree',1523,488,24],['rocks',1562,468,30],['shrubs',1553,542,24],['rocks',1615,464,31],['tree',1628,525,27],['rocks',1640,503,19]];
-const campProps=[['tree',1491,320,27],['rocks',1520,371,21],['shrubs',1552,365,17],['tree',1635,314,29],['rocks',1627,365,22],['shrubs',1562,293,17]];
+const basinProps=[['tree',1343,462,27],['rocks',1469,486,22],['shrubs',1427,521,22],['rocks',1359,507,14],['tree',1458,520,25]].map(prop);
+const ridgeProps=[['tree',1523,488,24],['rocks',1562,468,30],['shrubs',1553,542,24],['rocks',1615,464,31],['tree',1628,525,27],['rocks',1640,503,19]].map(prop);
+const campProps=[['tree',1491,320,27],['rocks',1520,371,21],['shrubs',1552,365,17],['tree',1635,314,29],['rocks',1627,365,22],['shrubs',1562,293,17]].map(prop);
 // Footprints of these props, for scenery collision (basin and ridge only while shown).
 function scenery(){
  const list=(props,when)=>props.map(([kind,x,y,size])=>({kind,x,y,size,when}));
@@ -411,7 +412,7 @@ function paint(c,w,h,background){
  c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-shot.y);
  background(c,cameraX-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
  if(shot===camp||shot===cache)relayScenery(c);
- else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',1100,431,84);
+ else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',X(1100),Y(431),84);
  else if(shot===basin||shot===rally){
   for(const prop of basinActors())prop.storyDraw(c);
  }else if(shot===ridge||shot===duel||shot===debrief||shot===zarbonGate||shot===zarbonReport){

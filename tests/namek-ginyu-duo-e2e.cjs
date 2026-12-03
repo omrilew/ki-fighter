@@ -28,7 +28,8 @@ const {chromium,devices}=require('playwright');
    }
    const state=value=>page.waitForFunction(value=>KiNamekRelay.save().stage===value,value);
    const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
-   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+   // chart units, scaled like the islands
+   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x:KiNamekGeo.X(x),y:KiNamekGeo.Y(y),vx:0,vy:0}),[x,y]);
    async function interact(capture){
     const button=page.locator('#kfinteract');
     if(profile==='mobile')await button.tap();else await button.click();
@@ -46,7 +47,7 @@ const {chromium,devices}=require('playwright');
    }
    await state('jeiceBurterNext');
    assert.equal(await page.locator('#kftbc').evaluate(el=>el.open),false);
-   assert.equal(await page.evaluate(()=>!KiNamekSurface.solid(898,612)&&!KiNamekSurface.water(898,612)),true);
+   assert.equal(await page.evaluate(()=>!KiNamekSurface.solid(KiNamekGeo.X(898),KiNamekGeo.Y(612))&&!KiNamekSurface.water(KiNamekGeo.X(898),KiNamekGeo.Y(612))),true);
    await interact('ambush');
    async function fight(variant){
    let arrows=[];

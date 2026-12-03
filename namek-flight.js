@@ -211,7 +211,7 @@ function load(data){
  state.round=data.round===1||(data.round===undefined&&['spar-ready','spar','arrival-ready','landed'].includes(data.stage))?1:0;
  pulseTime=PULSE_SECONDS;
  state.pad=clamp(Number.isInteger(data.pad)?data.pad:0,0,state.stage==='footwork'?pads.length-1:pads.length);
- const pos=data.position;
+ const pos=state.stage==='landed'?root.KiNamekGeo.migrate(data.position,data.surface?.coords):data.position;
  if(Number.isFinite(pos?.x)&&Number.isFinite(pos?.y)&&!solid(pos.x,pos.y))state.position=pos;
 }
 function resume(){

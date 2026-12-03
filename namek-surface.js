@@ -1,10 +1,12 @@
 /* The brothers' first inland route. All positions use Namek world coordinates. */
 (function(root){
 'use strict';
-const landing={x:700,y:522};
-const radio={x:700,y:500};
-const hideout={x:1127,y:441};
-const bunker={x:1100,y:431,rx:33,ry:15};
+const {X,Y,at,pt,place,prop}=root.KiNamekGeo;
+const landing=at(700,522);
+// the radio stands beside the ship, so it keeps its offset from the landing site
+const radio={x:landing.x,y:landing.y-22};
+const hideout=at(1127,441);
+const bunker=place({x:1100,y:431,rx:33,ry:15});
 // Chart coordinates are also the walkable coast. Inlets and spits therefore
 // appear in exactly the same place on the shore, the minimap and the atlas.
 const shorelines=[
@@ -16,7 +18,7 @@ const shorelines=[
  [[1469,337],[1482,305],[1503,297],[1520,270],[1543,272],[1559,251],[1602,252],[1625,271],[1657,279],[1672,308],[1685,334],[1670,361],[1641,375],[1607,387],[1572,380],[1547,397],[1526,383],[1504,387],[1482,365]],
  [[1325,478],[1335,455],[1353,445],[1372,448],[1390,432],[1420,429],[1439,440],[1460,436],[1477,455],[1483,479],[1468,512],[1462,547],[1435,563],[1417,552],[1391,574],[1370,560],[1359,537],[1334,522]],
  [[1506,524],[1510,498],[1527,483],[1545,482],[1560,462],[1589,457],[1611,447],[1644,455],[1655,474],[1681,483],[1688,508],[1665,536],[1649,566],[1614,581],[1587,570],[1560,585],[1537,567],[1517,558]]
-].map(roundCorners);
+].map(points=>roundCorners(points.map(pt)));
 function roundCorners(points){
  return points.flatMap(([x,y],i)=>{
   const [nextX,nextY]=points[(i+1)%points.length];
@@ -31,20 +33,21 @@ function trace(points){
  return path;
 }
 const shores=shorelines.map(trace);
+const traceAt=points=>trace(points.map(pt));
 const landPath=new Path2D();
 for(const shore of shores)landPath.addPath(shore);
 const relief=[
- {path:trace([[594,511],[632,475],[662,476],[687,490],[715,480],[735,487],[704,507],[665,519],[647,542],[620,538]]),color:'#397d70'},
- {path:trace([[657,579],[690,565],[727,568],[749,553],[767,559],[764,587],[721,608],[685,606]]),color:'#84b47c'},
- {path:trace([[986,451],[1022,445],[1047,417],[1064,419],[1076,398],[1098,394],[1115,409],[1072,431],[1061,459],[1032,472],[1003,466]]),color:'#397d70'},
- {path:trace([[1155,400],[1182,400],[1195,426],[1211,432],[1232,454],[1220,470],[1193,462],[1178,437],[1145,434]]),color:'#397d70'},
- {path:trace([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
+ {path:traceAt([[594,511],[632,475],[662,476],[687,490],[715,480],[735,487],[704,507],[665,519],[647,542],[620,538]]),color:'#397d70'},
+ {path:traceAt([[657,579],[690,565],[727,568],[749,553],[767,559],[764,587],[721,608],[685,606]]),color:'#84b47c'},
+ {path:traceAt([[986,451],[1022,445],[1047,417],[1064,419],[1076,398],[1098,394],[1115,409],[1072,431],[1061,459],[1032,472],[1003,466]]),color:'#397d70'},
+ {path:traceAt([[1155,400],[1182,400],[1195,426],[1211,432],[1232,454],[1220,470],[1193,462],[1178,437],[1145,434]]),color:'#397d70'},
+ {path:traceAt([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
 ];
 const patrol=[
  {id:'namek-shore-scout-west',variant:'frieza-blue-fin',x:1030,y:504,patrolRoute:[[1012,517],[1045,528],[1071,503],[1030,504]]},
  {id:'namek-shore-scout-east',variant:'frieza-appule',x:1183,y:493,patrolRoute:[[1212,479],[1211,518],[1173,527],[1183,493]]},
  {id:'namek-shore-scout-south',variant:'frieza-green-horn',x:1090,y:546,patrolRoute:[[1072,525],[1090,537],[1120,551],[1090,546]]}
-];
+].map(scout=>({...place(scout),patrolRoute:scout.patrolRoute.map(pt)}));
 // These patrols open after the briefing so the entire roster is encounterable
 // without lengthening the story fight. Cleared enemies stay cleared on reload.
 const reinforcementGroups=[
@@ -52,8 +55,8 @@ const reinforcementGroups=[
  {x:763,y:574,units:[['orange-cyclops',743,580],['gold-reptile',772,562]]},
  {x:1033,y:491,units:[['four-arm',1009,474],['pink-amphibian',1052,499]]},
  {x:1200,y:518,units:[['silver-scouter',1177,537],['tusked-heavy',1220,509]]}
-].map(group=>({...group,units:group.units.map(([name,x,y])=>({
- id:'namek-reinforcement-'+name,variant:'frieza-'+name,x,y
+].map(group=>({...place(group),units:group.units.map(([name,x,y])=>({
+ id:'namek-reinforcement-'+name,variant:'frieza-'+name,...at(x,y)
 }))}));
 const enemiesById=new Set([...patrol,...reinforcementGroups.flatMap(group=>group.units)].map(enemy=>enemy.id));
 const objectiveText={
@@ -73,21 +76,21 @@ const props=[
  ['tree',1025,305,22],['tree',1035,322,16],['rocks',1163,320,18],['shrubs',1092,337,21],
  ['tree',1290,333,24],['tree',1318,305,20],['rocks',1409,315,18],
  ['tree',1409,352,25],['shrubs',1357,365,22],['rocks',1344,374,20]
-];
+].map(prop);
 const trails=[
  [[1125,443],[1111,464],[1087,492],[1056,508],[1032,519]],
  [[1081,335],[1099,320],[1106,299],[1123,285]],
  [[1101,318],[1126,324],[1158,329]],
  [[1326,350],[1343,343],[1356,331],[1372,317]],
  [[680,532],[709,545],[739,551],[765,562]]
-];
+].map(path=>path.map(pt));
 const g=()=>root.KiGame;
 const village=()=>root.KiNamekVillage;
 const elder=()=>root.KiNamekElder;
 const relay=()=>root.KiNamekRelay;
 const relayOpen=()=>village().completed()&&elder().potentialUnlocked();
 const inland=()=>relayOpen()?relay():village().completed()?elder():village();
-const refugeContact={x:1370,y:319};
+const refugeContact=at(1370,319);
 const routeContact=()=>relayOpen()?refugeContact:hideout;
 const inside=(x,y,s)=>((x-s.x)/s.rx)**2+((y-s.y)/s.ry)**2<1;
 function land(x,y){
@@ -161,7 +164,7 @@ function paint(c,w,h,shotId){
  const seconds=(performance.now()-started)/1000;
  const t=1-Math.exp(-seconds*2.8);
  const shore=shot==='shore',scan=shot==='scan';
- const centerX=shore?704:scan?1168:1110,centerY=shore?511:scan?510:443;
+ const centerX=X(shore?704:scan?1168:1110),centerY=Y(shore?511:scan?510:443);
  const zoom=scan?1.34+t*.18:1.32+t*.12;
  const focusX=centerX+(1-t)*(scan?18:-12);
  const focusY=centerY+4-t*4;
@@ -176,13 +179,13 @@ function paint(c,w,h,shotId){
  if(scan){
   const distance=Math.min(seconds*21,22);
   const dx=22-distance;
-  for(const [i,x,y] of [[0,1147+dx,513],[1,1177+dx,500],[2,1185+dx,526]]){
+  for(const [i,x,y] of [[0,centerX-21+dx,centerY+3],[1,centerX+9+dx,centerY-10],[2,centerX+17+dx,centerY+16]]){
    cast.push({y,draw:()=>root.KiLibrarySprites.drawEnemy(c,{
     x,y,kind:'soldier',variant:patrol[i].variant,phase:i*.27,walking:distance<22,gait:distance*.30
    },'left',seconds)});
   }
   const sweep=-.65+Math.sin(seconds*2.1)*.33;
-  c.save();c.translate(1146+dx,488);c.rotate(sweep);
+  c.save();c.translate(centerX-22+dx,centerY-22);c.rotate(sweep);
   const light=c.createLinearGradient(0,0,-85,0);
   light.addColorStop(0,'#adffc4a0');light.addColorStop(1,'#adffc400');
   c.fillStyle=light;c.beginPath();c.moveTo(0,0);c.lineTo(-85,20);c.lineTo(-85,-20);c.closePath();c.fill();
@@ -193,9 +196,9 @@ function paint(c,w,h,shotId){
   actor('raditz',721,528,'left');
  }else{
   cast.push({y:bunker.y,draw:()=>visuals().building(c,'hall',bunker.x,bunker.y,84)});
-  actor('goku',1108-10*(1-t),452,'right',t<.85);
-  actor('bulma',1132,447,'left');
-  actor('raditz',1083,459,'right');
+  actor('goku',centerX-2-10*(1-t),centerY+9,'right',t<.85);
+  actor('bulma',centerX+22,centerY+4,'left');
+  actor('raditz',centerX-27,centerY+16,'right');
  }
  for(const prop of props){
   const [src,x,y,size]=prop;
@@ -206,8 +209,8 @@ function paint(c,w,h,shotId){
  visuals().lens(c,w,h);
 }
 function flyMove(p,dx,dy){
- p.x=Math.max(522,Math.min(relayOpen()?1705:inland()===elder()?1456:1282,p.x+dx));
- p.y=Math.max(190,Math.min(685,p.y+dy));
+ p.x=Math.max(X(522),Math.min(X(relayOpen()?1705:inland()===elder()?1456:1282),p.x+dx));
+ p.y=Math.max(Y(190),Math.min(Y(685),p.y+dy));
 }
 function update(dt){
  const p=g().player;
@@ -229,7 +232,7 @@ function update(dt){
 }
 // Optional patrols stay on their own ground: they never follow the hero into the
 // hideout, wander far from their home, or pile onto the partner they patrol with.
-const hideoutSafeRadius=90,patrolLeash=150;
+const hideoutSafeRadius=90,patrolLeash=150*root.KiNamekGeo.S;
 function keepPatrolsAway(dt,atHideout){
  const live=g().enemies().filter(e=>e.id?.startsWith('namek-reinforcement-')&&e.hp>0);
  for(const e of live){
@@ -280,7 +283,9 @@ function retry(){
 }
 function solid(x,y){return !land(x,y)||!!scenery()?.blocked(x,y)||inside(x,y,bunker)||inside(x,y,{...elder().house,rx:29,ry:10})||inside(x,y,{...relay().relay,rx:23,ry:9})||(relay().basinOpen()&&inside(x,y,relay().pod))||village().houses.some(hut=>inside(x,y,{...hut,rx:14,ry:7}))}
 function load(data){
- village().load(data?.village);
+ // older saves hold Dende's escort position in the pre-scale units
+ const legacy=data&&data.coords!==root.KiNamekGeo.COORDS&&data.village?.dende;
+ village().load(legacy?{...data.village,dende:root.KiNamekGeo.migrate(data.village.dende)}:data?.village);
  elder().load(data?.elder);
  relay().load(data?.relay);
  scene=null;
@@ -300,7 +305,7 @@ function terrain(c,clock){
  c.strokeStyle='#369da2';c.lineWidth=19;c.stroke(landPath);
  c.strokeStyle='#68bdae';c.lineWidth=9;c.stroke(landPath);
  if(clock!==undefined)visuals().shoreline(c,landPath,clock);
- const grass=c.createLinearGradient(0,220,0,620);
+ const grass=c.createLinearGradient(0,Y(220),0,Y(620));
  grass.addColorStop(0,'#83baa7');grass.addColorStop(.42,'#609a94');grass.addColorStop(1,'#528e93');
  c.fillStyle=grass;c.fill(landPath);
  c.save();c.clip(landPath);
@@ -331,7 +336,7 @@ function background(c,x,y,w,h,showTarget=true){
 }
 // Continental chart. The wider coasts give the playable region geographic
 // context, while the shore detail layer carries the actual surface geometry.
-const chart={left:210,top:55,width:1530,height:940};
+const chart={left:X(210),top:Y(55),width:1530*root.KiNamekGeo.S,height:940*root.KiNamekGeo.S};
 const distantLand=[
  [[40,-650],[693,-650],[730,-170],[694,-38],[699,55],[711,111],[660,147],[620,145],[610,184],[558,210],[531,195],[493,213],[469,253],[425,266],[408,299],[365,320],[320,302],[285,344],[210,349],[40,438]],
  [[761,-650],[1508,-650],[1498,-214],[1447,-70],[1437,55],[1433,115],[1382,157],[1349,143],[1292,178],[1259,212],[1202,186],[1175,180],[1143,174],[1086,177],[1046,185],[1009,193],[991,216],[947,240],[925,197],[873,203],[846,165],[800,150],[778,55],[810,-190]],
@@ -341,9 +346,9 @@ const distantLand=[
  [[537,571],[513,587],[488,581],[474,557],[500,542],[532,548]],
  [[853,715],[884,698],[925,710],[939,736],[902,753],[877,742],[859,748]],
  [[774,341],[794,330],[812,341],[819,365],[802,380],[776,372]]
-].map(points=>trace(roundCorners(points)));
+].map(points=>trace(roundCorners(points.map(pt))));
 const sites=[
- {name:'Landing Shore',x:700,y:522},{name:'Moori’s Village',x:1108,y:295},
+ {name:'Landing Shore',...landing},{name:'Moori’s Village',...at(1108,295)},
  {name:'Bulma’s Hideout',x:bunker.x,y:bunker.y},{name:'Grand Elder’s Refuge',...elder().house},
  {name:'Frieza Force Relay',...relay().relay},
  {name:'Southern Basin',...relay().basin},
@@ -418,10 +423,10 @@ function worldMap(c,view){
 function map(c,view){
  if(view){worldMap(c,view);return}
  const {width,height}=c.canvas;
- const mapWidth=relayOpen()?1210:980;
- const scale=Math.min(width/mapWidth,height/515);
+ const mapWidth=(relayOpen()?1210:980)*root.KiNamekGeo.S,mapHeight=515*root.KiNamekGeo.S;
+ const scale=Math.min(width/mapWidth,height/mapHeight);
  c.fillStyle='#245e71';c.fillRect(0,0,width,height);
- c.save();c.translate((width-mapWidth*scale)/2,(height-515*scale)/2);c.scale(scale,scale);c.translate(-500,-183);
+ c.save();c.translate((width-mapWidth*scale)/2,(height-mapHeight*scale)/2);c.scale(scale,scale);c.translate(-X(500),-Y(183));
  terrain(c);
  const p=g().player,at=target();
  c.fillStyle='#e1e5cc';c.fillRect(bunker.x-16,bunker.y-9,32,18);
@@ -483,7 +488,7 @@ function actors(drawShip){
   {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+24,hideout.y-2,{dir:'left'})},
   stage==='signal'||stage==='hideout'
    ?{y:525,storyDraw:c=>root.KiCast?.draw(c,'raditz',725,525,{dir:'right'})}
-   :{y:456,storyDraw:c=>{if(!relayOpen())root.KiCast?.draw(c,'raditz',1080,456,{dir:'right'})}}
+   :{y:hideout.y+15,storyDraw:c=>{if(!relayOpen())root.KiCast?.draw(c,'raditz',hideout.x-47,hideout.y+15,{dir:'right'})}}
  ];
 }
 function journal(){
@@ -498,9 +503,9 @@ scenery()?.setup({shorelines,landPath,legacy:[
  ...(relay().scenery?.()||[])
 ]});
 root.KiNamekSurface={water:(x,y)=>!land(x,y),overlay:(c,x,y,w,h)=>scenery()?.overlay(c,x,y,w,h),target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
- mapBounds,minimapLayer,mapKey,mapSites,sideTargets,
+ mapBounds,mapSpan:900,minimapLayer,mapKey,mapSites,sideTargets,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),
- region:(x,y)=>relay().westernOpen()&&x>865&&x<985&&y>575&&land(x,y)?'Western Shoal':y>444&&x>1497?'Needle Ridge':y>422&&x>1318&&x<1491?'Southern Basin':x>1458?'Frieza Force Relay':x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
- save:()=>({stage,cleared:[...cleared],village:village().save(),elder:elder().save(),relay:relay().save()})};
+ region:(x,y)=>relay().westernOpen()&&x>X(865)&&x<X(985)&&y>Y(575)&&land(x,y)?'Western Shoal':y>Y(444)&&x>X(1497)?'Needle Ridge':y>Y(422)&&x>X(1318)&&x<X(1491)?'Southern Basin':x>X(1458)?'Frieza Force Relay':x>X(1255)?'Grand Elder’s Refuge':y<Y(372)?'Moori’s Village':x>X(980)?'Bulma’s Hideout':'Planet Namek · Shore',
+ save:()=>({stage,coords:root.KiNamekGeo.COORDS,cleared:[...cleared],village:village().save(),elder:elder().save(),relay:relay().save()})};
 })(window);

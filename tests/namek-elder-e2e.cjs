@@ -42,11 +42,11 @@ const {chromium,devices}=require('playwright');
    assert.equal(await page.evaluate(()=>KiGame.activeFighter),'gohan');
    assert.equal(await page.evaluate(()=>KiGame.battlePower('gohan')),100);
    await fly();await page.waitForFunction(()=>KiGame.player.fly);
-   await steer('ArrowRight',()=>KiGame.player.x>1323);
-   await steer('ArrowUp',()=>KiGame.player.y<349);
+   await steer('ArrowRight',()=>KiGame.player.x>KiNamekGeo.X(1323));
+   await steer('ArrowUp',()=>KiGame.player.y<KiNamekGeo.Y(349));
    await fly();await page.waitForFunction(()=>!KiGame.player.fly);
    // Settle at Nail after verifying the new island can be reached and landed on.
-   await page.evaluate(()=>Object.assign(KiGame.player,{x:1330,y:342,vx:0,vy:0}));
+   await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(1330,342),vx:0,vy:0}));
    await interact();await stage('defense');
    assert.equal(await page.locator('[data-a=fly]').isVisible(),false);
    for(const id of ['namek-elder-scout-west','namek-elder-scout-east']){
@@ -66,7 +66,7 @@ const {chromium,devices}=require('playwright');
     await page.waitForFunction(id=>KiNamekElder.save().defeated.includes(id),id);
    }
    await stage('audience');
-   await page.evaluate(()=>Object.assign(KiGame.player,{x:1371,y:317,vx:0,vy:0}));
+   await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(1371,317),vx:0,vy:0}));
    await interact(async()=>{
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname.endsWith('/namek-elder/guru.png')));
     await page.waitForTimeout(350);

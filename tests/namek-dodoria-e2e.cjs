@@ -44,7 +44,8 @@ const {chromium,devices}=require('playwright');
    await page.getByRole('button',{name:'Start Test'}).click();
    const state=value=>page.waitForFunction(value=>KiNamekRelay.save().stage===value,value);
    const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
-   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+   // chart units, scaled like the islands
+   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x:KiNamekGeo.X(x),y:KiNamekGeo.Y(y),vx:0,vy:0}),[x,y]);
    const fly=()=>profile==='mobile'?page.locator('[data-a=fly]').tap():page.keyboard.press('f');
    async function interact(capture){
     await page.locator('#kfinteract').click();
@@ -59,17 +60,22 @@ const {chromium,devices}=require('playwright');
    await state('ridge');
    await fly();
    await page.keyboard.down('ArrowRight');
-   try{await page.waitForFunction(()=>KiGame.player.x>1510)}finally{await page.keyboard.up('ArrowRight')}
+   try{await page.waitForFunction(()=>KiGame.player.x>KiNamekGeo.X(1510))}finally{await page.keyboard.up('ArrowRight')}
    await at(1516,518);
    await fly();
    await page.waitForFunction(()=>!KiGame.player.fly);
    await interact('dodoria-cutscene');
    await state('tail');
-   await page.waitForFunction(()=>KiNamekSurface.target()?.x>1527);
+   await page.waitForFunction(()=>KiNamekSurface.target()?.x>KiNamekGeo.X(1527));
    await shot('ridge-pursuit');
    await page.keyboard.down('ArrowRight');
-   try{await page.waitForFunction(()=>KiGame.player.x>1572)}finally{await page.keyboard.up('ArrowRight')}
+   try{await page.waitForFunction(()=>KiGame.player.x>KiNamekGeo.X(1572))}finally{await page.keyboard.up('ArrowRight')}
    await state('confront');
+   // the ridge path climbs to the duel ground: walk up to Dodoria
+   if(!await page.evaluate(()=>KiNamekSurface.nearby())){
+    await page.keyboard.down('ArrowUp');
+    try{await page.waitForFunction(()=>KiNamekSurface.nearby())}finally{await page.keyboard.up('ArrowUp')}
+   }
    await interact();
    await state('dodoria');
    await page.waitForFunction(()=>document.querySelector('#kfboss-name').textContent==='Dodoria');
