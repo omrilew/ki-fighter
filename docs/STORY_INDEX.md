@@ -55,7 +55,8 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `namek-09` | [An Uneasy Alliance](../namek-relay.js) | The same save continues from `ginyuNext` → `westernBeach` → `westernTracker` → `westernCaptain` → `westernReport` → `recoomeNext`. Older saves at the Zarbon ending begin with the Western Shoal objective. Retry restarts the active fighter encounter. Older saves at `recoomeNext` begin Recoome’s Challenge. |
 | `namek-10` | [Recoome’s Challenge](../namek-relay.js) | The same save continues from `recoomeNext` → `recoomeFight` → `recoomeReport` → `jeiceBurterNext`. Retry restarts the fight. The final report opens Break the Formation. |
 | `namek-11` | [Break the Formation](../namek-relay.js) | `jeiceBurterNext` → `duoFight` → `duoBurter` or `duoJeice` → `duoReport` → `ginyuCaptainNext`. Saves from the Recoome ending open this chapter. Retry or Continue respawns only the remaining fighters. The report hands off to Captain Ginyu.
-| `namek-12` | [Captain Ginyu’s Challenge](../namek-relay.js) | `ginyuCaptainNext` → `captainFight` → `captainReport` → `bodySwapNext`. Old saves at the previous ending can interact with Ginyu. Retry restores the fight. The ending card records `tbc: "ginyu-captain"`. |
+| `namek-12` | [Captain Ginyu’s Challenge](../namek-relay.js) | `ginyuCaptainNext` → `captainFight` → `captainReport` → `bodySwapNext`. Old saves at the previous ending can interact with Ginyu. Retry restores the fight. `bodySwapNext` now hands off directly to The Stolen Body. |
+| `namek-13` | [The Stolen Body](../namek-relay.js) | `bodySwapNext` → `swapFight` → `swapRecovery` → `porungaNext`. Play as Goku in Ginyu’s body with Raditz providing Double Sunday cover. Goku intercepts the second Body Change and gets his body back. Vegeta reports that Dende reached the cache. Old `bodySwapNext` saves resume into this chapter. The ending card records `tbc: "ginyu-body-change"`. |
 
 ### Saiyan training power milestones
 
@@ -124,7 +125,7 @@ West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
 | Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Decide which additional Earth defenders join the invasion. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
-| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, Guldo’s interception, Dodoria’s pursuit, Zarbon’s duel and transformation, the Western Shoal truce with Vegeta, Recoome’s Challenge, and Break the Formation against Jeice and Burter, and Captain Ginyu’s Challenge (ends at `bodySwapNext`) | The playable aftermath of Body Change, the remaining Dragon Balls, and the Frieza battles. |
+| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, Guldo’s interception, Dodoria’s pursuit, Zarbon’s duel and transformation, the Western Shoal truce with Vegeta, Recoome’s Challenge, and Break the Formation against Jeice and Burter, Captain Ginyu’s Challenge, and The Stolen Body (ends at `porungaNext`) | Dende at the cache, Porunga’s wishes, and the Frieza battles. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 
 ## Maintaining this index

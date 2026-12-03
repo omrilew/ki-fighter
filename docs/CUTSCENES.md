@@ -19,6 +19,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-elder | Grand Elder audience | namek-elder.js (~51) | Needs work | overlaps | — |
 | namek-relay | Namek relay | namek-relay.js (~87) | Needs work | overlaps | — |
 | ginyu-body-change | Ginyu's Body Change | namek-relay.js (Captain Ginyu chapter, PR #49) | Not reviewed | added after the 2026-12 review; needs a director pass check | — |
+| ginyu-restore | Goku intercepts Body Change | namek-relay.js (`swapEnd`) | Staged, awaiting owner review | Uses the Namek cinematic renderer. Long speaker names elide on narrow phones. | PR #51 |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -33,6 +34,14 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### ginyu-restore — 2026-12-03
+- PR / commit: [PR #51](https://github.com/omrilew/ki-fighter/pull/51)
+- What was wrong: the chapter ended when the first Body Change struck Goku, with no playable return to his own body.
+- What changed: an aftermath confrontation introduces the swapped characters. Goku crosses into the second beam while Raditz holds his ground. The shot uses the authored gather and release poses and a frame-aligned muzzle. Vegeta enters after the swap and directs the brothers to Dende.
+- Test: `tests/namek-body-change-e2e.cjs` captures the duel and interception on desktop and mobile and verifies that Goku's own sprite returns.
+- Proof: `namek-body-proof/desktop-and-mobile.jpg` and the desktop and mobile playthroughs attached to the chapter delivery.
+- Still open: the Namek scenes use their own camera and timing. Long speaker names elide on narrow phones.
 
 ### kidnap — 2026-12-03
 - PR / commit: Batch A PR (cutscene director), commit 648986a

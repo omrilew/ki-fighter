@@ -32,7 +32,8 @@ const entries=[
  ['western','An Uneasy Alliance',14,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuNext'}},{x:915,y:615})],
  ['recoome','Recoome’s Challenge',15,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'recoomeNext'}},{x:669,y:562})],
  ['ginyu-duo','Break the Formation',16,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'jeiceBurterNext'}},{x:898,y:612})],
- ['ginyu-captain','Captain Ginyu’s Challenge',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuCaptainNext'}},{x:913,y:625})]
+ ['ginyu-captain','Captain Ginyu’s Challenge',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuCaptainNext'}},{x:913,y:625})],
+ ['ginyu-body-change','The Stolen Body',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'bodySwapNext'}},{x:923,y:623})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),
