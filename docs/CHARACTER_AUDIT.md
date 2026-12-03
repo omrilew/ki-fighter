@@ -33,8 +33,8 @@ Legend. **Style**: toon = chunky cartoon (current direction); pixel = legacy GBA
 | bubbles | King Kai chase | `otherworld/bubbles.webp` + `bubbles-run.png` | toon | 192x192 (declared in manifest) | run D/U/L/R | idle (single image), run 6f | yes | idle is a single image; the 192x192 cell is declared, as §2 allows |
 | king-yemma | Other World check-in (cutscene) | `otherworld/king-yemma.webp` | toon single | 386x360 | one | none | no | cutscene art only |
 | yajirobe | Great Ape finish (cutscene) | `saiyan-bosses/yajirobe.webp` | toon single | 300x256 | left | sword slash | no | cutscene art only; partial |
-| master-ren | Cedar Village mentor | `drawMasterRen` → `campaign-cast/master-ren/master-ren.png` (`KiMasterRen`, built by `scripts/build-mentors-toon.py`) | toon | 128x192 | front only (stationary, faces the camera) | idle 4f, greet 4f, talk 4f | yes | Original procedural toon art, smoothing on, about 90% of Goku's on-screen height. `mentor.webp` removed. Talk clip is in the atlas but not yet triggered by the renderer |
-| master-sora | East Dojo | `drawMasterSora` → `campaign-cast/master-sora/master-sora.png` (`KiMasterSora`, built by `scripts/build-mentors-toon.py`) | toon | 128x192 | D/U/L/R walk (left/right drawn separately: staff hand swaps near/far) | idle 4f, talk 4f, walk x4 (6f each), bow 5f, demonstration strike 11f (profile, right), hurt 3f, knockdown 7f | yes | Original procedural toon art. The renderer plays idle, bow and talk only; walk, strike, hurt and knockdown are in the atlas but not yet used in gameplay |
+| master-ren | Cedar Village mentor | `drawWorldObject(mentor)` → `assets/mentor.webp` | **pixel** | 192x192 | front only | idle 2f, greet 2f | no | **Legacy pixel art next to toon world**. Needs a toon redesign |
+| master-sora | East Dojo | `drawMasterSora` → `campaign-cast/master-sora/master-sora.png` (`KiMasterSora`) | **pixel** (palette-reduced) | 64x96 | D/U/L/R walk | idle, talk, walk x4, bow, demonstration strike, hurt, knockdown | no | **Legacy pixel art**; the clip set is complete but the style does not match |
 | villagers: farmer, grandpa, granny, chef, girl, kid, masked | Cedar Village and city residents (`explore.js` routes) | `KiCast.draw` static views + `KiLibrarySprites.drawNpcWalk` (`npc-walks/*.png`) | toon | static / 128x192 | D/U/R + walk D/U/L/R | idle (procedural), talk, walk 6f | yes | idle and talk are procedural on a static view |
 
 ## 3. Enemies and bosses
@@ -65,15 +65,17 @@ Legend. **Style**: toon = chunky cartoon (current direction); pixel = legacy GBA
 
 | # | Priority | Character | Gap | Why not fixed here |
 |---|---|---|---|---|
-| 1 | High | piccolo (playable) | No punch, kick, ki, charge, beam, hurt or KO clips; static views with procedural motion | The master-art-pack draft Piccolo combat sheets are marked "draft" (held poses, side views missing the turban), so they do not meet §1 |
-| 2 | High | gohan (playable) | Actions are single held key poses; no per-frame hand or muzzle anchors for Masenko | Needs multi-frame action art plus an anchor manifest |
-| 3 | Medium | saibaman | No hurt or KO clips; 1-frame idle, 2-frame walk | New frames needed |
-| 4 | Medium | nappa, vegeta, raditz, piccolo-spar | No dedicated recovery clip (bosses need telegraph, attack, recovery, hit, defeat) | Needs new recovery frames, or an explicitly documented reuse of idle frames 0–2 as recovery |
-| 5 | Medium | krillin, bulma, roshi, chichi, raditz (idle), villagers (idle) | Stationary NPCs are a single static view with procedural breathing and talk bob; left is a mirror | Needs illustrated idle and talk frames |
-| 6 | Medium | nail | Tall realistic proportions next to chunky toon cast; front view only | Needs a toon redraw |
-| 7 | Low | king-kai, bubbles idle, king-yemma, yajirobe | Single illustrations outside the cell contract | Cutscene and stationary use only; give them a manifest or redraw |
-| 8 | Low | dende | 3-frame walk, no talk clip | Minimal but readable |
-| 9 | Low | earth enemy pack (bandit/thug/ninja/soldier/brute) | The pack manifest says "static pose with procedural motion" | Works in play; illustrated cycles would be better |
-| 10 | Low | `character()` legacy Goku layers | Legacy pixel hero code (`approvedHero`, `polishedHero`, `normalMovementAtlas`, SSJ pixel atlases) is still in `character()`. The hero no longer reaches it, but it remains a dormant second render path | Remove it in a dedicated cleanup with the hero-render tests |
-| 11 | Low | training dummy | Canvas vector prop | Prop, not a character |
-| 12 | Info | `campaign-cast/npc-atlas.png`, `opening-atlas.png` | Legacy pixel NPC atlases are still loaded by `story-mode.js`. They are only used for actors without cast art, and no current actor needs them | Remove once confirmed unused |
+| 1 | High | master-ren | Legacy pixel art (192x192 front-only) in the toon Cedar Village | Needs an original toon design sheet with idle, talk and greet in 4 directions. A recolor of a villager would read as a duplicate villager |
+| 2 | High | master-sora | Legacy pixel 64x96 sheet (palette-reduced) at the East Dojo | Needs a toon redraw of the full clip set (walk x4, bow, demonstration strike, hurt, knockdown) |
+| 3 | High | piccolo (playable) | No punch, kick, ki, charge, beam, hurt or KO clips; static views with procedural motion | The master-art-pack draft Piccolo combat sheets are marked "draft" (held poses, side views missing the turban), so they do not meet §1 |
+| 4 | High | gohan (playable) | Actions are single held key poses; no per-frame hand or muzzle anchors for Masenko | Needs multi-frame action art plus an anchor manifest |
+| 5 | Medium | saibaman | No hurt or KO clips; 1-frame idle, 2-frame walk | New frames needed |
+| 6 | Medium | nappa, vegeta, raditz, piccolo-spar | No dedicated recovery clip (bosses need telegraph, attack, recovery, hit, defeat) | Needs new recovery frames, or an explicitly documented reuse of idle frames 0–2 as recovery |
+| 7 | Medium | krillin, bulma, roshi, chichi, raditz (idle), villagers (idle) | Stationary NPCs are a single static view with procedural breathing and talk bob; left is a mirror | Needs illustrated idle and talk frames |
+| 8 | Medium | nail | Tall realistic proportions next to chunky toon cast; front view only | Needs a toon redraw |
+| 9 | Low | king-kai, bubbles idle, king-yemma, yajirobe | Single illustrations outside the cell contract | Cutscene and stationary use only; give them a manifest or redraw |
+| 10 | Low | dende | 3-frame walk, no talk clip | Minimal but readable |
+| 11 | Low | earth enemy pack (bandit/thug/ninja/soldier/brute) | The pack manifest says "static pose with procedural motion" | Works in play; illustrated cycles would be better |
+| 12 | Low | `character()` legacy Goku layers | Legacy pixel hero code (`approvedHero`, `polishedHero`, `normalMovementAtlas`, SSJ pixel atlases) is still in `character()`. The hero no longer reaches it, but it remains a dormant second render path | Remove it in a dedicated cleanup with the hero-render tests |
+| 13 | Low | training dummy | Canvas vector prop | Prop, not a character |
+| 14 | Info | `campaign-cast/npc-atlas.png`, `opening-atlas.png` | Legacy pixel NPC atlases are still loaded by `story-mode.js`. They are only used for actors without cast art, and no current actor needs them | Remove once confirmed unused |
