@@ -30,6 +30,7 @@ jobs:
           - tests/mobile-controls.cjs
           - tests/namek-dodoria-e2e.cjs
           - tests/namek-zarbon-e2e.cjs
+          - tests/namek-western-e2e.cjs
           - tests/namek-elder-e2e.cjs
           - tests/namek-flight-e2e.cjs
           - tests/namek-guldo-e2e.cjs

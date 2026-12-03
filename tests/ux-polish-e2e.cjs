@@ -63,15 +63,15 @@ async function begin(browser,options,chapter){
    assert.ok(!/Press F|Tap Fly/.test(await objective()),'hint shows once per objective');
 
    // 2. end of content card, once only
-   await page.evaluate(()=>KiNamekRelay.load({stage:'ginyuNext'}));
+   await page.evaluate(()=>KiNamekRelay.load({stage:'recoomeNext'}));
    await page.waitForFunction(()=>document.querySelector('#kftbc').open);
    assert.match(await page.locator('#kftbc').textContent(),/To be continued/);
-   assert.match(await page.locator('#kftbc').textContent(),/Vegeta and the remaining Ginyu Force/);
+   assert.match(await page.locator('#kftbc').textContent(),/Recoome is on his way/);
    await shot('tbc-card');
    await page.locator('#kftbc-continue').click();
    await page.waitForFunction(()=>!document.querySelector('#kftbc').open);
    await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent==='Explore Namek — more coming soon');
-   await page.evaluate(()=>KiNamekRelay.load({stage:'ginyuNext'}));
+   await page.evaluate(()=>KiNamekRelay.load({stage:'recoomeNext'}));
    await page.waitForTimeout(400);
    assert.ok(!(await page.evaluate(()=>document.querySelector('#kftbc').open)),'card is shown only once');
    await shot('after-tbc');
