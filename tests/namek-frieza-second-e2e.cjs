@@ -57,6 +57,33 @@ const {chromium,devices}=require('playwright');
    await stage('friezaSecondNext');
    assert.equal(await page.locator('#kftbc').evaluate(e=>e.open),false);
    assert.equal(await page.evaluate(()=>KiNamekRelay.journal().title),'The Emperor Unbound');
+   await page.evaluate(()=>{
+    const surface=KiNamekSurface;
+    for(const [x,y] of [[882,604],[918,567],[993,620],[931,660]]){
+     const at=KiNamekGeo.at(x,y);
+     if(surface.water(at.x,at.y)||surface.region(at.x,at.y)!=='Western Shoal')
+      throw new Error('The expanded coast must be land and belong to Western Shoal');
+    }
+    for(const [x,y] of [[824,606],[979,567],[931,690]]){
+     const at=KiNamekGeo.at(x,y);
+     if(!surface.water(at.x,at.y))throw new Error('Western Shoal must retain its surrounding channels');
+    }
+   });
+   await page.locator('#kfminimap-open')[action]();
+   await page.waitForFunction(()=>document.querySelector('#kfmenu').open&&document.querySelector('#kfmenu').dataset.tab==='map');
+   await shot('world-map');
+   await page.locator('#kfmenu-close')[action]();
+   const startY=await page.evaluate(()=>KiGame.player.y);
+   const walkSouth=()=>page.evaluate(()=>KiGame.player.y>KiNamekGeo.Y(653)&&!KiGame.player.fly);
+   for(let i=0;i<10&&!(await walkSouth());i++)await steer(0,1,120);
+   assert.ok(await walkSouth(),'Goku can walk onto new ground south of the old shoreline');
+   await shot('expanded-arena');
+   for(let i=0;i<12;i++){
+    const y=await page.evaluate(()=>KiGame.player.y);
+    if(y-startY<12)break;
+    await steer(0,-1,Math.min(120,Math.max(40,(y-startY)*7)));
+   }
+
    await page.evaluate(async()=>{
     const sprite=new Image();sprite.src='assets/encounter-motion/frieza-second.webp';await sprite.decode();
     const {cell,clips}=KiFriezaSecondMotion;

@@ -9,9 +9,12 @@ const hideout=at(1127,441);
 const bunker=place({x:1100,y:431,rx:33,ry:15});
 // Chart coordinates are also the walkable coast. Inlets and spits therefore
 // appear in exactly the same place on the shore, the minimap and the atlas.
+const westernCoast=[[839,607],[856,583],[882,577],[896,558],[921,553],[943,567],[963,573],
+ [975,591],[997,592],[1014,608],[1020,630],[1003,649],[978,655],[961,676],[930,681],
+ [908,669],[878,671],[858,655],[852,634]];
 const shorelines=[
  [[545,522],[565,492],[594,488],[627,452],[660,454],[685,473],[718,451],[749,447],[763,461],[768,483],[791,495],[807,522],[827,535],[812,556],[787,556],[774,574],[781,593],[759,611],[730,618],[712,633],[677,628],[649,609],[616,613],[601,592],[571,582],[559,555],[544,543]],
- [[867,605],[894,589],[914,592],[932,577],[954,586],[965,603],[980,614],[959,626],[943,629],[931,646],[903,651],[879,635]],
+ westernCoast,
  [[966,508],[982,476],[984,451],[1005,436],[1023,439],[1035,420],[1057,412],[1069,394],[1098,392],[1118,403],[1137,403],[1157,386],[1179,397],[1192,421],[1217,422],[1224,442],[1250,456],[1263,480],[1253,499],[1237,502],[1222,524],[1235,549],[1223,571],[1192,574],[1170,598],[1144,604],[1123,592],[1100,603],[1082,589],[1058,588],[1042,563],[1021,565],[1007,548],[984,560],[973,546],[995,526],[995,511],[985,504]],
  [[968,277],[994,248],[1018,248],[1035,218],[1072,213],[1106,228],[1142,207],[1179,228],[1190,257],[1211,278],[1194,300],[1201,319],[1183,338],[1154,342],[1139,357],[1099,352],[1066,345],[1038,354],[1010,338],[1004,316],[978,304]],
  [[1266,319],[1282,289],[1310,278],[1326,248],[1352,259],[1373,241],[1399,252],[1409,280],[1431,300],[1434,328],[1420,344],[1408,362],[1377,368],[1359,385],[1334,378],[1313,366],[1285,366],[1276,345]],
@@ -39,6 +42,8 @@ for(const shore of shores)landPath.addPath(shore);
 const relief=[
  {path:traceAt([[594,511],[632,475],[662,476],[687,490],[715,480],[735,487],[704,507],[665,519],[647,542],[620,538]]),color:'#397d70'},
  {path:traceAt([[657,579],[690,565],[727,568],[749,553],[767,559],[764,587],[721,608],[685,606]]),color:'#84b47c'},
+ {path:traceAt([[864,606],[889,593],[914,587],[902,608],[878,628],[864,624]]),color:'#397d70'},
+ {path:traceAt([[904,651],[933,635],[963,639],[983,631],[988,643],[955,659],[929,670]]),color:'#84b47c'},
  {path:traceAt([[986,451],[1022,445],[1047,417],[1064,419],[1076,398],[1098,394],[1115,409],[1072,431],[1061,459],[1032,472],[1003,466]]),color:'#397d70'},
  {path:traceAt([[1155,400],[1182,400],[1195,426],[1211,432],[1232,454],[1220,470],[1193,462],[1178,437],[1145,434]]),color:'#397d70'},
  {path:traceAt([[1027,519],[1063,511],[1099,524],[1124,514],[1175,529],[1205,517],[1224,540],[1174,565],[1147,574],[1121,562],[1080,561],[1047,540]]),color:'#85b781'}
@@ -93,16 +98,16 @@ const inland=()=>relayOpen()?relay():village().completed()?elder():village();
 const refugeContact=at(1370,319);
 const routeContact=()=>relayOpen()?refugeContact:hideout;
 const inside=(x,y,s)=>((x-s.x)/s.rx)**2+((y-s.y)/s.ry)**2<1;
-function land(x,y){
- return shorelines.some(points=>{
-  let within=false;
-  for(let i=0,j=points.length-1;i<points.length;j=i++){
-   const [ax,ay]=points[i], [bx,by]=points[j];
-   if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)within=!within;
-  }
-  return within;
- });
+function insideCoast(x,y,points){
+ let within=false;
+ for(let i=0,j=points.length-1;i<points.length;j=i++){
+  const [ax,ay]=points[i], [bx,by]=points[j];
+  if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)within=!within;
+ }
+ return within;
 }
+const westernShoreline=shorelines[1];
+const land=(x,y)=>shorelines.some(points=>insideCoast(x,y,points));
 const close=(p,at,r)=>Math.hypot(p.x-at.x,p.y-at.y)<r;
 let stage='signal',cleared=new Set(),lastLand=landing;
 function target(){
@@ -506,6 +511,6 @@ root.KiNamekSurface={water:(x,y)=>!land(x,y),overlay:(c,x,y,w,h)=>scenery()?.ove
  mapBounds,mapSpan:900,minimapLayer,mapKey,mapSites,sideTargets,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),
- region:(x,y)=>relay().westernOpen()&&x>X(865)&&x<X(985)&&y>Y(575)&&land(x,y)?'Western Shoal':y>Y(444)&&x>X(1497)?'Needle Ridge':y>Y(422)&&x>X(1318)&&x<X(1491)?'Southern Basin':x>X(1458)?'Frieza Force Relay':x>X(1255)?'Grand Elder’s Refuge':y<Y(372)?'Moori’s Village':x>X(980)?'Bulma’s Hideout':'Planet Namek · Shore',
+ region:(x,y)=>relay().westernOpen()&&insideCoast(x,y,westernShoreline)?'Western Shoal':y>Y(444)&&x>X(1497)?'Needle Ridge':y>Y(422)&&x>X(1318)&&x<X(1491)?'Southern Basin':x>X(1458)?'Frieza Force Relay':x>X(1255)?'Grand Elder’s Refuge':y<Y(372)?'Moori’s Village':x>X(980)?'Bulma’s Hideout':'Planet Namek · Shore',
  save:()=>({stage,coords:root.KiNamekGeo.COORDS,cleared:[...cleared],village:village().save(),elder:elder().save(),relay:relay().save()})};
 })(window);
