@@ -38,7 +38,7 @@ const {chromium,devices}=require('playwright');
     const next=page.locator('#kfstory-choices').getByRole('button',{name:'Next',exact:true});
     while(await next.isVisible())await next.click();
     if(capture==='aftermath'){
-     await page.waitForTimeout(630);
+     await page.waitForTimeout(675);
      await shot('body-change');
     }
     await page.locator('#kfstory-choices').getByRole('button',{name:'Continue',exact:true}).click();

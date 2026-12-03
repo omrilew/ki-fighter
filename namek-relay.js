@@ -93,7 +93,7 @@ function sequence(lines,shot,finish){
   scene={speaker,shot,button,start:performance.now(),sceneStart,line:i};
   if(shot===captainReport&&last){
    button.disabled=true;
-   setTimeout(()=>{if(scene?.button===button)button.disabled=false},850);
+   setTimeout(()=>{if(scene?.button===button)button.disabled=false},1000);
   }
  }
  show(0);
@@ -434,6 +434,44 @@ function actors(from){
  if(stage==='recover')list.push({y:cache.y,storyDraw:c=>drawBall(c,performance.now()/1000)});
  return list;
 }
+function drawBodyChange(c,member,targetX,targetY,t){
+ const muzzle=root.KiEncounterSprites.muzzle(member,t);
+ const x=member.x+(muzzle?.x??-10),y=member.y+(muzzle?.y??-24);
+ const length=Math.hypot(targetX-x,targetY-y);
+ const progress=Math.min(1,Math.max(0,(t-.42)/.23));
+ const fade=Math.max(0,1-Math.max(0,t-.74)*3.1);
+ if(fade<=0)return;
+ c.save();c.translate(x,y);c.rotate(Math.atan2(targetY-y,targetX-x));
+ c.globalAlpha=fade;
+ if(!progress){
+  const radius=1.8+t*8;
+  c.fillStyle='#ae72ef';c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff4b6';c.beginPath();c.arc(0,0,radius*.5,0,Math.PI*2);c.fill();
+ }else{
+  const reach=length*progress;
+  const color=c.createLinearGradient(0,0,reach,0);
+  color.addColorStop(0,'#fff3b0');color.addColorStop(.45,'#eeb9ff');color.addColorStop(1,'#9864ee');
+  c.fillStyle=color;
+  c.beginPath();c.moveTo(0,-1);
+  c.bezierCurveTo(reach*.38,-2,reach*.64,-6,reach,-7);
+  c.quadraticCurveTo(reach+9,0,reach,7);
+  c.bezierCurveTo(reach*.60,6,reach*.35,2,0,1);c.fill();
+  c.strokeStyle='#fffbe7';c.lineWidth=1.7;c.lineCap='round';
+  c.beginPath();c.moveTo(0,0);
+  c.quadraticCurveTo(reach*.6,Math.sin(t*43)*3,reach,0);c.stroke();
+  for(let i=0;i<5;i++){
+   const position=reach*((t*3+i/5)%1);
+   const offset=Math.sin(i*3+t*24)*(3+position*.12);
+   c.strokeStyle=i%2?'#ffd688':'#c293ff';c.lineWidth=1;
+   c.beginPath();c.moveTo(position,offset);c.lineTo(position+3+i,offset*.8);c.stroke();
+  }
+  if(progress===1){
+   c.strokeStyle='#fff3b0';c.lineWidth=1.35;
+   c.beginPath();c.ellipse(length,0,6+(t-.65)*13,10+(t-.65)*20,0,0,Math.PI*2);c.stroke();
+  }
+ }
+ c.restore();
+}
 function paint(c,w,h,background){
  const {shot,speaker,start,sceneStart}=scene,t=(performance.now()-start)/1000;
  const k=1.27+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.4:.52);
@@ -490,19 +528,9 @@ function paint(c,w,h,background){
   const change=shot===captainReport&&speaker==='Captain Ginyu'&&scene.line===2;
   const member={...captainBoss,x:shot.x+34+(shot===captainGate?incoming*15:0),y:shot.y-7,
    walking:shot===captainGate&&incoming>0,gait:incoming*14,talk:speaker==='Captain Ginyu'&&!change,
-   attack:change?{x:-1,y:.37,time:t,windup:.42,special:{beam:true}}:null};
+   attack:change?{x:-1,y:.37,time:Math.min(t,.60),windup:.42,special:{beam:true}}:null};
   root.KiEncounterSprites.draw(c,member,Math.PI,t);
-  if(change&&t>.42){
-   const muzzle=root.KiEncounterSprites.muzzle(member,t);
-   const x=member.x+(muzzle?.x??-10),y=member.y+(muzzle?.y??-24);
-   const progress=Math.min(1,(t-.42)*4);
-   c.save();c.lineCap='round';c.globalAlpha=Math.max(.12,1-Math.max(0,t-.72)*1.3);
-   for(const [width,color] of [[13,'#6e43c5'],[7,'#ffe286'],[2,'#fff9df']]){
-    c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);
-    c.lineTo(x+(castX-20-x)*progress,y+(shot.y-12-y)*progress);c.stroke();
-   }
-   c.restore();
-  }
+  if(change)drawBodyChange(c,member,castX-20,shot.y-12,t);
  }
  if(shot===duoReport)drawVegeta(c,{x:shot.x+25,y:shot.y-4},t);
  if(shot===cache)drawBall(c,t);
