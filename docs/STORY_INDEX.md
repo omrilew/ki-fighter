@@ -23,6 +23,7 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | <a id="namek-08"></a>`namek-08` | Zarbon’s Hunt | Namek · eastern Needle Ridge | Intercept Zarbon before he can reach the Grand Elder. Fight alongside Raditz, avoid Elegant Blaster, then face Zarbon’s transformed form and its Savage Shockwave. Check his scouter with Raditz to learn where Vegeta and the remaining Ginyu Force are heading. |
 | <a id="namek-09"></a>`namek-09` | An Uneasy Alliance | Namek · Western Shoal, Landing Shore | Meet Vegeta on the shoal. Fly back to the southern beach and defeat the Scouter Tracker and Search Captain alongside Raditz while Vegeta moves his Dragon Ball cache. Regroup to learn that Recoome is on his way. |
 | <a id="namek-10"></a>`namek-10` | Recoome’s Challenge | Namek · Landing Shore | Vegeta takes the opening shot. Fight alongside Raditz, dodge the rising knee and Eraser Gun, and use Recoome’s recovery to close in. Regroup with Vegeta to learn that Jeice and Burter are closing in. |
+| <a id="namek-11"></a>`namek-11` | Break the Formation | Namek · Western Shoal | Fight Jeice and Burter alongside Raditz. Dodge Crusher Ball and Blue Hurricane, then regroup with Vegeta after Jeice signals Captain Ginyu. |
 
 ### Training handoffs
 
@@ -51,7 +52,8 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `namek-06`, `namek-07` | [Frieza Force relay](../namek-relay.js) (same controller) | Same `namekFlight.surface.relay.stage`, continued: `complete` → `intercept` → `guldo` → `regroup` → `reinforcements` → `ridge` → `tail` → `confront` → `dodoria` → `debrief` → `zarbon`. The full relay starts at `briefing` → `approach` → `sentry` → `captain` → `recover`. |
 | `namek-08` | [Zarbon’s Hunt](../namek-relay.js) | The same save continues from `zarbon` → `zarbonDuel` → `zarbonTransform` → `zarbonBeast` → `zarbonReport` → `ginyuNext`. Old saves at `zarbon` enter the chapter directly. Retry resets the current combat phase. The final scouter report opens An Uneasy Alliance. |
 | `namek-09` | [An Uneasy Alliance](../namek-relay.js) | The same save continues from `ginyuNext` → `westernBeach` → `westernTracker` → `westernCaptain` → `westernReport` → `recoomeNext`. Older saves at the Zarbon ending begin with the Western Shoal objective. Retry restarts the active fighter encounter. Older saves at `recoomeNext` begin Recoome’s Challenge. |
-| `namek-10` | [Recoome’s Challenge](../namek-relay.js) | The same save continues from `recoomeNext` → `recoomeFight` → `recoomeReport` → `jeiceBurterNext`. Retry restarts the fight. The ending card at `jeiceBurterNext` records `tbc: "recoome"`. |
+| `namek-10` | [Recoome’s Challenge](../namek-relay.js) | The same save continues from `recoomeNext` → `recoomeFight` → `recoomeReport` → `jeiceBurterNext`. Retry restarts the fight. The final report opens Break the Formation. |
+| `namek-11` | [Break the Formation](../namek-relay.js) | `jeiceBurterNext` → `duoFight` → `duoBurter` or `duoJeice` → `duoReport` → `ginyuCaptainNext`. Saves from the Recoome ending open this chapter. Retry or Continue respawns only the remaining fighters. The ending card records `tbc: "ginyu-duo"`. |
 
 ### Saiyan training power milestones
 

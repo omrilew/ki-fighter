@@ -32,7 +32,16 @@ const recoomeGate={x:669,y:562},recoomeReport={x:678,y:576};
 const recoome={id:'namek-ginyu-recoome',x:708,y:568,kind:'soldier',variant:'ginyu-recoome',
  name:'Recoome',bossName:'Recoome',boss:true,radius:142};
 const recoomeObjectives={recoomeNext:'Intercept Recoome on the beach',recoomeFight:'Defeat Recoome',
- recoomeReport:'Check in with Vegeta',jeiceBurterNext:'Recoome defeated'};
+ recoomeReport:'Check in with Vegeta'};
+const duoGate={x:898,y:612},duoReport={x:913,y:625};
+const [burter,jeice]=[
+ {id:'namek-ginyu-burter',x:926,y:604,kind:'soldier',variant:'ginyu-burter',name:'Burter',bossName:'Burter',boss:true,radius:150,
+  level:16,hpScale:2.9,powerScale:.62,specialCd:2.7,commitWindup:true},
+ {id:'namek-ginyu-jeice',x:948,y:628,kind:'ninja',variant:'ginyu-jeice',name:'Jeice',bossName:'Jeice',boss:true,radius:150,
+  level:16,hpScale:2.6,powerScale:.60,specialCd:.25,attackLunge:0,commitWindup:true}
+];
+const duoObjectives={jeiceBurterNext:'Intercept Jeice and Burter on Western Shoal',duoFight:'Break the Ginyu formation',
+ duoBurter:'Defeat Burter',duoJeice:'Defeat Jeice',duoReport:'Regroup with Vegeta',ginyuCaptainNext:'The Ginyu formation is broken'};
 const trail=[ridge,{x:1547,y:507},duel];
 const fighters=[
  {id:'namek-relay-sentry',x:1545,y:336,kind:'soldier',variant:'frieza-green-horn',name:'Relay Sentry',radius:115},
@@ -46,18 +55,18 @@ const rally={x:1392,y:496};
 const dodoriaObjectives={reinforcements:'Speak to Raditz in the basin',ridge:'Land at Needle Ridge',
  tail:'Follow Dodoria along the ridge',confront:'Confront Dodoria',dodoria:'Defeat Dodoria',
  debrief:'Speak to Raditz'};
-const order=[...Object.keys(objectives),...Object.keys(ginyuObjectives),...Object.keys(dodoriaObjectives),...Object.keys(zarbonObjectives),...Object.keys(westernObjectives),...Object.keys(recoomeObjectives)];
+const order=[...Object.keys(objectives),...Object.keys(ginyuObjectives),...Object.keys(dodoriaObjectives),...Object.keys(zarbonObjectives),...Object.keys(westernObjectives),...Object.keys(recoomeObjectives),...Object.keys(duoObjectives)];
 const shipmentRecovered=()=>order.indexOf(stage)>=order.indexOf('complete');
 const basinOpen=()=>shipmentRecovered()&&stage!=='complete';
 const ridgeOpen=()=>order.indexOf(stage)>=order.indexOf('ridge');
 let stage='briefing',scene=null,ally=null,runner=null,transformation=null;
 const image=new Image();
 image.src='assets/ki-fighter-art-library/master-art-pack/20_items_ui/item-dragonball-2.png';
-function opponent(){return stage==='sentry'?fighters[0]:stage==='captain'?fighters[1]:stage==='guldo'?guldo:stage==='dodoria'?dodoria:stage==='zarbonDuel'?zarbon:stage==='zarbonBeast'?beast:stage==='westernTracker'?trackers[0]:stage==='westernCaptain'?trackers[1]:stage==='recoomeFight'?recoome:null}
+function opponent(){return stage==='sentry'?fighters[0]:stage==='captain'?fighters[1]:stage==='guldo'?guldo:stage==='dodoria'?dodoria:stage==='zarbonDuel'?zarbon:stage==='zarbonBeast'?beast:stage==='westernTracker'?trackers[0]:stage==='westernCaptain'?trackers[1]:stage==='recoomeFight'?recoome:stage==='duoFight'||stage==='duoBurter'?burter:stage==='duoJeice'?jeice:null}
 function target(refuge){
  const enemy=opponent();
  if(enemy)return game().enemies().find(e=>e.id===enemy.id)||enemy;
- return {briefing:refuge,approach:camp,recover:cache,complete:hideout,intercept:basin,regroup:rally,reinforcements:rally,ridge,tail:runner||ridge,confront:duel,debrief,zarbon:zarbonGate,zarbonReport,ginyuNext:westernShoal,westernBeach,westernReport,recoomeNext:recoomeGate,recoomeReport}[stage]||null;
+ return {briefing:refuge,approach:camp,recover:cache,complete:hideout,intercept:basin,regroup:rally,reinforcements:rally,ridge,tail:runner||ridge,confront:duel,debrief,zarbon:zarbonGate,zarbonReport,ginyuNext:westernShoal,westernBeach,westernReport,recoomeNext:recoomeGate,recoomeReport,jeiceBurterNext:duoGate,duoReport}[stage]||null;
 }
 function nearby(refuge){
  const p=game().player,at=target(refuge);
@@ -168,6 +177,17 @@ function interact(refuge,cleanup){
   ['Raditz','Jeice and Burter. One to draw our fire and one to cut us off.'],
   ['Goku','Then let’s get away from the beach before they can come at us from both sides.']
  ],recoomeReport,()=>{stage='jeiceBurterNext';ally=null});
+ else if(stage==='jeiceBurterNext')sequence([
+  ['Vegeta','The Dragon Balls are hidden. Keep the two of them here and away from the cache.'],
+  ['Jeice','Between my Crusher Ball and his speed, you won’t have anywhere to stand.'],
+  ['Burter','Watch the red one if you like. You’ll never see me coming.'],
+  ['Raditz','I’ll keep Burter busy. Kakarot, move when Jeice lifts his hand.']
+ ],duoGate,()=>{cleanup();stage='duoFight';ally=null;game().selectStoryFighter('goku')});
+ else if(stage==='duoReport')sequence([
+  ['Vegeta','Jeice got his signal out. Ginyu knows we broke the formation.'],
+  ['Raditz','Then he’ll come himself. That gives us a window to move the Dragon Balls.'],
+  ['Goku','Get them somewhere safe. We’ll stay together when Ginyu comes.']
+ ],duoReport,()=>{stage='ginyuCaptainNext';ally=null});
 
  return true;
 }
@@ -203,6 +223,9 @@ function update(dt){
  const details=opponent();
  if(!details)return;
  const g=game();
+ for(const member of stage==='duoFight'?[burter,jeice]:details===burter||details===jeice?[details]:[]){
+  if(!g.enemies().some(e=>e.id===member.id))g.spawnEnemy(member);
+ }
  let enemy=g.enemies().find(e=>e.id===details.id);
  if(!enemy){
   g.spawnEnemy(details===beast
@@ -249,9 +272,18 @@ function update(dt){
  }
 }
 function defeat(enemy){
+ if(stage==='duoFight'&&(enemy.id===jeice.id||enemy.id===burter.id)){
+  stage=enemy.id===jeice.id?'duoBurter':'duoJeice';
+  if(ally)ally.attack=null;
+  game().save();
+  return true;
+ }
  if(opponent()?.id!==enemy.id)return false;
  if(ally)ally.attack=null;
- if(stage==='recoomeFight'){
+ if(stage==='duoBurter'||stage==='duoJeice'){
+  stage='duoReport';
+  game().clearCombatEffects();
+ }else if(stage==='recoomeFight'){
   stage='recoomeReport';
  }else if(stage==='westernTracker'||stage==='westernCaptain'){
   stage=stage==='westernTracker'?'westernCaptain':'westernReport';
@@ -265,6 +297,7 @@ function defeat(enemy){
  return true;
 }
 function landingFor(details){
+ if(details===burter||details===jeice)return duoGate;
  if(details===recoome)return recoomeGate;
  if(trackers.includes(details))return westernBeach;
  return details===beast||details===zarbon?zarbonGate:details===dodoria?duel:details===guldo?basin:camp;
@@ -272,7 +305,7 @@ function landingFor(details){
 function retry(){
  if(!opponent())return false;
  const g=game(),p=g.player;
- for(const enemy of [...fighters,guldo,dodoria,zarbon,beast,...trackers,recoome])g.removeEnemy(enemy.id);
+ for(const enemy of [...fighters,guldo,dodoria,zarbon,beast,...trackers,recoome,burter,jeice])g.removeEnemy(enemy.id);
  g.clearCombatEffects();
  ally=null;
  transformation=null;
@@ -359,6 +392,10 @@ function actors(from){
   }});
  }
  if(stage==='recoomeNext')list.push({y:recoome.y,storyDraw:c=>drawRecoome(c,recoome,performance.now()/1000)});
+ if(stage==='jeiceBurterNext'){
+  for(const member of [burter,jeice])list.push({y:member.y,storyDraw:c=>root.KiEncounterSprites.draw(c,member,Math.PI,performance.now()/1000)});
+ }
+ if(stage==='duoReport')list.push({y:duoReport.y,storyDraw:c=>drawVegeta(c,{x:duoReport.x+20,y:duoReport.y},performance.now()/1000)});
  if(stage==='ginyuNext'||stage==='westernReport'||stage==='recoomeReport'){
   const report=stage==='recoomeReport'?recoomeReport:westernReport;
   const at=stage==='ginyuNext'?vegeta:{x:report.x+28,y:report.y-4};
@@ -370,15 +407,16 @@ function actors(from){
 function paint(c,w,h,background){
  const {shot,speaker,start,sceneStart}=scene,t=(performance.now()-start)/1000;
  const k=1.27+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.4:.52);
- c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
- background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
+ const cameraX=shot.x+(shot===duoGate&&w<h?8:0);
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-shot.y);
+ background(c,cameraX-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
  if(shot===camp||shot===cache)relayScenery(c);
  else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',1100,431,84);
  else if(shot===basin||shot===rally){
   for(const prop of basinActors())prop.storyDraw(c);
  }else if(shot===ridge||shot===duel||shot===debrief||shot===zarbonGate||shot===zarbonReport){
   for(const prop of ridgeActors())prop.storyDraw(c);
- }else if(![westernShoal,westernBeach,westernReport,recoomeGate,recoomeReport].includes(shot)){
+ }else if(![westernShoal,westernBeach,westernReport,recoomeGate,recoomeReport,duoGate,duoReport].includes(shot)){
   const {x,y}=root.KiNamekElder.house;
   root.KiNamekVisuals.building(c,'sanctuary',x,y,102);
  }
@@ -388,10 +426,11 @@ function paint(c,w,h,background){
  }
  const castX=shot.x+(shot===ridge?18:shot===zarbonGate||shot===recoomeGate?-14:0);
  root.KiCast.draw(c,'goku',castX-20,shot.y+13,{dir:'right',talk:speaker==='Goku',t});
+ const duoScene=shot===duoGate||shot===duoReport;
  const alliance=shot===westernShoal||shot===westernReport||shot===recoomeGate||shot===recoomeReport;
  const intercept=shot===basin||shot===ridge||shot===duel||shot===zarbonGate;
- root.KiCast.draw(c,'raditz',castX+(alliance||intercept?1:20),shot.y+(alliance?13:intercept?25:11),
-  {dir:alliance||intercept?'right':'left',talk:speaker==='Raditz',t});
+ root.KiCast.draw(c,'raditz',castX+(duoScene?2:alliance||intercept?1:20),shot.y+(shot===duoGate?25:alliance||duoScene?13:intercept?25:11),
+  {dir:alliance||intercept||duoScene?'right':'left',talk:speaker==='Raditz',t});
  if(shot===hideout)root.KiCast.draw(c,'bulma',shot.x+9,shot.y-10,{dir:'down',talk:speaker==='Bulma',t});
  if(shot===basin)drawGuldo(c,shot.x+43,shot.y-7,t,speaker==='Guldo');
  if(shot===ridge||shot===duel)drawDodoria(c,{x:shot.x+38,y:shot.y-8},t,speaker==='Dodoria');
@@ -406,6 +445,16 @@ function paint(c,w,h,background){
   drawRecoome(c,{x:shot.x+41,y:shot.y-7,talk:speaker==='Recoome',hurt:firing&&t>.60&&t<.68?.68-t:0},t);
   if(firing&&t>=.36)openingShot(c,shot.x+10,shot.y-29,t-.36);
  }
+ if(shot===duoGate){
+  const elapsed=(performance.now()-sceneStart)/1000;
+  drawVegeta(c,{x:shot.x+9,y:shot.y-14,angle:0},t);
+  for(const [member,offset,lane] of [[burter,36,-8],[jeice,53,18]]){
+   const approach=Math.max(0,1-elapsed/.85)*(member===burter?22:13);
+   root.KiEncounterSprites.draw(c,{...member,x:shot.x+offset+approach,y:shot.y+lane,
+    walking:approach>0,gait:elapsed*12,talk:approach===0&&speaker===member.name},Math.PI,t);
+  }
+ }
+ if(shot===duoReport)drawVegeta(c,{x:shot.x+25,y:shot.y-4},t);
  if(shot===cache)drawBall(c,t);
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
@@ -416,16 +465,18 @@ root.KiNamekRelay={
  save:()=>({stage,balls:shipmentRecovered()?[2]:[]}),
  load(data){stage=order.includes(data?.stage)?data.stage:'briefing';scene=null;ally=null;runner=null;transformation=null},
  resume(){if(opponent())game().selectStoryFighter('goku')},
- canFly:()=>!opponent()&&stage!=='zarbonTransform',objective:()=>objectives[stage]||ginyuObjectives[stage]||dodoriaObjectives[stage]||zarbonObjectives[stage]||westernObjectives[stage]||recoomeObjectives[stage],
+ canFly:()=>!opponent()&&stage!=='zarbonTransform',objective:()=>duoObjectives[stage]||objectives[stage]||ginyuObjectives[stage]||dodoriaObjectives[stage]||zarbonObjectives[stage]||westernObjectives[stage]||recoomeObjectives[stage],
  journal:()=>{
   const pursuingDodoria=Object.hasOwn(dodoriaObjectives,stage);
   const pursuingZarbon=Object.hasOwn(zarbonObjectives,stage);
   const western=Object.hasOwn(westernObjectives,stage);
   const recoomeChapter=Object.hasOwn(recoomeObjectives,stage);
-  const chapter=recoomeChapter?recoomeObjectives:western?westernObjectives:pursuingZarbon?zarbonObjectives:pursuingDodoria?dodoriaObjectives:shipmentRecovered()?ginyuObjectives:objectives;
-  return {title:recoomeChapter?'Recoome’s Challenge':western?'An Uneasy Alliance':pursuingZarbon?'Zarbon’s Hunt':pursuingDodoria?'Dodoria’s Pursuit':shipmentRecovered()?'The Ginyu Force Arrives':'The Stolen Shipment',
-   steps:Object.entries(chapter).map(([key,label])=>({
-    label,state:key===stage&&key!=='jeiceBurterNext'?'current':order.indexOf(stage)>=order.indexOf(key)?'done':'pending'
+  const duoChapter=Object.hasOwn(duoObjectives,stage);
+  const chapter=duoChapter?duoObjectives:recoomeChapter?recoomeObjectives:western?westernObjectives:pursuingZarbon?zarbonObjectives:pursuingDodoria?dodoriaObjectives:shipmentRecovered()?ginyuObjectives:objectives;
+  return {title:duoChapter?'Break the Formation':recoomeChapter?'Recoome’s Challenge':western?'An Uneasy Alliance':pursuingZarbon?'Zarbon’s Hunt':pursuingDodoria?'Dodoria’s Pursuit':shipmentRecovered()?'The Ginyu Force Arrives':'The Stolen Shipment',
+   steps:Object.entries(chapter).filter(([key])=>
+    !['duoBurter','duoJeice'].includes(key)||key===stage).map(([key,label])=>({
+    label,state:key===stage&&key!=='ginyuCaptainNext'?'current':order.indexOf(stage)>=order.indexOf(key)?'done':'pending'
    }))};
  }
 };
