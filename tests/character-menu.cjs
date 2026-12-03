@@ -155,11 +155,10 @@ async function desktop(browser){
  await page.waitForTimeout(150);
  await layoutCheck(page,'desktop stats');
  await shot(page,'stats-desktop');
- // powered-up portrait/nameplate
+ // Super Saiyan is story-locked: forcing the surge flag must not reveal a
+ // transformation row.
  await page.evaluate(()=>window.__kiMenu.surge(true));
- assert.match(await menu.locator('#kfcm-stats .cm-sub').innerText(),/Super Saiyan/);
- assert.equal(await val('form'),'Super Saiyan');
- await shot(page,'stats-desktop-ssj');
+ assert.equal(await menu.locator('[data-row=form]').count(),0,'no transformation row while Super Saiyan is locked');
  await page.evaluate(()=>window.__kiMenu.surge(false));
 
  // close button, Escape and keyboard shortcuts

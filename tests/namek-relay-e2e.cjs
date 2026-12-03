@@ -13,7 +13,7 @@ const {chromium,devices}=require('playwright');
    const page=await browser.newPage(options),errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
-   await page.goto(process.env.TEST_URL||'http://127.0.0.1:8766/',{waitUntil:'domcontentloaded'});
+   await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    await page.locator('#kfchapter-open').click();
    await page.locator('#kfchapter-select').selectOption('relay');
    await page.getByRole('button',{name:'Start Test'}).click();

@@ -1,6 +1,6 @@
 # Ki Fighter story index
 
-This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the Frieza Force relay on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
+This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the Frieza Force relay, Guldo and Dodoria on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
 
 ## Main quest
 
@@ -45,6 +45,7 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `namek-03` | [Namek village](../namek-village.js) | `namekFlight.surface.village` keeps the quest stage, defeated guards and Dende’s position. The flashback restores Gohan on reload and returns to Goku on completion. |
 | `namek-04` | [Grand Elder route](../namek-elder.js) | `namekFlight.surface.elder` persists the route stage and defeated pursuers. The completed audience grants the story Dragon Ball and sets Gohan’s campaign base power to 14,000. |
 | `namek-05` | [Frieza Force relay](../namek-relay.js) | `namekFlight.surface.relay` saves the active encounter or completed recovery. The chapter grants the Two-Star Dragon Ball once. |
+| `namek-06`, `namek-07` | [Frieza Force relay](../namek-relay.js) (same controller) | Same `namekFlight.surface.relay.stage`, continued: `complete` → `intercept` → `guldo` → `regroup` → `reinforcements` → `ridge` → `tail` → `confront` → `dodoria` → `debrief` → `zarbon`. `zarbon` is the terminal stage (Dodoria defeated, Zarbon sighted); it is never shown as the current objective. The full relay order is `briefing` → `approach` → `sentry` → `captain` → `recover` → `complete` and then the list above. |
 
 ### Saiyan training power milestones
 
