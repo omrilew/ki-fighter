@@ -3,6 +3,7 @@
 'use strict';
 const motion=root.KiEncounterMotion;
 const profiles={
+ 'frieza-third':{height:55,speed:78,reach:34,lunge:140,windup:.50,recovery:.47},
  'frieza-second':{height:57,speed:68,reach:37,lunge:113,windup:.62,recovery:.56},
  'frieza-first':{height:38,speed:74,reach:32,lunge:94,windup:.58,recovery:.49},
  'frieza-zarbon':{height:48,speed:63,reach:35,lunge:112,windup:.52,recovery:.54},
@@ -38,6 +39,7 @@ function sprite(id){
  return sheets.get(id);
 }
 const authored={
+ 'frieza-third':root.KiFriezaThirdMotion,
  'frieza-second':root.KiFriezaSecondMotion,
  'frieza-first':root.KiFriezaFirstMotion,
  'ginyu-guldo':root.KiGuldoMotion,
@@ -56,7 +58,7 @@ function pose(o,angle,t){
  const profile=profiles[o.variant]||boss;
  const atlas=authored[o.variant];
  if(!profile||(!atlas&&!motion?.roster[o.variant]))return null;
- if(o.attack&&(o.variant==='frieza-first'||o.variant==='frieza-second'||o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'||o.variant==='ginyu-recoome'||o.variant==='ginyu-jeice'||o.variant==='ginyu-burter'||o.variant==='ginyu-captain'))angle=Math.atan2(o.attack.y,o.attack.x);
+ if(o.attack&&(o.variant==='frieza-third'||o.variant==='frieza-first'||o.variant==='frieza-second'||o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'||o.variant==='ginyu-recoome'||o.variant==='ginyu-jeice'||o.variant==='ginyu-burter'||o.variant==='ginyu-captain'))angle=Math.atan2(o.attack.y,o.attack.x);
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;

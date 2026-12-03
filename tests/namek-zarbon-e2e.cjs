@@ -79,7 +79,7 @@ const {chromium,devices}=require('playwright');
    await interact('report');
    await state('ginyuNext');
    assert.equal(await page.locator('#kftbc').evaluate(el=>el.open),false,'Zarbon’s defeat opens the Western Shoal chapter');
-   assert.match(await page.locator('#kfobjective').textContent(),/Find Vegeta/);
+   await page.waitForFunction(()=>/Find Vegeta/.test(document.querySelector('#kfobjective').textContent));
    assert.deepEqual(await page.evaluate(()=>KiNamekRelay.save().balls),[2]);
    assert.deepEqual(errors,[]);
    const video=page.video();
