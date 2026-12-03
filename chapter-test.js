@@ -34,7 +34,8 @@ const entries=[
  ['ginyu-duo','Break the Formation',16,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'jeiceBurterNext'}},{x:898,y:612})],
  ['ginyu-captain','Captain Ginyu’s Challenge',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuCaptainNext'}},{x:913,y:625})],
  ['ginyu-body-change','The Stolen Body',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'bodySwapNext'}},{x:923,y:623})],
- ['namek-wishes','The Wishes of Namek',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'porungaNext'}},{x:950,y:616})]
+ ['namek-wishes','The Wishes of Namek',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'porungaNext'}},{x:950,y:616})],
+ ['namek-nail','The Last Guardian',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaNext'}},{x:901,y:616})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),

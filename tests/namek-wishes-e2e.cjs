@@ -82,14 +82,13 @@ const {chromium,devices}=require('playwright');
    await line(/Gohan’s safe/);
    await line(/someone alive across the channel/);
    await waitStage('friezaNext');
-   await page.locator('#kftbc').waitFor({state:'visible'});
-   assert.match(await page.locator('#kftbc').innerText(),/Frieza is closing in/);
-   await page.locator('#kftbc-continue')[action]();
+   assert.equal(await page.locator('#kftbc').evaluate(e=>e.open),false);
+   assert.equal(await page.evaluate(()=>KiNamekRelay.objective()),'Fly to Nail’s cove');
    assert.deepEqual(errors,[]);
    const video=page.video();
    await page.close();
    if(video)await fs.promises.rename(await video.path(),path.join(out,profile+'-campaign.webm'));
-   console.log(profile+' legacy save, three-wish ceremony, resumed walk to Piccolo and new ending passed');
+   console.log(profile+' legacy save, three-wish ceremony, resumed walk to Piccolo and new chapter handoff passed');
   }
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
