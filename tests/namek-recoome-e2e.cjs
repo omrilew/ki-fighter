@@ -1,0 +1,88 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium,devices}=require('playwright');
+
+(async()=>{
+ const browser=await chromium.launch();
+ const out=process.env.TEST_ARTIFACT_DIR||'/tmp/ki-namek-recoome';
+ fs.mkdirSync(out,{recursive:true});
+ try{
+  for(const [profile,options] of [['desktop',{viewport:{width:1100,height:740}}],['mobile',devices['iPhone 13']]]){
+   const page=await browser.newPage({...options,...(process.env.RECORD?{recordVideo:{dir:out}}:{})});
+   const errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+   await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+   await page.locator('#kfchapter-open').click();
+   await page.locator('#kfchapter-select').selectOption('recoome');
+   await page.getByRole('button',{name:'Start Test'}).click();
+   const state=value=>page.waitForFunction(value=>KiNamekRelay.save().stage===value,value);
+   const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
+   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+   async function interact(capture){
+    await page.locator('#kfinteract').click();
+    await page.waitForFunction(()=>KiNamekFlight.cutscene()==='relay');
+    if(capture)await shot(capture);
+    const next=page.locator('#kfstory-choices').getByRole('button',{name:'Next',exact:true});
+    while(await next.isVisible()){
+     if(capture==='recoome-cutscene'&&await page.locator('#kfstory-title').textContent()==='Vegeta'){
+      await page.waitForTimeout(470);
+      await shot('vegeta-opening');
+     }
+     await next.click();
+    }
+    await page.locator('#kfstory-choices').getByRole('button',{name:'Continue',exact:true}).click();
+   }
+   await state('recoomeNext');
+   assert.equal(await page.locator('#kftbc').evaluate(el=>el.open),false,'old completion checkpoint resumes into the new chapter');
+   await interact('recoome-cutscene');
+   async function fight(variant){
+   let arrows=[];
+   const started=Date.now();
+   try{
+    while(Date.now()-started<65000){
+     const info=await page.evaluate(variant=>{
+      const e=KiGame.enemies().find(e=>e.variant===variant),p=KiGame.player;
+      return e?{dx:e.x-p.x,dy:e.y-p.y,hp:p.hp,tell:e.attack?.special&&e.attack.time<e.attack.windup,
+       perpendicular:[-e.attack?.y,e.attack?.x].map(v=>v||0)}:null;
+     },variant);
+     if(!info)break;
+     assert(info.hp>0,'player survives regular combat');
+     const range=Math.hypot(info.dx,info.dy);
+     const [x,y]=info.tell?info.perpendicular:[info.dx,info.dy];
+     const threshold=Math.hypot(x,y)*.34;
+     const next=info.tell||range>19?[
+      Math.abs(x)>threshold?(x<0?'ArrowLeft':'ArrowRight'):null,
+      Math.abs(y)>threshold?(y<0?'ArrowUp':'ArrowDown'):null
+     ].filter(Boolean):[];
+     for(const key of arrows.filter(key=>!next.includes(key)))await page.keyboard.up(key);
+     for(const key of next.filter(key=>!arrows.includes(key)))await page.keyboard.down(key);
+     arrows=next;
+     if(!info.tell&&range<33)await page.keyboard.press('j');
+     await page.waitForTimeout(90);
+    }
+   }finally{for(const key of arrows)await page.keyboard.up(key)}
+   }
+   await state('recoomeFight');
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.attack?.special?.name==='Recoome Eraser Gun'));
+   await shot('eraser-windup');
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.attack?.special?.name==='Recoome Eraser Gun'&&e.attack.time>e.attack.windup));
+   await shot('eraser-gun');
+   await fight('ginyu-recoome');
+   await state('recoomeReport');
+   const level=page.locator('#kflevelup-continue');
+   if(await level.isVisible())await level.click();
+   await at(678,576);
+   await interact('report');
+   await state('jeiceBurterNext');
+   await page.locator('#kftbc-continue').click();
+   assert.deepEqual(await page.evaluate(()=>KiNamekRelay.save().balls),[2]);
+   assert.deepEqual(errors,[]);
+   const video=page.video();
+   await page.close();
+   if(video)await fs.promises.rename(await video.path(),path.join(out,profile+'-campaign.webm'));
+   console.log(profile+' Recoome scene, Eraser Gun, boss fight and Jeice/Burter handoff passed');
+  }
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -31,7 +31,7 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | expedition-prep.js | KiExpeditionPrep | preparing for Namek |
 | namek-flight.js | KiNamekFlight | gravity ship and landing; delegates to the surface once landed |
 | namek-surface.js | KiNamekSurface | the Namek surface; its `inland()` routes to the next three |
-| namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through the Western Shoal alliance (`stage`) |
+| namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through Recoome’s Challenge (`stage`) |
 | chapter-test.js | KiChapterTest | in-memory chapter sessions: `list`, `seed(id)` |
 
 ## World and art
