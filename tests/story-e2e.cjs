@@ -93,14 +93,9 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
     await page.waitForFunction(() => window.KiStory.stage === 'victory', null, {timeout: 20000});
     // The finish opens the afterlife scene itself, with no portal interaction.
     await page.waitForFunction(()=>KiOtherWorld.cutscene()==='farewell');
+    // The afterlife chapter is directed by KiCutscene now: skip it (every story call still runs) instead of clicking Next buttons.
+    await page.waitForFunction(() => KiCutscene.state().line, null, {timeout: 10000});
     await page.keyboard.press('Escape');
-    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),'farewell');
-    for (let i = 0; i < 12; i++) {
-      const list = await choices();
-      const next = list.find(t => t === 'Next' || t === 'Continue');
-      if (!next) break;
-      await page.locator('#kfstory-choices button', {hasText: next}).first().click();
-    }
     await page.waitForFunction(() => KiOtherWorld.stage==='road'&&!KiOtherWorld.active&&document.querySelector('#kfstory-title').textContent==='Piccolo');
     const end = await state();
     assert.equal(end.stage, 'victory');

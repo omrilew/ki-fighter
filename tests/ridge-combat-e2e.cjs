@@ -44,8 +44,9 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-ridge-combat';
       await page.waitForFunction(()=>ridgeProof.faded);
       await shot('rally-through-canopy');
       await page.getByRole('button',{name:'Interact',exact:true}).click();
-      const beat=label=>page.locator('#kfstory-choices').getByRole('button',{name:label,exact:true}).click();
-      await beat('Next');await beat('Next');await beat('Continue');
+      // The Saiyan arrival is a KiCutscene director scene now: skip it (every story call still runs).
+      await page.waitForFunction(()=>KiCutscene.state().line,null,{timeout:15000});
+      await page.keyboard.press('Escape');
       const vegeta='saiyan-arrival-vegeta';
       await page.waitForFunction(id=>KiGame.enemies().some(e=>e.id===id),vegeta);
       const findSpecial=()=>page.waitForFunction(id=>{

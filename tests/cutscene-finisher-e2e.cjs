@@ -24,6 +24,10 @@ async function run(browser, name, profile, mode) {
   await page.evaluate(() => {
     window.__log = [];
     KiCutscene.on('sfx', n => __log.push(n));
+    // The finisher hands off to the directed afterlife chapter, so "the scene ended" is the finisher's own end event.
+    window.__fin = null;
+    KiCutscene.on('end', () => { if (!window.__fin) window.__fin = {save: JSON.stringify({...KiStory.save(), seen: KiStory.save().seen.sort()}), stage: KiStory.stage,
+      cam: KiCutscene.camera(KiGame.player.x, KiGame.player.y), sfx: __log.slice()}; });
     KiGame.enemies().find(e => e.id === 'raditz').hp = 1;
   });
   await page.waitForFunction(() => KiCutscene.active(), null, {timeout: 8000});
@@ -36,7 +40,7 @@ async function run(browser, name, profile, mode) {
     await page.waitForFunction(() => KiCutscene.state().line, null, {timeout: 8000});
     await page.keyboard.press('Escape');
   }
-  while (await page.evaluate(() => KiCutscene.active()) && Date.now() - t0 < 30000) {
+  while (!(await page.evaluate(() => !!window.__fin)) && Date.now() - t0 < 30000) {
     const st = await page.evaluate(() => KiCutscene.state());
     maxZoom = Math.max(maxZoom, st.zoom);
     if (mode === 'watch') {
@@ -51,9 +55,8 @@ async function run(browser, name, profile, mode) {
     assert.ok(maxZoom > 1.4, 'camera pushed in for the beam, zoom ' + maxZoom);
     fs.writeFileSync(path.join(out, `${name}-shots.json`), JSON.stringify(shots));
   }
-  assert.ok(!(await page.evaluate(() => KiCutscene.active())), 'scene ended');
-  const res = await page.evaluate(() => ({save: JSON.stringify({...KiStory.save(), seen: KiStory.save().seen.sort()}), stage: KiStory.stage,
-    cam: KiCutscene.camera(KiGame.player.x, KiGame.player.y), sfx: __log}));
+  const res = await page.evaluate(() => window.__fin);
+  assert.ok(res, 'scene ended');
   assert.equal(res.stage, 'victory');
   assert.equal(res.cam, null, 'camera back on the player');
   if (mode === 'watch') for (const n of ['charge', 'beam', 'hit']) assert.ok(res.sfx.includes(n), n + ' sfx played');
