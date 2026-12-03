@@ -1,0 +1,22 @@
+{
+  "porunga": {
+    "role": "Cinematic wish dragon",
+    "art": {
+      "source": "Original illustration made for Ki Fighter",
+      "file": "porunga.png",
+      "width": 762,
+      "height": 768,
+      "mode": "RGBA",
+      "facing": "down-left",
+      "anchor": "top-center"
+    },
+    "portrait": {"file": "porunga-portrait.png", "width": 391, "height": 314},
+    "animation": {
+      "renderer": "../../namek-wishes.js",
+      "summon": {"durationSeconds": 1.3, "movement": "rise and fade in"},
+      "hover": {"loop": true, "movement": "vertical drift, rolling and breathing"},
+      "talk": {"loop": true, "movement": "head nods over hover"},
+      "dismiss": {"durationSeconds": 0.88, "movement": "fade out"}
+    }
+  }
+}
