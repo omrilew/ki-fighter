@@ -32,6 +32,7 @@ jobs:
           - tests/namek-zarbon-e2e.cjs
           - tests/namek-western-e2e.cjs
           - tests/namek-recoome-e2e.cjs
+          - tests/namek-ginyu-duo-e2e.cjs
           - tests/namek-elder-e2e.cjs
           - tests/namek-flight-e2e.cjs
           - tests/namek-guldo-e2e.cjs
