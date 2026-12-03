@@ -32,8 +32,8 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 
 The frame-capture tests are `tests/cutscene-frames-{earth,otherworld,namek}-e2e.cjs`, built on the shared runner `tests/lib/cutscene-frames-runner.cjs`. They capture the start, middle and end frames of each scene on desktop (1280x720) and phone (390x844) into the CI artifact `test-artifacts/cutscenes/`.
 
-- Covered: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet, kingkai-grad, return, namek-elder, ginyu-body-change, namek-wishes, namek-frieza, namek-frieza-second.
-- Not yet covered: namek-nail, gohan-moon, namek-landing, namek-village, namek-relay, ginyu-restore, ship, road-run (they need walk or fight setup).
+- Covered: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet, kingkai-grad, return, gohan-moon, namek-elder, namek-landing, namek-village, namek-relay, ginyu-body-change, ginyu-restore, namek-wishes, namek-nail, namek-frieza, namek-frieza-second, ship-launch, ship-arrival.
+- Not covered: road-run (no dedicated scene code exists; it is the continuous overworld run). `tests/cutscene-kidnap-framing-e2e.cjs` checks that the dialogue box covers none of the kidnap cast; it currently fails (Raditz sits behind the box) and stays out of the CI matrix until the staging is fixed.
 - Per AGENTS §11, a scene becomes Done only after its frame test passes in CI and the owner has seen the proof.
 
 ## Fix record

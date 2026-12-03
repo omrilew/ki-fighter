@@ -119,13 +119,30 @@ async function meetFraming(page) {
   });
 }
 
+// Afterlife staging: Yemma's and the Ogre Guide's scene-space bodies projected to screen, tested against the dialogue box.
+async function afterlifeFraming(page) {
+  return page.evaluate(() => {
+    const st = KiCutscene.state(), d = KiOtherWorld.sceneDebug(), cr = document.querySelector('#kfg canvas').getBoundingClientRect(), z = st.zoom;
+    const sx = (x) => cr.left + ((x - st.cam.x) * z / d.w + .5) * cr.width, sy = (y) => cr.top + ((y - st.cam.y) * z / d.h + .5) * cr.height;
+    const rects = [];
+    if (d.yemma) rects.push({id: 'yemma', l: sx(d.yemma.x0), r: sx(d.yemma.x1), t: sy(d.yemma.y0), b: sy(d.yemma.y1)});
+    if (d.ogre) rects.push({id: 'ogre', l: sx(d.ogre.x - 7), r: sx(d.ogre.x + 7), t: sy(d.ogre.y - 30), b: sy(d.ogre.y)});
+    const b = st.box, over = (a, c) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 2;
+    return {who: st.who, box: !!b, boxOnScreen: !!b && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, bodies: rects.map(r => r.id),
+      covered: b ? rects.filter(o => over(o, {l: b.left, r: b.right, t: b.top, b: b.bottom})).map(o => o.id) : []};
+  });
+}
+
 async function run(browser, name, vp) {
   // ---- 1. afterlife arrival, watched
   let page = await open(browser, vp);
   await page.evaluate(() => { Object.assign(KiGame.player, KiOtherWorld.portal()); KiOtherWorld.beginAfterlife(); });
   const cams = [];
   const yemma = [];
+  const aframes = [];
   let log = await watch(page, name + '-afterlife', async sample => {
+    await settled(page);
+    aframes.push(await afterlifeFraming(page));
     cams.push(JSON.stringify(sample.cam));
     if (sample.who === 'Kami') assert.equal(sample.boxImg, null, 'Kami is a voice only: no portrait');
     if (sample.who === 'Ogre Guide') assert.ok(sample.boxImg?.startsWith('data:image/png'), 'ogre guide has its own drawn portrait');
@@ -133,6 +150,12 @@ async function run(browser, name, vp) {
     if (sample.dbg.yemma) yemma.push(await inFrame(page, sample.dbg.yemma));
   });
   noDiscs(log, name + ' afterlife');
+  assert.equal(aframes.length, 9, name + ': every afterlife line framed');
+  for (const f of aframes) {
+    assert.ok(f.box && f.boxOnScreen, `${name} afterlife: dialogue box measured and inside the viewport during ${f.who}'s line`);
+    assert.deepEqual(f.covered, [], `${name} afterlife: dialogue box covers ${f.covered} during ${f.who}'s line`);
+  }
+  assert.ok(aframes.some(f => f.bodies.includes('yemma')) && aframes.some(f => f.bodies.includes('ogre')), name + ' afterlife: Yemma and the Ogre Guide were projected');
   assert.deepEqual(log.map(s => s.who), ['Krillin', 'Piccolo', 'Krillin', 'Kami', 'King Yemma', 'Ogre Guide', 'Raditz', 'Goku', 'Raditz'], 'same nine lines');
   assert.ok(new Set(cams).size >= 6, name + ': the camera moves between speakers');
   assert.ok(log.some(s => s.zoom > 1.2), name + ': push-in on speakers');
