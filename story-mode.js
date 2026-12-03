@@ -705,6 +705,7 @@ function placeCast(dt){
  if(k){Object.assign(ro,{x:k.x-30,y:k.y+40});Object.assign(kr,{x:k.x+28,y:k.y+46})}
  ro.hidden=kr.hidden=!k;
  if(state.stage==='journey'&&k)Object.assign(bu,{x:k.x+66,y:k.y+34});else Object.assign(bu,BULMA_HOME);
+ if(kid?.st){const S=kid.st;Object.assign(ro,S.roshi);Object.assign(kr,S.krillin);Object.assign(bu,S.bulma)}   // kidnap staging: one tight row
  if(kid)return;                                       // the cutscene moves Gohan
  if(state.stage==='victory'){go.hidden=true;return}
  const kidnapped=stageAtLeast('investigate')&&!stageAtLeast('victory');
@@ -730,11 +731,13 @@ function startKidnap(){
  const g=G(),go=npc('gohan'),ro=npc('roshi'),kr=npc('krillin'),p=g.player,k=kameSite()||{x:p.x,y:p.y};
  g.selectStoryFighter('goku');
  go.hidden=false;
- // land on open ground in front of the house, clear of the cast
- let L={x:k.x+6,y:k.y+84};
- if(Math.hypot(L.x-p.x,L.y-p.y)<44)L={x:k.x+54,y:k.y+84};
- if(solid(L.x,L.y))L={x:p.x+50,y:p.y+16};
- kid={phase:'land',t:0,r:{x:L.x,y:L.y,lift:160},go:{x:go.x,y:go.y},who:''};
+ // staging: one tight row in front of the house (everyone stays in one band the dialogue lift can clear)
+ const B={x:k.x+4,y:k.y+58};
+ const st={gohan:{x:B.x-46,y:B.y+2},roshi:{x:B.x-26,y:B.y-3},goku:{x:B.x-6,y:B.y+3},krillin:{x:B.x+12,y:B.y-3},raditz:{x:B.x+47,y:B.y+3},bulma:{x:B.x+66,y:B.y-3}};
+ Object.assign(p,{x:st.goku.x,y:st.goku.y,vx:0,vy:0});
+ Object.assign(go,st.gohan);
+ const L=st.raditz;
+ kid={phase:'land',t:0,r:{x:L.x,y:L.y,lift:160},go:{x:go.x,y:go.y},who:'',st};
  const cast={Goku:p,Krillin:kr,Roshi:ro,Gohan:go,Raditz:kid.r};
  const at=who=>cast[who]||p;
  // everyone turns toward the speaker; the speaker gets the talk bob
@@ -750,6 +753,7 @@ function startKidnap(){
  };
  const tidy=()=>{for(const n of [ro,kr,go]){delete n.dir;delete n.speaking;delete n.lean}};
  const wide={x:(L.x+p.x)/2,y:(L.y+p.y)/2-22};
+ const KZ=1.0,bu=npc('bulma'),grp={x:B.x+9,y:B.y-12};
  const lines=Talk.scenes.kidnap;
  const beats=[
   {music:{stop:true,duck:false},call:()=>{g.notice('A HUGE ENERGY IS COMING...');faceNow('Raditz')},sfx:'charge',camera:{x:L.x,y:L.y-26,zoom:1.12,dur:1.3},wait:1.5},
@@ -757,8 +761,9 @@ function startKidnap(){
  ];
  lines.forEach(([who,text],i)=>{
   const to=at(who);
-  const keep=()=>[p,kr,ro,go,kid&&kid.r].filter(Boolean).map(a=>({x:a.x,y:a.y-(a.lift||0),h:root.KiCast?.height(a===kid?.r?'raditz':a===p?'goku':'npc')||40}));
-  beats.push({camera:i===0?{x:wide.x,y:wide.y,zoom:1.18,dur:.9,keep}:{x:(to.x+wide.x)/2,y:(to.y+wide.y)/2-18,zoom:1.28,dur:.6,keep}});
+  const keep=()=>[p,kr,ro,go,bu,kid&&kid.r].filter(Boolean).map(a=>({x:a.x,y:a.y-(a.lift||0),h:(root.KiCast?.height(a===kid?.r?'raditz':a===p?'goku':'npc')||40)+6}));
+  // one wide framing on the whole group (feet and heads), so no one is cut by the bars or the screen edge
+  beats.push({camera:{x:grp.x,y:grp.y,zoom:KZ,dur:i===0?.9:.5,keep}});
   beats.push({call:()=>{faceNow(who);if(who==='Gohan')go.cry=true;if(who==='Goku')kr.lean=-.1;if(who==='Krillin')kr.lean=.14},say:{who,text}});
  });
  beats.push(

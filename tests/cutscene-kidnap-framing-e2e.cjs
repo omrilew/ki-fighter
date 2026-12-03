@@ -25,7 +25,9 @@ const framing = page => page.evaluate(() => {
   const rects = cast.map(o => { const h = KiCast.height(o.id) || 40, w = h * .22;
     return {id: o.id, l: cx + (o.x - w - st.cam.x) * ux, r: cx + (o.x + w - st.cam.x) * ux, t: cy + (o.y - h - st.cam.y) * uy, b: cy + (o.y - st.cam.y) * uy}; });
   const b = st.box, over = (a, c) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 2;
+  const M = 8, hr = (document.querySelector('#kfg') || document.body).getBoundingClientRect(), top = Math.max(hr.top, 0) + st.barPx + M, left = Math.max(hr.left, 0) + M, right = Math.min(hr.right, innerWidth) - M, bottom = Math.min(hr.bottom, innerHeight) - M;
   return {who: st.who, n: cast.length, box: !!b,
+    lim: [top, left, right, bottom].map(Math.round), clipped: rects.filter(o => o.l < left || o.r > right || o.t < top || o.b > bottom).map(o => o.id + '@' + [o.l, o.t, o.r, o.b].map(Math.round)),
     covered: b ? rects.filter(o => over(o, {l: b.left, r: b.right, t: b.top, b: b.bottom})).map(o => o.id) : [],
     boxOnScreen: !!b && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight};
 });
@@ -69,9 +71,10 @@ async function run(browser, name, viewport) {
   for (const f of framed) {
     assert.ok(f.n >= 4, `${name}: cast projected (${f.n}) during ${f.who}'s line`);
     assert.ok(f.boxOnScreen, `${name}: dialogue box inside the viewport during ${f.who}'s line`);
+    if (f.clipped.length) bad.push(`${f.who}'s line leaves < 8px margin (lim ${f.lim}): ${f.clipped}`);
     if (f.covered.length) bad.push(`${f.who}'s line covers ${f.covered}`);
   }
-  assert.deepEqual(bad, [], `${name}: dialogue box covers the cast`);
+  assert.deepEqual(bad, [], `${name}: dialogue box covers or clips the cast`);
   assert.deepEqual(errors, []);
   await page.close();
 }
