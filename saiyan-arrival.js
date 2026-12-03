@@ -325,13 +325,15 @@ function objects(){
   const cast=state.stage==='ape-finish'?'yajirobe':
    ['report','aftermath','ape-ready'].includes(state.stage)?'raditz':state.piccoloFell?'gohan':'piccolo';
   if(cast===game()?.activeFighter)return [];
-  return [{...rally,actor:cast,conversation:true,storyDraw:c=>{
-   if(cast==='yajirobe')drawYajirobe(c,rally.x,rally.y,0,34);
+  // stand one body width beside the arrival point so the active fighter never overlaps this NPC
+  const at={x:rally.x+26,y:rally.y};
+  return [{...at,actor:cast,conversation:true,storyDraw:c=>{
+   if(cast==='yajirobe')drawYajirobe(c,at.x,at.y,0,34);
    else{
-    const p=game().player,dir=root.KiCast?.dirTo(rally.x,rally.y,p.x,p.y);
-    root.KiCast?.draw(c,cast,rally.x,rally.y,{dir});
+    const p=game().player,dir=root.KiCast?.dirTo(at.x,at.y,p.x,p.y);
+    root.KiCast?.draw(c,cast,at.x,at.y,{dir});
    }
-   c.save();c.translate(rally.x,rally.y-40);c.rotate(Math.PI/4);
+   c.save();c.translate(at.x,at.y-40);c.rotate(Math.PI/4);
    c.fillStyle='#ffe299';c.strokeStyle='#3c2920';c.lineWidth=1.5;
    c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.restore();
   }}];
