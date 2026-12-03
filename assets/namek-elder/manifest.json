@@ -1,0 +1,21 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "feet": [
+    64,
+    180
+  ],
+  "direction": "front",
+  "clips": {
+    "guru": [
+      "rest",
+      "awakening"
+    ],
+    "nail": [
+      "idle",
+      "guard"
+    ]
+  }
+}

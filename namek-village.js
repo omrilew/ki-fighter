@@ -165,5 +165,5 @@ function journal(){
 }
 root.KiNamekVillage={active,target,nearby,interact,update,defeat,retry,save,load,actors,cutscene,paint,journal,
  objective:()=>labels[stage],resume:()=>{if(active())g().selectStoryFighter('gohan')},
- canFly:()=>!active(),houses:huts,trail};
+ canFly:()=>!active(),completed:()=>stage==='complete',drawDende:body,houses:huts,trail};
 })(window);
