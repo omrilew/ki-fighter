@@ -27,7 +27,8 @@ const entries=[
  ['guldo','The Ginyu Force Arrives',11,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'complete'}},{x:1127,y:441})],
  ['dodoria','Dodoria’s Pursuit',12,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'reinforcements'}},{x:1392,y:496})],
  ['zarbon','Zarbon’s Hunt',13,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'zarbon'}},{x:1559,y:517})],
- ['western','An Uneasy Alliance',14,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuNext'}},{x:915,y:615})]
+ ['western','An Uneasy Alliance',14,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuNext'}},{x:915,y:615})],
+ ['recoome','Recoome’s Challenge',15,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'recoomeNext'}},{x:669,y:562})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),
