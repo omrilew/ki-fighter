@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=minimap-2"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="ui-toon.css?v=ux2-1"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
@@ -206,7 +206,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
   <button id="kfinteract" class="world-interact" type="button" hidden>Interact</button>
   <div class="controls">
     <div class="stick" role="img" aria-label="Movement joystick"><span class="stick-knob"></span></div>
-    <p class="keyboard">
+    <p class="keyboard" id="kfkeyhelp">
       <span><kbd>WASD</kbd> <kbd>↑↓←→</kbd> Move</span>
       <span><kbd>Left click</kbd> Strike</span>
       <span><kbd>Right click</kbd> Tap blast / hold beam</span>
@@ -413,7 +413,15 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
     <div class="kl-btns"><button id="kflevelup-character" type="button">Character</button><button id="kflevelup-continue" type="button">Continue</button></div>
   </section>
 </dialog>
-<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="assets/encounter-motion/manifest.js?v=2"></script><script src="assets/encounter-motion/ginyu-guldo.js?v=1"></script><script src="assets/encounter-motion/frieza-dodoria.js?v=1"></script><script src="encounter-sprites.js?v=dodoria-1"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=village-1"></script><script src="cast-toon.js?v=char-audit-1"></script><script src="story-mode.js?v=minimap-2"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=boss-motion-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-visuals.js?v=1"></script><script src="namek-village.js?v=namek-art-1"></script><script src="namek-elder.js?v=namek-art-1"></script><script src="namek-relay.js?v=char-audit-1"></script><script src="namek-surface.js?v=minimap-2-char-audit-1"></script><script src="chapter-test.js?v=dodoria-1"></script><script src="namek-flight.js?v=minimap-2"></script><script src="otherworld.js?v=minimap-2"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="vendor/jszip.min.js?v=3.10.1"></script><script src="pixel-aura.js?v=1da9d73"></script>
+<dialog id="kftbc" aria-labelledby="kftbc-title">
+  <section class="kl-card">
+    <div class="kt-banner"><h2 id="kftbc-title">To be continued</h2></div>
+    <i class="kl-spark s1" data-icon="star"></i><i class="kl-spark s2" data-icon="star"></i>
+    <p>Dodoria is down, but Zarbon arrives in the next chapter.</p>
+    <div class="kl-btns"><button id="kftbc-continue" type="button">Continue</button></div>
+  </section>
+</dialog>
+<script src="ki-audio.js?v=5"></script><script src="campaign-cast.js?v=detailed-npcs-1"></script><script src="campaign/dialogue.js?v=4"></script><script src="assets/scenery-atlas.js?v=toon-3"></script><script src="assets/ground-textures.js?v=toon-1"></script><script src="overworld.js?v=ridge-party-1"></script><script src="assets/buildings-toon/manifest.js?v=2"></script><script src="toon-buildings.js?v=1"></script><script src="assets/encounter-motion/manifest.js?v=2"></script><script src="assets/encounter-motion/ginyu-guldo.js?v=1"></script><script src="assets/encounter-motion/frieza-dodoria.js?v=1"></script><script src="encounter-sprites.js?v=dodoria-1"></script><script src="explore.js?v=ridge-party-1"></script><script src="villages.js?v=ridge-party-1"></script><script src="atmosphere.js?v=4"></script><script src="assets/campaign-cast/raditz/raditz-manifest.js?v=1"></script><script src="assets/campaign-cast/master-sora/manifest.js?v=1"></script><script src="assets/cast-toon/manifest.js?v=1"></script><script src="library-sprites.js?v=village-1"></script><script src="cast-toon.js?v=char-audit-1"></script><script src="story-mode.js?v=ux2-1"></script><script src="gohan-training.js?v=ridge-party-1"></script><script src="saiyan-arrival.js?v=ux2-1"></script><script src="expedition-prep.js?v=ridge-party-1"></script><script src="namek-visuals.js?v=1"></script><script src="namek-village.js?v=namek-art-1"></script><script src="namek-elder.js?v=namek-art-1"></script><script src="namek-relay.js?v=char-audit-1"></script><script src="namek-surface.js?v=ux2-1"></script><script src="chapter-test.js?v=dodoria-1"></script><script src="namek-flight.js?v=minimap-2"></script><script src="otherworld.js?v=minimap-2"></script><script src="assets/hero-animation/manifest.js?v=campaign-merge-1"></script><script src="assets/goku-toon/manifest.js?v=8"></script><script src="ssj-unified-layout.js?v=unified-20261123"></script><script src="animation.js?v=172a878"></script><script src="vendor/jszip.min.js?v=3.10.1"></script><script src="pixel-aura.js?v=1da9d73"></script>
 <script>
 (()=>{'use strict';const root=document.getElementById('kfg'),cv=root.querySelector('canvas'),MW=window.KiWorld?.W||2760,MX0=window.KiWorld?.X0||0,MY0=window.KiWorld?.Y0||0,MH=window.KiWorld?.H||560,VW=2760,VH=560;let c=cv.getContext('2d');let W=240,H=160;const spr=new Image();spr.src='assets/fighter-motion.webp';const held=new Set(),btns=root.querySelectorAll('[data-a]'),modal=root.querySelector('#kfmodal'),title=root.querySelector('#kftitle'),desc=root.querySelector('#kfdesc');let player,enemies=[],fallen=[],balls=[],fx=[],enemyShots=[],kills=0,mode='title',last=0,now=0,storyClock=0,shake=0,msg='',messageTimer=0;const rnd=(a,b)=>a+Math.random()*(b-a),hyp=(x,y)=>Math.hypot(x,y),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),fill=(x,y,w,h,col,g=c)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function resize(){let r=root.getBoundingClientRect();if(r.width<10)return;W=Math.round(r.width<650?lim(170+(r.width-390)*.2,170,220):lim(220+(r.width-650)*.08,220,275));/* wider view (zoomed out ~30%) so the surroundings show; narrow phones still zoom in more */H=lim(Math.round(W*r.height/r.width),140,MH);const density=Math.min(2,window.devicePixelRatio||1);/* >2x costs fill rate, no visible gain for pixel art */cv.width=Math.max(W*2,Math.round(r.width*density));cv.height=Math.max(H*2,Math.round(r.height*density));c.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -1044,7 +1052,7 @@ function autosaveJourney(dt){
 function saveJourney(){
   if(!player)return;
   try{
-    const data={
+    const data={tbc:tbcSeen||undefined,
       version:6,location:captureEarthLocation(),step:journeyStep,cleared:[...clearedCamps],...savedGear(partyGear[fighterIndex]),partyGear:partyGear.map(savedGear),discipline,activeFighter:fighterIndex,party:(captureParty(),partyStats),
       stats:Object.fromEntries(persistentStats.map(key=>[key,player[key]])),region:playerRegion(),story:window.KiStory?.save(),explore:window.KiExplore?.save(),otherworld:window.KiOtherWorld?.save(),trainingStory,gohanTraining:window.KiGohanTraining?.save(),saiyanArrival:window.KiSaiyanArrival?.save(),expeditionPrep:window.KiExpeditionPrep?.save(),namekFlight:window.KiNamekFlight?.save(),trackedSideQuest
     };
@@ -1055,7 +1063,7 @@ function saveJourney(){
   }catch{}
 }
 function loadJourney(){
-  journeyStep='meet';
+  journeyStep='meet';tbcSeen=false;
   discipline='balanced';
   clearedCamps=new Set();partyGear=fighters.map((_,i)=>emptyGear(i===0?1:0));activateGear();
   trainingStory=null;earthRealm=null;trackedSideQuest=null;sideQuestOrder=[];autoTrackOnStart=false;root.classList.remove('otherworld-active');window.KiStory?.load(null);window.KiExplore?.load(null);window.KiOtherWorld?.load(null);window.KiGohanTraining?.load(null);window.KiSaiyanArrival?.load(null);window.KiExpeditionPrep?.load(null);window.KiNamekFlight?.load(null);
@@ -1063,7 +1071,7 @@ function loadJourney(){
   try{
     const data=chapterTest?.save??JSON.parse(localStorage.getItem(journeyKey));
     if(!data)return null;
-    location=data.location;
+    location=data.location;tbcSeen=data.tbc===true;
     // Saves from before tracking was stored pick the latest running side quest.
     if(typeof data.trackedSideQuest==='string')trackedSideQuest=data.trackedSideQuest;
     else autoTrackOnStart=!Object.hasOwn(data,'trackedSideQuest');
@@ -1150,7 +1158,7 @@ function updateJourneyDefeat(enemy){
 }
 function journeyObjective(){
   const expedition=window.KiNamekFlight?.objective()||window.KiExpeditionPrep?.objective();
-  if(expedition&&!window.KiOtherWorld?.active)return expedition;
+  if(expedition&&!window.KiOtherWorld?.active)return endText(expedition);
   if(window.KiSaiyanArrival?.objective()&&!window.KiOtherWorld?.active)return window.KiSaiyanArrival.objective();
   if(window.KiGohanTraining?.active())return window.KiGohanTraining.objective();
   if(window.KiOtherWorld?.objective())return window.KiOtherWorld.objective();
@@ -1166,7 +1174,7 @@ const shortSealObjectives={
   trial:'Defeat the dojo challengers','trial-cleared':'Report to the Dojo Master',mastered:'Dojo mastered'
 };
 function journeyObjectiveShort(){
-  return (!window.KiOtherWorld?.active&&(window.KiNamekFlight?.objective()||window.KiExpeditionPrep?.objective()||window.KiSaiyanArrival?.objective()))||window.KiGohanTraining?.objective()||window.KiOtherWorld?.objective()||shortStoryObjectives[window.KiStory?.stage]||shortSealObjectives[journeyStep]||'Explore Cedar Forest';
+  return endText(!window.KiOtherWorld?.active&&(window.KiNamekFlight?.objective()||window.KiExpeditionPrep?.objective()||window.KiSaiyanArrival?.objective()))||window.KiGohanTraining?.objective()||window.KiOtherWorld?.objective()||shortStoryObjectives[window.KiStory?.stage]||shortSealObjectives[journeyStep]||'Explore Cedar Forest';
 }
 function sealObjective(){
   switch(journeyStep){
@@ -1199,7 +1207,8 @@ function showStory(name,lines,label,action){
   setStorySpeaker(name);
   storyAction=action;
   storyNext.hidden=!action;
-  storyNext.textContent=label||'Continue';
+  styleChoice(storyNext,{label:label||'Continue',primary:true});
+  styleChoice(root.querySelector('#kfstory-close'),{label:'Close',close:true});
   storyPanel.showModal();
 }
 // Multi-step conversations (story mode): text plus a list of buttons. Each
@@ -1216,12 +1225,13 @@ function storyDialog(name,text,buttons,speaker){
   storyNext.hidden=true;
   root.querySelector('#kfstory-close').hidden=true;
   const box=root.querySelector('#kfstory-choices');
-  box.replaceChildren(...buttons.map(b=>{
+  box.replaceChildren(...buttons.map((b,i)=>{
     const button=document.createElement('button');
     button.type='button';
     styleChoice(button,b);
     if(b.primary)button.classList.add('primary');
     if(b.seen)button.classList.add('seen');
+    if(buttons.length>1)button.dataset.key=i+1;
     button.onclick=()=>{if(b.close){closeStory();return}b.run?.()};
     return button;
   }));
@@ -6370,7 +6380,7 @@ function renderHUD(){
     root.querySelector('#kfboss-meter').style.transform=`scaleX(${Math.max(0,boss.hp/boss.max)})`;
     const pct=Math.max(0,Math.ceil(boss.hp/boss.max*100))+'%';if(hud['boss-pct'].textContent!==pct)hud['boss-pct'].textContent=pct;
   }
-  const instruction=player?journeyObjectiveShort():'';
+  const instruction=player?uxObjective(journeyObjectiveShort()):'';
   if(objective.textContent!==instruction)objective.textContent=instruction;
   objective.hidden=!instruction||mode==='title';
   const kiControl=root.querySelector('[data-a="ki"]');
@@ -6699,7 +6709,7 @@ for(const node of root.querySelectorAll('[data-icon]'))node.innerHTML=uiIcon(nod
 for(const [sel,cls] of [['#kfnew','tb big green'],['#kfplay','tb big blue'],['#kftitle-options','tb big'],['#kfback-title','tb'],['#kfcharacter-summary','tb'],
   ['#kfcharacter-open','tb blue'],['#kfpause','tb gold'],
   ['#kfmenu-save','tb green'],['#kfmenu-title','tb red'],['#kfmenu-close','tb blue'],['#kfmenu-character','tb blue'],
-  ['#kfstory-close','tb'],['#kfstory-continue','tb blue'],['#kflevelup-character','tb big blue'],['#kflevelup-continue','tb big green']]){
+  ['#kflevelup-character','tb big blue'],['#kflevelup-continue','tb big green']]){
   const node=root.querySelector(sel);if(node)node.className=(node.className?node.className+' ':'')+cls;
 }
 setButtonLabel(menuSaveButton,'save','Save Game');
@@ -6848,6 +6858,88 @@ function closeLevelUp(then){
 root.querySelector('#kflevelup-continue').onclick=()=>closeLevelUp();
 root.querySelector('#kflevelup-character').onclick=()=>closeLevelUp('character');
 levelDialog.addEventListener('cancel',e=>{e.preventDefault();closeLevelUp()});
+// ---- UX polish: Namek flight hint, end-of-content card, desktop help bar, dialogue keys
+let tbcSeen=false;
+const TBC_DONE='Dodoria defeated · Zarbon sighted',TBC_TEXT='Explore Namek — more coming soon';
+function endText(text){return tbcSeen&&text===TBC_DONE?TBC_TEXT:text}
+const tbcDialog=root.querySelector('#kftbc');
+function maybeShowTbc(){
+  if(tbcSeen||tbcDialog.open||mode!=='play'||!player||player.hp<=0||window.KiNamekRelay?.save().stage!=='zarbon'||levelDialog.open||bossFightActive())return;
+  resetStick();pressed.clear();held.clear();stopKi();resetBeam(player);setPowers(false);
+  mode='levelup';tbcDialog.showModal();tbcDialog.querySelector('#kftbc-continue').focus({preventScroll:true});
+}
+function closeTbc(){
+  if(!tbcDialog.open)return;
+  tbcSeen=true;tbcDialog.close();mode='play';saveJourney();
+}
+{const b=tbcDialog.querySelector('#kftbc-continue');b.className='tb big green';b.onclick=closeTbc}
+tbcDialog.addEventListener('cancel',e=>{e.preventDefault();closeTbc()});
+const ux={objective:'',hint:'',hinted:new Set(),blockT:0,x:0,y:0,last:0,helpStart:0,helpMoved:false,helpStruck:false,helpForced:null};
+function flyLabel(){
+  const touch=getComputedStyle(root.querySelector('.stick')).display!=='none';
+  const name=root.querySelector('[data-a=fly]')?.firstChild?.textContent.trim()||'Fly';
+  return touch?'Tap '+name:'Press F to fly';
+}
+function targetAcrossWater(){
+  const S=window.KiNamekSurface,t=S.target();
+  if(!t||hyp(t.x-player.x,t.y-player.y)<80)return false;
+  for(let i=1;i<=16;i++)if(S.water(player.x+(t.x-player.x)*i/16,player.y+(t.y-player.y)*i/16))return true;
+  return false;
+}
+function flyHintTick(text,dt){
+  const flight=window.KiNamekFlight,S=window.KiNamekSurface;
+  if(text!==ux.objective){ux.objective=text;ux.hint='';ux.blockT=0}
+  const onFoot=mode==='play'&&!!player&&!player.fly&&!!flight?.landed()&&!!S?.canFly();
+  if(!onFoot){if(player?.fly||!flight?.landed())ux.hint='';ux.blockT=0;ux.x=player?.x;ux.y=player?.y;return}
+  if(!ux.hinted.has(text)){
+    const stuck=player.walking&&hyp(player.x-ux.x,player.y-ux.y)<.4&&S.water(player.x+(player.fx||0)*10,player.y+(player.fy||0)*10);
+    ux.blockT=stuck?ux.blockT+dt:0;
+    if(ux.blockT>=1||/refuge|relay|Needle Ridge|Elder/i.test(text)||targetAcrossWater()){
+      ux.hinted.add(text);ux.hint=flyLabel();notice(ux.hint.toUpperCase());
+    }
+  }
+  ux.x=player.x;ux.y=player.y;
+}
+const keyHelp=root.querySelector('#kfkeyhelp'),helpKey='ki-fighter-help-dismissed-v1';
+function helpStored(){try{return localStorage.getItem(helpKey)==='1'}catch{return false}}
+function helpStore(v){try{v?localStorage.setItem(helpKey,'1'):localStorage.removeItem(helpKey)}catch{}}
+function helpTick(now){
+  if(mode!=='play')return;
+  if(!ux.helpStart)ux.helpStart=now;
+  const show=ux.helpForced??(!helpStored()&&now-ux.helpStart<60000&&!(ux.helpMoved&&ux.helpStruck));
+  if(ux.helpForced===null&&!show&&!helpStored())helpStore(true);
+  keyHelp.classList.toggle('kb-hidden',!show);
+}
+window.addEventListener('keydown',e=>{
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName))return;
+  if((e.code==='F1'||e.key==='?')&&!e.repeat&&mode==='play'){
+    e.preventDefault();
+    const showing=!keyHelp.classList.contains('kb-hidden');
+    ux.helpForced=!showing;helpStore(showing);keyHelp.classList.toggle('kb-hidden',showing);return;
+  }
+  if(mode!=='play')return;
+  if(/^(KeyW|KeyA|KeyS|KeyD|Arrow(Up|Down|Left|Right))$/.test(e.code))ux.helpMoved=true;
+  else if(e.code==='KeyJ')ux.helpStruck=true;
+});
+window.addEventListener('mousedown',e=>{if(e.button===0&&mode==='play')ux.helpStruck=true});
+function uxObjective(text){
+  const now=performance.now(),dt=ux.last?Math.min(.1,(now-ux.last)/1000):0;ux.last=now;
+  flyHintTick(text,dt);helpTick(now);maybeShowTbc();
+  return ux.hint&&text?text+' · '+ux.hint:text;
+}
+// Dialogue keys: Enter/Space = primary button, number keys = choices
+storyPanel.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const box=root.querySelector('#kfstory-choices');
+  const choices=box.hidden?[]:[...box.querySelectorAll('button')];
+  let target=null;
+  if(e.code==='Enter'||e.code==='Space'||e.code==='NumpadEnter'){
+    target=choices.length?(choices.find(b=>b.classList.contains('primary'))||choices.find(b=>!b.classList.contains('seen'))||choices[0]):(!storyNext.hidden?storyNext:null);
+  }else if(/^(Digit|Numpad)[1-9]$/.test(e.code)&&choices.length)target=choices[+e.code.slice(-1)-1];
+  if(!target)return;
+  e.preventDefault();target.click();
+});
+storyPanel.addEventListener('keyup',e=>{if(e.code==='Space')e.preventDefault()});
 function loop(t){let dt=last?Math.min(.04,(t-last)/1000):0;last=t;watchQuality(dt);if(hitStop>0){hitStop-=dt;dt*=.12}update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 })();
 </script></div>

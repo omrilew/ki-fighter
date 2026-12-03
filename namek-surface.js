@@ -467,7 +467,7 @@ function journal(){
   label:objectiveText[step],state:stage===step?'current':stage==='complete'||i<order.indexOf(stage)?'done':'pending'
  }))};
 }
-root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
+root.KiNamekSurface={water:(x,y)=>!land(x,y),target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
  mapBounds,minimapLayer,mapKey,mapSites,sideTargets,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),

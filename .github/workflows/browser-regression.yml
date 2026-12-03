@@ -42,6 +42,7 @@ jobs:
           - tests/story-e2e.cjs
           - tests/minimap-e2e.cjs
           - tests/active-fighter-sprite-e2e.cjs
+          - tests/ux-polish-e2e.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
