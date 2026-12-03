@@ -33,7 +33,11 @@ const entries=[
  ['recoome','Recoome’s Challenge',15,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'recoomeNext'}},{x:669,y:562})],
  ['ginyu-duo','Break the Formation',16,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'jeiceBurterNext'}},{x:898,y:612})],
  ['ginyu-captain','Captain Ginyu’s Challenge',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuCaptainNext'}},{x:913,y:625})],
- ['ginyu-body-change','The Stolen Body',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'bodySwapNext'}},{x:923,y:623})]
+ ['ginyu-body-change','The Stolen Body',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'bodySwapNext'}},{x:923,y:623})],
+ ['namek-wishes','The Wishes of Namek',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'porungaNext'}},{x:950,y:616})],
+ ['namek-nail','The Last Guardian',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaNext'}},{x:901,y:616})],
+ ['namek-frieza','The Emperor Arrives',19,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaBattleNext'}},{x:931,y:617})],
+ ['namek-frieza-second','The Emperor Unbound',20,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaSecondNext'}},{x:931,y:617})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),
