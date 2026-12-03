@@ -104,5 +104,64 @@ function paintThird(c,w,h,background,scene,second,third,drawVegeta,report){
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
-root.KiFriezaChapter={actors,paint,paintSecond,paintThird};
+function finalActors(spot,frieza,drawVegeta,awakened){
+ const t=performance.now()/1000;
+ return [
+  {y:spot.y-9,storyDraw:c=>drawVegeta(c,{x:spot.x-17,y:spot.y-9,angle:0,
+   groundedProgress:awakened?1:undefined},t)},
+  {y:spot.y+4,storyDraw:c=>cast(c,'krillin',spot.x-38,spot.y+4,t,{dir:'right'})},
+  {y:spot.y+23,storyDraw:c=>cast(c,'raditz',spot.x+7,spot.y+23,t,{dir:'right',surge:awakened})},
+  {y:spot.y-13,storyDraw:c=>root.KiEncounterSprites.draw(c,{...frieza,x:spot.x+38,y:spot.y-13,
+   visualLift:awakened?13+Math.sin(t*3):3},Math.PI,t)}
+ ];
+}
+function paintFinal(c,w,h,background,scene,third,finalForm,drawVegeta,report){
+ const {shot,speaker,line,start,sceneStart}=scene;
+ const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
+ const reveal=!report&&line===0?clamp(t/1.15):1;
+ const shotFired=!report&&line===1&&t>.47;
+ const fall=report||line>1?1:shotFired?clamp((t-.56)/.62):0;
+ const ignition=report||line>4?1:line===4?clamp(t/1.48):0;
+ const charge=ignition>0&&ignition<1;
+ const surge=ignition>.56;
+ const x=shot.x+43,y=shot.y-12;
+ const baseline=h*(w<h?.43:.50),k=(w<h?.91:1.08)+Math.min(.12,elapsed*.023);
+ const shake=charge?Math.sin(t*58)*Math.sin(ignition*Math.PI)*1.8:0;
+ c.save();c.translate(w/2+shake,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
+ background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
+ const enemy={...(reveal<.54?third:finalForm),x,y,
+  visualLift:report?10+Math.sin(t*2)*1.5:(1-reveal)*11,
+  talk:speaker===finalForm.bossName};
+ if(!report&&line===1)Object.assign(enemy,t<.47?{poseClip:'charge',poseProgress:t/.47}
+  :t<.90?{poseClip:'beam',poseProgress:(t-.47)/.43}:{poseClip:'recovery',poseProgress:clamp((t-.9)/.36)});
+ root.KiEncounterSprites.draw(c,enemy,Math.PI,elapsed);
+ if(reveal<1)pressure(c,x,y,elapsed,.95*Math.sin(reveal*Math.PI));
+ const vx=shot.x-20-fall*9,vy=shot.y-9;
+ drawVegeta(c,{x:vx,y:vy,angle:0,talk:speaker==='Vegeta',
+  groundedProgress:fall||undefined},elapsed);
+ const rescue=report||line>3?1:line===3?clamp(t/.72):0;
+ cast(c,'krillin',shot.x-51+rescue*9,shot.y+7-rescue*4,elapsed,
+  {dir:'right',walk:rescue>0&&rescue<1,talk:speaker==='Krillin'});
+ if(shotFired&&t<.83){
+  const pose=root.KiEncounterSprites.muzzle({...enemy,faceAngle:Math.PI},elapsed);
+  const sx=x+(pose?.x??-9),sy=y+(pose?.y??-27);
+  const travel=clamp((t-.47)/.14),opacity=1-clamp((t-.62)/.21);
+  c.save();c.globalAlpha=opacity;c.lineCap='round';
+  c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+(vx-sx)*travel,sy+(vy-20-sy)*travel);
+  c.strokeStyle='#ef408e';c.lineWidth=4;c.stroke();
+  c.strokeStyle='#fff4fa';c.lineWidth=1.35;c.stroke();c.restore();
+ }
+ const brothers=[['goku',shot.x-19,shot.y+21],['raditz',shot.x+10,shot.y+23]];
+ for(const [id,bx,by] of brothers){
+  if(ignition>0)root.KiCast.saiyanAura(c,bx,by,elapsed,charge?ignition: .57);
+  cast(c,id,bx,by,elapsed,{dir:'right',surge,charge,talk:speaker.toLowerCase()===id,
+   flash:charge?Math.max(0,1-Math.abs(ignition-.56)*15):0});
+ }
+ c.restore();
+ if(charge&&Math.abs(ignition-.56)<.12){
+  c.save();c.globalAlpha=.34*(1-Math.abs(ignition-.56)/.12);c.fillStyle='#fff2a8';c.fillRect(0,0,w,h);c.restore();
+ }
+ root.KiNamekVisuals.lens(c,w,h);
+}
+root.KiFriezaChapter={actors,paint,paintSecond,paintThird,finalActors,paintFinal};
 })(window);

@@ -25,6 +25,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-frieza-second | Second-form reveal and Piccolo’s intervention | namek-frieza.js (`paintSecond`) | Staged, awaiting owner review | Piccolo forces Frieza back and covers Vegeta. Form three is the next handoff. | The Emperor Unbound |
 | namek-frieza-third | Third-form reveal, Piccolo evades, final-form warning | namek-frieza.js (`paintThird`) | Staged, awaiting owner review | Raditz and Goku cover Piccolo on Western Shoal. | Under Fire |
 | namek-frieza | Frieza arrives and begins transforming | namek-frieza.js (`paint`) | Staged, awaiting owner review | Only first-form Frieza appears in this chapter; the second-form reveal follows. | The Emperor Arrives |
+| namek-super-saiyan-brothers | Final-form reveal, Vegeta falls, brothers awaken, Krillin regroups | namek-frieza.js (`paintFinal`) | Staged, awaiting owner review | Krillin stays alive through the first fight. | Namek 19 |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -39,6 +40,12 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### namek-super-saiyan-brothers — 2026-12-03
+- PR: [Super Saiyan Brothers](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-brothers).
+- Final-form Frieza strikes Vegeta down. Krillin moves to Vegeta, and Goku and Raditz transform together before the fight.
+- Test: `tests/namek-super-saiyan-brothers-e2e.cjs` covers the scenes, unlock, fight, retry, resume and allies on desktop and mobile.
+- Proof: `namek-brothers-proof/`.
 
 ### raditz-motion — 2026-12-03
 - What changed: Raditz uses a directional airborne pose during the Great Ape diversion and a planted-foot walk during grounded movement scenes.
