@@ -352,7 +352,8 @@ function objects(){
  for(const o of places)list.push({x:o.x,y:o.y,storyDraw:c=>drawPlace(c,o)});
  for(const o of pickups)if(Talk.questState(storyState(),'pod-scrap')==='active'&&!state.collected.has(o.id))list.push({x:o.x,y:o.y,storyDraw:c=>drawPickup(c,o)});
  if(scene){
-  list.push({x:scene.raditz.x,y:scene.raditz.y+32,storyDraw:drawSceneActors});
+  // each finisher actor sorts by its own feet (AGENTS §5); `conversation` lets the engine fade a tree that would hide them
+  for(const a of sceneActors())list.push({x:a.x,y:a.y,conversation:true,storyDraw:a.draw});
   list.push({x:scene.raditz.x,y:scene.raditz.y+60,storyDraw:drawScene});   // after the actors, still inside the view
  }
  return list;
@@ -495,25 +496,27 @@ function beginFinisher(e){
  // Goku starts at a distance and closes in once Gohan hits Raditz.
  Object.assign(g.player,{x:e.x-side*26,y:e.y-1,vx:0,vy:0,fx:side,fy:0,faceAngle:side>0?0:Math.PI,cardinal:'right',walking:false,walkSettle:0,stride:0,attack:0,hurt:0});
  const r=scene.raditz,p=scene.piccolo;
- const mid={x:(r.x+p.x)/2-side*6,y:r.y-20};               // frames Goku, Raditz and Piccolo together
+ const mid={x:r.x+side*(GOHAN_MARK-26)/2,y:r.y-20};       // frames Goku, Raditz, Piccolo and Gohan together
  const hand={x:p.x-side*5,y:p.y-27};
  const line=(who,text)=>({who,text,auto:1.4});
+ // bodies a spoken line must leave clear of the dialogue box (director clamps its lift to them)
+ const keep=()=>[...sceneActors().map(a=>({x:a.x,y:a.y,h:root.KiCast?.height(a.id)||40})),{x:g.player.x,y:g.player.y,h:root.KiCast?.height('goku')||40}];
  root.KiCutscene.play([
-  {music:{stop:true,duck:false},camera:{x:mid.x,y:mid.y,zoom:1.12,dur:1.2},say:line('GOHAN','Get away from my dad!')},
+  {music:{stop:true,duck:false},camera:{x:mid.x,y:mid.y,zoom:1.12,dur:1.2,keep},say:line('GOHAN','Get away from my dad!')},
   {call:()=>sceneAt(GOHAN_STRIKE)},
   {sfx:'hit',shake:{amp:.8,dur:.18},flash:.08,camera:{x:r.x,y:r.y-20,zoom:1.3,dur:.3}},
   {call:()=>sceneAt(GOKU_GRAB)},
-  {camera:{x:mid.x,y:mid.y,zoom:1.22,dur:.6},say:line('GOKU','Piccolo, now!')},
+  {camera:{x:mid.x,y:mid.y,zoom:1.22,dur:.6,keep},say:line('GOKU','Piccolo, now!')},
   {call:()=>sceneAt(2.45)},
   {sfx:['charge'],shake:{amp:.3,dur:.2},camera:{x:(hand.x+r.x)/2,y:hand.y,zoom:1.4,dur:1.1}},
   {call:()=>sceneAt(3.2)},
   {sfx:'charge',shake:{amp:.4,dur:.25}},
   {call:()=>sceneAt(3.35)},
-  {camera:{x:mid.x,y:mid.y-4,zoom:1.3,dur:.5},say:line('PICCOLO','Special Beam Cannon!')},
+  {camera:{x:mid.x,y:mid.y-4,zoom:1.3,dur:.5,keep},say:line('PICCOLO','Special Beam Cannon!')},
   {call:()=>sceneAt(BEAM_FIRE)},
-  {sfx:'beam',flash:{dur:.45},shake:{amp:1.6,dur:.9},camera:{x:mid.x,y:mid.y-4,zoom:1.55,dur:.25,ease:'out'}},
+  {sfx:'beam',flash:{dur:.45},shake:{amp:1.6,dur:.9},camera:{x:mid.x,y:mid.y-4,zoom:1.42,dur:.25,ease:'out'}},
   {call:()=>sceneAt(BEAM_FIRE+.22)},
-  {sfx:'hit',shake:{amp:1.2,dur:.6},camera:{x:r.x,y:r.y-22,zoom:1.45,dur:.5}},
+  {sfx:'hit',shake:{amp:1.2,dur:.6},camera:{x:mid.x,y:r.y-22,zoom:1.42,dur:.5}},
   {call:()=>sceneAt(SCENE_END-.8)},
   {fade:{to:'white',dur:.7}},
   {call:()=>sceneAt(SCENE_END)},
@@ -603,8 +606,12 @@ function drawScene(c){
  }
  c.restore();
 }
-function drawSceneActors(c){
- if(!scene)return;
+// Finisher blocking: Piccolo on one side of Raditz, Goku holding him from the other. Gohan waits behind
+// Piccolo (clear of his body and of any foreground tree), flies in for the head-butt and recoils back to
+// the same mark, so Raditz's fall after the beam never lands on him.
+const GOHAN_MARK=78,GOHAN_HIT=9;
+function sceneActors(){
+ if(!scene)return [];
  const {t,side,raditz:r,piccolo:p}=scene;
  const toward=side>0?'left':'right';
  const recoil=sceneProgress(t,GOHAN_STRIKE,GOKU_GRAB);
@@ -612,17 +619,22 @@ function drawSceneActors(c){
  const fall=sceneProgress(t,BEAM_FIRE+.23,BEAM_FIRE+1.35);
  const approach=sceneProgress(t,.42,GOHAN_STRIKE);
  const retreat=sceneProgress(t,GOHAN_STRIKE,GOHAN_STRIKE+.58);
- const gx=r.x+side*(44-35*approach**2+21*easeOut(retreat));
- const gy=r.y+5+14*retreat;
+ const span=GOHAN_MARK-GOHAN_HIT;
+ const gx=r.x+side*(GOHAN_MARK-span*approach**2+span*easeOut(retreat));
+ const gy=r.y+4;
  const lift=9*Math.sin(Math.PI*approach)+8*Math.sin(Math.PI*retreat);
- root.KiCast?.draw(c,'piccolo',p.x,p.y,{dir:toward,t,talk:t>3.35&&t<BEAM_FIRE,lean:t>=BEAM_FIRE&&t<BEAM_FIRE+.6?.12:0});
- root.KiCast?.draw(c,'gohan',gx,gy,{dir:toward,t,lift,cry:approach===0,fly:approach>0&&approach<1,pose:retreat>0&&retreat<1?'hurt':undefined});
  const dir=side>0?'right':'left';
  const rx=r.x-side*(hit?7*Math.sin(Math.PI*recoil):0);
  const beamHit=t>=BEAM_FIRE+.16&&t<BEAM_FIRE+.45;
- if(root.KiCast?.draw(c,'raditz',rx,r.y,{dir,t,lean:hit?.28:0,flash:hit?1-recoil:beamHit?1:0,fall}))return;
- const frame=fall>0?raditzFrame('knockdown',dir,0,Math.min(.99,fall)):raditzFrame('restrained',dir,t);
- blitRaditz(c,frame,rx,r.y,1,beamHit?1:0);
+ return [
+  {id:'piccolo',x:p.x,y:p.y,draw:c=>root.KiCast?.draw(c,'piccolo',p.x,p.y,{dir:toward,t,talk:t>3.35&&t<BEAM_FIRE,lean:t>=BEAM_FIRE&&t<BEAM_FIRE+.6?.12:0})},
+  {id:'gohan',x:gx,y:gy,draw:c=>root.KiCast?.draw(c,'gohan',gx,gy,{dir:toward,t,lift,cry:approach===0,fly:approach>0&&approach<1,pose:retreat>0&&retreat<1?'hurt':undefined})},
+  {id:'raditz',x:rx,y:r.y,draw:c=>{
+   if(root.KiCast?.draw(c,'raditz',rx,r.y,{dir,t,lean:hit?.28:0,flash:hit?1-recoil:beamHit?1:0,fall}))return;
+   const frame=fall>0?raditzFrame('knockdown',dir,0,Math.min(.99,fall)):raditzFrame('restrained',dir,t);
+   blitRaditz(c,frame,rx,r.y,1,beamHit?1:0);
+  }}
+ ];
 }
 
 function onDefeat(e){
@@ -835,6 +847,6 @@ function load(data){
  for(const k of Object.keys(respawn))delete respawn[k];
 }
 
-root.KiStory={cinematic,drawRaditz,drawRaditzCompanion,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,sideTargets,mapNpcs,region,save,load,
+root.KiStory={cinematic,finisherCast:()=>sceneActors().map(({id,x,y})=>({id,x,y})),drawRaditz,drawRaditzCompanion,paintGround,clear,solid,objects,nearby,interact,update,onDefeat,spawn,objective,targets,sideTargets,mapNpcs,region,save,load,
  get stage(){return state.stage}, get kidnap(){return kid?kid.phase:null}, regions:REGIONS};
 })(typeof window!=='undefined'?window:globalThis);

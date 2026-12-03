@@ -5,6 +5,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium, devices} = require('playwright');
+// wait until the director's dialogue-safe camera lift has stopped moving (or the line is gone)
+async function settled(page) {
+  let prev = null;
+  for (let i = 0; i < 30; i++) {
+    const s = await page.evaluate(() => ({lift: KiCutscene.state().lift, line: KiCutscene.state().line}));
+    if (!s.line) return;
+    if (prev !== null && Math.abs(s.lift - prev) < .05) return;
+    prev = s.lift;
+    await page.waitForTimeout(120);
+  }
+}
 const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
 const shots = process.env.TEST_SHOTS;
 const key = 'ki-fighter-cedar-journey-v1';
@@ -93,6 +104,20 @@ async function inFrame(page, box) {
   }, box);
 }
 const strip = s => ({...s, position: undefined});
+// King Kai meeting blocking: Goku and Raditz stand a clear step apart and the dialogue box covers none of Goku, Raditz, King Kai.
+async function meetFraming(page) {
+  return page.evaluate(() => {
+    const st = KiCutscene.state(), d = KiOtherWorld.sceneDebug(), v = KiGame.view, cr = document.querySelector('#kfg canvas').getBoundingClientRect();
+    const ux = cr.width / v.w, uy = cr.height / v.h, cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2, p = KiGame.player;
+    const cast = [{id: 'goku', x: p.x, y: p.y, h: KiCast.height('goku')}, {id: 'raditz', ...d.partner, h: KiCast.height('raditz')}, {id: 'kai', ...d.kai, h: 40}];
+    const rects = cast.map(o => ({id: o.id, l: cx + (o.x - o.h * .22 - st.cam.x) * ux, r: cx + (o.x + o.h * .22 - st.cam.x) * ux,
+      t: cy + (o.y - o.h - st.cam.y) * uy, b: cy + (o.y - st.cam.y) * uy}));
+    const b = st.box, over = (a, c) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 2;
+    return {who: st.who, box: !!b, feetGap: Math.hypot(p.x - d.partner.x, p.y - d.partner.y),
+      covered: b ? rects.filter(o => over(o, {l: b.left, r: b.right, t: b.top, b: b.bottom})).map(o => o.id) : [],
+      bodiesTouch: rects.some((a, i) => rects.some((c, j) => j > i && Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.abs(a.b - c.b) < (a.b - a.t) * .5))};
+  });
+}
 
 async function run(browser, name, vp) {
   // ---- 1. afterlife arrival, watched
@@ -145,7 +170,18 @@ async function run(browser, name, vp) {
     await page.waitForFunction(() => KiOtherWorld.active && KiGame.isPlaying());
     await page.evaluate(start);
     const zooms = [], seen = [];
-    log = await watch(page, `${name}-${id}`, s => { zooms.push(s.zoom); seen.push(JSON.stringify(s.cam)); });
+    const framed = [];
+    log = await watch(page, `${name}-${id}`, async s => {
+      zooms.push(s.zoom); seen.push(JSON.stringify(s.cam));
+      if (id === 'meet') { await settled(page); framed.push(await meetFraming(page)); }
+    });
+    for (const f of framed) {
+      assert.ok(f.box, tag + ': box measured');
+      assert.ok(f.feetGap >= 30, `${tag}: Goku and Raditz feet ${f.feetGap.toFixed(1)} apart during ${f.who}'s line`);
+      assert.equal(f.bodiesTouch, false, `${tag}: no two cast bodies overlap during ${f.who}'s line`);
+      assert.deepEqual(f.covered, [], `${tag}: dialogue box covers ${f.covered} during ${f.who}'s line`);
+    }
+    if (id === 'meet') assert.equal(framed.length, 2, tag + ': both lines framed');
     noDiscs(log, tag);
     assert.deepEqual(log.map(s => s.who), who, tag + ': same lines');
     assert.ok(Math.max(...zooms) > 1.05, tag + ': camera pushes in');
