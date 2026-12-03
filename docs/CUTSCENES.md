@@ -21,6 +21,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | ginyu-body-change | Ginyu's Body Change | namek-relay.js (Captain Ginyu chapter, PR #49) | Not reviewed | added after the 2026-12 review; needs a director pass check | — |
 | ginyu-restore | Goku intercepts Body Change | namek-relay.js (`swapEnd`) | Staged, awaiting owner review | Uses the Namek cinematic renderer. Long speaker names elide on narrow phones. | PR #51 |
 | namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | PR #53 |
+| namek-nail | Nail joins with Piccolo and Goku returns to Western Shoal | namek-nail.js (`paint`) | Staged, awaiting owner review | Nail’s injury pose is posed from his existing atlas. Frieza’s approach is shown by a distant light and a reaction shot. | Namek 15 |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -35,6 +36,14 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### namek-nail — 2026-12-03
+- PR / commit: [The Last Guardian](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-nail).
+- What was wrong: the chapter ended before the player could find the survivor Piccolo sensed.
+- What changed: the shoreline shots place wounded Nail beside Piccolo, show Nail fading as their Ki joins, and give Raditz and Vegeta a separate reaction shot when Frieza approaches.
+- Test: `tests/namek-nail-e2e.cjs` captures the fight and scenes on desktop and mobile and checks that a saved journey can reach the new ending.
+- Proof: `namek-nail-proof/desktop-and-mobile.jpg` and the desktop and mobile playthroughs attached to the chapter delivery.
+- Still open: Nail’s injury is posed from his existing atlas. Frieza’s full appearance and fight follow in the next chapter.
 
 ### namek-wishes — 2026-12-03
 - PR / commit: [PR #53](https://github.com/omrilew/ki-fighter/pull/53)
