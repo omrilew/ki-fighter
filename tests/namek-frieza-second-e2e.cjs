@@ -103,6 +103,12 @@ const {chromium,devices}=require('playwright');
    await page.evaluate(()=>{
     const volley=KiGame.raditzVolley;
     window.friezaAllyVolleys=0;
+    window.raditzFrames=new Set();
+    const blit=CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+     if(image.src?.includes('/raditz-motion.webp'))window.raditzFrames.add(args[0]/128);
+     return blit.call(this,image,...args);
+    };
     KiGame.raditzVolley=(ally,target,multiplier)=>{
      if(target.variant==='frieza-second')window.friezaAllyVolleys++;
      return volley(ally,target,multiplier);
@@ -131,6 +137,9 @@ const {chromium,devices}=require('playwright');
    await stage('friezaSecondReport');
    assert.equal(beamSeen,true,'Frieza telegraphs Seismic Burst in live combat');
    assert.ok(await page.evaluate(()=>window.friezaAllyVolleys>0),'Raditz attacks Frieza with Double Sunday');
+   const raditzFrames=await page.evaluate(()=>[...window.raditzFrames]);
+   assert.ok(raditzFrames.filter(i=>i<4).length>=2,'Raditz cycles through more than one grounded walk cel');
+   assert.ok(raditzFrames.some(i=>i===4||i===5)&&raditzFrames.some(i=>i===6||i===7),'Raditz renders a windup and a Double Sunday release');
    const level=page.locator('#kflevelup-continue');
    if(await level.isVisible())await level[action]();
    if(!mobile){

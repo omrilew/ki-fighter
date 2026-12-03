@@ -12,7 +12,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | kingkai-meet | Meet King Kai | otherworld.js (~232) | Re-staged, awaiting owner review | was: static. Open: Raditz overlaps Goku (blocking pass in Batch C) | Batch B |
 | kingkai-grad | King Kai graduation | otherworld.js (~253) | Re-staged, awaiting owner review | was: static. Open: graduation steps of otherworld-e2e unverified locally | Batch B |
 | return | Return to Earth | otherworld.js (~132) | Re-staged, awaiting owner review | was: static. Open: none known | Batch B |
-| saiyan-beats | Saiyan arrival battle beats | saiyan-arrival.js (89, 96, 106, 114, 120, 131) | Re-staged, awaiting owner review | was: Great Ape ~1.5x, weak Spirit Bomb, Nappa dies with no blast. Open: the dialogue box covers heroes in some desktop shots; many poses need owner art (see fix record) | Batch B |
+| saiyan-beats | Saiyan arrival battle beats | saiyan-arrival.js (89, 96, 106, 114, 120, 131) | Re-staged, awaiting owner review | was: Great Ape ~1.5x, weak Spirit Bomb, Nappa dies with no blast. Open: the dialogue box covers heroes in some desktop shots; many poses need owner art (see fix record). Raditz uses a dedicated airborne pose during the diversion. | Batch B |
 | gohan-moon | Gohan moon transformation | gohan-training.js (~215) | Needs work | static staging | — |
 | namek-landing | Namek arrival | namek-surface.js (~142) | Needs work | character overlaps | — |
 | namek-village | Namek village | namek-village.js (~58) | Needs work | character overlaps | — |
@@ -38,6 +38,12 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### raditz-motion — 2026-12-03
+- What changed: Raditz uses a directional airborne pose during the Great Ape diversion and a planted-foot walk during grounded movement scenes.
+- Test: `tests/saiyan-team-e2e.cjs` captures the diversion. The Frieza second-form test exercises the new companion walk and Double Sunday windup and release.
+- Proof: `raditz-motion-proof/`.
+- Still open: the broader Saiyan battle staging issues remain listed above.
 
 ### namek-frieza-second — 2026-12-03
 - PR / commit: [The Emperor Unbound](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-frieza-second).

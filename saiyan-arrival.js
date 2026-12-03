@@ -634,7 +634,7 @@ function stageObjects(){
   else if(m==='ape-tail-cut'||m==='spirit-handoff')rad=P.raditz;
   else{const d=m==='spirit-rebound'?pr(.06,.6):1;rad={x:lerp(P.raditz.x,P.raditzFlank.x,d),y:lerp(P.raditz.y,P.raditzFlank.y,d)}}
   const flankWalk=m==='spirit-rebound'&&el>.06&&el<.6||m==='ape-diversion'&&el>.1&&el<.65;
-  cast('raditz',rad,{dir:['ape-diversion','ape-tail-cut','spirit-handoff'].includes(m)||m==='spirit-rebound'&&el<.06?'right':'left',walk:flankWalk});
+  cast('raditz',rad,{dir:['ape-diversion','ape-tail-cut','spirit-handoff'].includes(m)||m==='spirit-rebound'&&el<.06?'right':'left',walk:flankWalk&&m!=='ape-diversion',fly:m==='ape-diversion'&&el>.1&&el<.65});
   if(m==='ape-diversion'){
    ape('idle',2,Math.floor(el*4),A,APE_H);
    effect(c=>kiBlast(c,{x:rad.x+9,y:rad.y-22},{x:A.x-14,y:A.y-104},el-.7,PAL.raditz,{speed:300,width:3,impact:12,seed:8}));
