@@ -18,6 +18,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-village | Namek village | namek-village.js (~58) | Needs work | character overlaps | — |
 | namek-elder | Grand Elder audience | namek-elder.js (~51) | Needs work | overlaps | — |
 | namek-relay | Namek relay | namek-relay.js (~87) | Needs work | overlaps | — |
+| ginyu-body-change | Ginyu's Body Change | namek-relay.js (Captain Ginyu chapter, PR #49) | Not reviewed | added after the 2026-12 review; needs a director pass check | — |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
