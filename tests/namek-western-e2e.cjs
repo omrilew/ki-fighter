@@ -97,6 +97,7 @@ const {chromium,devices}=require('playwright');
    await talk('truce');
    await stage('recoomeNext');
    assert.equal(await page.locator('#kftbc').evaluate(el=>el.open),false);
+   await page.waitForFunction(()=>/Intercept Recoome/.test(document.querySelector('#kfobjective').textContent));
    assert.match(await page.locator('#kfobjective').textContent(),/Intercept Recoome/);
    assert.deepEqual(await page.evaluate(()=>KiNamekRelay.save().balls),[2]);
    assert.deepEqual(errors,[]);
