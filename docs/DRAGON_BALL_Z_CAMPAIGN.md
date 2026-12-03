@@ -1,9 +1,11 @@
 # Ki Fighter — Dragon Ball Z Story Campaign
 
+Status: Chapter 1 (Saiyan Saga) and the first part of Chapter 2 (Namek, through Dodoria) are playable; see the [story index](STORY_INDEX.md) for what exists today. The rest of this file is the forward-looking outline.
+
 > Fan-game development outline. Dragon Ball characters, locations, and story belong to their respective rights holders. Use original/placeholder assets during development; review licensing before public distribution.
 
 ## Game direction
-A connected-world, GBA-style action RPG that retells the main Dragon Ball Z story through exploration, dialogue, training, boss battles, and transformations. Preserve the existing Ki Fighter real-time melee, Ki, dash, flight, Surge, and character progression.
+A connected-world, cartoon-style (chunky toon art, see [AGENTS.md](../AGENTS.md)) action RPG that retells the main Dragon Ball Z story through exploration, dialogue, training, boss battles, and transformations. Preserve the existing Ki Fighter real-time melee, Ki, dash, flight, Surge, and character progression.
 
 ## Chapter 1 — Saiyan Saga
 **Opening:** A mysterious warrior lands on Earth and reveals the Saiyan origin of the hero. Players travel between the home village, wilderness, training grounds, and the landing site.
@@ -45,6 +47,3 @@ Replace the generic bandit-training fiction with a prologue mission: speak to th
 5. Quest and stats survive refresh.
 6. Character menu, Ki, dash, flight and mobile controls remain functional.
 
-## Prompt for the next development session
-
-> Continue development of the GitHub repository `omrilew/ki-fighter` on branch `feature/forest-trial-vertical-slice`, PR #1. Build the **Saiyan Saga prologue** into a tested playable GBA-style action RPG slice. Preserve existing combat and character progression. First inspect the current code and PR diff. Implement mentor dialogue, quest stages, three scout encounters, objective markers, persistent progress, and a return-to-village reward. Add automated syntax and smoke tests and test the game in a browser if tools allow. Do not claim browser testing if it was not performed. Keep changes on the PR branch, not `main`. Then propose the next Raditz boss encounter with telegraphed attacks and a clear story transition.

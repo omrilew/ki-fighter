@@ -54,12 +54,14 @@ async function run(browser,name,options){
    await waitForAsset('cinematic-kamehameha-layer.svg');
    await page.keyboard.up('KeyB');
    await clearDraws();
+   // Super Saiyan is story-locked (superSaiyanUnlocked() is false), so holding
+   // R charges the normal form and never transforms.
    await page.keyboard.down('KeyR');
-   await waitForAsset(await page.evaluate(()=>(window.KiHeroToonManifest||KiHeroManifest).special.ssjTransformation.frames[0].sheet.split('/').at(-1)));
+   await waitForAsset('goku-charge.png');
    await page.keyboard.up('KeyR');
-   await page.waitForFunction(()=>document.querySelector('#kfki').textContent.includes('SSJ'));
+   assert(!(await page.locator('#kfki').textContent()).includes('SSJ'),'Super Saiyan must stay locked before its story unlock');
    await page.keyboard.down('KeyD');
-   await waitForClip('ssj','walk','right');
+   await waitForClip('normal','walk','right');
    await page.keyboard.up('KeyD');
   }else{
    await page.locator('[data-a=hit]').tap();

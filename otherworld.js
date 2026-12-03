@@ -578,6 +578,28 @@ function map(c){
  c.fillStyle='#fff0a1';c.fillRect(next.x-21,(next.y??roadY(next.x))-24,42,48);
  c.fillStyle='#392644';c.beginPath();c.ellipse(p.x,p.y,17,21,0,0,Math.PI*2);c.fill();c.restore();
 }
+// Minimap layer in world coordinates (static; the caller caches it).
+const mapBounds={x:0,y:0,w:mapWidth,h:540};
+function minimapLayer(c){
+ c.fillStyle='#f3c99a';c.fillRect(-200,-200,mapWidth+400,940);
+ c.lineJoin='round';c.lineCap='round';
+ track(c,66,1450);c.strokeStyle='#34221e';c.lineWidth=40;c.stroke();
+ track(c,66,1450);c.strokeStyle='#b66a83';c.lineWidth=32;c.stroke();
+ track(c,66,1450);c.strokeStyle='#d58fa3';c.lineWidth=12;c.stroke();
+ c.fillStyle='#8bb65a';c.strokeStyle='#34221e';c.lineWidth=7;
+ c.beginPath();c.ellipse(planet.x,planet.y,planetRadius.x,planetRadius.y,0,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle='#a6cf73';c.beginPath();c.ellipse(planet.x-40,planet.y-40,planetRadius.x*.62,planetRadius.y*.5,0,0,Math.PI*2);c.fill();
+ c.fillStyle='#efd6a5';c.lineWidth=5;
+ c.beginPath();c.moveTo(house.x-34,house.y);c.lineTo(house.x-34,house.y-13);
+ c.quadraticCurveTo(house.x,house.y-44,house.x+34,house.y-13);c.lineTo(house.x+34,house.y);c.closePath();c.fill();c.stroke();
+}
+function mapTarget(){
+ if(!state.active)return null;
+ const next=objectiveTarget();
+ if(!next)return null;
+ const name=next===kai?'King Kai':next===exit?'Exit':state.stage==='road'?'Snake Way':null;
+ return {x:next.x,y:next.y??roadY(next.x),name};
+}
 function save(){
  const p=game()?.player;
  const {relayPad,...saved}=state; // A timed attempt restarts after reloading.
@@ -730,7 +752,7 @@ function cutsceneArt(c,w,h,place){
   }
  }
 }
-root.KiOtherWorld={get active(){return state.active},cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+root.KiOtherWorld={get active(){return state.active},mapBounds,minimapLayer,mapTarget,cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  trainingComplete:()=>state.rewarded,
  kaiokenLessonActive:()=>state.active&&state.stage==='kaio',
  kaiokenLearned:()=>stages.indexOf(state.stage)>=stages.indexOf('spirit'),

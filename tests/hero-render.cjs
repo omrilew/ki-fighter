@@ -84,13 +84,21 @@ const bridge=`
   idle(){this.reset();tick(20);return [this.frame()]},
   walk(){this.reset();held.add('right');const out=[];for(let i=0;i<24;i++){tick(1);out.push(this.frame())}held.clear();return out},
   charge(surge){this.reset(surge);held.add('charge');const out=[];for(let i=0;i<100;i++){tick(1);if(i%5===4)out.push(this.frame())}held.clear();return out},
-  // The real SSJ button flow: power up (auto charge) until the transformation
-  // fires, play it through, then switch back to base form.
+  // Super Saiyan is story-locked (superSaiyanUnlocked() is false), so the real
+  // button flow cannot start it. Charge in base form, then force the same state
+  // hyperTransform() sets, play the shipped transformation art through, and
+  // revert to base form.
   transform(){
-   this.reset(false);player.hyper=.9;act('surge',true);
-   const out=[];let after=0;
+   this.reset(false);
+   const out=[];
+   held.add('charge');
+   for(let i=0;i<40;i++){tick(1);out.push(this.frame())}
+   held.clear();
+   Object.assign(player,{hyper:1,hyperReady:true,surge:true,surgeFlare:surgeIgnitionTime});
+   let after=0;
    for(let i=0;i<600&&after<40;i++){tick(1);out.push(this.frame());if(player.surge&&!(player.surgeFlare>0))after++}
-   act('surge',true);for(let i=0;i<20;i++){tick(1);out.push(this.frame())}
+   Object.assign(player,{surge:false,hyper:0,hyperReady:false,autoCharge:false,surgeFlare:0});
+   for(let i=0;i<20;i++){tick(1);out.push(this.frame())}
    return out;
   },
   punch(surge){this.reset(surge);const out=[];for(let hit=0;hit<3;hit++){punch();for(let i=0;i<14;i++){tick(1);out.push(this.frame())}}return out},
