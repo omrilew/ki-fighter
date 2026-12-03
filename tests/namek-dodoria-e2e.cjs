@@ -14,6 +14,31 @@ const {chromium,devices}=require('playwright');
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
    await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+   if(profile==='desktop'){
+    const heights=await page.evaluate(async()=>{
+     const {cell:[w,h],clips,baseHeights}=KiDodoriaMotion;
+     const image=new Image();
+     image.src='assets/encounter-motion/frieza-dodoria.webp?v=grounded-2';
+     await image.decode();
+     const canvas=document.createElement('canvas');
+     canvas.width=w;canvas.height=h;
+     const context=canvas.getContext('2d',{willReadFrequently:true});
+     return baseHeights.flatMap((height,row)=>['idle','walk','telegraph','attack','talk'].flatMap(name=>{
+      const {start,count}=clips[name];
+      return Array.from({length:count},(_,frame)=>{
+       context.clearRect(0,0,w,h);
+       context.drawImage(image,(start+frame)*w,row*h,w,h,0,0,w,h);
+       const {data}=context.getImageData(0,0,w,h);
+       const first=data.findIndex((alpha,index)=>index%4===3&&alpha>=128);
+       const last=data.findLastIndex((alpha,index)=>index%4===3&&alpha>=128);
+       return {name,row,frame,height:Math.floor(last/(w*4))-Math.floor(first/(w*4))+1,target:height};
+      });
+     }));
+    });
+    for(const {name,row,frame,height,target} of heights){
+     assert(Math.abs(height-target)<=8,`Dodoria ${name} row ${row} frame ${frame} is ${height}px (expected ${target}±8)`);
+    }
+   }
    await page.locator('#kfchapter-open').click();
    await page.locator('#kfchapter-select').selectOption('dodoria');
    await page.getByRole('button',{name:'Start Test'}).click();
