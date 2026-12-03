@@ -6,6 +6,7 @@ const profiles={
  'frieza-zarbon':{height:48,speed:63,reach:35,lunge:112,windup:.52,recovery:.54},
  'frieza-zarbon-beast':{height:51,speed:69,reach:39,lunge:140,windup:.47,recovery:.51},
  'frieza-dodoria':{height:50,speed:54,reach:37,lunge:108,windup:.52,recovery:.5},
+ 'ginyu-recoome':{height:53,speed:54,reach:38,lunge:116,windup:.57,recovery:.56},
  'ginyu-guldo':{height:34,speed:36,reach:30,windup:.58,recovery:.33},
  'blue-armored-trooper':{height:34,speed:40,reach:29,windup:.43,recovery:.45},
  'hooded-raider':{height:33,speed:51,reach:35,lunge:104,windup:.35,recovery:.32},
@@ -33,6 +34,7 @@ function sprite(id){
 }
 const authored={
  'ginyu-guldo':root.KiGuldoMotion,
+ 'ginyu-recoome':root.KiRecoomeMotion,
  'frieza-zarbon':root.KiZarbonMotion,
  'frieza-zarbon-beast':root.KiZarbonBeastMotion,
  'frieza-dodoria':root.KiDodoriaMotion
@@ -44,7 +46,7 @@ function pose(o,angle,t){
  const profile=profiles[o.variant]||boss;
  const atlas=authored[o.variant];
  if(!profile||(!atlas&&!motion?.roster[o.variant]))return null;
- if(o.attack&&(o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'))angle=Math.atan2(o.attack.y,o.attack.x);
+ if(o.attack&&(o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'||o.variant==='ginyu-recoome'))angle=Math.atan2(o.attack.y,o.attack.x);
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;
