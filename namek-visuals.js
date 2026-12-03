@@ -127,5 +127,21 @@ function lens(c,w,h){
  shade.addColorStop(0,'#142b394d');shade.addColorStop(.28,'#18334000');shade.addColorStop(.60,'#14293600');shade.addColorStop(1,'#091a29bc');
  c.fillStyle=shade;c.fillRect(0,0,w,h);
 }
-root.KiNamekVisuals={draw,building,water,shoreline,floorDetail,trail,beacon,flightWake,lens,clock};
+// Cutscene staging. Cast entries {id,x,y,draw} and scenery {y,draw} are drawn
+// in world-space feet order. The cast of the last staged frame (feet, body box
+// and canvas-relative screen box) is kept as a read-only copy for tests.
+const bodies={goku:[19,41],raditz:[22,46],bulma:[17,43],gohan:[15,38],krillin:[14,43],dende:[14,28],
+ nail:[21,46],guru:[58,53],vegeta:[18,43],ginyu:[24,51],'ginyu-down':[46,26],recoome:[28,53],burter:[22,52],jeice:[20,44],
+ dodoria:[30,50],guldo:[24,34],zarbon:[20,48],scout:[20,40]};
+let staged=[];
+function stage(c,layers){
+ const sorted=layers.slice().sort((a,b)=>a.y-b.y),m=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;
+ staged=sorted.filter(l=>l.id).map(({id,x,y,body=id})=>{
+  const [w,h]=bodies[body]||[20,42];
+  return {id,x,y,w,h,screen:{left:(m.a*(x-w/2)+m.e)/cw,right:(m.a*(x+w/2)+m.e)/cw,top:(m.d*(y-h)+m.f)/ch,feet:(m.d*y+m.f)/ch}};
+ });
+ for(const layer of sorted)layer.draw(c);
+}
+const staging=()=>staged.map(o=>({...o,screen:{...o.screen}}));
+root.KiNamekVisuals={draw,building,water,shoreline,floorDetail,trail,beacon,flightWake,lens,clock,stage,staging};
 })(window);

@@ -3,6 +3,31 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium,devices}=require('playwright');
 
+// Cutscene staging check: reads the cast of the last painted frame from
+// KiNamekVisuals.staging(). No two bodies may overlap, every body stays in
+// frame, and every pair of feet stays above the dialog box.
+async function checkStaging(page,label){
+ await page.waitForTimeout(1300); // let walk-ins and the camera push-in settle
+ const report=await page.evaluate(()=>{
+  const cast=KiNamekVisuals.staging(),view=document.querySelector('#kfg canvas').getBoundingClientRect();
+  const dialog=Math.min(...[...document.querySelectorAll('#kfstory .ks-box,#kfstory .ks-box *,#kfstory .ks-name')]
+   .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>r.top));
+  const overlaps=[];
+  for(let i=0;i<cast.length;i++)for(let j=i+1;j<cast.length;j++){
+   const a=cast[i],b=cast[j];
+   const ox=Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2),oy=Math.min(a.y,b.y)-Math.max(a.y-a.h,b.y-b.h);
+   if(ox>1&&oy>1)overlaps.push(a.id+'/'+b.id);
+  }
+  return {ids:cast.map(o=>o.id),overlaps,
+   low:cast.filter(o=>view.top+o.screen.feet*view.height>dialog).map(o=>o.id),
+   out:cast.filter(o=>o.screen.left<-.02||o.screen.right>1.02||o.screen.top<-.02).map(o=>o.id)};
+ });
+ assert(report.ids.length>=2,label+': cast recorded');
+ assert.deepEqual(report.overlaps,[],label+': bodies overlap '+report.ids);
+ assert.deepEqual(report.low,[],label+': feet under the dialog box');
+ assert.deepEqual(report.out,[],label+': body leaves the frame');
+}
+
 (async()=>{
  const browser=await chromium.launch();
  const out=process.env.TEST_ARTIFACT_DIR||'/tmp/ki-namek-body-change';
@@ -43,8 +68,8 @@ const {chromium,devices}=require('playwright');
    assert.equal(await page.locator('#kftbc').evaluate(e=>e.open),false);
    await interact();
    await shot('swapped');
-   await next.click();
-   await next.click();
+   for(const beat of [0,1]){await checkStaging(page,profile+' ginyu-body-change swap beat '+beat);await next.click()}
+   await checkStaging(page,profile+' ginyu-body-change swap beat 2');
    await done.click();
    await stage('swapFight');
    assert.equal(await page.evaluate(()=>KiNamekRelay.retry()),true);
@@ -105,8 +130,8 @@ const {chromium,devices}=require('playwright');
    await interact();
    await page.waitForTimeout(690);
    await shot('return-beam');
-   await next.click();
-   await next.click();
+   for(const beat of [0,1]){await checkStaging(page,profile+' ginyu-restore beat '+beat);await next.click()}
+   await checkStaging(page,profile+' ginyu-restore beat 2');
    await shot('vegeta');
    await done.click();
    await stage('porungaNext');

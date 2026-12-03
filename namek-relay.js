@@ -728,12 +728,16 @@ function paint(c,w,h,background){
   return;
  }
  const {shot,speaker,start,sceneStart}=scene,t=(performance.now()-start)/1000;
- const k=1.27+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.4:.52);
  const swapScene=shot===swapEnd||shot===captainReport&&stage==='bodySwapNext';
  const captainScene=!swapScene&&(shot===captainGate||shot===captainReport);
- const cameraX=shot.x+((shot===duoGate||captainScene||swapScene)&&w<h?8:0);
- c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-shot.y);
- background(c,cameraX-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
+ // When Vegeta walks in after the swap, the camera pulls back to hold all four.
+ const pullBack=shot===swapEnd&&scene.line===2?1-Math.exp(-t*2.4):0;
+ const k=1.27+(1-Math.exp(-t*3))*.13-pullBack*.25,baseline=h*(w<h?.4:.52);
+ const cameraX=shot.x+((shot===duoGate||captainScene)&&w<h?8:swapScene&&w<h?4:0)+pullBack*10;
+ // Ginyu stands taller than the cast, so his scenes sit a little higher in frame.
+ const cameraY=shot.y-(captainScene||swapScene?4:0);
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-cameraY);
+ background(c,cameraX-w/(2*k),cameraY-baseline/k,w/k,h/k,false);
  if(shot===camp||shot===cache)relayScenery(c);
  else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',X(1100),Y(431),84);
  else if(shot===basin||shot===rally){
@@ -744,31 +748,31 @@ function paint(c,w,h,background){
   const {x,y}=root.KiNamekElder.house;
   root.KiNamekVisuals.building(c,'sanctuary',x,y,102);
  }
- if(shot===westernShoal||shot===westernReport||shot===recoomeReport){
-  const elapsed=(performance.now()-sceneStart)/1000;
-  drawVegeta(c,{x:shot.x+25+Math.max(0,1-elapsed/.7)*14,y:shot.y-2},elapsed,elapsed<.7);
- }
- const castX=shot.x+(shot===ridge?18:shot===zarbonGate||shot===recoomeGate?-14:0);
+ // Every figure is a cast entry with its own lane, drawn in feet order. The
+ // lineups keep bodies apart and stay on a shallow band above the dialog box.
+ const cast=[],elapsed=(performance.now()-sceneStart)/1000;
+ const add=(id,x,y,draw,body)=>cast.push({id,x,y,body,draw});
  if(swapScene){
   const recovering=shot===swapEnd,restored=recovering&&(scene.line>0||t>=1.15);
   const crossing=recovering&&scene.line===0?Math.min(1,Math.max(0,(t-.24)/.43)):0;
-  const raditz={x:shot.x-31,y:shot.y+22};
-  const ginyuBody={...captainBoss,x:shot.x+3-crossing*24-(scene.line>0&&recovering?24:0),y:shot.y-13+crossing*19+(scene.line>0&&recovering?19:0),
+  const crossed=scene.line>0&&recovering?1:crossing;
+  const raditz={x:shot.x-42,y:shot.y+6};
+  // Goku, still in Ginyu's body, steps out of his own lane into the beam's path in front of Raditz.
+  const ginyuBody={...captainBoss,x:shot.x+10-crossed*20,y:shot.y+3+crossed*3,
    walking:crossing>0&&crossing<1,gait:crossing*13,
    groundedProgress:restored?.85:null,talk:speaker==='Goku in Ginyu’s Body'};
-  const other={...stolenBody,x:shot.x+39,y:shot.y+3,faceAngle:Math.PI,
+  const other={...stolenBody,x:shot.x+40,y:shot.y+4,faceAngle:Math.PI,
    bodyChange:recovering&&scene.line===0&&!restored,
    attack:recovering&&scene.line===0&&!restored?{x:-1,y:0,time:t,windup:.42,special:{ranged:true}}:null};
-  const actors=[
-   [raditz.y,()=>root.KiCast.draw(c,'raditz',raditz.x,raditz.y,{dir:'right',talk:speaker==='Raditz',t})],
-   [ginyuBody.y,()=>root.KiEncounterSprites.draw(c,ginyuBody,0,t)],
-   [other.y,()=>game().drawBorrowedBody(c,other,t)]
-  ];
+  add('raditz',raditz.x,raditz.y,()=>root.KiCast.draw(c,'raditz',raditz.x,raditz.y,{dir:'right',talk:speaker==='Raditz',t}));
+  // Once Ginyu is back in his own body he lies across his lane; his box follows the fallen pose.
+  add('ginyu-body',ginyuBody.x+(restored?3:0),ginyuBody.y,()=>root.KiEncounterSprites.draw(c,ginyuBody,0,t),restored?'ginyu-down':'ginyu');
+  add('goku-body',other.x,other.y,()=>game().drawBorrowedBody(c,other,t),'goku');
   if(scene.line===2&&recovering){
-   const approach=Math.max(0,1-t/.75);
-   actors.push([shot.y-23,()=>drawVegeta(c,{x:shot.x+15+approach*23,y:shot.y-23},t,approach>0)]);
+   const approach=Math.max(0,1-t/.75),at={x:shot.x+66+approach*20,y:shot.y+2};
+   add('vegeta',at.x,at.y,()=>drawVegeta(c,at,t,approach>0));
   }
-  for(const [,draw] of actors.sort((a,b)=>a[0]-b[0]))draw();
+  root.KiNamekVisuals.stage(c,cast);
   if(recovering&&scene.line===0&&t<1.15){
    const targetY=ginyuBody.y-23;
    drawBodyChange(c,other,ginyuBody.x,targetY,t,game().borrowedMuzzle(other,t));
@@ -783,46 +787,58 @@ function paint(c,w,h,background){
   root.KiNamekVisuals.lens(c,w,h);
   return;
  }
- root.KiCast.draw(c,'goku',castX-20,shot.y+13,{dir:'right',talk:speaker==='Goku',t});
  const duoScene=shot===duoGate||shot===duoReport||captainScene;
- const alliance=shot===westernShoal||shot===westernReport||shot===recoomeGate||shot===recoomeReport;
+ const alliance=shot===westernShoal||shot===westernReport||shot===recoomeReport;
  const intercept=shot===basin||shot===ridge||shot===duel||shot===zarbonGate;
- root.KiCast.draw(c,'raditz',castX+(duoScene?2:alliance||intercept?1:20),shot.y+(shot===duoGate?25:alliance||duoScene?13:intercept?25:11),
-  {dir:alliance||intercept||duoScene?'right':'left',talk:speaker==='Raditz',t});
- if(shot===hideout)root.KiCast.draw(c,'bulma',shot.x+9,shot.y-10,{dir:'down',talk:speaker==='Bulma',t});
- if(shot===basin)drawGuldo(c,shot.x+43,shot.y-7,t,speaker==='Guldo');
- if(shot===ridge||shot===duel)drawDodoria(c,{x:shot.x+38,y:shot.y-8},t,speaker==='Dodoria');
- if(shot===zarbonGate)root.KiEncounterSprites.draw(c,{variant:zarbon.variant,x:shot.x+35,y:shot.y-7,talk:speaker==='Zarbon'},Math.PI,t);
- if(shot===westernBeach){
-  root.KiLibrarySprites.drawEnemy(c,{...trackers[0],x:shot.x+33+Math.max(0,1-t)*12,y:shot.y-5,walking:t<1,gait:t*10},'left',t);
+ // [Goku x, Goku y, Raditz x, Raditz y] relative to the shot
+ const lineup=shot===recoomeGate||shot===duoGate?[-42,6,-16,8]:shot===westernBeach?[-36,6,-10,7]:
+  alliance||intercept||duoScene?[-30,6,-4,7]:shot===hideout?[-26,7,0,6]:[-24,7,20,6];
+ const goku={x:shot.x+lineup[0],y:shot.y+lineup[1]},raditz={x:shot.x+lineup[2],y:shot.y+lineup[3]};
+ add('goku',goku.x,goku.y,()=>root.KiCast.draw(c,'goku',goku.x,goku.y,{dir:'right',talk:speaker==='Goku',t}));
+ add('raditz',raditz.x,raditz.y,()=>root.KiCast.draw(c,'raditz',raditz.x,raditz.y,
+  {dir:alliance||intercept||duoScene||shot===recoomeGate||shot===westernBeach?'right':'left',talk:speaker==='Raditz',t}));
+ if(alliance){
+  const at={x:shot.x+26+Math.max(0,1-elapsed/.7)*14,y:shot.y+2};
+  add('vegeta',at.x,at.y,()=>drawVegeta(c,at,elapsed,elapsed<.7));
  }
+ if(shot===hideout)add('bulma',shot.x+28,shot.y+2,()=>root.KiCast.draw(c,'bulma',shot.x+28,shot.y+2,{dir:'left',talk:speaker==='Bulma',t}));
+ if(shot===basin)add('guldo',shot.x+40,shot.y-2,()=>drawGuldo(c,shot.x+40,shot.y-2,t,speaker==='Guldo'));
+ if(shot===ridge||shot===duel)add('dodoria',shot.x+38,shot.y-2,()=>drawDodoria(c,{x:shot.x+38,y:shot.y-2},t,speaker==='Dodoria'));
+ if(shot===zarbonGate)add('zarbon',shot.x+32,shot.y-2,()=>root.KiEncounterSprites.draw(c,{variant:zarbon.variant,x:shot.x+32,y:shot.y-2,talk:speaker==='Zarbon'},Math.PI,t));
+ if(shot===westernBeach){
+  const x=shot.x+28+Math.max(0,1-t)*12;
+  add('scout',x,shot.y-1,()=>root.KiLibrarySprites.drawEnemy(c,{...trackers[0],x,y:shot.y-1,walking:t<1,gait:t*10},'left',t));
+ }
+ let shotFx=null;
  if(shot===recoomeGate){
   const firing=speaker==='Vegeta';
   const attack=firing&&t<.84?{time:t,windup:.36,ranged:true,x:1,y:0}:null;
-  drawVegeta(c,{x:shot.x+1,y:shot.y-17,angle:0,attack},t);
-  drawRecoome(c,{x:shot.x+41,y:shot.y-7,talk:speaker==='Recoome',hurt:firing&&t>.60&&t<.68?.68-t:0},t);
-  if(firing&&t>=.36)openingShot(c,shot.x+10,shot.y-29,t-.36);
+  add('vegeta',shot.x+10,shot.y-1,()=>drawVegeta(c,{x:shot.x+10,y:shot.y-1,angle:0,attack},t));
+  add('recoome',shot.x+44,shot.y,()=>drawRecoome(c,{x:shot.x+44,y:shot.y,talk:speaker==='Recoome',hurt:firing&&t>.60&&t<.68?.68-t:0},t));
+  if(firing&&t>=.36)shotFx=()=>openingShot(c,shot.x+19,shot.y-13,t-.36);
  }
  if(shot===duoGate){
-  const elapsed=(performance.now()-sceneStart)/1000;
-  drawVegeta(c,{x:shot.x+9,y:shot.y-14,angle:0},t);
-  for(const [member,offset,lane] of [[burter,36,-8],[jeice,53,18]]){
-   const approach=Math.max(0,1-elapsed/.85)*(member===burter?22:13);
-   root.KiEncounterSprites.draw(c,{...member,x:shot.x+offset+approach,y:shot.y+lane,
-    walking:approach>0,gait:elapsed*12,talk:approach===0&&speaker===member.name},Math.PI,t);
+  add('vegeta',shot.x+5,shot.y,()=>drawVegeta(c,{x:shot.x+5,y:shot.y,angle:0},t));
+  for(const [member,offset,lane] of [[burter,30,-2],[jeice,54,8]]){
+   const approach=Math.max(0,1-elapsed/.85)*12,x=shot.x+offset+approach,y=shot.y+lane;
+   add(member===burter?'burter':'jeice',x,y,()=>root.KiEncounterSprites.draw(c,{...member,x,y,
+    walking:approach>0,gait:elapsed*12,talk:approach===0&&speaker===member.name},Math.PI,t));
   }
  }
+ let change=false,member=null;
  if(captainScene){
   const incoming=Math.max(0,1-(performance.now()-sceneStart)/850);
-  const change=shot===captainReport&&speaker==='Captain Ginyu'&&scene.line===2;
-  const member={...captainBoss,x:shot.x+34+(shot===captainGate?incoming*15:0),y:shot.y-7,
+  change=shot===captainReport&&speaker==='Captain Ginyu'&&scene.line===2;
+  member={...captainBoss,x:shot.x+30+(shot===captainGate?incoming*15:0),y:shot.y+6,
    walking:shot===captainGate&&incoming>0,gait:incoming*14,talk:speaker==='Captain Ginyu'&&!change,
    attack:change?{x:-1,y:.37,time:Math.min(t,.60),windup:.42,special:{beam:true}}:null};
-  root.KiEncounterSprites.draw(c,member,Math.PI,t);
-  if(change)drawBodyChange(c,member,castX-20,shot.y-12,t);
+  add('ginyu',member.x,member.y,()=>root.KiEncounterSprites.draw(c,member,Math.PI,t));
  }
- if(shot===duoReport)drawVegeta(c,{x:shot.x+25,y:shot.y-4},t);
- if(shot===cache)drawBall(c,t);
+ if(shot===duoReport)add('vegeta',shot.x+24,shot.y+1,()=>drawVegeta(c,{x:shot.x+24,y:shot.y+1},t));
+ if(shot===cache)cast.push({y:cache.y,draw:()=>drawBall(c,t)});
+ root.KiNamekVisuals.stage(c,cast);
+ if(change)drawBodyChange(c,member,goku.x,goku.y-25,t);
+ if(shotFx)shotFx();
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }

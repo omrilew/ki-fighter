@@ -117,10 +117,18 @@ function actors(hideout){
 function paint(c,w,h,background,hideout){
  const t=(performance.now()-scene.started)/1000;
  const at=scene.shot==='hideout'?hideout:scene.shot==='gate'?gate:audience;
- const scale=1.26+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.40:.52);
- c.save();c.translate(w/2,baseline);c.scale(scale,scale);c.translate(-at.x,-at.y);
- background(c,at.x-w/(2*scale),at.y-baseline/scale,w/scale,h/scale,false);
  const meeting=scene.shot==='audience'||scene.shot==='ball';
+ // The audience frames sit a little higher so the seated Elder keeps his head in shot.
+ const scale=1.26+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.40:.52),focusY=at.y-(meeting?8:0);
+ c.save();c.translate(w/2,baseline);c.scale(scale,scale);c.translate(-at.x,-focusY);
+ background(c,at.x-w/(2*scale),focusY-baseline/scale,w/scale,h/scale,false);
+ const stageCast=root.KiNamekVisuals.stage;
+ // Gohan and Dende hold the left of frame; the host of each shot holds the right.
+ const gohan={x:at.x-(meeting?42:30),y:at.y+(meeting?4:6)},dende={x:at.x-(meeting?16:4),y:at.y+(meeting?5:8)};
+ const cast=[
+  {id:'gohan',...gohan,draw:c=>root.KiCast.draw(c,'gohan',gohan.x,gohan.y,{dir:'right',t,talk:scene.speaker==='Gohan'})},
+  {id:'dende',...dende,draw:c=>root.KiNamekVillage.drawDende(c,dende,t,false,scene.speaker==='Dende')}
+ ];
  if(meeting){
   const wall=c.createRadialGradient(at.x,at.y-28,6,at.x,at.y-19,108);
   wall.addColorStop(0,'#61756a');wall.addColorStop(1,'#243b3a');
@@ -133,21 +141,23 @@ function paint(c,w,h,background,hideout){
    c.fillStyle='#72887b';c.fillRect(at.x+dx-3,at.y-68,6,36);
    c.fillStyle='#91a49a';c.fillRect(at.x+dx-4,at.y-33,8,3);
   }
-  draw(c,'guru',at.x+17,at.y-3,t,true);
+  cast.push({id:'guru',x:at.x+28,y:at.y-2,draw:c=>draw(c,'guru',at.x+28,at.y-2,t,true)});
+  stageCast(c,cast);
   if(scene.shot==='audience'){
-   const glow=c.createRadialGradient(at.x-20,at.y-25,1,at.x-20,at.y-25,27);
+   const glow=c.createRadialGradient(gohan.x,gohan.y-26,1,gohan.x,gohan.y-26,27);
    glow.addColorStop(0,'#fff4ad90');glow.addColorStop(1,'#ffe98b00');
    c.save();c.globalAlpha=.45+.35*Math.sin(t*3)**2;c.fillStyle=glow;
-   c.fillRect(at.x-48,at.y-53,56,56);c.restore();
+   c.fillRect(gohan.x-28,gohan.y-54,56,56);c.restore();
   }
- }else if(scene.shot==='gate'){
-  root.KiNamekVisuals.building(c,'sanctuary',house.x,house.y,102);
-  draw(c,'nail',at.x+16,at.y-4,t,scene.speaker==='Nail',2);
- }else root.KiCast.draw(c,'bulma',at.x+20,at.y,{dir:'left',t});
- root.KiCast.draw(c,'gohan',at.x-24,at.y+12,{dir:'right',t,talk:scene.speaker==='Gohan'});
- root.KiNamekVillage.drawDende(c,{x:at.x-4,y:at.y+15},t,false,scene.speaker==='Dende');
+ }else{
+  if(scene.shot==='gate'){
+   cast.push({y:house.y,draw:c=>root.KiNamekVisuals.building(c,'sanctuary',house.x,house.y,102)});
+   cast.push({id:'nail',x:at.x+26,y:at.y+2,draw:c=>draw(c,'nail',at.x+26,at.y+2,t,scene.speaker==='Nail',2)});
+  }else cast.push({id:'bulma',x:at.x+24,y:at.y+3,draw:c=>root.KiCast.draw(c,'bulma',at.x+24,at.y+3,{dir:'left',t})});
+  stageCast(c,cast);
+ }
  if(scene.shot==='ball'){
-  const x=at.x+3,y=at.y-17+Math.sin(t*3)*1.4;
+  const x=at.x+6,y=at.y-17+Math.sin(t*3)*1.4;
   if(ball.naturalWidth)c.drawImage(ball,x-5,y-5,10,10);
  }
  c.restore();

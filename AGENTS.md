@@ -104,7 +104,7 @@ Every session and agent works this way unless the owner asks otherwise.
 
 **Merge and test**
 - The coordinator merges the batch branches into the feature branch. On a `?v=` conflict in the script line of `index.html`, keep every changed token from both sides. Then rerun the smoke and unit tests.
-- Push and open one pull request per batch. CI is the Chromium run for the whole batch: `browser-regression.yml` runs the e2e matrix, and the owner pays no tokens for it.
+- Push and open one pull request per batch. CI is the Chromium run for the batch, and the owner pays no tokens for it. On a pull request, `browser-regression.yml` runs the tests the change affects plus the core set, selected by `scripts/select-tests.cjs`. Pushes to `main` and feature branches run the full suite. Add every new browser test to `tests/browser-matrix.json`.
 - Merge to `main` only when every check run has completed with `success`. A failure is either fixed or rerun once to show it is flaky; report which. Never skip a test to get green. A test that still fails stays out of the CI matrix and is listed in the pull request.
 - Reproduce a CI failure locally only for that one test, using `scripts/run-tests.cjs <filter>`.
 - Send the owner the contact sheet plus a short summary covering what changed, what is unverified and what is next.

@@ -136,11 +136,11 @@ function paintFinal(c,w,h,background,scene,third,finalForm,drawVegeta,report){
   :t<.90?{poseClip:'beam',poseProgress:(t-.47)/.43}:{poseClip:'recovery',poseProgress:clamp((t-.9)/.36)});
  root.KiEncounterSprites.draw(c,enemy,Math.PI,elapsed);
  if(reveal<1)pressure(c,x,y,elapsed,.95*Math.sin(reveal*Math.PI));
- const vx=shot.x-20-fall*9,vy=shot.y-9;
+ const vx=shot.x-24-fall*4,vy=shot.y-18;
  drawVegeta(c,{x:vx,y:vy,angle:0,talk:speaker==='Vegeta',
   groundedProgress:fall||undefined},elapsed);
  const rescue=report||line>3?1:line===3?clamp(t/.72):0;
- cast(c,'krillin',shot.x-51+rescue*9,shot.y+7-rescue*4,elapsed,
+ cast(c,'krillin',shot.x-59+rescue*8,shot.y+7-rescue*4,elapsed,
   {dir:'right',walk:rescue>0&&rescue<1,talk:speaker==='Krillin'});
  if(shotFired&&t<.83){
   const pose=root.KiEncounterSprites.muzzle({...enemy,faceAngle:Math.PI},elapsed);
@@ -151,7 +151,7 @@ function paintFinal(c,w,h,background,scene,third,finalForm,drawVegeta,report){
   c.strokeStyle='#ef408e';c.lineWidth=4;c.stroke();
   c.strokeStyle='#fff4fa';c.lineWidth=1.35;c.stroke();c.restore();
  }
- const brothers=[['goku',shot.x-19,shot.y+21],['raditz',shot.x+10,shot.y+23]];
+ const brothers=[['raditz',shot.x+19,shot.y+33],['goku',shot.x-13,shot.y+38]];
  for(const [id,bx,by] of brothers){
   if(ignition>0)root.KiCast.saiyanAura(c,bx,by,elapsed,charge?ignition: .57);
   cast(c,id,bx,by,elapsed,{dir:'right',surge,charge,talk:speaker.toLowerCase()===id,

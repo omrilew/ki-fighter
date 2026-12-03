@@ -745,13 +745,15 @@ function sprite(c,name,flip=false){
  c.save();if(flip)c.scale(-1,1);c.drawImage(forest,sx,0,sw,sh,-w/2,-h+2,w,h);c.restore();
 }
 // Fade tall scenery that would cover a conversation actor or nearby fighter.
+// During a directed cutscene any prop (bushes too) in front of the cast drops to a faint ghost.
 function sceneryOpacity(o,w,h,conversations=[]){
- if(h<28)return 1;
- if(conversations.some(f=>f.y<o.y&&o.y-f.y<h*o.scale*.85&&Math.abs(f.x-o.x)<w*o.scale*.42))return .26;
+ const directed=!!root.KiCutscene?.active();
+ if(h<28&&!directed)return 1;
+ if(conversations.some(f=>f.y<o.y&&o.y-f.y<h*o.scale*.85&&Math.abs(f.x-o.x)<w*o.scale*.42))return directed?.1:.26;
  const g=root.KiGame,list=g?.player?[g.player,...(g.enemies?.()||[])]:[];
  for(const f of list){
   if(f.hp<=0||f.y>=o.y||o.y-f.y>h*o.scale*.85||Math.abs(f.x-o.x)>w*o.scale*.42)continue;
-  if(f===g.player||Math.hypot(f.x-g.player.x,f.y-g.player.y)<110)return .45;
+  if(f===g.player||Math.hypot(f.x-g.player.x,f.y-g.player.y)<110)return directed?.1:.45;
  }
  return 1;
 }

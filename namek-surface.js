@@ -169,7 +169,8 @@ function paint(c,w,h,shotId){
  const seconds=(performance.now()-started)/1000;
  const t=1-Math.exp(-seconds*2.8);
  const shore=shot==='shore',scan=shot==='scan';
- const centerX=X(shore?704:scan?1168:1110),centerY=Y(shore?511:scan?510:443);
+ // the shore shot frames the cast beside the ship, not in front of its hull
+ const centerX=shore?744:X(scan?1168:1110),centerY=Y(shore?511:scan?510:443);
  const zoom=scan?1.34+t*.18:1.32+t*.12;
  const focusX=centerX+(1-t)*(scan?18:-12);
  const focusY=centerY+4-t*4;
@@ -179,37 +180,38 @@ function paint(c,w,h,shotId){
  background(c,focusX-w/(2*zoom),focusY-horizon/zoom,w/zoom,h/zoom,false);
  const cast=[];
  function actor(id,x,y,dir,walk=false){
-  cast.push({y,draw:()=>root.KiCast.draw(c,id,x,y,{dir,walk,t:seconds,talk:speaker===id[0].toUpperCase()+id.slice(1)})});
+  cast.push({id,x,y,draw:()=>root.KiCast.draw(c,id,x,y,{dir,walk,t:seconds,talk:speaker===id[0].toUpperCase()+id.slice(1)})});
  }
  if(scan){
   const distance=Math.min(seconds*21,22);
   const dx=22-distance;
-  for(const [i,x,y] of [[0,centerX-21+dx,centerY+3],[1,centerX+9+dx,centerY-10],[2,centerX+17+dx,centerY+16]]){
-   cast.push({y,draw:()=>root.KiLibrarySprites.drawEnemy(c,{
+  // a loose wedge: each scout keeps his own lane so no two bodies cross
+  for(const [i,x,y] of [[0,centerX-30+dx,centerY+3],[1,centerX+dx,centerY-4],[2,centerX+30+dx,centerY+7]]){
+   cast.push({id:'scout-'+i,body:'scout',x,y,draw:()=>root.KiLibrarySprites.drawEnemy(c,{
     x,y,kind:'soldier',variant:patrol[i].variant,phase:i*.27,walking:distance<22,gait:distance*.30
    },'left',seconds)});
   }
   const sweep=-.65+Math.sin(seconds*2.1)*.33;
-  c.save();c.translate(centerX-22+dx,centerY-22);c.rotate(sweep);
+  c.save();c.translate(centerX-31+dx,centerY-22);c.rotate(sweep);
   const light=c.createLinearGradient(0,0,-85,0);
   light.addColorStop(0,'#adffc4a0');light.addColorStop(1,'#adffc400');
   c.fillStyle=light;c.beginPath();c.moveTo(0,0);c.lineTo(-85,20);c.lineTo(-85,-20);c.closePath();c.fill();
   c.restore();
  }else if(shore){
   cast.push({y:505,draw:()=>root.KiNamekFlight.drawShip(c,700,505,64)});
-  actor('goku',692-9*(1-t),530,'right',t<.85);
-  actor('raditz',721,528,'left');
+  actor('goku',732-8*(1-t),514,'right',t<.85);
+  actor('raditz',762,512,'left');
  }else{
   cast.push({y:bunker.y,draw:()=>visuals().building(c,'hall',bunker.x,bunker.y,84)});
-  actor('goku',centerX-2-10*(1-t),centerY+9,'right',t<.85);
-  actor('bulma',centerX+22,centerY+4,'left');
-  actor('raditz',centerX-27,centerY+16,'right');
+  actor('goku',centerX-1-6*(1-t),centerY+7,'right',t<.85);
+  actor('bulma',centerX+26,centerY+4,'left');
+  actor('raditz',centerX-33,centerY+9,'right');
  }
  for(const prop of props){
   const [src,x,y,size]=prop;
   cast.push({y,draw:()=>visuals().draw(c,src,x,y,size)});
  }
- for(const entry of cast.sort((a,b)=>a.y-b.y))entry.draw();
+ visuals().stage(c,cast);
  c.restore();
  visuals().lens(c,w,h);
 }

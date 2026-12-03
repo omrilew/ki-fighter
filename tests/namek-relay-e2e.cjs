@@ -3,6 +3,31 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium,devices}=require('playwright');
 
+// Cutscene staging check: reads the cast of the last painted frame from
+// KiNamekVisuals.staging(). No two bodies may overlap, every body stays in
+// frame, and every pair of feet stays above the dialog box.
+async function checkStaging(page,label){
+ await page.waitForTimeout(1300); // let walk-ins and the camera push-in settle
+ const report=await page.evaluate(()=>{
+  const cast=KiNamekVisuals.staging(),view=document.querySelector('#kfg canvas').getBoundingClientRect();
+  const dialog=Math.min(...[...document.querySelectorAll('#kfstory .ks-box,#kfstory .ks-box *,#kfstory .ks-name')]
+   .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>r.top));
+  const overlaps=[];
+  for(let i=0;i<cast.length;i++)for(let j=i+1;j<cast.length;j++){
+   const a=cast[i],b=cast[j];
+   const ox=Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2),oy=Math.min(a.y,b.y)-Math.max(a.y-a.h,b.y-b.h);
+   if(ox>1&&oy>1)overlaps.push(a.id+'/'+b.id);
+  }
+  return {ids:cast.map(o=>o.id),overlaps,
+   low:cast.filter(o=>view.top+o.screen.feet*view.height>dialog).map(o=>o.id),
+   out:cast.filter(o=>o.screen.left<-.02||o.screen.right>1.02||o.screen.top<-.02).map(o=>o.id)};
+ });
+ assert(report.ids.length>=2,label+': cast recorded');
+ assert.deepEqual(report.overlaps,[],label+': bodies overlap '+report.ids);
+ assert.deepEqual(report.low,[],label+': feet under the dialog box');
+ assert.deepEqual(report.out,[],label+': body leaves the frame');
+}
+
 (async()=>{
  const browser=await chromium.launch();
  const out=process.env.TEST_ARTIFACT_DIR||'/tmp/ki-namek-relay';
@@ -28,7 +53,12 @@ const {chromium,devices}=require('playwright');
     await page.locator('#kfinteract').click();
     await page.waitForFunction(()=>KiNamekFlight.cutscene()==='relay');
     const next=page.locator('#kfstory-choices').getByRole('button',{name:'Next',exact:true});
-    while(await next.isVisible())await next.click();
+    let beat=0;
+    while(await next.isVisible()){
+     await checkStaging(page,profile+' namek-relay '+(await page.evaluate(()=>KiNamekRelay.save().stage))+' beat '+beat++);
+     await next.click();
+    }
+    await checkStaging(page,profile+' namek-relay last beat');
     if(beforeContinue)await beforeContinue();
     await page.locator('#kfstory-choices').getByRole('button',{name:'Continue',exact:true}).click();
    }

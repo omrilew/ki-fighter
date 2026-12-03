@@ -3,6 +3,31 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium,devices}=require('playwright');
 
+// Cutscene staging check: reads the cast of the last painted frame from
+// KiNamekVisuals.staging(). No two bodies may overlap, every body stays in
+// frame, and every pair of feet stays above the dialog box.
+async function checkStaging(page,label){
+ await page.waitForTimeout(1300); // let walk-ins and the camera push-in settle
+ const report=await page.evaluate(()=>{
+  const cast=KiNamekVisuals.staging(),view=document.querySelector('#kfg canvas').getBoundingClientRect();
+  const dialog=Math.min(...[...document.querySelectorAll('#kfstory .ks-box,#kfstory .ks-box *,#kfstory .ks-name')]
+   .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>r.top));
+  const overlaps=[];
+  for(let i=0;i<cast.length;i++)for(let j=i+1;j<cast.length;j++){
+   const a=cast[i],b=cast[j];
+   const ox=Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2),oy=Math.min(a.y,b.y)-Math.max(a.y-a.h,b.y-b.h);
+   if(ox>1&&oy>1)overlaps.push(a.id+'/'+b.id);
+  }
+  return {ids:cast.map(o=>o.id),overlaps,
+   low:cast.filter(o=>view.top+o.screen.feet*view.height>dialog).map(o=>o.id),
+   out:cast.filter(o=>o.screen.left<-.02||o.screen.right>1.02||o.screen.top<-.02).map(o=>o.id)};
+ });
+ assert(report.ids.length>=2,label+': cast recorded');
+ assert.deepEqual(report.overlaps,[],label+': bodies overlap '+report.ids);
+ assert.deepEqual(report.low,[],label+': feet under the dialog box');
+ assert.deepEqual(report.out,[],label+': body leaves the frame');
+}
+
 (async()=>{
  const browser=await chromium.launch();
  const output=process.env.TEST_ARTIFACT_DIR||'/tmp/ki-namek-surface';
@@ -45,7 +70,9 @@ const {chromium,devices}=require('playwright');
     const choices=page.locator('#kfstory-choices');
     const next=choices.getByRole('button',{name:'Next',exact:true});
     await page.waitForFunction(()=>KiNamekFlight.cutscene()==='surface');
+    let beat=0;
     while(await next.isVisible()){
+     await checkStaging(page,name+' namek-landing '+(await page.evaluate(()=>KiNamekSurface.save().stage))+' beat '+beat++);
      await next.click();
      if(await page.locator('#kfstory-title').textContent()==='Frieza Force Scout'){
       await page.waitForFunction(()=>scoutDesigns.size===3);
@@ -53,6 +80,7 @@ const {chromium,devices}=require('playwright');
       await page.screenshot({path:path.join(output,name+'-scouter-cutscene.png')});
      }
     }
+    await checkStaging(page,name+' namek-landing last beat');
     await choices.getByRole('button',{name:'Continue',exact:true}).click();
     await page.waitForFunction(()=>KiGame.isPlaying()&&!KiNamekFlight.cutscene());
    }
@@ -148,6 +176,25 @@ const {chromium,devices}=require('playwright');
    await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(763,574),vx:0,vy:0}));
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.variant==='frieza-gold-reptile'));
    assert.equal(await page.evaluate(id=>KiGame.enemies().some(e=>e.id===id),optionalId),false);
+   // namek-village: every shot of Moori's flashback keeps the cast apart and clear of the dialog box.
+   const cleared=['namek-village-west','namek-village-east'];
+   for(const village of [{stage:'available'},{stage:'approach'},{stage:'rescue',cleared},
+    {stage:'escort',cleared,dende:await page.evaluate(()=>KiNamekGeo.at(1158,329))}]){
+    await page.evaluate(village=>{
+     KiNamekSurface.load({...KiNamekSurface.save(),village});
+     const at=KiNamekSurface.target();
+     Object.assign(KiGame.player,{x:at.x,y:at.y+4,vx:0,vy:0,fly:false});
+    },village);
+    await page.locator('#kfinteract').click();
+    await page.waitForFunction(()=>KiNamekFlight.cutscene()==='village');
+    const next=page.locator('#kfstory-choices').getByRole('button',{name:'Next',exact:true});
+    let beat=0;
+    while(await next.isVisible()){await checkStaging(page,name+' namek-village '+village.stage+' beat '+beat++);await next.click()}
+    await checkStaging(page,name+' namek-village '+village.stage+' last beat');
+    if(village.stage==='available')await page.screenshot({path:path.join(output,name+'-village-flashback.png')});
+    await page.locator('#kfstory-choices').getByRole('button',{name:'Continue',exact:true}).click();
+    await page.waitForFunction(()=>!KiNamekFlight.cutscene());
+   }
    assert.deepEqual(errors,[]);
    await page.close();
    console.log(name+' Namek shore, flight, combat, and resume passed');
