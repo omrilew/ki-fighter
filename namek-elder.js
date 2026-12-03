@@ -17,13 +17,13 @@ ball.src='assets/ki-fighter-art-library/master-art-pack/20_items_ui/item-dragonb
 function draw(c,id,x,y,elapsed=0,gesture=false){
  if(!images[id]){
   images[id]=new Image();
-  images[id].src='assets/namek-elder/'+id+'.png';
+  images[id].src='assets/namek-elder/'+id+'.png'+(id==='guru'?'?v=approved-1':'');
  }
  const sprite=images[id];
  if(!sprite.naturalWidth)return;
  const width=id==='guru'?65:40;
- const frame=gesture&&elapsed>.32?1:0;
- const bob=Math.sin(elapsed*2)*.3;
+ const frame=id==='guru'?(gesture?Math.min(3,Math.floor(elapsed/.44)):Math.floor(elapsed*2)%2):gesture&&elapsed>.32?1:0;
+ const bob=id==='guru'?0:Math.sin(elapsed*2)*.3;
  c.save();c.imageSmoothingEnabled=true;
  c.drawImage(sprite,frame*128,0,128,192,x-width/2,y-width*180/128+bob,width,width*1.5);
  c.restore();
@@ -144,7 +144,7 @@ function paint(c,w,h,background,hideout){
   draw(c,'nail',at.x+16,at.y-4,t,scene.speaker==='Nail');
  }else root.KiCast.draw(c,'bulma',at.x+20,at.y,{dir:'left',t});
  root.KiCast.draw(c,'gohan',at.x-24,at.y+12,{dir:'right',t,talk:scene.speaker==='Gohan'});
- root.KiNamekVillage.drawDende(c,{x:at.x-4,y:at.y+15},t);
+ root.KiNamekVillage.drawDende(c,{x:at.x-4,y:at.y+15},t,false,scene.speaker==='Dende');
  if(scene.shot==='ball'){
   const x=at.x+3,y=at.y-17+Math.sin(t*3)*1.4;
   if(ball.naturalWidth)c.drawImage(ball,x-5,y-5,10,10);

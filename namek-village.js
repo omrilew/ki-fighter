@@ -19,15 +19,15 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let stage='available',cleared=new Set(),dende={...child},scene=null;
 const active=()=>!['available','complete'].includes(stage);
 const art={};
-function body(c,actor,t,step=false){
- const action=step?'walk':'idle';
+function body(c,actor,t,step=false,talking=false){
+ const action=step?'walk':talking?'talk':'idle';
  if(!art[action]){
   art[action]=new Image();
-  art[action].src='assets/namek-village/dende-'+action+'.png?v=2';
+  art[action].src='assets/namek-village/dende-'+action+'.png?v=approved-1';
  }
  const image=art[action];
  if(!image.naturalWidth)return;
- const frame=step?Math.floor((actor.travel??0)/3.6)%3:Math.floor(t*2)%2;
+ const frame=step?Math.floor((actor.travel??0)/3.6)%4:talking?Math.floor(t*7)%5:Math.floor(t*2)%2;
  c.save();c.imageSmoothingEnabled=true;
  c.drawImage(image,frame*128,(actor.row??0)*192,128,192,actor.x-13,actor.y-36,25.6,38.4);
  c.restore();
@@ -155,7 +155,7 @@ function paint(c,w,h,background,hideout){
  ]:[{id:'krillin',x:place.x+23,y:place.y+2},{id:'gohan',x:place.x-12+ease*6,y:place.y+8}];
  const layers=shot==='hideout'?[{y:place.y-8,storyDraw:c=>root.KiNamekVisuals.building(c,'hall',place.x-26,place.y-8,84)}]:
   huts.map(({x,y})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,x===1117?'hall':'hut',x,y,x===1117?60:53)}));
- if(shot!=='hideout')layers.push({y:place.y+11,storyDraw:c=>body(c,{x:place.x+7,y:place.y+11},elapsed)});
+ if(shot!=='hideout')layers.push({y:place.y+11,storyDraw:c=>body(c,{x:place.x+7,y:place.y+11},elapsed,false,speaker==='Dende')});
  for(const actor of cast)layers.push({y:actor.y,storyDraw:c=>root.KiCast.draw(c,actor.id,actor.x,actor.y,{
   t:elapsed,dir:actor.x<place.x?'right':'left',talk:speaker.toLowerCase()===actor.id})});
  for(const layer of layers.sort((a,b)=>a.y-b.y))layer.storyDraw(c);
