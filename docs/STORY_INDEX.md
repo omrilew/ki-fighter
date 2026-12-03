@@ -17,7 +17,8 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | <a id="namek-02"></a>`namek-02` | Frieza’s Shadow | Namek · Landing Shore, Bulma’s Hideout | Answer Bulma’s signal, fly across the channel, land at her shelter, defeat the three scouts, and report back. The opening scenes show Raditz recognizing Frieza’s armor, an animated scout sweep, and Bulma marking the village after the patrol. The blue finned scout, Appule, and green horned heavy appear in the cutscene and fight. Four optional patrols unlock after reporting to Bulma and feature the other eight Frieza Force fighters. Patrols use distance-driven strides and step into their melee strikes after a visible wind-up. Gohan’s account unlocks the Moori’s Village flashback. |
 | <a id="namek-03"></a>`namek-03` | Rescue Dende | Namek · Moori’s Village | At the hideout, hear Gohan’s account. As Gohan, investigate the village, defeat two stragglers, and escort Dende to Krillin at the cove. Return to Bulma’s hideout as Goku. Dende points the group toward the Grand Elder. |
 | <a id="namek-04"></a>`namek-04` | The Grand Elder | Namek · Grand Elder’s Refuge | Speak with Dende after the rescue, fly east as Gohan, meet Nail and defeat two pursuers. Guru unlocks Gohan’s potential and entrusts the One-Star Dragon Ball to the group. |
-| <a id="namek-05"></a>`namek-05` | The Stolen Shipment | Namek · Frieza Force Relay | After Guru’s audience, speak to Raditz at the refuge. Fly across the eastern channel and raid the relay as Goku with Raditz providing support. Defeat the sentry and captain, then recover the Two-Star Dragon Ball. The distress call sets up the Ginyu Force’s arrival. |
+| <a id="namek-05"></a>`namek-05` | The Stolen Shipment | Namek · Frieza Force Relay | After Guru’s audience, speak to Raditz at the refuge. Fly across the eastern channel and raid the relay as Goku with Raditz providing support. Defeat the sentry and captain, then recover the Two-Star Dragon Ball. The distress call leads to the Ginyu Force’s arrival. |
+| <a id="namek-06"></a>`namek-06` | The Ginyu Force Arrives | Namek · Southern Basin | Warn Bulma at the hideout, then intercept Guldo before he can lead the Force to the two secured Dragon Balls. Dodge his Psychic Hold, fight alongside Raditz, and regroup as the other four pods close in. |
 
 ### Training handoffs
 
@@ -111,7 +112,7 @@ West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
 | Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Decide which additional Earth defenders join the invasion. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
-| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, and the stolen shipment | The remaining Dragon Balls, Ginyu, and the Frieza battles. |
+| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, and Guldo’s interception | The remaining Dragon Balls, Dodoria’s pursuit, Zarbon’s duel and transformation, the rest of the Ginyu Force, and the Frieza battles. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 
 ## Maintaining this index

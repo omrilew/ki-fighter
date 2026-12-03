@@ -3,6 +3,7 @@
 'use strict';
 const motion=root.KiEncounterMotion;
 const profiles={
+ 'ginyu-guldo':{height:34,speed:36,reach:30,windup:.58,recovery:.33},
  'blue-armored-trooper':{height:34,speed:40,reach:29,windup:.43,recovery:.45},
  'hooded-raider':{height:33,speed:51,reach:35,lunge:104,windup:.35,recovery:.32},
  'mohawk-brawler':{height:36,speed:29,reach:28,windup:.56,recovery:.60},
@@ -26,32 +27,41 @@ function sprite(id){
  }
  return sheets.get(id);
 }
+const guldo='ginyu-guldo';
+const guldoMotion=root.KiGuldoMotion;
+sprite(guldo);
 const clamp=n=>Math.max(0,Math.min(1,n));
 function draw(c,o,angle,t){
  const boss=bossVisuals[o.variant];
  const profile=profiles[o.variant]||boss;
- if(!profile||!motion?.roster[o.variant])return false;
+ if(!profile||(o.variant!==guldo&&!motion?.roster[o.variant]))return false;
  const image=sprite(o.variant);
  if(!image.naturalWidth)return false;
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;
+ const isGuldo=o.variant===guldo;
  let clip='idle',phase=(t*.75+(o.phase||0))%1,lift=0;
  if(o.koTime){clip='ko';phase=1-o.koTime/.29}
  else if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
+ else if(isGuldo&&o.talk){clip='talk';phase=(t/guldoMotion.clips.talk.duration)%1}
  else if(attack){
   const elapsed=attack.time-attack.windup;
-  if(elapsed<0){clip=boss?.height&&(attack.ranged||attack.special)?'charge':'telegraph';phase=attack.time/attack.windup}
+  if(elapsed<0){clip=(boss?.height||isGuldo)&&(attack.ranged||attack.special)?'charge':'telegraph';phase=attack.time/attack.windup}
   else{
    const lunge=attack.lunge?.22:0;
    clip='attack';phase=elapsed/(lunge+(attack.special?.55:profile.recovery));
+   if(isGuldo&&elapsed>=lunge+.22){
+    clip='recovery';
+    phase=(elapsed-lunge-.22)/Math.max(.07,(attack.special?.55:profile.recovery)-.22);
+   }
    if(lunge&&elapsed<lunge)lift=Math.sin(elapsed/lunge*Math.PI)*5;
   }
  }else if(o.walking||o.stride>.15){clip='walk';phase=((o.gait||0)/(Math.PI*2))%1}
- const count=motion.clips[clip];
- const frame=starts[clip]+Math.min(count-1,Math.floor(clamp(phase)*count));
- const [w,h]=motion.cell,[cx,cy]=motion.feet;
- const visual=motion.roster[o.variant];
+ const {start,count}=isGuldo?guldoMotion.clips[clip]:{start:starts[clip],count:motion.clips[clip]};
+ const frame=start+Math.min(count-1,Math.floor(clamp(phase)*count));
+ const {cell:[w,h],feet:[cx,cy]}=isGuldo?guldoMotion:motion;
+ const visual=isGuldo?{baseHeights:[112,112,112,112]}:motion.roster[o.variant];
  const bodyHeight=visual.drawHeights?.[row]??profile.height;
  const scale=bodyHeight/visual.baseHeights[row];
  c.save();
