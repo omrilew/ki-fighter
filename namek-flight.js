@@ -389,7 +389,7 @@ function journal(){
   label:labels[step],state:state.stage===step?'current':steps.indexOf(state.stage)>i?'done':'pending'
  }))]};
 }
-root.KiNamekFlight={active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,drawShip,background,actors,solid,map,
+root.KiNamekFlight={overlay:(c,x,y,w,h)=>{if(landed())surface().overlay?.(c,x,y,w,h)},active,objective,objectiveTarget:target,nearby,interact,cutscene,paint,drawShip,background,actors,solid,map,
  landed,region:()=>landed()?surface().region(game().player.x,game().player.y):'Gravity Ship · '+gravity()+'×',
  trainingComplete:()=>['arrival-ready','landed'].includes(state.stage),
  speed:()=>({20:.78,50:.68,60:.67,75:.62,100:.56})[gravity()]??1,
