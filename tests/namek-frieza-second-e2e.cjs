@@ -64,7 +64,7 @@ const {chromium,devices}=require('playwright');
      throw new Error('Second-form Frieza atlas differs from the manifest');
    });
    await interact();
-   await page.waitForTimeout(1150);
+   await page.waitForTimeout(1400);
    await shot('arrival');
    await line(/front lines/);
    await line(/Ki just doubled/);

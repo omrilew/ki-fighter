@@ -310,15 +310,15 @@ function interact(refuge,cleanup){
   ['Frieza','Very well, Vegeta. Keep watching.']
  ],friezaAfter,()=>{stage='friezaSecondNext';ally=null});
  else if(stage==='friezaSecondNext')sequence([
-  ['Frieza','Look closely, Vegeta. This is how I used to fight on the front lines.'],
+  ['Frieza · Second Form','Look closely, Vegeta. This is how I used to fight on the front lines.'],
   ['Vegeta','His Ki just doubled. Get back from the water!'],
   ['Raditz','I’ll cover the shoreline. Kakarot, keep him facing you.']
  ],secondGate,()=>{cleanup();stage='friezaSecondFight';ally=null;game().selectStoryFighter('goku')});
  else if(stage==='friezaSecondReport')sequence([
   ['Piccolo','Vegeta, get clear!'],
-  ['Frieza','A Namekian. I could have sworn your strongest warrior was already dead.'],
+  ['Frieza · Second Form','A Namekian. I could have sworn your strongest warrior was already dead.'],
   ['Piccolo','You’re looking at him. Goku, take Raditz and get Vegeta back on his feet.'],
-  ['Frieza','Then I’ll show you how much worse this can get.']
+  ['Frieza · Second Form','Then I’ll show you how much worse this can get.']
  ],secondReport,()=>{stage='friezaThirdNext';ally=null});
 
 

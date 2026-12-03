@@ -55,7 +55,7 @@ function paintSecond(c,w,h,background,scene,first,second,drawVegeta,report){
  const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
  const opening=line===0,change=opening&&!report?clamp(t/.72):1;
  const intervene=opening&&report?clamp(t/.69):1;
- const baseline=h*(w<h?.42:.48),k=(w<h?1.03:1.19)+.09*(1-Math.exp(-elapsed*2));
+ const baseline=h*(w<h?.44:.51),k=(w<h?1.03:1.19)+.09*(1-Math.exp(-elapsed*2));
  const x=shot.x+37,y=shot.y-8;
  c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
  background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
@@ -67,7 +67,7 @@ function paintSecond(c,w,h,background,scene,first,second,drawVegeta,report){
   {dir:'right',walk:intervene<1,talk:speaker==='Piccolo'&&intervene===1});
  const recoil=report&&opening?Math.sin(intervene*Math.PI):0;
  root.KiEncounterSprites.draw(c,{...(change<.67?first:second),x:x+recoil*9,y,
-  visualLift:change<1?9+Math.sin(change*Math.PI)*11:0,talk:speaker==='Frieza',
+  visualLift:change<1?9+Math.sin(change*Math.PI)*11:0,talk:speaker===second.bossName,
   hurt:recoil>.35?.08:0},Math.PI,elapsed);
  if(change<1||report&&line===3)pressure(c,x,y,elapsed,change<1?.92*Math.sin(change*Math.PI):clamp(t)*.55);
  c.restore();
