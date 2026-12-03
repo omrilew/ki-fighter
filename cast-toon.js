@@ -15,8 +15,16 @@ const HERO_H=41;      // on-screen height of the hero in world px (cartoon Goku)
 const GOHAN_FRAME_WIDTH=128,GOHAN_FRAME_HEIGHT=192,GOHAN_FEET=184,GOHAN_SCALE=HERO_H/meta.sourceHeight*.92;
 const gohanMotion=Object.fromEntries([['idle',4,5],['walk',6,11],['fly',4,9]].map(([action,count,fps])=>{
  const image=new Image();image.src='assets/cast-toon/gohan-'+action+'.png?v=4';
- return [action,{image,count,fps}];
+ return [action,{image,count,fps,scale:GOHAN_SCALE,feet:GOHAN_FEET}];
 }));
+// Goku in cutscenes and story scenes uses the same approved toon sheets as the
+// playable hero (assets/goku-toon), scaled to the cast height (150 px body).
+const GOKU_SCALE=HERO_H/150;
+const gokuMotion=Object.fromEntries([['idle',4,3,.47],['walk',6,10,.4441],['fly',4,9,.3939]].map(([action,count,fps,clipScale])=>{
+ const image=new Image();image.src='assets/goku-toon/goku-'+action+'.png';
+ return [action,{image,count,fps,scale:GOKU_SCALE*clipScale/.47,feet:180}];
+}));
+const castMotion={gohan:gohanMotion,goku:gokuMotion};
 const gohanActions=new Image();
 gohanActions.src='assets/cast-toon/gohan-actions.webp';
 const gohanActionRows={charge:0,masenkoGather:1,masenkoRelease:2,punch:3,kick:4,kiShot:5,hurt:6,ko:7,dash:8};
@@ -48,16 +56,24 @@ function draw(c,id,x,y,o={}){
   c.restore();
   return true;
  }
- const motion=id==='gohan'&&!o.cry&&!o.talk&&!o.fall&&!o.lean&&!o.flash&&gohanMotion[o.fly?'fly':o.walk?'walk':'idle'];
+ // Gohan and Goku: the same toon sheets as gameplay in every state, so a scene
+ // never swaps to a differently proportioned static view mid-conversation.
+ const motion=castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':'idle'];
  if(motion&&motion.image.naturalWidth){
   const frame=Math.floor(t*motion.fps)%motion.count,row=directionRows[dir]??0;
-  const lift=o.lift||0,shadow=Math.max(.4,1-lift/40);
+  const lift=o.lift||0,shadow=Math.max(.4,1-lift/40),k=motion.scale;
+  const bob=o.talk&&!o.walk?-Math.abs(Math.sin(t*7)):0,lean=o.lean||0;
+  const [fw,fh]=[GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT];
   c.save();
   c.globalAlpha*=o.alpha??1;
   c.fillStyle='rgba(20,30,20,.28)';c.beginPath();c.ellipse(x,y+1,9*shadow,3*shadow,0,0,Math.PI*2);c.fill();
+  c.translate(x,y-lift+bob);
+  if(lean)c.transform(1,0,(flip?1:-1)*lean,1,0,0);
+  if(o.fall)c.rotate((flip?-1:1)*Math.PI/2*Math.min(1,o.fall));
   c.imageSmoothingEnabled=true;
-  c.drawImage(motion.image,frame*GOHAN_FRAME_WIDTH,row*GOHAN_FRAME_HEIGHT,GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT,
-   x-GOHAN_FRAME_WIDTH*GOHAN_SCALE/2,y-lift-GOHAN_FEET*GOHAN_SCALE,GOHAN_FRAME_WIDTH*GOHAN_SCALE,GOHAN_FRAME_HEIGHT*GOHAN_SCALE);
+  const blit=()=>c.drawImage(motion.image,frame*fw,row*fh,fw,fh,-fw*k/2,-motion.feet*k,fw*k,fh*k);
+  blit();
+  if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=Math.min(1,o.flash)*.7;blit()}
   c.restore();
   return true;
  }
