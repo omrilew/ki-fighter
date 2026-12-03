@@ -81,8 +81,8 @@ const {chromium,devices}=require('playwright');
    await stage('hideout');
    await fly();
    await page.waitForFunction(()=>KiGame.player.fly);
-   await travel('ArrowRight',()=>KiGame.player.x>1121);
-   await travel('ArrowUp',()=>KiGame.player.y<461);
+   await travel('ArrowRight',()=>KiGame.player.x>KiNamekGeo.X(1121));
+   await travel('ArrowUp',()=>KiGame.player.y<KiNamekGeo.Y(461));
    await fly();
    await page.waitForFunction(()=>!KiGame.player.fly);
    if(!await page.evaluate(()=>KiNamekSurface.nearby())){
@@ -120,16 +120,20 @@ const {chromium,devices}=require('playwright');
    }
    await stage('report');
    assert.equal(await page.evaluate(()=>KiGame.enemies().filter(e=>e.id.startsWith('namek-shore-scout-')).length),0);
-   await page.evaluate(()=>Object.assign(KiGame.player,{x:1127,y:449}));
+   await page.evaluate(()=>Object.assign(KiGame.player,KiNamekGeo.at(1127,449)));
    await talk();
    await stage('complete');
    await load();
    await stage('complete');
    await page.screenshot({path:path.join(output,name+'-complete.png')});
+   // Optional patrols stay away from the hideout: no hostile soldier closes on the hero there.
+   await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(1127,448),vx:0,vy:0}));
+   await page.waitForTimeout(3000);
+   assert.deepEqual(await page.evaluate(()=>KiGame.enemies().filter(e=>e.hp>0&&Math.hypot(e.x-KiGame.player.x,e.y-KiGame.player.y)<120).map(e=>e.id)),[]);
    const patrols=[[641,521,'crimson-crest','lavender-spike'],[763,574,'orange-cyclops','gold-reptile'],
     [1033,491,'four-arm','pink-amphibian'],[1200,518,'silver-scouter','tusked-heavy']];
    for(const [x,y,...fighters] of patrols){
-    await page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+    await page.evaluate(([x,y])=>Object.assign(KiGame.player,{...KiNamekGeo.at(x,y),vx:0,vy:0}),[x,y]);
     await page.waitForFunction(ids=>ids.every(id=>KiGame.enemies().some(e=>e.variant==='frieza-'+id)&&scoutDesigns.has(id)),fighters);
    }
    const optionalId='namek-reinforcement-orange-cyclops';
@@ -141,7 +145,7 @@ const {chromium,devices}=require('playwright');
    await page.keyboard.press('j');
    await page.waitForFunction(id=>KiNamekSurface.save().cleared.includes(id),optionalId);
    await load();
-   await page.evaluate(()=>Object.assign(KiGame.player,{x:763,y:574,vx:0,vy:0}));
+   await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(763,574),vx:0,vy:0}));
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.variant==='frieza-gold-reptile'));
    assert.equal(await page.evaluate(id=>KiGame.enemies().some(e=>e.id===id),optionalId),false);
    assert.deepEqual(errors,[]);

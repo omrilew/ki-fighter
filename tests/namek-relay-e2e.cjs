@@ -19,7 +19,8 @@ const {chromium,devices}=require('playwright');
    await page.getByRole('button',{name:'Start Test'}).click();
    const stage=value=>page.waitForFunction(value=>KiNamekRelay.save().stage===value,value);
    const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
-   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+   // chart units, scaled like the islands
+   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x:KiNamekGeo.X(x),y:KiNamekGeo.Y(y),vx:0,vy:0}),[x,y]);
    const fly=()=>profile==='mobile'?page.locator('[data-a=fly]').tap():page.keyboard.press('f');
    async function interact(beforeContinue){
     const level=page.locator('#kflevelup-continue');
@@ -37,7 +38,7 @@ const {chromium,devices}=require('playwright');
    await fly();
    await page.waitForFunction(()=>KiGame.player.fly);
    await page.keyboard.down('ArrowRight');
-   try{await page.waitForFunction(()=>KiGame.player.x>1508)}finally{await page.keyboard.up('ArrowRight')}
+   try{await page.waitForFunction(()=>KiGame.player.x>KiNamekGeo.X(1508))}finally{await page.keyboard.up('ArrowRight')}
    await fly();
    await page.waitForFunction(()=>!KiGame.player.fly);
    await at(1511,347);
@@ -72,7 +73,7 @@ const {chromium,devices}=require('playwright');
    assert.equal(await page.evaluate(()=>KiNamekRelay.save().stage),'captain');
    await finish(captain);
    await stage('recover');
-   assert.equal(await page.evaluate(()=>KiNamekFlight.solid(1584,330)),false);
+   assert.equal(await page.evaluate(()=>KiNamekFlight.solid(KiNamekGeo.X(1584),KiNamekGeo.Y(330))),false);
    await at(1584,330);
    await interact(()=>shot('two-star-ball'));
    await stage('complete');

@@ -38,7 +38,7 @@ const {chromium,devices}=require('playwright');
     await page.locator('#kfplay').waitFor({state:'visible'});
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),original);
    };
-   const move=async(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+   const move=async(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x:KiNamekGeo.X(x),y:KiNamekGeo.Y(y),vx:0,vy:0}),[x,y]);
    const stage=value=>page.waitForFunction(value=>KiNamekVillage.save().stage===value,value);
    const interact=async()=>{
     const level=page.locator('#kflevelup-continue');
@@ -89,7 +89,7 @@ const {chromium,devices}=require('playwright');
     await move(x,y);
     await page.waitForFunction(([x,y])=>{
      const d=KiNamekVillage.save().dende;
-     return Math.hypot(d.x-x,d.y-y)<18;
+     return Math.hypot(d.x-KiNamekGeo.X(x),d.y-KiNamekGeo.Y(y))<18;
     },[x,y]);
    }
    assert.ok(await page.evaluate(()=>dendeWalkFrames.size>=2));

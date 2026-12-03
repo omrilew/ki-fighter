@@ -1,11 +1,12 @@
 /* Dende leads the Earthlings to the Grand Elder and his Dragon Ball. */
 (function(root){
 'use strict';
-const gate={x:1330,y:342},house={x:1371,y:299},audience={x:1371,y:317};
+const geo=root.KiNamekGeo;
+const gate=geo.at(1330,342),house=geo.at(1371,299),audience=geo.at(1371,317);
 const guards=[
  {id:'namek-elder-scout-west',x:1306,y:327,variant:'frieza-crimson-crest'},
  {id:'namek-elder-scout-east',x:1404,y:338,variant:'frieza-silver-scouter'}
-];
+].map(geo.place);
 const labels={briefing:'Ask Dende about the Grand Elder',approach:'Meet Nail at the Grand Elder’s refuge',
  defense:'Defend the refuge',audience:'Speak to the Grand Elder'};
 const phases=[...Object.keys(labels),'complete'];

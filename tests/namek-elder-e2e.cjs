@@ -11,12 +11,17 @@ const {chromium,devices}=require('playwright');
   for(const [name,profile] of [['desktop',{viewport:{width:1100,height:750}}],['mobile',devices['iPhone 13']]]){
    const page=await browser.newPage(profile),errors=[];
    page.on('pageerror',error=>errors.push(error.message));
+   // Default Resource Timing buffer holds 250 entries; the Namek build loads ~250 before the audience, so guru.png would be dropped.
+   await page.addInitScript(()=>performance.setResourceTimingBufferSize(5000));
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
    await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    await page.locator('#kfchapter-open').click();
    await page.locator('#kfchapter-select').selectOption('elder');
    await page.getByRole('button',{name:'Start Test'}).click();
    await page.waitForFunction(()=>KiGame.isPlaying());
+   // Chapter start at the hideout: no optional patrol soldier walks up to the hero.
+   await page.waitForTimeout(3000);
+   assert.deepEqual(await page.evaluate(()=>KiGame.enemies().filter(e=>e.hp>0&&Math.hypot(e.x-KiGame.player.x,e.y-KiGame.player.y)<120).map(e=>e.id)),[]);
    const stage=value=>page.waitForFunction(value=>KiNamekElder.save().stage===value,value);
    const shot=label=>page.screenshot({path:path.join(out,name+'-'+label+'.png')});
    const choose=label=>page.locator('#kfstory-choices').getByRole('button',{name:label,exact:true}).click();
@@ -39,11 +44,11 @@ const {chromium,devices}=require('playwright');
    assert.equal(await page.evaluate(()=>KiGame.activeFighter),'gohan');
    assert.equal(await page.evaluate(()=>KiGame.battlePower('gohan')),100);
    await fly();await page.waitForFunction(()=>KiGame.player.fly);
-   await steer('ArrowRight',()=>KiGame.player.x>1323);
-   await steer('ArrowUp',()=>KiGame.player.y<349);
+   await steer('ArrowRight',()=>KiGame.player.x>KiNamekGeo.X(1323));
+   await steer('ArrowUp',()=>KiGame.player.y<KiNamekGeo.Y(349));
    await fly();await page.waitForFunction(()=>!KiGame.player.fly);
    // Settle at Nail after verifying the new island can be reached and landed on.
-   await page.evaluate(()=>Object.assign(KiGame.player,{x:1330,y:342,vx:0,vy:0}));
+   await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(1330,342),vx:0,vy:0}));
    await interact();await stage('defense');
    assert.equal(await page.locator('[data-a=fly]').isVisible(),false);
    for(const id of ['namek-elder-scout-west','namek-elder-scout-east']){
@@ -63,7 +68,7 @@ const {chromium,devices}=require('playwright');
     await page.waitForFunction(id=>KiNamekElder.save().defeated.includes(id),id);
    }
    await stage('audience');
-   await page.evaluate(()=>Object.assign(KiGame.player,{x:1371,y:317,vx:0,vy:0}));
+   await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(1371,317),vx:0,vy:0}));
    await interact(async()=>{
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname.endsWith('/namek-elder/guru.png')));
     await page.waitForTimeout(350);

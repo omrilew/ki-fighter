@@ -1,13 +1,14 @@
 /* The advance party's flashback at Moori's village. */
 (function(root){
 'use strict';
-const trail={x:1108,y:333},square={x:1099,y:290},shelter={x:1158,y:329};
-const child={x:1091,y:277};
-const huts=[{x:1048,y:280},{x:1117,y:260},{x:1175,y:292}];
+const geo=root.KiNamekGeo;
+const trail=geo.at(1108,333),square=geo.at(1099,290),shelter=geo.at(1158,329);
+const child=geo.at(1091,277);
+const huts=[geo.at(1048,280),{...geo.at(1117,260),hall:true},geo.at(1175,292)];
 const guard=[
  {id:'namek-village-west',x:1068,y:302,variant:'frieza-orange-cyclops'},
  {id:'namek-village-east',x:1135,y:293,variant:'frieza-gold-reptile'}
-];
+].map(geo.place);
 const steps=['available','approach','fight','rescue','escort','complete'];
 const labels={
  available:'Hear Gohan’s account',approach:'Investigate the village',fight:'Drive back the scouts',
@@ -131,7 +132,7 @@ function load(value){
  scene=null;
 }
 function actors(){
- const placement=huts.map(({x,y})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,x===1117?'hall':'hut',x,y,x===1117?60:53)}));
+ const placement=huts.map(({x,y,hall})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53)}));
  if(active()){
   placement.push({y:shelter.y,storyDraw:c=>root.KiCast.draw(c,'krillin',shelter.x,shelter.y,{dir:'left'})});
   placement.push({y:dende.y,storyDraw:c=>body(c,dende,performance.now()/1000,dende.walking)});
@@ -154,7 +155,7 @@ function paint(c,w,h,background,hideout){
   {id:'gohan',x:place.x,y:place.y+13}
  ]:[{id:'krillin',x:place.x+23,y:place.y+2},{id:'gohan',x:place.x-12+ease*6,y:place.y+8}];
  const layers=shot==='hideout'?[{y:place.y-8,storyDraw:c=>root.KiNamekVisuals.building(c,'hall',place.x-26,place.y-8,84)}]:
-  huts.map(({x,y})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,x===1117?'hall':'hut',x,y,x===1117?60:53)}));
+  huts.map(({x,y,hall})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53)}));
  if(shot!=='hideout')layers.push({y:place.y+11,storyDraw:c=>body(c,{x:place.x+7,y:place.y+11},elapsed,false,speaker==='Dende')});
  for(const actor of cast)layers.push({y:actor.y,storyDraw:c=>root.KiCast.draw(c,actor.id,actor.x,actor.y,{
   t:elapsed,dir:actor.x<place.x?'right':'left',talk:speaker.toLowerCase()===actor.id})});

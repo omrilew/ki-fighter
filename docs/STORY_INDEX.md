@@ -1,6 +1,6 @@
 # Ki Fighter story index
 
-This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the Frieza Force relay, Guldo, Dodoria and Zarbon on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
+This is the reference for the playable campaign in [index.html](../index.html), from Cedar Village through the Frieza Force relay, Guldo, Dodoria, Zarbon, the Western Shoal truce, Recoome’s Challenge and the Jeice and Burter battle on Planet Namek. It records where each chapter happens, what unlocks next, and which code owns the quests and save state. The [campaign outline](DRAGON_BALL_Z_CAMPAIGN.md) covers future arcs.
 
 ## Main quest
 
@@ -45,7 +45,7 @@ The campaign’s continuity includes Raditz reconciling with Goku in the Other W
 | `saiyan-03` | [Saiyan arrival](../saiyan-arrival.js) | `saiyanArrival.stage`: `idle` → `seeds` → `nappa-ready` → `fight` → `report` → `duel` → `ape-ready` → `ape` → `ape-finish` → `aftermath` → `saiyan-victory`. `seedsCleared` retains defeated Saibamen. `piccoloFell` records the sacrifice and selects the Namek briefing. |
 | `namek-00` | [Expedition preparation](../expedition-prep.js) | `expeditionPrep.briefed`, `parts` (`pod-scanner`, `reserve-kit`), `checkpoint`, and `complete`. |
 | `namek-01` | [Namek flight](../namek-flight.js) | `namekFlight.stage`: `footwork` → `focus` → `pulse` → `spar-ready` → `spar` → `arrival-ready` → `landed`. `pad`, `focusPad`, `pulse`, `round`, and `position` preserve completed drills and the current spar. A timed attempt restarts on reload. Older saves already at the spar continue at 100×. Completed legacy expedition saves can launch from Bulma’s workshop. |
-| `namek-02` | [Namek surface](../namek-surface.js) | `namekFlight.surface.stage`: `signal` → `hideout` → `patrol` → `report` → `complete`. `cleared` retains defeated story scouts and optional patrol fighters. Older landed saves begin at the shore signal. Cutscene beats are replayable on reload until the final Continue advances the stage. |
+| `namek-02` | [Namek surface](../namek-surface.js) | `namekFlight.surface.stage`: `signal` → `hideout` → `patrol` → `report` → `complete`. `cleared` retains defeated story scouts and optional patrol fighters. Older landed saves begin at the shore signal. Cutscene beats are replayable on reload until the final Continue advances the stage. `surface.coords` (2) marks positions in the enlarged island units ([namek-geo.js](../namek-geo.js), 1.5× about the landing site); saves without it have `position` and Dende’s escort spot scaled on load. |
 | `namek-03` | [Namek village](../namek-village.js) | `namekFlight.surface.village` keeps the quest stage, defeated guards and Dende’s position. The flashback restores Gohan on reload and returns to Goku on completion. |
 | `namek-04` | [Grand Elder route](../namek-elder.js) | `namekFlight.surface.elder` persists the route stage and defeated pursuers. The completed audience grants the story Dragon Ball and sets Gohan’s campaign base power to 14,000. |
 | `namek-05` | [Frieza Force relay](../namek-relay.js) | `namekFlight.surface.relay` saves the active encounter or completed recovery. The chapter grants the Two-Star Dragon Ball once. |
@@ -78,7 +78,7 @@ The version 6 journey save records a safe Earth location or Cedar Dojo Hall posi
 | `earth` | Planet | Starting world. Cedar Valley connects to the coast, ravine, ridge, and open-world regions. The Cedar Dojo has a playable interior. |
 | `otherworld` | Realm | Accessed after the first Raditz fight. King Yemma’s court is a cutscene location. Snake Way and King Kai’s Planet are playable. King Kai’s house marks the training hub. |
 | `gravity-ship` | Playable ship interior | Accessed from Bulma’s completed expedition handoff. The chamber has a fixed floor plan and its own map. |
-| `namek` | Planet | The Landing Shore and Bulma’s Hideout open after the gravity spar. Moori’s Village and the Grand Elder’s Refuge extend the route east. The Frieza Force Relay opens after Guru’s audience. Fly over the channels and land to interact. The world map opens on an overhead atlas of Namek and can zoom into the playable shore. |
+| `namek` | Planet | The Landing Shore and Bulma’s Hideout open after the gravity spar. Moori’s Village and the Grand Elder’s Refuge extend the route east. The Frieza Force Relay opens after Guru’s audience, then the Southern Basin, Needle Ridge and the Western Shoal open as the relay chapters progress. Fly over the channels and land to interact. The world map opens on an overhead atlas of Namek and can zoom into the playable shore. |
 | `planet-vegeta` | Saiyan homeworld referenced in dialogue | Raditz describes the Saiyan homeworld as destroyed. No playable map. |
 
 Earth’s **story regions** are Cedar Valley (Cedar Village, Stone Shrine, Cedar Dojo and Northern Watch), Kame Coast, Landing Ravine, and Standoff Ridge. Kame House also exists as an offshore exploration landmark with its own discovery reward. The coastal story scenes and offshore landmark are separate interactions.
@@ -122,7 +122,7 @@ West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
 | Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Decide which additional Earth defenders join the invasion. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
-| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, Guldo’s interception, and Dodoria’s pursuit | The remaining Dragon Balls, Zarbon’s duel and transformation, the rest of the Ginyu Force, and the Frieza battles. |
+| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, Guldo’s interception, Dodoria’s pursuit, Zarbon’s duel and transformation, the Western Shoal truce with Vegeta, Recoome’s Challenge, and Break the Formation against Jeice and Burter (ends at `ginyuCaptainNext`) | The remaining Dragon Balls, Captain Ginyu, and the Frieza battles. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 
 ## Maintaining this index

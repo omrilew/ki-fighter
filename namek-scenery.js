@@ -16,6 +16,7 @@
 (function(root){
 'use strict';
 const OUT='#34221e',LINE=.62,FACE=5,CHUNK=128;
+const {S,X,Y,pt,prop}=root.KiNamekGeo;
 const C={
  sea:'#2c93a3',deep:'#2a879c',shallowOuter:'#3faaad',shallow:'#5cc2b4',shallowInner:'#84d8c3',
  face:'#4e8f7f',faceDark:'#356d69',faceLight:'#8cc4a2',strata:'#2c5c5a',
@@ -61,7 +62,7 @@ const CLEAR=[
  [669,562,23],[708,568,27],[678,576,20],                                   // Recoome encounter
  [919,616,55],[693,570,22],[728,587,22],[688,590,19],                        // Western Shoal and search party
  [1516,518,22],[1547,507,16],[1581,500,38],[1569,524,18],[1608,496,30],[1586,533,16]   // Needle Ridge
-];
+].map(pt);
 // Worn footpaths between landmarks; purely visual, like Earth's roads.
 const TRAILS=[
  [[1125,443],[1111,464],[1087,492],[1056,508],[1032,519]],
@@ -77,14 +78,15 @@ const TRAILS=[
  [[1584,312],[1600,322],[1612,340]],
  [[1352,503],[1376,486],[1394,494],[1418,479],[1446,472]],
  [[1516,518],[1547,507],[1581,500],[1610,503],[1636,494]]
-];
-const TERRACE={x:1371,y:302,rx:56,ry:29,face:7,steps:[1360,18]};
-const PLAZA={x:1099,y:290,r:17};
-const GARDENS=[[1030,318,20,10,-.12],[1184,327,16,9,.1],[1060,255,15,8,.05]];
-const FURROW=[[640,494],[660,498],[681,503],[694,506]];
-const CAMP={x:1584,y:312,rx:34,ry:16};
-const PLATES=[[1560,300],[1570,292],[1603,296],[1612,306]];
-const PUDDLES=[[1349,470,6,2.6],[1466,505,5,2.2],[1402,530,6,2.4],[1356,525,4,1.8]];
+].map(path=>path.map(pt));
+// ground features grow with the islands; the paving, stairs and plots keep their size
+const TERRACE={x:X(1371),y:Y(302),rx:56*S,ry:29*S,face:7,steps:[X(1360),18]};
+const PLAZA={x:X(1099),y:Y(290),r:17*S};
+const GARDENS=[[1030,318,20,10,-.12],[1184,327,16,9,.1],[1060,255,15,8,.05]].map(pt);
+const FURROW=[[640,494],[660,498],[681,503],[694,506]].map(pt);
+const CAMP={x:X(1584),y:Y(312),rx:34*S,ry:16*S};
+const PLATES=[[1560,300],[1570,292],[1603,296],[1612,306]].map(pt);
+const PUDDLES=[[1349,470,6,2.6],[1466,505,5,2.2],[1402,530,6,2.4],[1356,525,4,1.8]].map(pt);
 
 // ------------------------------------------------------------ setup
 let geo=null,islands=[],foamPts=[],faceTop=null,faceLip=null,foamLine=null,foamDash=null,faceEdge=null,terracePath=null,scale=8;
@@ -145,12 +147,12 @@ function inPoly(x,y,pts){
 const onLand=(x,y)=>!!islandAt(x,y);
 // Which dressing a place gets. Island order follows namek-surface.js.
 function zone(x,y){
- if(x>1497&&y>440)return 'ridge';
- if(x>1318&&x<1495&&y>420)return 'basin';
- if(x>1458)return 'relay';
- if(x>1255)return 'refuge';
- if(y<372&&x>970)return 'village';
- if(x>940)return 'hideout';
+ if(x>X(1497)&&y>Y(440))return 'ridge';
+ if(x>X(1318)&&x<X(1495)&&y>Y(420))return 'basin';
+ if(x>X(1458))return 'relay';
+ if(x>X(1255))return 'refuge';
+ if(y<Y(372)&&x>X(970))return 'village';
+ if(x>X(940))return 'hideout';
  return 'shore';
 }
 
@@ -430,7 +432,7 @@ const LANDMARKS=[
  ['needle',1530,470,2,1.15],['needle',1588,458,1,1.25],['needle',1645,478,2,1.1],['needle',1652,515,0,1],
  ['needle',1508,540,1,.95],['needle',1614,545,2,1.05],['crystal',1556,480,1],['crystal',1636,530,0],['crystal',1526,500,0],
  ['boulder',1575,555,1],['boulder',1495,512,0],['mesa',1560,462,1,.85]
-];
+].map(prop);
 const SCATTER={
  shore:[['bush',6],['reeds',5],['boulder',3],['ajissa',3]],
  hideout:[['bush',6],['reeds',5],['boulder',4],['ajissa',4],['needle',2]],
@@ -478,7 +480,8 @@ function placeProps(){
  const rnd=mulberry(9241);
  for(const island of islands){
   const cx=(island.x0+island.x1)/2,cy=(island.y0+island.y1)/2,plan=SCATTER[zone(cx,cy)]||[];
-  for(const [kind,count] of plan){
+  for(const [kind,base] of plan){
+   const count=Math.round(base*S*S);
    let placed=0;
    for(let attempt=0;attempt<count*40&&placed<count;attempt++){
     const x=island.x0+rnd()*(island.x1-island.x0),y=island.y0+rnd()*(island.y1-island.y0);

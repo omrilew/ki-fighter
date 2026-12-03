@@ -67,7 +67,7 @@ const onEdge=(page,marker)=>page.evaluate(({sx,sy})=>{
    }
    if(id==='namek'){
     // Move far from the radio: the target leaves the scrolling Namek window.
-    await page.evaluate(()=>Object.assign(KiGame.player,{x:1180,y:520,vx:0,vy:0}));
+    await page.evaluate(()=>Object.assign(KiGame.player,{...KiNamekGeo.at(1180,520),vx:0,vy:0}));
     await page.waitForFunction(()=>KiGame.minimapMarkers().some(m=>m.kind==='main'&&m.edge));
     const arrow=(await markers(page)).find(m=>m.kind==='main');
     assert.equal(await onEdge(page,arrow),true,'namek: edge arrow');
