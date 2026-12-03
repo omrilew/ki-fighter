@@ -280,7 +280,7 @@ function drawShip(c,x,y,width){
 }
 function cutscene(){if(landed())return surface().cutscene();return action?.isConnected&&action.closest('dialog')?.open?shot:null}
 function paint(c,w,h,place){
- if(place==='surface'||place==='village'||place==='elder'){surface().paint(c,w,h,place);return}
+ if(place==='surface'||place==='village'||place==='elder'||place==='relay'){surface().paint(c,w,h,place);return}
  const elapsed=Math.max(0,(performance.now()-shotAt)/1000);
  const t=1-Math.exp(-elapsed*1.85),space=place==='launch'||place==='approach';
  const portraitOffset=w<h?h*.15:0;

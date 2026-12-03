@@ -1,0 +1,86 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium,devices}=require('playwright');
+
+(async()=>{
+ const browser=await chromium.launch();
+ const out=process.env.TEST_ARTIFACT_DIR||'/tmp/ki-namek-relay';
+ const key='ki-fighter-cedar-journey-v1';
+ fs.mkdirSync(out,{recursive:true});
+ try{
+  for(const [profile,options] of [['desktop',{viewport:{width:1100,height:740}}],['mobile',devices['iPhone 13']]]){
+   const page=await browser.newPage(options),errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+   await page.goto(process.env.TEST_URL||'http://127.0.0.1:8766/',{waitUntil:'domcontentloaded'});
+   await page.locator('#kfchapter-open').click();
+   await page.locator('#kfchapter-select').selectOption('relay');
+   await page.getByRole('button',{name:'Start Test'}).click();
+   const stage=value=>page.waitForFunction(value=>KiNamekRelay.save().stage===value,value);
+   const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
+   const at=(x,y)=>page.evaluate(([x,y])=>Object.assign(KiGame.player,{x,y,vx:0,vy:0}),[x,y]);
+   const fly=()=>profile==='mobile'?page.locator('[data-a=fly]').tap():page.keyboard.press('f');
+   async function interact(beforeContinue){
+    const level=page.locator('#kflevelup-continue');
+    if(await level.isVisible())await level.click();
+    await page.locator('#kfinteract').click();
+    await page.waitForFunction(()=>KiNamekFlight.cutscene()==='relay');
+    const next=page.locator('#kfstory-choices').getByRole('button',{name:'Next',exact:true});
+    while(await next.isVisible())await next.click();
+    if(beforeContinue)await beforeContinue();
+    await page.locator('#kfstory-choices').getByRole('button',{name:'Continue',exact:true}).click();
+   }
+   await stage('briefing');
+   await interact(()=>shot('refuge-briefing'));
+   await stage('approach');
+   await fly();
+   await page.waitForFunction(()=>KiGame.player.fly);
+   await page.keyboard.down('ArrowRight');
+   try{await page.waitForFunction(()=>KiGame.player.x>1508)}finally{await page.keyboard.up('ArrowRight')}
+   await fly();
+   await page.waitForFunction(()=>!KiGame.player.fly);
+   await at(1511,347);
+   await interact(()=>shot('relay-approach'));
+   await stage('sentry');
+   const sentry='namek-relay-sentry',captain='namek-relay-captain';
+   const enemy=id=>page.waitForFunction(id=>KiGame.enemies().some(e=>e.id===id),id);
+   await enemy(sentry);
+   // Check actual attacks against a stationary target so health changes can
+   // only come from Raditz before we issue player input.
+   await page.evaluate(id=>{
+    const e=KiGame.enemies().find(e=>e.id===id);
+    Object.assign(e,{hurt:6,engaged:true});
+   },sentry);
+   await page.waitForFunction(id=>KiGame.enemies().some(e=>e.id===id&&e.hp<e.max),sentry);
+   await shot('raditz-support');
+   async function finish(id){
+    await enemy(id);
+    await page.evaluate(id=>{
+     const e=KiGame.enemies().find(e=>e.id===id);
+     e.hp=1;
+     Object.assign(KiGame.player,{x:e.x-13,y:e.y,fx:1,fy:0,faceAngle:0,hurt:0,cd:0,inv:2});
+    },id);
+    await page.keyboard.press('j');
+   }
+   await finish(sentry);
+   await stage('captain');
+   await enemy(captain);
+   assert.equal(await page.locator('[data-a=fly]').isVisible(),false);
+   const saved=await page.evaluate(()=>KiNamekSurface.save());
+   await page.evaluate(saved=>KiNamekSurface.load(saved),saved);
+   assert.equal(await page.evaluate(()=>KiNamekRelay.save().stage),'captain');
+   await finish(captain);
+   await stage('recover');
+   assert.equal(await page.evaluate(()=>KiNamekFlight.solid(1584,330)),false);
+   await at(1584,330);
+   await interact(()=>shot('two-star-ball'));
+   await stage('complete');
+   assert.deepEqual(await page.evaluate(()=>[KiNamekElder.save().balls,KiNamekRelay.save().balls]),[[1],[2]]);
+   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null);
+   assert.deepEqual(errors,[]);
+   await page.close();
+   console.log(profile+' relay flight, Raditz support, captain, recovery and save isolation passed');
+  }
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});
