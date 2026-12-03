@@ -31,7 +31,8 @@ const entries=[
  ['zarbon','Zarbon’s Hunt',13,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'zarbon'}},{x:1559,y:517})],
  ['western','An Uneasy Alliance',14,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuNext'}},{x:915,y:615})],
  ['recoome','Recoome’s Challenge',15,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'recoomeNext'}},{x:669,y:562})],
- ['ginyu-duo','Break the Formation',16,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'jeiceBurterNext'}},{x:898,y:612})]
+ ['ginyu-duo','Break the Formation',16,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'jeiceBurterNext'}},{x:898,y:612})],
+ ['ginyu-captain','Captain Ginyu’s Challenge',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'ginyuCaptainNext'}},{x:913,y:625})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),
