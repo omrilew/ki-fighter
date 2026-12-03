@@ -1194,5 +1194,16 @@ function status(){
  const all=[...new Set([...effectPaths(),...voicePaths(),...Object.values(files.music)])];
  return {loaded:all.filter(p=>buffers.get(p) instanceof AudioBuffer),pending:all.filter(p=>buffers.has(p)&&!(buffers.get(p) instanceof AudioBuffer)),failed:all.filter(p=>failed.has(p))};
 }
-root.KiAudio={music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+// Cutscene helpers: a short procedural dialogue voice blip (pitch ~0.6..1.8) and a held music duck (null releases).
+function talkBlip(pitch=1){
+ if(!enabled||!ensure()||live.ctx.state!=='running')return;
+ A=live;
+ tone(A.sfx,{f:240*pitch*(.94+Math.random()*.12),type:'square',a:.003,r:.045,gain:.045,lp:2400});
+}
+function musicHold(depth){
+ if(!live||!A.duck)return;
+ const p=A.duck.gain,t=now();
+ p.cancelScheduledValues(t);p.setTargetAtTime(depth==null?1:Math.max(.05,Math.min(1,depth)),t,.25);
+}
+root.KiAudio={talkBlip,musicHold,music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);

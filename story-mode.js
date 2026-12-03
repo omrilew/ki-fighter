@@ -183,10 +183,12 @@ function drawBuilding(c,b){
  c.restore();
 }
 function label(c,text,x,y){
+ if(root.KiCutscene?.hideLabels())return;
  c.save();c.font='bold 5.2px Verdana,system-ui';c.textAlign='center';c.lineWidth=1.7;c.lineJoin='round';
  c.strokeStyle='#1c271f';c.fillStyle='#ffe5a7';c.strokeText(text,x,y);c.fillText(text,x,y);c.restore();
 }
 function bang(c,mark,x,y){
+ if(root.KiCutscene?.hideLabels())return;
  const bob=Math.sin(clock*5.5)*1.5;
  c.save();c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c271f';
  c.font=mark==='!'?'bold 12px system-ui':'bold 10px system-ui';c.fillStyle=mark==='!'?'#ffd36b':'#cfe3ff';
@@ -281,7 +283,7 @@ function drawNpc(c,n){
   if(!root.KiCast?.draw(c,'raditz',n.x,n.y,{dir,talk:talking===n,t:clock}))blitRaditz(c,raditzFrame(talking===n?'talk':'idle',dir,clock),n.x,n.y);
  }else if(root.KiCast?.has(n.actor)){
   const dir=!p?'down':root.KiCast.dirTo(n.x,n.y,p.x,p.y);
-  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n,walk:n.walking,fly:n.flying,lift:n.lift||0,t:clock,cry:n.cry});
+  root.KiCast.draw(c,n.actor,n.x,n.y,{dir:n.dir||dir,talk:talking===n||!!n.speaking,lean:n.lean,walk:n.walking,fly:n.flying,lift:n.lift||0,t:clock,cry:n.cry});
  }else{
   const sprite=root.KFCampaignCast?.getSprite(n.actor);
   if(!sprite||!ready(art.npcs))return;
@@ -669,46 +671,72 @@ function placeCast(dt){
 }
 // ------------------------------------------------------------- the kidnapping
 let kid=null;
+// Directed by KiCutscene: letterbox, camera on Raditz's landing, speaker-facing cast, exit with camera follow.
 function startKidnap(){
- const g=G(),go=npc('gohan');
+ const g=G(),go=npc('gohan'),ro=npc('roshi'),kr=npc('krillin'),p=g.player,k=kameSite()||{x:p.x,y:p.y};
  g.selectStoryFighter('goku');
  go.hidden=false;
- kid={phase:'land',t:0,r:{x:go.x+46,y:go.y+6,lift:160},go:{x:go.x,y:go.y}};
- g.cinematic(true);root.KiAudio?.music(null);
- g.notice('A HUGE ENERGY IS COMING...');g.shake(.3);
+ // land on open ground in front of the house, clear of the cast
+ let L={x:k.x+6,y:k.y+84};
+ if(Math.hypot(L.x-p.x,L.y-p.y)<44)L={x:k.x+54,y:k.y+84};
+ if(solid(L.x,L.y))L={x:p.x+50,y:p.y+16};
+ kid={phase:'land',t:0,r:{x:L.x,y:L.y,lift:160},go:{x:go.x,y:go.y},who:''};
+ const cast={Goku:p,Krillin:kr,Roshi:ro,Gohan:go,Raditz:kid.r};
+ const at=who=>cast[who]||p;
+ // everyone turns toward the speaker; the speaker gets the talk bob
+ const faceNow=who=>{
+  const s=at(who);
+  for(const a of Object.values(cast)){
+   if(a===s)continue;
+   if(a===p){const dx=s.x-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1;Object.assign(p,{fx:dx/d,fy:dy/d,faceAngle:Math.atan2(dy,dx)})}
+   else if(a!==kid.r&&kid.phase!=='fly')a.dir=root.KiCast?.dirTo(a.x,a.y,s.x,s.y);
+  }
+  for(const n of [ro,kr,go])n.speaking=n===s;
+  kid.who=who;
+ };
+ const tidy=()=>{for(const n of [ro,kr,go]){delete n.dir;delete n.speaking;delete n.lean}};
+ const wide={x:(L.x+p.x)/2,y:(L.y+p.y)/2-22};
+ const lines=Talk.scenes.kidnap;
+ const beats=[
+  {music:{stop:true,duck:false},call:()=>{g.notice('A HUGE ENERGY IS COMING...');faceNow('Raditz')},sfx:'charge',camera:{x:L.x,y:L.y-26,zoom:1.12,dur:1.3},wait:1.5},
+  {shake:{amp:1,dur:.35},flash:.18,sfx:'hit',call:()=>{kid.phase='talk';kid.t=0;kr.lean=.12;ro.lean=.08},wait:.7},
+ ];
+ lines.forEach(([who,text],i)=>{
+  const to=at(who);
+  beats.push({camera:i===0?{x:wide.x,y:wide.y,zoom:1.18,dur:.9}:{x:(to.x+wide.x)/2,y:(to.y+wide.y)/2-18,zoom:1.28,dur:.6}});
+  beats.push({call:()=>{faceNow(who);if(who==='Gohan')go.cry=true;if(who==='Goku')kr.lean=-.1;if(who==='Krillin')kr.lean=.14},say:{who,text}});
+ });
+ beats.push(
+  {call:()=>{kid.phase='grab';kid.t=0;faceNow('Raditz')},sfx:'dash',shake:{amp:.6,dur:.2},camera:{x:(kid.r.x+kid.go.x)/2,y:kid.r.y-30,zoom:1.2,dur:.5},wait:.6},
+  {call:()=>{kid.phase='fly';kid.t=0;g.notice('GOHAN!')},sfx:'dash',camera:{follow:()=>({x:kid.r.x,y:kid.r.y-kid.r.lift-20}),zoom:1.05,dur:1},wait:1.3},
+  {fade:{to:'black',dur:.9},wait:1.0},
+  {call:()=>{
+   kid=null;tidy();state.stage='investigate';state.seen.add('roshi-reunion');
+   root.KiAudio?.sfx('quest');
+   g.notice('RADITZ TOOK GOHAN! · FOLLOW HIM TO LANDING RAVINE');g.save();
+  },fade:{to:null,dur:.7}}
+ );
+ root.KiCutscene.play(beats);
 }
 function kidnapStep(dt){
- const g=G(),go=npc('gohan');
+ const go=npc('gohan');
  kid.t+=dt;
- if(kid.phase==='land'){
-  kid.r.lift=Math.max(0,160*(1-kid.t/1.4));
-  if(kid.t>=1.4){g.shake(.35);root.KiAudio?.sfx('hit');kid.phase='talk';
-   // the conversation (talk mode pauses the cutscene clock until it ends)
-   const lines=Talk.scenes.kidnap;let i=0;
-   const next=()=>{const [who,line]=lines[i],last=i===lines.length-1;
-    G().dialog(who,line,[{label:last?'Continue':'Next',primary:true,run:()=>{if(last){G().closeDialog();kid.phase='grab';kid.t=0;G().cinematic(true)}else{i++;next()}}}])};
-   next();
-  }
- }else if(kid.phase==='grab'){
+ if(kid.phase==='land')kid.r.lift=Math.max(0,160*(1-kid.t/1.4));
+ else if(kid.phase==='talk')kid.r.lift=0;
+ else if(kid.phase==='grab'){
   const k=Math.min(1,kid.t/.45);
   go.x=kid.go.x+(kid.r.x-8-kid.go.x)*k;go.y=kid.go.y+(kid.r.y-kid.go.y)*k;go.cry=true;go.walking=false;
-  if(kid.t>=.6){kid.phase='fly';kid.t=0;root.KiAudio?.sfx('dash');g.notice('GOHAN!')}
  }else if(kid.phase==='fly'){
-  const k=kid.t/2;
+  const k=Math.min(2.4,kid.t)/2;
   kid.r.lift=Math.min(220,k*k*240);kid.r.x+=dt*160*k;kid.r.y-=dt*90*k;
   go.x=kid.r.x-8;go.y=kid.r.y;go.lift=kid.r.lift+6;
-  if(kid.t>=2.2){
-   kid=null;state.stage='investigate';state.seen.add('roshi-reunion');
-   g.cinematic(false);root.KiAudio?.sfx('quest');
-   g.notice('RADITZ TOOK GOHAN! · FOLLOW HIM TO LANDING RAVINE');g.save();
-  }
  }
 }
 function drawKidnap(c){
  if(!kid)return;
  const p=G().player,dir=kid.phase==='fly'?'right':root.KiCast?.dirTo(kid.r.x,kid.r.y,p.x,p.y);
  if(kid.r.lift>4){c.save();c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(kid.r.x-8+i*5,kid.r.y-kid.r.lift-48);c.lineTo(kid.r.x-8+i*5-(kid.phase==='fly'?14:0),kid.r.y-kid.r.lift-48+(kid.phase==='fly'?6:-18));c.stroke()}c.restore()}
- root.KiCast?.draw(c,'raditz',kid.r.x,kid.r.y,{dir,lift:kid.r.lift,talk:kid.phase==='talk',t:clock});
+ root.KiCast?.draw(c,'raditz',kid.r.x,kid.r.y,{dir,lift:kid.r.lift,talk:kid.phase==='talk'&&kid.who==='Raditz',t:clock});
 }
 
 // ------------------------------------------------------------- HUD hooks
