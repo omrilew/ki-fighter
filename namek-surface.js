@@ -14,7 +14,8 @@ const shorelines=[
  ,[[986,280],[1009,257],[1030,257],[1044,233],[1077,229],[1106,241],[1140,224],[1176,241],[1191,264],[1214,281],[1196,301],[1202,321],[1180,342],[1152,346],[1138,362],[1100,357],[1071,349],[1047,359],[1023,342],[1017,318],[995,305]]
 ,[[1262,322],[1279,297],[1308,288],[1324,264],[1351,273],[1373,258],[1401,267],[1411,290],[1435,306],[1438,329],[1423,345],[1410,364],[1377,371],[1359,389],[1333,381],[1311,368],[1282,368],[1272,346]]
 ,[[1463,337],[1477,311],[1499,304],[1517,282],[1542,284],[1559,267],[1594,268],[1613,283],[1639,290],[1651,313],[1662,334],[1650,361],[1626,374],[1598,386],[1570,379],[1546,396],[1524,382],[1500,386],[1477,365]],
- [[1324,478],[1334,452],[1354,441],[1375,444],[1391,426],[1422,423],[1443,435],[1465,431],[1484,452],[1490,479],[1474,503],[1467,528],[1438,540],[1419,532],[1392,548],[1369,538],[1354,521],[1331,510]]
+ [[1324,478],[1334,452],[1354,441],[1375,444],[1391,426],[1422,423],[1443,435],[1465,431],[1484,452],[1490,479],[1474,503],[1467,528],[1438,540],[1419,532],[1392,548],[1369,538],[1354,521],[1331,510]],
+ [[1499,518],[1504,498],[1523,482],[1544,481],[1558,460],[1582,455],[1600,444],[1627,452],[1636,472],[1657,482],[1663,506],[1644,527],[1631,549],[1602,560],[1580,552],[1558,563],[1535,550],[1512,543]]
 ].map(roundCorners);
 function roundCorners(points){
  return points.flatMap(([x,y],i)=>{
@@ -318,7 +319,8 @@ const sites=[
  {name:'Landing Shore',x:700,y:522},{name:'Moori’s Village',x:1108,y:295},
  {name:'Bulma’s Hideout',x:bunker.x,y:bunker.y},{name:'Grand Elder’s Refuge',...elder().house},
  {name:'Frieza Force Relay',...relay().relay},
- {name:'Southern Basin',...relay().basin}
+ {name:'Southern Basin',...relay().basin},
+ {name:'Needle Ridge',...relay().ridge}
 ];
 function worldMap(c,view){
  const {width,height}=c.canvas;
@@ -371,6 +373,7 @@ function worldMap(c,view){
  for(const site of sites){
   if(site.name==='Frieza Force Relay'&&!relayOpen())continue;
   if(site.name==='Southern Basin'&&!relay().basinOpen())continue;
+  if(site.name==='Needle Ridge'&&!relay().ridgeOpen())continue;
   const [sx,sy]=screen(site.x,site.y);
   c.fillStyle='#ede5cf';c.fillRect(sx-2*unit,sy-2*unit,4*unit,4*unit);
   caption(site.name,sx,sy+16*unit);
@@ -437,6 +440,6 @@ function journal(){
 root.KiNamekSurface={target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),
- region:(x,y)=>y>422&&x>1318&&x<1491?'Southern Basin':x>1458?'Frieza Force Relay':x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
+ region:(x,y)=>y>444&&x>1497?'Needle Ridge':y>422&&x>1318&&x<1491?'Southern Basin':x>1458?'Frieza Force Relay':x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',
  save:()=>({stage,cleared:[...cleared],village:village().save(),elder:elder().save(),relay:relay().save()})};
 })(window);

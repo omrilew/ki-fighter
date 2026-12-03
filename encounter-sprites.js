@@ -3,6 +3,7 @@
 'use strict';
 const motion=root.KiEncounterMotion;
 const profiles={
+ 'frieza-dodoria':{height:50,speed:54,reach:37,lunge:108,windup:.52,recovery:.5},
  'ginyu-guldo':{height:34,speed:36,reach:30,windup:.58,recovery:.33},
  'blue-armored-trooper':{height:34,speed:40,reach:29,windup:.43,recovery:.45},
  'hooded-raider':{height:33,speed:51,reach:35,lunge:104,windup:.35,recovery:.32},
@@ -27,43 +28,54 @@ function sprite(id){
  }
  return sheets.get(id);
 }
-const guldo='ginyu-guldo';
-const guldoMotion=root.KiGuldoMotion;
-sprite(guldo);
+const authored={
+ 'ginyu-guldo':root.KiGuldoMotion,
+ 'frieza-dodoria':root.KiDodoriaMotion
+};
+for(const id of Object.keys(authored))sprite(id);
 const clamp=n=>Math.max(0,Math.min(1,n));
-function draw(c,o,angle,t){
+function pose(o,angle,t){
  const boss=bossVisuals[o.variant];
  const profile=profiles[o.variant]||boss;
- if(!profile||(o.variant!==guldo&&!motion?.roster[o.variant]))return false;
- const image=sprite(o.variant);
- if(!image.naturalWidth)return false;
+ const atlas=authored[o.variant];
+ if(!profile||(!atlas&&!motion?.roster[o.variant]))return null;
+ if(o.attack&&o.variant==='frieza-dodoria')angle=Math.atan2(o.attack.y,o.attack.x);
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;
- const isGuldo=o.variant===guldo;
  let clip='idle',phase=(t*.75+(o.phase||0))%1,lift=0;
  if(o.koTime){clip='ko';phase=1-o.koTime/.29}
  else if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
- else if(isGuldo&&o.talk){clip='talk';phase=(t/guldoMotion.clips.talk.duration)%1}
+ else if(atlas&&o.talk){clip='talk';phase=(t/atlas.clips.talk.duration)%1}
  else if(attack){
   const elapsed=attack.time-attack.windup;
-  if(elapsed<0){clip=(boss?.height||isGuldo)&&(attack.ranged||attack.special)?'charge':'telegraph';phase=attack.time/attack.windup}
+  if(elapsed<0){clip=(boss?.height||atlas)&&(attack.ranged||attack.special)?'charge':'telegraph';phase=attack.time/attack.windup}
   else{
    const lunge=attack.lunge?.22:0;
-   clip='attack';phase=elapsed/(lunge+(attack.special?.55:profile.recovery));
-   if(isGuldo&&elapsed>=lunge+.22){
+   const recovery=attack.special?.55:profile.recovery;
+   const strikeEnd=lunge+(atlas?.clips.attack.duration??recovery);
+   clip='attack';phase=elapsed/strikeEnd;
+   if(atlas&&elapsed>=strikeEnd){
     clip='recovery';
-    phase=(elapsed-lunge-.22)/Math.max(.07,(attack.special?.55:profile.recovery)-.22);
+    phase=(elapsed-strikeEnd)/Math.max(.07,lunge+recovery-strikeEnd);
    }
    if(lunge&&elapsed<lunge)lift=Math.sin(elapsed/lunge*Math.PI)*5;
   }
  }else if(o.walking||o.stride>.15){clip='walk';phase=((o.gait||0)/(Math.PI*2))%1}
- const {start,count}=isGuldo?guldoMotion.clips[clip]:{start:starts[clip],count:motion.clips[clip]};
- const frame=start+Math.min(count-1,Math.floor(clamp(phase)*count));
- const {cell:[w,h],feet:[cx,cy]}=isGuldo?guldoMotion:motion;
- const visual=isGuldo?{baseHeights:[112,112,112,112]}:motion.roster[o.variant];
+ const {start,count}=atlas?atlas.clips[clip]:{start:starts[clip],count:motion.clips[clip]};
+ const index=Math.min(count-1,Math.floor(clamp(phase)*count));
+ const {cell:[w,h],feet:[cx,cy]}=atlas||motion;
+ const visual=atlas||motion.roster[o.variant];
  const bodyHeight=visual.drawHeights?.[row]??profile.height;
- const scale=bodyHeight/visual.baseHeights[row];
+ const scale=bodyHeight/(visual.baseHeights?.[row]??112);
+ return {row,frame:start+index,w,h,cx,cy,scale,lift,bodyHeight,anchors:atlas?.anchors[clip][row][index]};
+}
+function draw(c,o,angle,t){
+ const frameData=pose(o,angle,t);
+ if(!frameData)return false;
+ const image=sprite(o.variant);
+ if(!image.naturalWidth)return false;
+ const {row,frame,w,h,cx,cy,scale,lift,bodyHeight}=frameData;
  c.save();
  if(o.koTime)c.globalAlpha*=clamp(o.koTime/.29);
  c.fillStyle='#203e2c80';
@@ -73,5 +85,11 @@ function draw(c,o,angle,t){
  c.restore();
  return true;
 }
-root.KiEncounterSprites={profiles,draw};
+function muzzle(o,t){
+ const frame=pose(o,o.faceAngle,t);
+ const point=frame?.anchors?.muzzle;
+ if(!point)return null;
+ return {x:(point[0]-frame.cx)*frame.scale,y:(point[1]-frame.cy)*frame.scale-frame.lift};
+}
+root.KiEncounterSprites={profiles,draw,muzzle};
 })(window);

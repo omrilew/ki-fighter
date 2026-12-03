@@ -1,4 +1,4 @@
-/* The relay raid and Guldo’s interception. Only story progress is saved. */
+/* Namek relay and Frieza Force chapters. Only story progress is saved. */
 (function(root){
 'use strict';
 const game=()=>root.KiGame;
@@ -7,6 +7,10 @@ const hideout={x:1127,y:441},basin={x:1376,y:482},guldoSpot={x:1418,y:476};
 const pod={x:1436,y:449,rx:10,ry:6};
 const guldo={id:'namek-ginyu-guldo',...guldoSpot,kind:'soldier',variant:'ginyu-guldo',
  name:'Guldo',bossName:'Guldo',boss:true,radius:130};
+const ridge={x:1516,y:518},duel={x:1581,y:500},debrief={x:1569,y:524};
+const dodoria={id:'namek-frieza-dodoria',x:1608,y:496,kind:'soldier',variant:'frieza-dodoria',
+ name:'Dodoria',bossName:'Dodoria',boss:true,radius:146};
+const trail=[ridge,{x:1547,y:507},duel];
 const fighters=[
  {id:'namek-relay-sentry',x:1545,y:336,kind:'soldier',variant:'frieza-green-horn',name:'Relay Sentry',radius:115},
  {id:'namek-relay-captain',x:1607,y:342,kind:'ninja',variant:'frieza-tusked-heavy',name:'Relay Captain',bossName:'Relay Captain',boss:true,radius:130}
@@ -14,23 +18,27 @@ const fighters=[
 const objectives={briefing:'Speak to Raditz at the refuge',approach:'Scout the Frieza Force relay',
  sentry:'Clear the relay entrance',captain:'Defeat the relay captain',recover:'Recover the stolen Dragon Ball'};
 const ginyuObjectives={complete:'Warn Bulma at the hideout',intercept:'Intercept the pod in the southern basin',
- guldo:'Defeat Guldo',regroup:'Speak to Raditz',reinforcements:'Guldo defeated · Ginyu Force inbound'};
+ guldo:'Defeat Guldo',regroup:'Speak to Raditz'};
 const rally={x:1392,y:496};
-const order=[...Object.keys(objectives),...Object.keys(ginyuObjectives)];
+const dodoriaObjectives={reinforcements:'Speak to Raditz in the basin',ridge:'Land at Needle Ridge',
+ tail:'Follow Dodoria along the ridge',confront:'Confront Dodoria',dodoria:'Defeat Dodoria',
+ debrief:'Speak to Raditz',zarbon:'Dodoria defeated · Zarbon sighted'};
+const order=[...Object.keys(objectives),...Object.keys(ginyuObjectives),...Object.keys(dodoriaObjectives)];
 const shipmentRecovered=()=>order.indexOf(stage)>=order.indexOf('complete');
 const basinOpen=()=>shipmentRecovered()&&stage!=='complete';
-let stage='briefing',scene=null,ally=null;
+const ridgeOpen=()=>order.indexOf(stage)>=order.indexOf('ridge');
+let stage='briefing',scene=null,ally=null,runner=null;
 const image=new Image();
 image.src='assets/ki-fighter-art-library/master-art-pack/20_items_ui/item-dragonball-2.png';
-function opponent(){return stage==='sentry'?fighters[0]:stage==='captain'?fighters[1]:stage==='guldo'?guldo:null}
+function opponent(){return stage==='sentry'?fighters[0]:stage==='captain'?fighters[1]:stage==='guldo'?guldo:stage==='dodoria'?dodoria:null}
 function target(refuge){
  const enemy=opponent();
  if(enemy)return game().enemies().find(e=>e.id===enemy.id)||enemy;
- return {briefing:refuge,approach:camp,recover:cache,complete:hideout,intercept:basin,regroup:rally}[stage]||null;
+ return {briefing:refuge,approach:camp,recover:cache,complete:hideout,intercept:basin,regroup:rally,reinforcements:rally,ridge,tail:runner||ridge,confront:duel,debrief}[stage]||null;
 }
 function nearby(refuge){
  const p=game().player,at=target(refuge);
- return !!(at&&!p.fly&&!opponent()&&Math.hypot(at.x-p.x,at.y-p.y)<24);
+ return !!(at&&!p.fly&&!opponent()&&stage!=='tail'&&Math.hypot(at.x-p.x,at.y-p.y)<24);
 }
 function sequence(lines,shot,finish){
  function show(i){
@@ -75,27 +83,66 @@ function interact(refuge,cleanup){
   ['Raditz','Look at the ground when he holds his breath. Get clear of that ring before he lets it go.'],
   ['Goku','Right. We hit him when he’s catching his breath.']
  ],basin,()=>{cleanup();stage='guldo';ally=null});
- else sequence([
+ else if(stage==='regroup')sequence([
   ['Raditz','Guldo’s scouter already sent his last position. Four more pods are closing in.'],
   ['Goku','Then we keep them here, away from Bulma and the Dragon Balls.']
- ],rally,()=>{stage='reinforcements'});
+ ],rally,()=>{stage='reinforcements';ally=null});
+ else if(stage==='reinforcements')sequence([
+  ['Raditz','One scouter just broke away from the pods. Dodoria. Frieza trusts him to finish anything his patrols start.'],
+  ['Goku','He’s flying east. Let’s get between him and whoever he’s tracking.']
+ ],rally,()=>{stage='ridge';game().selectStoryFighter('goku')});
+ else if(stage==='ridge')sequence([
+  ['Dodoria','The villages can wait. Frieza will pay handsomely for two Saiyan traitors.'],
+  ['Raditz','He’s pulling back to higher ground. Stick close. I’ll come around from the south.']
+ ],ridge,()=>{cleanup();stage='tail';runner=null});
+ else if(stage==='confront')sequence([
+  ['Dodoria','You’re a long way from Frieza’s ship, Raditz. He’ll want to know who taught you to disobey.'],
+  ['Raditz','I learned from watching what he did to the people who obeyed him.'],
+  ['Goku','When he lines up that blast, move sideways. He can’t turn it once he fires.']
+ ],duel,()=>{stage='dodoria';ally=null});
+ else if(stage==='debrief')sequence([
+  ['Goku','The scouter went quiet. Did he call for help?'],
+  ['Raditz','He was reporting to Zarbon. He’s still out there looking for the Namekians. We need to warn them.']
+ ],debrief,()=>{stage='zarbon';ally=null});
+
  return true;
 }
+function advancePursuit(dt){
+ const p=game().player;
+ runner??={x:ridge.x,y:ridge.y,index:1,faceAngle:0,gait:0,walking:false};
+ const at=trail[runner.index];
+ const dx=at.x-runner.x,dy=at.y-runner.y,remaining=Math.hypot(dx,dy);
+ runner.walking=!p.fly&&Math.hypot(p.x-runner.x,p.y-runner.y)<48;
+ if(!runner.walking)return;
+ const distance=Math.min(remaining,37*dt);
+ runner.faceAngle=Math.atan2(dy,dx);
+ runner.x+=Math.cos(runner.faceAngle)*distance;
+ runner.y+=Math.sin(runner.faceAngle)*distance;
+ runner.gait=(runner.gait+distance*.25)%(Math.PI*2);
+ if(distance<remaining)return;
+ if(++runner.index<trail.length)return;
+ runner=null;
+ stage='confront';
+ game().save();
+}
 function update(dt){
+ if(stage==='tail'){advancePursuit(dt);return}
  const details=opponent();
  if(!details)return;
  const g=game();
  let enemy=g.enemies().find(e=>e.id===details.id);
  if(!enemy){
-  g.spawnEnemy(details===guldo
+  g.spawnEnemy(details===dodoria
+   ?{...dodoria,level:13,hpScale:3.75,powerScale:.7,specialCd:1.2,attackArc:.88,commitWindup:true}
+   :details===guldo
    ?{...guldo,level:11,hpScale:2.45,powerScale:.66,specialCd:1.65,attackArc:1.04,attackLunge:68,commitWindup:true}
    :{...details,level:9,hpScale:details.boss?2.15:1.42,powerScale:details.boss?.72:.78,
     attackReach:31,attackWindup:.52,attackLunge:55,attackRecovery:.38,commitWindup:true});
   enemy=g.enemies().find(e=>e.id===details.id);
  }
  if(!enemy||enemy.hp<=0)return;
- const landing=details===guldo?basin:camp;
- ally??={x:landing.x+5,y:landing.y+(details===guldo?33:14),distance:0,faceAngle:0,cd:.85,stride:0};
+ const landing=details===dodoria?duel:details===guldo?basin:camp;
+ ally??={x:landing.x+5,y:landing.y+(details===guldo||details===dodoria?33:14),distance:0,faceAngle:0,cd:.85,stride:0};
  const angle=Math.atan2(enemy.y-ally.y,enemy.x-ally.x);
  ally.faceAngle=angle;
  if(ally.attack){
@@ -107,7 +154,7 @@ function update(dt){
  }
  ally.cd-=dt;
  const distance=Math.hypot(enemy.x-ally.x,enemy.y-ally.y);
- const flankAngle=details===guldo?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
+ const flankAngle=details===guldo||details===dodoria?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
  ally.stride=distance>48?1:0;
  if(ally.stride){
   const x=ally.x,y=ally.y;
@@ -121,17 +168,17 @@ function update(dt){
 function defeat(enemy){
  if(opponent()?.id!==enemy.id)return false;
  if(ally)ally.attack=null;
- stage=stage==='sentry'?'captain':stage==='captain'?'recover':'regroup';
+ stage=stage==='sentry'?'captain':stage==='captain'?'recover':stage==='guldo'?'regroup':'debrief';
  game().save();
  return true;
 }
 function retry(){
  if(!opponent())return false;
  const g=game(),p=g.player;
- for(const enemy of [...fighters,guldo])g.removeEnemy(enemy.id);
+ for(const enemy of [...fighters,guldo,dodoria])g.removeEnemy(enemy.id);
  g.clearCombatEffects();
  ally=null;
- Object.assign(p,stage==='guldo'?basin:camp,{hp:p.max,ki:p.mki,hurt:0,inv:1,vx:0,vy:0,fly:false});
+ Object.assign(p,stage==='dodoria'?duel:stage==='guldo'?basin:camp,{hp:p.max,ki:p.mki,hurt:0,inv:1,vx:0,vy:0,fly:false});
  g.save();
  return true;
 }
@@ -159,6 +206,15 @@ function basinActors(){
    }))
  ];
 }
+function ridgeActors(){
+ return [['tree',1523,488,24],['rocks',1562,468,30],['shrubs',1553,542,24],
+  ['rocks',1615,464,31],['tree',1628,525,27],['rocks',1640,503,19]].map(([kind,x,y,size])=>({
+   y,storyDraw:c=>root.KiNamekVisuals.draw(c,kind,x,y,size)
+  }));
+}
+function drawDodoria(c,at,t,talk=false){
+ root.KiEncounterSprites.draw(c,{...at,variant:dodoria.variant,talk},at.faceAngle??Math.PI,t);
+}
 function drawGuldo(c,x,y,t,talk=false){
  root.KiEncounterSprites.draw(c,{variant:guldo.variant,x,y,talk},Math.PI,t);
 }
@@ -168,9 +224,13 @@ function actors(from){
   ['tree',1635,314,29],['rocks',1627,365,22],['shrubs',1562,293,17]
  ].map(([kind,x,y,size])=>({y,storyDraw:c=>root.KiNamekVisuals.draw(c,kind,x,y,size)}))];
  if(basinOpen())list.push(...basinActors());
+ if(ridgeOpen())list.push(...ridgeActors());
+ const pursuing=stage==='ridge'?ridge:stage==='tail'?(runner||ridge):stage==='confront'?dodoria:null;
+ if(pursuing)list.push({y:pursuing.y,storyDraw:c=>drawDodoria(c,pursuing,performance.now()/1000)});
  if(stage==='intercept')list.push({y:guldoSpot.y,storyDraw:c=>drawGuldo(c,guldoSpot.x,guldoSpot.y,performance.now()/1000)});
  const at=({briefing:{x:from.x-15,y:from.y+10},approach:{x:camp.x+15,y:camp.y},
-  complete:{x:hideout.x-16,y:hideout.y+8},regroup:{x:rally.x+12,y:rally.y},reinforcements:{x:rally.x+12,y:rally.y}})[stage]||ally;
+  complete:{x:hideout.x-16,y:hideout.y+8},regroup:{x:rally.x+12,y:rally.y},reinforcements:{x:rally.x+12,y:rally.y},debrief:{x:debrief.x+12,y:debrief.y},
+  zarbon:{x:debrief.x+12,y:debrief.y}})[stage]||ally;
  if(at&&game().activeFighter!=='raditz'){
   list.push({y:at.y,storyDraw:c=>{
    if(at===ally&&root.KiStory.drawRaditzCompanion(c,ally))return;
@@ -189,32 +249,36 @@ function paint(c,w,h,background){
  else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',1100,431,84);
  else if(shot===basin||shot===rally){
   for(const prop of basinActors())prop.storyDraw(c);
+ }else if(shot===ridge||shot===duel||shot===debrief){
+  for(const prop of ridgeActors())prop.storyDraw(c);
  }else{
   const {x,y}=root.KiNamekElder.house;
   root.KiNamekVisuals.building(c,'sanctuary',x,y,102);
  }
  root.KiCast.draw(c,'goku',shot.x-20,shot.y+13,{dir:'right',talk:speaker==='Goku',t});
- const intercept=shot===basin;
+ const intercept=shot===basin||shot===ridge||shot===duel;
  root.KiCast.draw(c,'raditz',shot.x+(intercept?1:20),shot.y+(intercept?25:11),
   {dir:intercept?'right':'left',talk:speaker==='Raditz',t});
  if(shot===hideout)root.KiCast.draw(c,'bulma',shot.x+9,shot.y-10,{dir:'down',talk:speaker==='Bulma',t});
  if(shot===basin)drawGuldo(c,shot.x+43,shot.y-7,t,speaker==='Guldo');
+ if(shot===ridge||shot===duel)drawDodoria(c,{x:shot.x+38,y:shot.y-8},t,speaker==='Dodoria');
  if(shot===cache)drawBall(c,t);
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
 root.KiNamekRelay={
- relay,basin,pod,basinOpen,target,nearby,interact,update,defeat,retry,actors,paint,
+ relay,basin,pod,basinOpen,ridge,ridgeOpen,target,nearby,interact,update,defeat,retry,actors,paint,
  cutscene:()=>scene?.button?.closest('dialog')?.open?'relay':null,
  save:()=>({stage,balls:shipmentRecovered()?[2]:[]}),
- load(data){stage=order.includes(data?.stage)?data.stage:'briefing';scene=null;ally=null},
+ load(data){stage=order.includes(data?.stage)?data.stage:'briefing';scene=null;ally=null;runner=null},
  resume(){if(opponent())game().selectStoryFighter('goku')},
- canFly:()=>!opponent(),objective:()=>objectives[stage]||ginyuObjectives[stage],
+ canFly:()=>!opponent(),objective:()=>objectives[stage]||ginyuObjectives[stage]||dodoriaObjectives[stage],
  journal:()=>{
-  const chapter=shipmentRecovered()?ginyuObjectives:objectives;
-  return {title:shipmentRecovered()?'The Ginyu Force Arrives':'The Stolen Shipment',
+  const pursuingDodoria=Object.hasOwn(dodoriaObjectives,stage);
+  const chapter=pursuingDodoria?dodoriaObjectives:shipmentRecovered()?ginyuObjectives:objectives;
+  return {title:pursuingDodoria?'Dodoria’s Pursuit':shipmentRecovered()?'The Ginyu Force Arrives':'The Stolen Shipment',
    steps:Object.entries(chapter).map(([key,label])=>({
-    label,state:key===stage&&key!=='reinforcements'?'current':order.indexOf(stage)>=order.indexOf(key)?'done':'pending'
+    label,state:key===stage&&key!=='zarbon'?'current':order.indexOf(stage)>=order.indexOf(key)?'done':'pending'
    }))};
  }
 };

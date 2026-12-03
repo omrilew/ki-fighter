@@ -24,7 +24,8 @@ const entries=[
  ['moori','Rescue Dende · Moori’s Village',10,namek({stage:'complete'},{x:1127,y:448})],
  ['elder','Meet the Grand Elder',11,namek({stage:'complete',village:{stage:'complete'}},{x:1127,y:448})],
  ['relay','The Stolen Shipment',11,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'}},{x:1370,y:319})],
- ['guldo','The Ginyu Force Arrives',11,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'complete'}},{x:1127,y:441})]
+ ['guldo','The Ginyu Force Arrives',11,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'complete'}},{x:1127,y:441})],
+ ['dodoria','Dodoria’s Pursuit',12,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'reinforcements'}},{x:1392,y:496})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),

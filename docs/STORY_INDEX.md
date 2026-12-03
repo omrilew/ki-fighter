@@ -19,6 +19,7 @@ The IDs in the first column are stable documentation anchors. The save fields an
 | <a id="namek-04"></a>`namek-04` | The Grand Elder | Namek · Grand Elder’s Refuge | Speak with Dende after the rescue, fly east as Gohan, meet Nail and defeat two pursuers. Guru unlocks Gohan’s potential and entrusts the One-Star Dragon Ball to the group. |
 | <a id="namek-05"></a>`namek-05` | The Stolen Shipment | Namek · Frieza Force Relay | After Guru’s audience, speak to Raditz at the refuge. Fly across the eastern channel and raid the relay as Goku with Raditz providing support. Defeat the sentry and captain, then recover the Two-Star Dragon Ball. The distress call leads to the Ginyu Force’s arrival. |
 | <a id="namek-06"></a>`namek-06` | The Ginyu Force Arrives | Namek · Southern Basin | Warn Bulma at the hideout, then intercept Guldo before he can lead the Force to the two secured Dragon Balls. Dodge his Psychic Hold, fight alongside Raditz, and regroup as the other four pods close in. |
+| <a id="namek-07"></a>`namek-07` | Dodoria’s Pursuit | Namek · Needle Ridge | After Guldo, speak to Raditz in the Southern Basin, fly east to Needle Ridge, and follow Dodoria on foot. Dodge his rushes and Mouth Blast while Raditz fights alongside Goku. Defeat Dodoria and recover the lead on Zarbon. |
 
 ### Training handoffs
 
@@ -112,7 +113,7 @@ West City has Ivo the courier and Tess the mechanic. Northgate has Runa on watch
 | Area | Current coverage | Remaining work |
 | --- | --- | --- |
 | Saiyan arrival | Nappa and Vegeta fights, Piccolo’s sacrifice, the brothers fighting together, Vegeta’s retreat | Decide which additional Earth defenders join the invasion. Gohan’s Great Ape cutscene is playable in wilderness training. It uses a separate unarmored cutscene sprite set. |
-| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, and Guldo’s interception | The remaining Dragon Balls, Dodoria’s pursuit, Zarbon’s duel and transformation, the rest of the Ginyu Force, and the Frieza battles. |
+| Namek | Expedition, gravity training, the shoreline patrol, the rescue at Moori’s village, the Grand Elder, the stolen shipment, Guldo’s interception, and Dodoria’s pursuit | The remaining Dragon Balls, Zarbon’s duel and transformation, the rest of the Ginyu Force, and the Frieza battles. |
 | Later sagas | Campaign outline | Android/Cell and Majin Buu game chapters. |
 
 ## Maintaining this index
