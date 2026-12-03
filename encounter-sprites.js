@@ -3,6 +3,8 @@
 'use strict';
 const motion=root.KiEncounterMotion;
 const profiles={
+ 'frieza-zarbon':{height:48,speed:63,reach:35,lunge:112,windup:.52,recovery:.54},
+ 'frieza-zarbon-beast':{height:51,speed:69,reach:39,lunge:140,windup:.47,recovery:.51},
  'frieza-dodoria':{height:50,speed:54,reach:37,lunge:108,windup:.52,recovery:.5},
  'ginyu-guldo':{height:34,speed:36,reach:30,windup:.58,recovery:.33},
  'blue-armored-trooper':{height:34,speed:40,reach:29,windup:.43,recovery:.45},
@@ -31,6 +33,8 @@ function sprite(id){
 }
 const authored={
  'ginyu-guldo':root.KiGuldoMotion,
+ 'frieza-zarbon':root.KiZarbonMotion,
+ 'frieza-zarbon-beast':root.KiZarbonBeastMotion,
  'frieza-dodoria':root.KiDodoriaMotion
 };
 for(const id of Object.keys(authored))sprite(id);
@@ -40,12 +44,13 @@ function pose(o,angle,t){
  const profile=profiles[o.variant]||boss;
  const atlas=authored[o.variant];
  if(!profile||(!atlas&&!motion?.roster[o.variant]))return null;
- if(o.attack&&o.variant==='frieza-dodoria')angle=Math.atan2(o.attack.y,o.attack.x);
+ if(o.attack&&(o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'))angle=Math.atan2(o.attack.y,o.attack.x);
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;
  let clip='idle',phase=(t*.75+(o.phase||0))%1,lift=0;
- if(o.koTime){clip='ko';phase=1-o.koTime/.29}
+ if(o.transformProgress!=null&&atlas?.clips.transform){clip='transform';phase=o.transformProgress}
+ else if(o.koTime){clip='ko';phase=1-o.koTime/.29}
  else if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
  else if(atlas&&o.talk){clip='talk';phase=(t/atlas.clips.talk.duration)%1}
  else if(attack){
@@ -54,7 +59,7 @@ function pose(o,angle,t){
   else{
    const lunge=attack.lunge?.22:0;
    const recovery=attack.special?.55:profile.recovery;
-   const strike=attack.special?.mouth&&atlas?.clips.beam?'beam':attack.special&&atlas?.clips.special?'special':'attack';
+   const strike=attack.special?.beam&&atlas?.clips.beam?'beam':attack.special&&atlas?.clips.special?'special':'attack';
    const strikeEnd=lunge+(atlas?.clips[strike].duration??recovery);
    clip=strike;phase=elapsed/strikeEnd;
    if(atlas&&elapsed>=strikeEnd){
