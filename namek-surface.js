@@ -170,7 +170,7 @@ function paint(c,w,h,shotId){
  const t=1-Math.exp(-seconds*2.8);
  const shore=shot==='shore',scan=shot==='scan';
  // the shore shot frames the cast beside the ship, not in front of its hull
- const centerX=shore?744:X(scan?1168:1110),centerY=Y(shore?511:scan?510:443);
+ const centerX=shore?756:X(scan?1168:1110),centerY=Y(shore?511:scan?510:443);
  const zoom=scan?1.34+t*.18:1.32+t*.12;
  const focusX=centerX+(1-t)*(scan?18:-12);
  const focusY=centerY+4-t*4;
@@ -199,8 +199,10 @@ function paint(c,w,h,shotId){
   c.restore();
  }else if(shore){
   cast.push({y:505,draw:()=>root.KiNamekFlight.drawShip(c,700,505,64)});
-  actor('goku',732-8*(1-t),514,'right',t<.85);
-  actor('raditz',762,512,'left');
+  // Goku's walk starts and ends clear of the hull box (ship x 700, 64 wide: right edge 732)
+  cast.push({id:'hull',x:700,y:505,draw:()=>{}});
+  actor('goku',752-8*(1-t),514,'right',t<.85);
+  actor('raditz',778,512,'left');
  }else{
   cast.push({y:bunker.y,draw:()=>visuals().building(c,'hall',bunker.x,bunker.y,84)});
   actor('goku',centerX-1-6*(1-t),centerY+7,'right',t<.85);

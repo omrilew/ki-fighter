@@ -20,12 +20,19 @@ async function checkStaging(page,label){
   }
   return {ids:cast.map(o=>o.id),overlaps,
    low:cast.filter(o=>view.top+o.screen.feet*view.height>dialog).map(o=>o.id),
-   out:cast.filter(o=>o.screen.left<-.02||o.screen.right>1.02||o.screen.top<-.02).map(o=>o.id)};
+   out:cast.filter(o=>o.id!=='hull'&&(o.screen.left<-.02||o.screen.right>1.02||o.screen.top<-.02)).map(o=>o.id),
+   // on-screen margin: no body within 12 px of the left or right screen edge
+   edge:cast.filter(o=>o.id!=='hull'&&(o.screen.left*view.width<12||(1-o.screen.right)*view.width<12)).map(o=>o.id),
+   // hull clearance: every body box stays at least 2 px (world) off the ship hull box
+   hull:(()=>{const h=cast.find(o=>o.id==='hull');if(!h)return[];
+    return cast.filter(o=>o.id!=='hull'&&Math.max(o.x-o.w/2-(h.x+h.w/2),(h.x-h.w/2)-(o.x+o.w/2))<2&&Math.min(o.y,h.y)-Math.max(o.y-o.h,h.y-h.h)>0).map(o=>o.id)})()};
  });
  assert(report.ids.length>=2,label+': cast recorded');
  assert.deepEqual(report.overlaps,[],label+': bodies overlap '+report.ids);
  assert.deepEqual(report.low,[],label+': feet under the dialog box');
  assert.deepEqual(report.out,[],label+': body leaves the frame');
+ assert.deepEqual(report.edge,[],label+': body within 12 px of the screen edge');
+ assert.deepEqual(report.hull,[],label+': body touches the ship hull');
 }
 
 (async()=>{
