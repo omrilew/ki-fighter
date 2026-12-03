@@ -18,8 +18,11 @@ def limb(image, box):
     return layer
 
 
-def place_leg(frame, leg, hip, angle, dx, dy):
+def place_leg(frame, leg, hip, angle, dx, dy, grounded=False):
     posed = leg.rotate(angle, Image.Resampling.BICUBIC, center=hip)
+    if grounded:
+        bottom = posed.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()[3]
+        dy += FEET - bottom
     frame.alpha_composite(posed, (dx, dy))
 
 
@@ -45,12 +48,11 @@ def gait_pose(image, index, direction, action):
     frame = Image.new('RGBA', CELL)
     if action == 'walk':
         reach = (-13, -5, 10, 13, 5, -10)[index] if profile else (-7, -3, 4, 7, 3, -4)[index]
-        far_lift = (0, 6, 9, 0, 0, 0)[index]
-        near_lift = (0, 0, 0, 0, 6, 9)[index]
-        bob = (0, -1, -2, 0, -1, -2)[index]
-        place_leg(frame, far_leg, hips[0], reach, -2 if profile else 0, -far_lift)
-        place_leg(frame, near_leg, hips[1], -reach, 2 if profile else 0, -near_lift)
-        frame.alpha_composite(upper, (0, bob))
+        far_lift = (0, 3, 6, 0, 0, 0)[index]
+        near_lift = (0, 0, 0, 0, 3, 6)[index]
+        place_leg(frame, far_leg, hips[0], reach, -2 if profile else 0, -far_lift, True)
+        place_leg(frame, near_leg, hips[1], -reach, 2 if profile else 0, -near_lift, True)
+        frame.alpha_composite(upper)
     else:
         tuck = (8, 10, 13, 10)[index]
         bob = (0, -2, -3, -1)[index]
