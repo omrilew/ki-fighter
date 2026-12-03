@@ -149,17 +149,23 @@ function paint(c,w,h,background,hideout){
  const ground=h*(w<h?.38:.52);
  c.save();c.translate(w/2,ground);c.scale(zoom,zoom);c.translate(-cameraX,-cameraY);
  background(c,cameraX-w/(2*zoom),cameraY-ground/zoom,w/zoom,h/zoom,false);
+ // One readable lineup per shot: every body keeps its own lane on a shallow
+ // depth band, so nobody covers a speaker or reaches the dialog box.
  const cast=shot==='hideout'?[
-  {id:'bulma',x:place.x+22,y:place.y+5},
-  {id:'goku',x:place.x-15,y:place.y+9},
-  {id:'gohan',x:place.x,y:place.y+13}
- ]:[{id:'krillin',x:place.x+23,y:place.y+2},{id:'gohan',x:place.x-12+ease*6,y:place.y+8}];
- const layers=shot==='hideout'?[{y:place.y-8,storyDraw:c=>root.KiNamekVisuals.building(c,'hall',place.x-26,place.y-8,84)}]:
-  huts.map(({x,y,hall})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53)}));
- if(shot!=='hideout')layers.push({y:place.y+11,storyDraw:c=>body(c,{x:place.x+7,y:place.y+11},elapsed,false,speaker==='Dende')});
- for(const actor of cast)layers.push({y:actor.y,storyDraw:c=>root.KiCast.draw(c,actor.id,actor.x,actor.y,{
-  t:elapsed,dir:actor.x<place.x?'right':'left',talk:speaker.toLowerCase()===actor.id})});
- for(const layer of layers.sort((a,b)=>a.y-b.y))layer.storyDraw(c);
+  {id:'goku',x:place.x-30,y:place.y+6,dir:'right'},
+  {id:'gohan',x:place.x-4,y:place.y+8,dir:'left'},
+  {id:'bulma',x:place.x+22,y:place.y+4,dir:'left'}
+ ]:[{id:'gohan',x:place.x-26+ease*6,y:place.y+6,dir:'right'},{id:'krillin',x:place.x+28,y:place.y+3,dir:'left'}];
+ const layers=shot==='hideout'?[{y:place.y-8,draw:c=>root.KiNamekVisuals.building(c,'hall',place.x-26,place.y-8,84)}]:
+  huts.map(({x,y,hall})=>({y,draw:c=>root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53)}));
+ // Dende is still hiding behind the dome while Krillin and Gohan scout the square.
+ if(shot!=='hideout'&&stage!=='approach'){
+  const dende={x:place.x+3,y:place.y+8};
+  layers.push({id:'dende',...dende,draw:c=>body(c,dende,elapsed,false,speaker==='Dende')});
+ }
+ for(const actor of cast)layers.push({...actor,draw:c=>root.KiCast.draw(c,actor.id,actor.x,actor.y,{
+  t:elapsed,dir:actor.dir,talk:speaker.toLowerCase()===actor.id})});
+ root.KiNamekVisuals.stage(c,layers);
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }

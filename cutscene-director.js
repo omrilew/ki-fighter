@@ -3,13 +3,18 @@
  *   KiCutscene.play(beats, opts) -> Promise   run a scene; resolves after the camera is back on the player
  *   KiCutscene.active()                       true while a scene (including the exit ease) owns the screen
  *   KiCutscene.skip()                         jump to the end, running every call/music beat in order
- *   KiCutscene.camera(px,py)                  engine hook: {cx,cy} replaces the follow centre, or null
- *   KiCutscene.state()                        {active, phase, who, line, shown, typing, bars, skipped}
+ *   KiCutscene.camera(px,py)                  engine hook: {cx,cy,w} replaces the follow centre (cx,cy = screen centre), or null
+ *   KiCutscene.state()                        {active, phase, who, line, shown, typing, bars, skipped, box, lift}
+ *
+ * Dialogue-safe framing: while a line is on screen the camera is lowered by `lift` world units, so the
+ * point a beat frames sits in the middle of the free area between the top bar and the dialogue box
+ * instead of the middle of the screen (which the box would cover). Needs KiGame.view ({w,h} logical view).
  *   KiCutscene.on(event, fn)                  'beat' | 'say' | 'sfx' | 'end' hooks (fn(payload))
  *
  * A scene is a list of beats, run in order. Fields are all optional and fire together when the beat starts:
  *   at: scene-time (s) to wait for     after: seconds to wait first (default 0)
- *   camera: {x,y,zoom,ease,dur,wait} | {follow:()=>({x,y}),zoom,dur}   ease: linear|in|out|inout
+ *   camera: {x,y,zoom,ease,dur,wait,keep} | {follow:()=>({x,y}),zoom,dur,keep}   ease: linear|in|out|inout
+ *           keep: [{x,y,h}] | ()=>[...] bodies (feet + height) a spoken line must not cover; see boxLiftTarget
  *   shake: {amp,dur}     fade: {to:'black'|'white'|null,dur}     flash: seconds | {dur,color}
  *   sfx: 'name'|[names]  music: {track}|{duck:0..1|false}|{stop:true}
  *   call: fn()           runs even when skipped (story state stays correct)
@@ -33,6 +38,7 @@ let bars=0,barsTarget=0,fade=null,flash=null;
 let cam=null,follow=null,fol=null;                 // cam: {cx,cy,z,from,to,t,dur,ease}
 let ret=null,lastFollow={x:0,y:0};
 let say=null,ducked=false,ownsCinematic=false;
+let lift=0,liftHold=0,keep=null;                              // dialogue-safe camera offset (world units, +y = subjects move up)
 const barH=()=>Math.max(30,Math.round((root.innerHeight||600)*.12));
 
 const CSS=`
@@ -97,6 +103,34 @@ function startSay(b){
   ui.box.classList.add('on');render();emit('say',{who:say.who,text:say.text});
  });
 }
+// World units to lower the camera so the framed centre sits midway between the top bar and the dialogue box.
+// With camera.keep ([{x,y,h}] feet points + body heights, or a function returning them) the lift is then
+// clamped so every kept body that is on screen horizontally stands above the box (feet first), heads below the bar.
+function boxLiftTarget(){
+ if(!ui||!cam||!ui.box.classList.contains('on'))return null;
+ const host=ui.host.getBoundingClientRect(),b=ui.box.getBoundingClientRect(),view=root.KiGame?.view;
+ const cvh=ui.cv?.offsetHeight||host.height,cvw=ui.cv?.offsetWidth||host.width;
+ if(!host.height||!b.height||!view?.h||!cvh)return null;
+ const top=parseFloat(ui.top.style.height)||0,boxTop=b.top-host.top;
+ const uy=cvh/view.h*cam.z,ux=cvw/view.w*cam.z;
+ const px=host.height/2-(top+boxTop-8)/2;
+ let tg=px>0?px/uy:0;
+ const pts=typeof keep==='function'?keep():keep;
+ if(pts&&pts.length){
+  const base=cam.cy,cx=cam.cx;let lo=-Infinity,hi=Infinity;
+  for(const q of pts){
+   const sx=host.width/2+(q.x-cx)*ux;
+   if(sx<0||sx>host.width)continue;                          // off screen sideways: not part of this shot
+   lo=Math.max(lo,q.y-(boxTop-10-host.height/2)/uy);           // feet above the box
+   hi=Math.min(hi,q.y-(q.h||40)+(host.height/2-top-6)/uy);     // head below the top bar
+  }
+  let cy=base+tg;
+  if(cy>hi)cy=hi;
+  if(cy<lo)cy=lo;
+  tg=cy-base;
+ }
+ return tg;
+}
 function pitchFor(who=''){let h=0;for(const ch of who)h=(h*31+ch.charCodeAt(0))%97;return .7+h/97*.9}
 
 // ------------------------------------------------------------------ frame loop
@@ -121,6 +155,8 @@ function tick(ts){
   if(cam.zw){const z=cam.zw;z.t=Math.min(1,z.t+dt/Math.max(.01,z.dur));cam.z=lerp(z.f,z.to,z.ease(z.t));if(z.t>=1)cam.zw=null}
   if(ret)ret.t=Math.min(1,ret.t+dt/ret.dur);
  }
+ // dialogue-safe lift: ease toward the box offset while a line shows; hold briefly between lines so the camera doesn't bob
+ {const tg=boxLiftTarget();if(tg!=null){lift+=(tg-lift)*Math.min(1,dt*5);liftHold=.6}else if((liftHold-=dt)<=0)lift+=(0-lift)*Math.min(1,dt*4);if(Math.abs(lift)<.01)lift=0}
  if(cam&&ui.cv)ui.cv.style.transform=cam.z===1?'':`scale(${cam.z.toFixed(4)})`;
  // typewriter with voice blips
  if(say){
@@ -141,6 +177,7 @@ function setCamera(c){
  if(!cam){cam={cx:lastFollow.x,cy:lastFollow.y,z:1}}
  ret=null;
  const dur=c.dur??1,e=ease[c.ease]||ease.inout;
+ if('keep' in c||c.x!=null||c.follow)keep=c.keep||null;
  if(typeof c.follow==='function'){fol=c.follow;cam.tw=null}
  else if(c.x!=null||c.y!=null){fol=null;cam.tw={fx:cam.cx,fy:cam.cy,tx:c.x??cam.cx,ty:c.y??cam.cy,t:0,dur,ease:e}}
  if(c.zoom!=null)cam.zw={f:cam.z,to:c.zoom,t:0,dur,ease:e};
@@ -202,7 +239,7 @@ async function runScene(beats,opts){
  skipping=false;
  await sleep(exitDur);
  await new Promise(res=>{const w=()=>{if(bars<=0&&!fade&&!flash)res();else requestAnimationFrame(w)};w()});
- cam=null;ret=null;fol=null;
+ cam=null;ret=null;fol=null;lift=0;liftHold=0;keep=null;
  if(ui.cv)ui.cv.style.transform='';
  ui.fade.style.opacity='0';fade=null;flash=null;
  if(ducked){root.KiAudio?.musicHold?.(null);ducked=false}
@@ -229,8 +266,10 @@ function skip(){
 function camera(px,py){
  lastFollow.x=px;lastFollow.y=py;
  if(!cam)return null;
- if(ret){const k=ease.inout(ret.t);return{cx:lerp(cam.cx,px,k),cy:lerp(cam.cy,py,k)}}
- return{cx:cam.cx,cy:cam.cy};
+ // w: how much the director owns the view (1 in the scene, easing to 0 on the return), so a renderer with its own
+ // follow anchor can blend from "camera point = screen centre" back to that anchor without a jump
+ if(ret){const k=ease.inout(ret.t);return{cx:lerp(cam.cx,px,k),cy:lerp(cam.cy+lift,py,k),w:1-k}}
+ return{cx:cam.cx,cy:cam.cy+lift,w:1};
 }
 root.addEventListener('keydown',e=>{
  if(!running)return;
@@ -246,7 +285,8 @@ root.KiCutscene={
  hideLabels:()=>running,
  on(ev,fn){(hooks[ev]=hooks[ev]||[]).push(fn)},
  state:()=>({active:running,phase,who:say?.who||'',line:say?.text||'',shown:say?ui.shown.textContent:'',typing:!!say&&say.n<say.text.length,
-  bars:Math.round(bars*100)/100,barPx:ui?parseFloat(ui.top.style.height)||0:0,skipped:wasSkipped,zoom:cam?.z||1,cam:cam?{x:cam.cx,y:cam.cy}:null}),
+  bars:Math.round(bars*100)/100,barPx:ui?parseFloat(ui.top.style.height)||0:0,skipped:wasSkipped,zoom:cam?.z||1,cam:cam?{x:cam.cx,y:cam.cy+lift}:null,lift,
+  box:ui&&ui.box.classList.contains('on')?(({left,top,right,bottom})=>({left,top,right,bottom}))(ui.box.getBoundingClientRect()):null}),
  ease
 };
 })(typeof window!=='undefined'?window:globalThis);

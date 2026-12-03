@@ -10,6 +10,7 @@ const gates=[
  {x:1190,opponents:[]}
 ];
 const bubblesHome={x:1510,y:310};
+const meetMarks={goku:{x:1545,y:267},raditz:{x:1510,y:271}};   // King Kai meeting marks (feet)
 const kaioRing={x:1482,y:322},spiritRing={x:1601,y:310};
 const sparRing={x:1690,y:305};
 const relay=[{x:1535,y:360},{x:1697,y:397},{x:1810,y:311},{x:1735,y:176},{x:1620,y:245}];
@@ -239,17 +240,22 @@ function interact(){
    {label:'Keep training',run:g.closeDialog}
   ]);
  }else if(state.stage==='meet'){
-  const aim=Math.atan2(kai.y-p.y,kai.x-p.x);
+  // Blocking: Goku stands in front of King Kai, Raditz a clear step to his left, Bubbles at home. No bodies overlap.
+  const gokuMark=meetMarks.goku,raditzMark=meetMarks.raditz;
+  const aim=Math.atan2(kai.y-gokuMark.y,kai.x-gokuMark.x);
+  const keep=[{...gokuMark,h:root.KiCast?.height('goku')||40},{...raditzMark,h:root.KiCast?.height('raditz')||44},{...kai,h:40}];
   direct([
    {call:()=>{
     stagePlace('planet');
+    warp(p,gokuMark);
     Object.assign(p,{fx:Math.cos(aim),fy:Math.sin(aim),faceAngle:aim});
+    Object.assign(partner,raditzMark,{walking:false});
     partner.dir=root.KiCast?.dirTo(partner.x,partner.y,kai.x,kai.y)||partner.dir;
    },sfx:'quest',camera:{x:kai.x,y:kai.y-6,zoom:1.3,dur:1.3},wait:.5},
    {...line('Goku','King Kai? I’ve come to train with you. Wait, is copying that monkey part of the lesson?',
-     {x:(p.x+kai.x)/2,y:(p.y+kai.y)/2-8,zoom:1.35,dur:.7})},
+     {x:(gokuMark.x+kai.x)/2-6,y:(kai.y+gokuMark.y)/2-16,zoom:1.3,dur:.7,keep})},
    {...line('King Kai','That’s Bubbles. Your impersonation made me laugh, so I’ll train both of you. Catch him twice in tenfold gravity. He’s faster than you, so cut across the field instead of following his tail.',
-     {x:(kai.x*2+bubblesHome.x)/3,y:(kai.y*2+bubblesHome.y)/3-8,zoom:1.4,dur:.8})}
+     {x:(kai.x*2+gokuMark.x)/3,y:(kai.y+gokuMark.y)/2-16,zoom:1.32,dur:.8,keep})}
   ],()=>{state.stage='gravity';state.chasePass=0;chaseTime=0;chaseBlend=0;chaseAngle=.8;g.notice('CHASE BUBBLES');g.save()});
  }else if(state.stage==='report'){
   playScene([
@@ -562,7 +568,7 @@ function actors(){
   {...kai,storyDraw:c=>{
    const hop=directing&&sceneSpeaker==='King Kai'?-Math.abs(Math.sin(performance.now()/110))*1.4:0;
    image(c,art.kai,{x:kai.x,y:kai.y+hop},33);
-   if(state.stage!=='road'){
+   if(state.stage!=='road'&&!root.KiCutscene?.hideLabels()){
     c.font='bold 7px system-ui';c.textAlign='center';c.strokeStyle='#343430';c.lineWidth=2;c.strokeText('King Kai',kai.x,kai.y-36);c.fillStyle='#fff0c7';c.fillText('King Kai',kai.x,kai.y-36);
    }
   }}
@@ -904,7 +910,7 @@ function overlay(c,x,y,w,h){
  if(!directing||scene!=='planet')return;
  c.save();c.translate(x,y);drift(c,w,h,performance.now()/1000,{clouds:true,halos:true});c.restore();
 }
-root.KiOtherWorld={overlay,heroSpot,sceneDebug:()=>({...sceneDbg,directing,scene,w:lw,h:lh,discs:0}),get active(){return state.active},mapBounds,minimapLayer,mapTarget,cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+root.KiOtherWorld={overlay,heroSpot,sceneDebug:()=>({...sceneDbg,directing,scene,w:lw,h:lh,discs:0,partner:{x:partner.x,y:partner.y},kai:{...kai}}),get active(){return state.active},mapBounds,minimapLayer,mapTarget,cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  trainingComplete:()=>state.rewarded,
  kaiokenLessonActive:()=>state.active&&state.stage==='kaio',
  kaiokenLearned:()=>stages.indexOf(state.stage)>=stages.indexOf('spirit'),

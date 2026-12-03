@@ -86,8 +86,10 @@ function moment(m,who=''){
 const cam=(p,dy=-22,zoom=1.25,dur=.8)=>({x:p.x,y:p.y+dy,zoom,dur});
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 // one spoken line: frame the shot, set the staged moment, show the line
-// the dialogue box covers the lower screen, so spoken shots sit the cast a little higher
-const line=(m,who,text,camera)=>({camera:{...camera,y:camera.y+14},call:()=>moment(m,who),say:{who,text}});
+// the director lifts the framing above the dialogue box while a line shows; `keep` lists the bodies on stage
+// (not the Great Ape, which is framed to loom past the edges) so no spoken line covers the cast
+const keepCast=()=>scene?stageObjects().filter(o=>o.id&&o.id!=='ape').map(o=>({x:o.x,y:o.y-(o.lift||0),h:o.h})):[];
+const line=(m,who,text,camera)=>({camera:{...camera,keep:keepCast},call:()=>moment(m,who),say:{who,text}});
 function direct(id,beats,done){
  const finish=()=>{scene=null;done()};
  if(!root.KiCutscene){finish();return}
@@ -140,7 +142,7 @@ function interact(){
  }else if(state.stage==='report'){
   const P=POS.fate;
   direct('fate',[
-   line('nappa-fate','Vegeta','You failed me, Nappa. I have no use for you now.',cam(mid(P.nappa,P.vegeta),-24,1.3)),
+   line('nappa-fate','Vegeta','You failed me, Nappa. I have no use for you now.',cam(mid(P.nappa,P.vegeta),-24,1.15)),
    {call:()=>moment('nappa-blast'),camera:cam(mid(P.nappa,P.vegeta),-22,1.38,.4),sfx:'charge',wait:.75},
    {sfx:'kiBlast',wait:.35},
    {shake:{dur:.4},sfx:'kiImpact',flash:{dur:.15,color:'#ffe8ff'},wait:1.5},
@@ -558,15 +560,16 @@ const handOffset=(h,dir)=>({x:(dir===2?-52:52)*h/148,y:-73*h/148});
 function stageObjects(){
  const s=scene,el=now()-s.t0,pr=(a,b)=>clamp01((el-a)/(b-a)),a=sprites(),list=[],fx=[];
  const t=now(),m=s.m||'',talk=n=>s.who===n;
- const cast=(id,p,o={})=>list.push({x:p.x,y:p.y,storyDraw:c=>root.KiCast?.draw(c,id,p.x,p.y,{talk:talk(o.name||id[0].toUpperCase()+id.slice(1)),t,...o})});
- const boss=(img,pose,dir,p,h,o={})=>list.push({x:p.x,y:p.y,storyDraw:c=>{
+ // id/h tag each body for framing checks (tests read them; drawing ignores them)
+ const cast=(id,p,o={})=>list.push({x:p.x,y:p.y,id,h:root.KiCast?.height(id)||41,storyDraw:c=>root.KiCast?.draw(c,id,p.x,p.y,{talk:talk(o.name||id[0].toUpperCase()+id.slice(1)),t,...o})});
+ const boss=(img,pose,dir,p,h,o={})=>list.push({x:p.x,y:p.y,id:img===a.nappa?'nappa':'vegeta',h,lift:o.lift||0,storyDraw:c=>{
   c.save();if(o.alpha!=null)c.globalAlpha*=o.alpha;
   shadow(c,p.x,p.y,h*.22,o.lift||0);
   bossCel(c,img,pose,dir,p.x,p.y-(o.lift||0),h);
   if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=o.flash;bossCel(c,img,pose,dir,p.x,p.y-(o.lift||0),h)}
   c.restore();
  }});
- const ape=(clip,dir,frame,p,h,alpha=1)=>list.push({x:p.x,y:p.y,storyDraw:c=>{
+ const ape=(clip,dir,frame,p,h,alpha=1)=>list.push({x:p.x,y:p.y,id:'ape',h,storyDraw:c=>{
   c.save();c.globalAlpha*=alpha;shadow(c,p.x,p.y,h*.3);apeCel(c,a.ape,clip,dir,frame,p.x,p.y,h);c.restore();
  }});
  const effect=fn=>fx.push(fn);
