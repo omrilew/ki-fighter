@@ -41,5 +41,8 @@
   "tests/cutscene-otherworld-e2e.cjs",
   "tests/minimap-e2e.cjs",
   "tests/active-fighter-sprite-e2e.cjs",
-  "tests/ux-polish-e2e.cjs"
+  "tests/ux-polish-e2e.cjs",
+  "tests/cutscene-frames-earth-e2e.cjs",
+  "tests/cutscene-frames-otherworld-e2e.cjs",
+  "tests/cutscene-frames-namek-e2e.cjs"
 ]
