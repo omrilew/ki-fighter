@@ -1,0 +1,144 @@
+// Saiyan arrival scenes run through the cutscene director: letterbox and hidden HUD during a beat,
+// the Great Ape looms at 3–4x Goku, watching and skipping reach the same saved state, and the
+// camera hands back to gameplay. Desktop and iPhone 13.
+// Run with a static server: TEST_URL=http://127.0.0.1:8765/ node tests/cutscene-saiyan-e2e.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium, devices} = require('playwright');
+const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';
+const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-cutscene-saiyan';
+
+const visible = (page, sel) => page.evaluate(s => {
+  const e = document.querySelector(s);
+  if (!e) return false;
+  const st = getComputedStyle(e);
+  return st.visibility !== 'hidden' && st.display !== 'none' && e.getBoundingClientRect().height > 0;
+}, sel);
+
+async function open(browser, profile, stage) {
+  const page = await browser.newPage(profile);
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.addInitScript(stage => localStorage.setItem('ki-fighter-cedar-journey-v1', JSON.stringify({
+    version: 4, step: 'meet', trainingStory: 'converged', stats: {level: 8, str: 8, points: 0, xp: 0},
+    story: {stage: 'victory'}, otherworld: {stage: 'complete', gate: 3}, gohanTraining: {stage: 'complete', arcVersion: 2},
+    saiyanArrival: {stage, piccoloFell: true}
+  })), stage);
+  await page.goto(url, {waitUntil: 'commit'});
+  await page.waitForFunction(() => window.KiGame && document.querySelector('#kfplay.tb:not(:disabled)'));
+  if (profile.hasTouch) await page.locator('#kfplay').tap(); else await page.locator('#kfplay').click();
+  await page.waitForFunction(() => window.KiGame?.player && window.KiCutscene);
+  const level = page.locator('#kflevelup-continue');
+  if (await level.isVisible()) await level.click();
+  await page.evaluate(() => Object.assign(KiGame.player, {x: 2500, y: 360, vx: 0, vy: 0}));
+  await page.waitForFunction(() => KiSaiyanArrival.nearby());
+  await page.getByRole('button', {name: 'Interact', exact: true}).click();
+  await page.waitForFunction(() => KiCutscene.active() && KiSaiyanArrival.cutscene());
+  return page;
+}
+// height of the Great Ape as drawn by the staged scene, over Goku's cast height
+const apeRatio = page => page.evaluate(() => {
+  const ctx = document.createElement('canvas').getContext('2d'), draw = ctx.drawImage.bind(ctx);
+  let h = 0;
+  ctx.drawImage = (img, ...a) => { if (/great-ape/.test(img.src || '')) h = Math.max(h, a[7]); return draw(img, ...a); };
+  for (const o of KiSaiyanArrival.objects()) o.storyDraw?.(ctx);
+  return h * (310 - 46) / 320 / KiCast.height('goku');   // visible body rows of the 320 px cell
+});
+async function finish(page) {
+  await page.waitForFunction(() => !KiCutscene.active() && KiGame.isPlaying(), null, {timeout: 30000});
+  return page.evaluate(() => ({
+    save: KiSaiyanArrival.save(), fighter: KiGame.activeFighter,
+    player: {x: Math.round(KiGame.player.x), y: Math.round(KiGame.player.y)},
+    cam: KiCutscene.camera(KiGame.player.x, KiGame.player.y), transform: document.querySelector('#kfc').style.transform,
+    staging: KiSaiyanArrival.staging(), moment: KiSaiyanArrival.cutscene()
+  }));
+}
+async function watch(page, shots) {
+  for (let i = 0; i < 400 && await page.evaluate(() => KiCutscene.active()); i++) {
+    const m = await page.evaluate(() => KiSaiyanArrival.cutscene());
+    if (shots[m]) { await page.waitForTimeout(shots[m][1]); await page.screenshot({path: shots[m][0]}); delete shots[m]; }
+    const s = await page.evaluate(() => KiCutscene.state());
+    if (s.line && s.phase === 'play') await page.keyboard.press('Enter');
+    await page.waitForTimeout(90);
+  }
+}
+
+(async () => {
+  fs.mkdirSync(out, {recursive: true});
+  const browser = await chromium.launch();
+  try {
+    for (const [name, profile] of [['desktop', {viewport: {width: 1280, height: 800}}], ['mobile', devices['iPhone 13']]]) {
+      if (process.env.TEST_PROFILE && name !== process.env.TEST_PROFILE) continue;
+      const shot = label => path.join(out, `${name}-${label}.png`);
+
+      // 1. Great Ape transformation: letterbox and hidden HUD, the ape looms, hero layer is hidden
+      let page = await open(browser, profile, 'ape-ready');
+      await page.waitForFunction(() => KiCutscene.state().barPx > 20);
+      assert.equal(await visible(page, '.hud-player'), false, 'HUD hidden during a beat');
+      assert.equal(await visible(page, '.controls'), false, 'controls hidden during a beat');
+      assert.equal(await page.evaluate(() => KiSaiyanArrival.staging()), true, 'scene owns the cast');
+      await page.waitForFunction(() => KiCutscene.state().line);
+      await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+      await page.waitForFunction(() => KiSaiyanArrival.cutscene() === 'vegeta-ape-rise');
+      await page.waitForTimeout(2300);
+      assert.ok(await page.evaluate(() => KiCutscene.state().barPx > 20), 'letterbox stays during the transformation');
+      const ratio = await apeRatio(page);
+      assert.ok(ratio >= 2.8 && ratio <= 4.2, 'Great Ape is 3-4x Goku, got ' + ratio.toFixed(2));
+      await page.screenshot({path: shot('great-ape')});
+      await page.keyboard.press('Escape');
+      const ape = await finish(page);
+      assert.equal(ape.save.stage, 'ape');
+      assert.equal(ape.cam, null, 'camera returns to the gameplay follow');
+      assert.equal(ape.transform, '');
+      assert.equal(ape.staging, false);
+      assert.equal(await visible(page, '.hud-player'), true, 'HUD restored');
+      assert.deepEqual(page.errors, []);
+      await page.close();
+
+      // 2. Nappa's fate and the Spirit Bomb: watched vs skipped reach the same state
+      for (const [stage, shots] of [
+        ['report', {'nappa-blast': [shot('nappa-blast'), 950]}],
+        ['ape-finish', {'spirit-handoff': [shot('spirit-bomb'), 2400], 'spirit-impact': [shot('spirit-impact'), 1300]}]
+      ]) {
+        const results = {};
+        for (const mode of ['watch', 'skip']) {
+          page = await open(browser, profile, stage);
+          await page.waitForFunction(() => KiCutscene.state().barPx > 20);
+          if (mode === 'watch') {
+            if (stage === 'report') {
+              await page.waitForFunction(() => KiCutscene.state().line);
+              await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+              await page.waitForFunction(() => KiSaiyanArrival.cutscene() === 'nappa-blast');
+              await page.waitForTimeout(1600);
+              const nappaLeft = await page.evaluate(() => {
+                const ids = [], ctx = document.createElement('canvas').getContext('2d'), draw = ctx.drawImage.bind(ctx);
+                ctx.drawImage = (img, ...a) => { ids.push(img.src || ''); return draw(img, ...a); };
+                for (const o of KiSaiyanArrival.objects()) o.storyDraw?.(ctx);
+                return ids.some(s => /nappa-toon/.test(s));
+              });
+              assert.equal(nappaLeft, false, 'Vegeta’s blast removes Nappa');
+            }
+            await watch(page, shots);
+          } else {
+            await page.waitForFunction(() => KiCutscene.state().line);
+            if (profile.hasTouch) await page.locator('#kfcs-skip').tap(); else await page.keyboard.press('Escape');
+          }
+          results[mode] = await finish(page);
+          assert.equal(results[mode].cam, null, `${stage} ${mode}: camera returns`);
+          assert.equal(results[mode].moment, null);
+          assert.deepEqual(page.errors, []);
+          await page.close();
+        }
+        assert.deepEqual(results.skip.save, results.watch.save, stage + ': skip and watch save the same state');
+        assert.equal(results.skip.fighter, results.watch.fighter);
+        assert.deepEqual(results.skip.player, results.watch.player);
+        assert.equal(results.watch.save.stage, stage === 'report' ? 'duel' : 'aftermath');
+      }
+      console.log(name + ' Saiyan cutscenes: letterbox, Great Ape scale, Nappa blast, Spirit Bomb, skip = watch, camera return passed');
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
