@@ -146,7 +146,7 @@ async function run(browser,[name,opts]){
  await page.evaluate(()=>KiGame.dialog('Stone Shrine','A broken seal is carved into the plinth.',[{label:'Close',close:true}]));
  assert.equal(await page.evaluate(()=>document.querySelector('#kfstory .ks-portrait').classList.contains('badge')),true);
  // a level-up during a conversation waits until it ends
- await page.evaluate(()=>KiGame.grantExperience(60));
+ await page.evaluate(()=>KiGame.grantExperience(100));
  await page.waitForTimeout(250);
  assert.equal(await page.evaluate(()=>document.querySelector('#kflevelup').open),false,'level-up card waits for the dialogue');
  await tap('#kfstory-choices button');

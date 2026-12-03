@@ -6,10 +6,42 @@ on:
   workflow_dispatch:
 jobs:
   browser:
+    name: ${{ matrix.test }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - tests/browser.cjs
+          - tests/chapter-test-e2e.cjs
+          - tests/character-menu.cjs
+          - tests/cities-e2e.cjs
+          - tests/enemy-motion-e2e.cjs
+          - tests/expedition-prep-e2e.cjs
+          - tests/hero-render.cjs
+          - tests/journey-location-e2e.cjs
+          - tests/kamehameha-e2e.cjs
+          - tests/king-kai-chase.cjs
+          - tests/menus.cjs
+          - tests/mobile-controls.cjs
+          - tests/namek-dodoria-e2e.cjs
+          - tests/namek-elder-e2e.cjs
+          - tests/namek-flight-e2e.cjs
+          - tests/namek-guldo-e2e.cjs
+          - tests/namek-relay-e2e.cjs
+          - tests/namek-surface-e2e.cjs
+          - tests/parallel-training-e2e.cjs
+          - tests/raditz-finisher-e2e.cjs
+          - tests/ridge-combat-e2e.cjs
+          - tests/saiyan-loss-e2e.cjs
+          - tests/saiyan-team-e2e.cjs
+          - tests/signatures-and-residents-e2e.cjs
+          - tests/story-e2e.cjs
+          - tests/minimap-e2e.cjs
+          - tests/active-fighter-sprite-e2e.cjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,12 +49,15 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright@1.58.2
       - run: python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ki-server.log 2>&1 &
-      - run: node tests/browser.cjs
-      - run: node tests/story-e2e.cjs
-      - run: node tests/character-menu.cjs
-      - run: node tests/menus.cjs
+      - name: Run ${{ matrix.test }}
+        run: node ${{ matrix.test }}
+        env:
+          TEST_ARTIFACT_DIR: test-artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-screenshots
-          path: /tmp/*-*.png
+          name: browser-screenshots-${{ strategy.job-index }}
+          path: |
+            test-artifacts/
+            /tmp/*-*.png
+          if-no-files-found: ignore

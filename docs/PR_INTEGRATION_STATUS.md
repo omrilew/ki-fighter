@@ -1,15 +1,13 @@
-# PR #1 integration status
+# PR #1 integration status (historical)
 
-This branch incorporates the current Cedar Village main-branch experience through a two-parent merge commit. The old Forest Trial world, separate Forest save and older RPG overlay have been replaced by the Cedar Village implementation to avoid regressions.
+> **Historical.** This note describes the first Cedar Village merge (PR #1) and is kept for context only. Its "still required" list is obsolete: fighters now have their own cartoon art, signature attacks, portraits and story chapters. For what is playable today read the [story index](STORY_INDEX.md); for art rules read [AGENTS.md](../AGENTS.md); for tests see the README.
 
-## Integrated
-- Existing Cedar Village, Forest Guardian, Shrine, current HUD, title/pause/character/quest/map/settings/techniques menus.
-- Goku, Piccolo and Gohan selection via Q, touch switch button and character profile.
-- Separate level/XP/stats per fighter, shared Cedar quest state and backward-compatible Cedar save loading.
-- Syntax/structural smoke workflow.
+## What PR #1 integrated
+- Cedar Village, Forest Guardian, Shrine, HUD and the title/pause/character/quest/map/settings/techniques menus.
+- Goku, Piccolo and Gohan selection (Q, touch switch button, character profile) with per-fighter level/XP/stats and a shared Cedar quest state.
+- Backward-compatible Cedar save loading and the first syntax/structural smoke workflow.
 
-## Still required before merge
-- Run actual desktop/mobile browser QA and validate saves, switching, dialogue, boss and quest progression.
-- Character-specific pixel art, portraits and signature attacks are **not yet implemented**. The fighters still use the shared artwork and existing attacks.
-- Review UI overlap on small devices; run GitHub Actions and fix any failures.
-- This is a conflict-resolution/integration commit, **not a declaration that the DBZ milestone is complete**.
+## Superseded since
+- Pixel-art direction replaced by the chunky cartoon style (owner decision 2026-11-28).
+- Story campaign: Raditz, Gohan training, Other World, Saiyan arrival, Namek (Ginyu/Guldo, Dodoria).
+- CI now runs the unit tests and the full browser e2e suite (`.github/workflows/`).

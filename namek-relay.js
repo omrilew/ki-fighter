@@ -232,8 +232,8 @@ function actors(from){
  if(pursuing)list.push({y:pursuing.y,storyDraw:c=>drawDodoria(c,pursuing,performance.now()/1000)});
  if(stage==='intercept')list.push({y:guldoSpot.y,storyDraw:c=>drawGuldo(c,guldoSpot.x,guldoSpot.y,performance.now()/1000)});
  const at=({briefing:{x:from.x-15,y:from.y+10},approach:{x:camp.x+15,y:camp.y},
-  complete:{x:hideout.x-16,y:hideout.y+8},regroup:{x:rally.x+12,y:rally.y},reinforcements:{x:rally.x+12,y:rally.y},debrief:{x:debrief.x+12,y:debrief.y},
-  zarbon:{x:debrief.x+12,y:debrief.y}})[stage]||ally;
+  complete:{x:hideout.x-26,y:hideout.y+8},regroup:{x:rally.x+24,y:rally.y},reinforcements:{x:rally.x+24,y:rally.y},debrief:{x:debrief.x+24,y:debrief.y},
+  zarbon:{x:debrief.x+24,y:debrief.y}})[stage]||ally;
  if(at&&game().activeFighter!=='raditz'){
   list.push({y:at.y,storyDraw:c=>{
    if(at===ally&&root.KiStory.drawRaditzCompanion(c,ally))return;

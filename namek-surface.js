@@ -423,6 +423,36 @@ function map(c,view){
  ellipse(c,{x:p.x,y:p.y,rx:2/scale,ry:2/scale},'#ffffff');
  c.restore();
 }
+// Minimap layer in world coordinates: static, so the caller caches it.
+const mapBounds={x:chart.left,y:chart.top,w:chart.width,h:chart.height};
+function minimapLayer(c){
+ c.fillStyle='#2f7487';c.fillRect(chart.left-400,chart.top-400,chart.width+800,chart.height+800);
+ c.lineJoin='round';
+ for(const coast of distantLand){
+  c.fillStyle='#4f7d69';c.fill(coast);
+  c.strokeStyle='#7fa585';c.lineWidth=3;c.stroke(coast);
+ }
+ terrain(c);
+ const roof=(x,y,w,h,color='#efd6a5')=>{
+  c.fillStyle=color;c.strokeStyle='#34221e';c.lineWidth=2.5;
+  c.beginPath();c.roundRect?c.roundRect(x-w/2,y-h/2,w,h,h/2.4):c.rect(x-w/2,y-h/2,w,h);c.fill();c.stroke();
+ };
+ roof(bunker.x,bunker.y,34,18,'#acced0');
+ roof(elder().house.x,elder().house.y,30,15);
+ if(relayOpen())roof(relay().relay.x,relay().relay.y,26,13,'#d9a0e0');
+ if(relay().basinOpen())roof(relay().pod.x,relay().pod.y,13,9,'#e1e5cc');
+ for(const hut of village().houses)roof(hut.x,hut.y,19,11);
+}
+const mapKey=()=>[relayOpen(),relay().basinOpen()].join();
+function mapSites(){
+ return sites.filter(site=>!(site.name==='Frieza Force Relay'&&!relayOpen())&&!(site.name==='Southern Basin'&&!relay().basinOpen())&&!(site.name==='Needle Ridge'&&!relay().ridgeOpen()));
+}
+// Optional Frieza Force patrols roaming the shore after the briefing.
+function sideTargets(){
+ if(stage!=='complete'||village().active())return [];
+ return reinforcementGroups.filter(group=>group.units.some(unit=>!cleared.has(unit.id)))
+  .map(group=>({x:group.x,y:group.y,id:'namek-patrols',label:'Frieza patrol'}));
+}
 function actors(drawShip){
  const p=g().player;
  return [
@@ -433,7 +463,7 @@ function actors(drawShip){
   ...props.map(([src,x,y,size])=>({y,storyDraw:c=>visuals().draw(c,src,x,y,size)})),
   {y:501,storyDraw:c=>drawShip(c,700,505,64)},
   {y:bunker.y,storyDraw:c=>visuals().building(c,'hall',bunker.x,bunker.y,84)},
-  {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+12,hideout.y-2,{dir:'down'})},
+  {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+24,hideout.y-2,{dir:'left'})},
   stage==='signal'||stage==='hideout'
    ?{y:525,storyDraw:c=>root.KiCast?.draw(c,'raditz',725,525,{dir:'right'})}
    :{y:456,storyDraw:c=>{if(!relayOpen())root.KiCast?.draw(c,'raditz',1080,456,{dir:'right'})}}
@@ -451,6 +481,7 @@ scenery()?.setup({shorelines,landPath,legacy:[
  ...(relay().scenery?.()||[])
 ]});
 root.KiNamekSurface={overlay:(c,x,y,w,h)=>scenery()?.overlay(c,x,y,w,h),target,nearby,interact,flyMove,update,onDefeat,retry,solid,load,background,map,actors,journal,cutscene,paint,
+ mapBounds,minimapLayer,mapKey,mapSites,sideTargets,
  drawFlightWake:(c,p)=>visuals().flightWake(c,p,!land(p.x,p.y)),lastLand:()=>lastLand,objective:()=>stage==='complete'?(inland().objective()||objectiveText[stage]):objectiveText[stage],
  resume:()=>inland().resume(),canFly:()=>inland().canFly(),
  region:(x,y)=>y>444&&x>1497?'Needle Ridge':y>422&&x>1318&&x<1491?'Southern Basin':x>1458?'Frieza Force Relay':x>1255?'Grand Elder’s Refuge':y<372?'Moori’s Village':x>980?'Bulma’s Hideout':'Planet Namek · Shore',

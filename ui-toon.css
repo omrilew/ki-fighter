@@ -87,8 +87,13 @@
 #kfg .counters{display:flex;align-items:center;gap:10px;white-space:nowrap;padding:5px 14px 6px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(#ffe48a,#f7b92b);font-weight:900;font-size:14px;color:var(--ink);box-shadow:inset 0 3px 0 #fff8,0 4px 0 #0005;max-width:100%}
 #kfg .counters #kfregion{overflow:hidden;text-overflow:ellipsis}
 #kfg .counters #kfko{flex:none;border-left:3px solid var(--ink);padding-left:10px;font-size:13px}
-#kfg .minimap{width:190px;padding:5px;border:3px solid var(--ink);border-radius:16px;background:var(--strip);box-shadow:inset 0 3px 0 #ffffff44,0 4px 0 #0005;pointer-events:none}
-#kfg .minimap canvas{width:100%;height:auto;aspect-ratio:13/7;border:3px solid var(--ink);border-radius:10px}
+#kfg .minimap{position:relative;width:212px;padding:5px;border:3px solid var(--ink);border-radius:16px;background:var(--strip);box-shadow:inset 0 3px 0 #ffffff44,0 4px 0 #0005;pointer-events:none}
+#kfg .minimap canvas{display:block;width:100%;height:auto;aspect-ratio:13/7;border:3px solid var(--ink);border-radius:10px;background:#0b1424}
+#kfg .minimap .minimap-view{display:block;width:100%;margin:0;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;min-height:0;pointer-events:auto;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#kfg .minimap .minimap-open{position:absolute;top:-9px;right:-9px;width:28px;height:28px;min-height:0;padding:3px;border:2.5px solid var(--ink);border-radius:50%;
+ background:linear-gradient(#fff3c9,#f2c66a);box-shadow:inset 0 2px 0 #fff9,0 2px 0 var(--ink);pointer-events:auto;touch-action:manipulation}
+#kfg .minimap .minimap-open svg{display:block;width:100%;height:100%}
+#kfg .minimap .minimap-open:active{transform:translateY(1px);box-shadow:inset 0 2px 0 #fff9,0 1px 0 var(--ink)}
 #kfg .boss-bar{grid-column:2;grid-row:1;justify-self:center;width:min(360px,100%);text-align:center;pointer-events:none}
 #kfg .boss-bar #kfboss-name{display:block;position:relative;z-index:1;margin:0 auto -8px;width:max-content;max-width:100%;padding:3px 20px 4px;border:3px solid var(--ink);border-radius:14px;
  background:linear-gradient(#ff8a7a,var(--red));color:#fff;font-weight:900;font-size:15px;letter-spacing:.04em;text-shadow:0 2px 0 var(--ink),var(--outline-text);box-shadow:inset 0 3px 0 #fff8,0 3px 0 var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -207,6 +212,7 @@
  #kfg .counters #kfko{padding-left:5px;border-left-width:2px;font-size:10.5px}
  #kfg .minimap{width:100%;padding:4px;border-radius:13px}
  #kfg .minimap canvas{border-width:2px;border-radius:8px}
+ #kfg .minimap .minimap-open{width:24px;height:24px;top:-7px;right:-7px}
  #kfg .notice{font-size:12.5px;padding:6px 14px 7px;letter-spacing:.03em}
  #kfg .item-toast{top:36%;padding:8px 14px 8px 8px}
  #kfg .item-toast .it-ic{width:42px;height:42px}#kfg .item-toast .it-ic img{width:32px;height:32px}
@@ -225,7 +231,8 @@
  #kfg .top,#kfg .hud-utilities{gap:5px}
  #kfg .top button,#kfg .hud-utilities button{font-size:11px;min-height:32px;padding:3px 4px;border-radius:11px;box-shadow:inset 0 2px 0 #fff8,0 3px 0 var(--ink)}
  #kfg .counters{font-size:11px;padding:3px 8px 4px;border-radius:11px}
- #kfg .minimap{width:128px;padding:3px;border-radius:12px}
+ #kfg .minimap{width:150px;padding:3px;border-radius:12px}
+ #kfg .minimap .minimap-open{width:24px;height:24px;top:-7px;right:-7px}
  #kfg .boss-bar{width:min(260px,100%)}
  #kfg .boss-bar #kfboss-name{font-size:12px;padding:2px 12px}
  #kfg .boss-meter{height:18px}
@@ -590,7 +597,7 @@
 #kfg .world-objective::before{width:8px;height:8px;border:0;border-radius:1px;margin:0 2px;background:#ffd45e;transform:rotate(45deg)}
 #kfg .counters #kfko{border:0;padding:0;font:inherit}
 #kfg .counters #kfko::before{content:"·";padding-right:5px}
-#kfg button.minimap{pointer-events:auto;touch-action:manipulation;padding:4px;min-height:0}
+#kfg .minimap{padding:4px}
 #kfg .controls,#kfg .controls .action-col,#kfg .controls .acts,#kfg .controls .acts button{touch-action:none}
 #kfg .action-col{gap:8px}
 #kfg .power-row{flex-direction:column;gap:6px;align-items:center;padding:0;margin-right:3px}
