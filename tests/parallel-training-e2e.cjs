@@ -117,6 +117,17 @@ async function fight(page,id){
     }, { key: saveKey });
     const shot = name => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
     const choice = (name) => page.locator('#kfstory-choices').getByRole('button', { name, exact: true }).tap();
+    // Directed scenes: press Enter on finished lines until the wanted scene (KiOtherWorld.cutscene()) is on screen.
+    const advanceTo = async (name, ms = 60000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        const st = await page.evaluate(() => ({name: KiOtherWorld.cutscene(), ...KiCutscene.state()}));
+        if (st.name === name) return;
+        if (st.line && !st.typing) await page.keyboard.press('Enter');
+        else await page.waitForTimeout(120);
+      }
+      throw new Error('scene ' + name + ' never appeared');
+    };
     const interact = () => page.getByRole('button', { name: 'Interact', exact: true }).tap();
     const roadY = x => 282 + Math.sin(Math.PI * (x - 95) / (1380 - 95) * 4) * 52;
     const load = async () => {
@@ -127,8 +138,9 @@ async function fight(page,id){
     await load();
     await page.waitForFunction(()=>KiOtherWorld.cutscene()==='farewell');
     await shot('01-raditz-aftermath');
-    for(let i=0;i<8;i++)await choice('Next');
-    await choice('Continue');
+    // The afterlife chapter is a KiCutscene director scene now: skip it (every story call still runs).
+    await page.waitForFunction(()=>KiCutscene.state().line,null,{timeout:10000});
+    await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'Begin survival training'}).waitFor();
     await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'Begin survival training'}).waitFor();
@@ -184,8 +196,8 @@ async function fight(page,id){
     await walk(page, 1562, 256);
     await shot('king-kai-planet');
     await interact();
-    await choice('Next');
-    await choice('Continue');
+    await page.waitForFunction(()=>KiCutscene.state().line,null,{timeout:10000});
+    await page.keyboard.press('Escape');
     await page.waitForFunction(() => KiOtherWorld.stage === 'gravity');
     await shot('bubbles-chase');
     await catchBubbles(page);
@@ -283,28 +295,21 @@ async function fight(page,id){
     await page.waitForFunction(()=>KiOtherWorld.stage==='graduation');
     await walk(page,1562,256);
     await interact();
-    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),'planet-rescue');
-    await choice('Next');
+    await advanceTo('planet-rescue');
     await page.waitForTimeout(900);
     await shot('raditz-rescues-bubbles');
-    await choice('Next');
-    assert.equal(await page.evaluate(()=>KiOtherWorld.cutscene()),'planet-reunion');
+    await advanceTo('planet-reunion');
     await shot('brothers-reunited');
-    await choice('Continue');
-    await page.waitForFunction(()=>KiOtherWorld.cutscene()==='return-wish');
+    await advanceTo('return-wish');
     await shot('07-return-wish');
-    await choice('Next');
-    await page.waitForFunction(()=>KiOtherWorld.cutscene()==='return-road');
+    await advanceTo('return-road');
     await shot('08-snake-way-return');
     await load();
     await page.waitForFunction(()=>KiOtherWorld.cutscene()==='return-wish');
-    await choice('Next');
-    await choice('Next');
-    await choice('Next');
-    await page.waitForFunction(()=>KiOtherWorld.cutscene()==='return-ridge');
+    await advanceTo('return-ridge');
     await shot('09-ridge-waiting');
-    await choice('Next');
-    await choice('Continue');
+    await page.waitForFunction(()=>KiCutscene.state().line,null,{timeout:10000});
+    await page.keyboard.press('Escape');
     await page.waitForFunction(()=>!KiOtherWorld.active&&KiOtherWorld.stage==='complete');
     await dismissLevel(page);
     await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent==='Meet Piccolo at Standoff Ridge');

@@ -22,6 +22,7 @@ const sparRounds={
 const HOLD_KAIO=2.6,HOLD_SPIRIT=4.2;
 const SPAR_KO_SECONDS=.29;
 let relayTime=0,chaseTime=0,chaseBlend=0,chaseAngle=.8,practice=0,scene=null,sceneStarted=0,sceneSpeaker=null,sceneAction=null;
+let directing=false,lw=240,lh=160,sceneDbg={},sceneFx={};
 let partner={x:75,y:290,dir:'right',walking:false}, partnerKOTimer=0;
 const floor=76;
 const stages=['road','meet','gravity','relay','report','kaio','spirit','spar-ready','spar','rematch-ready','rematch','graduation','complete'];
@@ -129,12 +130,16 @@ function playScene(beats,done){
  show();
 }
 function returnScene(done){
- playScene([
-  {place:'return-wish',speaker:'Master Roshi',text:'The wish is granted. Goku and Raditz are alive again. Bulma, warn the others at the ridge.'},
-  {place:'return-road',speaker:'Raditz',text:'Snake Way again. This time we run it together, all the way back.'},
-  {place:'return-road',speaker:'Goku',text:'Keep moving. Gohan and the others are counting on us.'},
-  {place:'return-ridge',speaker:'Krillin',text:'The wish worked. They still have to get here. I’ll get word to the coast.'},
-  {place:'return-ridge',speaker:'Piccolo',text:'Gohan, stay close. If the Saiyans arrive first, we hold the ridge until your father gets here.'}
+ const L=(who,text,cam)=>line(who,text,cam);
+ direct([
+  ...cut('return-wish'),
+  L('Master Roshi','The wish is granted. Goku and Raditz are alive again. Bulma, warn the others at the ridge.',focus(.30,.45,1.14)),
+  ...cut('return-road'),
+  L('Raditz','Snake Way again. This time we run it together, all the way back.',focus(.55,.45,1.12)),
+  L('Goku','Keep moving. Gohan and the others are counting on us.',focus(.42,.45,1.12)),
+  ...cut('return-ridge'),
+  L('Krillin','The wish worked. They still have to get here. I’ll get word to the coast.',focus(.6,.58,1.08)),
+  L('Piccolo','Gohan, stay close. If the Saiyans arrive first, we hold the ridge until your father gets here.',focus(.45,.58,1.08))
  ],done);
 }
 const returnSceneActive=()=>cutscene()?.startsWith('return-')===true;
@@ -157,16 +162,22 @@ function returnRoad(c,w,h){
 }
 function startChapter(){
  if(state.audience){enter();return}
- playScene([
-  {place:'farewell',speaker:'Krillin',text:'Goku… You stopped him. Now we’ll find the Dragon Balls and bring you back.'},
-  {place:'ridge',speaker:'Piccolo',text:'The others can look for the Dragon Balls. I’ll take Gohan to the wasteland. He has a year to learn how to survive.'},
-  {place:'ridge',speaker:'Krillin',text:'Gohan, I’ll let your mother know. Goku, we’ll find a way to bring you back.'},
-  {place:'court',speaker:'Kami',text:'King Yemma, please let Goku keep his body. Two Saiyans are coming to Earth, and he needs to train under King Kai.'},
-  {place:'court',speaker:'King Yemma',text:'Permission granted. Follow Snake Way all the way to its end. My guide will see you to the road.'},
-  {place:'road',speaker:'Ogre Guide',text:'Follow the road above the clouds. King Yemma sent the other Saiyan ahead under the same terms.'},
-  {place:'road',speaker:'Raditz',text:'Kakarot. I thought they’d send me straight below. Yemma said the next choice was mine to make.'},
-  {place:'road',speaker:'Goku',text:'You took my son. Walking the same road doesn’t make us even. But if you mean to help, prove it when we meet King Kai.'},
-  {place:'road',speaker:'Raditz',text:'I told myself taking orders kept me alive. Then I watched you give up your life for someone else. I want to learn why.'}
+ const L=(who,text,cam)=>line(who,text,cam);
+ direct([
+  ...cut('farewell',{first:true}),
+  L('Krillin','Goku… You stopped him. Now we’ll find the Dragon Balls and bring you back.',focus(.6,.58,1.06)),
+  ...cut('ridge'),
+  L('Piccolo','The others can look for the Dragon Balls. I’ll take Gohan to the wasteland. He has a year to learn how to survive.',focus(.45,.58,1.08)),
+  L('Krillin','Gohan, I’ll let your mother know. Goku, we’ll find a way to bring you back.',focus(.6,.58,1.08)),
+  ...cut('court',{arrive:true}),
+  L('Kami','King Yemma, please let Goku keep his body. Two Saiyans are coming to Earth, and he needs to train under King Kai.',focus(.5,.40,1.06)),
+  L('King Yemma','Permission granted. Follow Snake Way all the way to its end. My guide will see you to the road.',focus(.5,.40,1.1)),
+  ...cut('road'),
+  L('Ogre Guide','Follow the road above the clouds. King Yemma sent the other Saiyan ahead under the same terms.',focus(.15,.42,1.28)),
+  {call:()=>{sceneFx.raditz=performance.now()},camera:focus(.5,.45,1.08,1.1)},
+  L('Raditz','Kakarot. I thought they’d send me straight below. Yemma said the next choice was mine to make.',focus(.66,.42,1.28)),
+  L('Goku','You took my son. Walking the same road doesn’t make us even. But if you mean to help, prove it when we meet King Kai.',focus(.40,.42,1.28)),
+  L('Raditz','I told myself taking orders kept me alive. Then I watched you give up your life for someone else. I want to learn why.',focus(.66,.42,1.28))
  ],()=>{state.audience=true;enter()});
 }
 function beginAfterlife(){
@@ -228,9 +239,17 @@ function interact(){
    {label:'Keep training',run:g.closeDialog}
   ]);
  }else if(state.stage==='meet'){
-  playScene([
-   {place:'planet',speaker:'Goku',text:'King Kai? I’ve come to train with you. Wait, is copying that monkey part of the lesson?'},
-   {place:'planet',speaker:'King Kai',text:'That’s Bubbles. Your impersonation made me laugh, so I’ll train both of you. Catch him twice in tenfold gravity. He’s faster than you, so cut across the field instead of following his tail.'}
+  const aim=Math.atan2(kai.y-p.y,kai.x-p.x);
+  direct([
+   {call:()=>{
+    stagePlace('planet');
+    Object.assign(p,{fx:Math.cos(aim),fy:Math.sin(aim),faceAngle:aim});
+    partner.dir=root.KiCast?.dirTo(partner.x,partner.y,kai.x,kai.y)||partner.dir;
+   },sfx:'quest',camera:{x:kai.x,y:kai.y-6,zoom:1.3,dur:1.3},wait:.5},
+   {...line('Goku','King Kai? I’ve come to train with you. Wait, is copying that monkey part of the lesson?',
+     {x:(p.x+kai.x)/2,y:(p.y+kai.y)/2-8,zoom:1.35,dur:.7})},
+   {...line('King Kai','That’s Bubbles. Your impersonation made me laugh, so I’ll train both of you. Catch him twice in tenfold gravity. He’s faster than you, so cut across the field instead of following his tail.',
+     {x:(kai.x*2+bubblesHome.x)/3,y:(kai.y*2+bubblesHome.y)/3-8,zoom:1.4,dur:.8})}
   ],()=>{state.stage='gravity';state.chasePass=0;chaseTime=0;chaseBlend=0;chaseAngle=.8;g.notice('CHASE BUBBLES');g.save()});
  }else if(state.stage==='report'){
   playScene([
@@ -249,10 +268,12 @@ function interact(){
     :'No cheap shots this time. I want to find out how strong we’ve become.'}
   ],()=>startSpar(rematch?'rematch':'spar'));
  }else if(state.stage==='graduation'){
-  playScene([
-   {place:'planet-rescue',speaker:'Goku',text:'Bubbles! The shock from our spar knocked him over the edge!'},
-   {place:'planet-rescue',speaker:'Raditz',text:'I’ve got him. Pull Bubbles up first, Kakarot. I can hold on.'},
-   {place:'planet-reunion',speaker:'Goku',text:'We’re both getting up. And when the wish comes, we’re both going home.'}
+  direct([
+   ...cut('planet-rescue',{first:true}),
+   line('Goku','Bubbles! The shock from our spar knocked him over the edge!',focus(.6,.55,1.22)),
+   line('Raditz','I’ve got him. Pull Bubbles up first, Kakarot. I can hold on.',focus(.62,.62,1.3)),
+   ...cut('planet-reunion'),
+   line('Goku','We’re both getting up. And when the wish comes, we’re both going home.',focus(.5,.55,1.12))
   ],()=>{
    state.stage='complete';
    if(!state.rewarded){state.rewarded=true;g.grantExperience(180);g.notice('TRAINING COMPLETE · +180 XP')}
@@ -364,7 +385,7 @@ function onDefeat(enemy){
 function update(dt){
  const g=game(),p=g.player;
  if(!g.isPlaying())return;
- scene=null;
+ if(!directing)scene=null;
  if(!state.active)return;
  if(partnerKOTimer>0)partnerKOTimer=Math.max(0,partnerKOTimer-dt);
  if(partnerKOTimer===0)followPartner(p,dt);
@@ -539,7 +560,8 @@ function actors(){
   ...[{x:1737,y:148},{x:1841,y:238},{x:1582,y:400},{x:1777,y:405}].map(tree=>({...tree,
    storyDraw:c=>image(c,art.tree,tree,42)})),
   {...kai,storyDraw:c=>{
-   image(c,art.kai,kai,33);
+   const hop=directing&&sceneSpeaker==='King Kai'?-Math.abs(Math.sin(performance.now()/110))*1.4:0;
+   image(c,art.kai,{x:kai.x,y:kai.y+hop},33);
    if(state.stage!=='road'){
     c.font='bold 7px system-ui';c.textAlign='center';c.strokeStyle='#343430';c.lineWidth=2;c.strokeText('King Kai',kai.x,kai.y-36);c.fillStyle='#fff0c7';c.fillText('King Kai',kai.x,kai.y-36);
    }
@@ -626,11 +648,13 @@ function resume(){
  placePartner(game().player);
 }
 function cutscene(){
+ if(directing)return scene;
  // The story dialog replaces its choice buttons when closed or repurposed.
  // Keep the scene tied to its own visible dialogue, including before realm entry.
  return sceneAction?.isConnected&&sceneAction.closest('dialog')?.open?scene:null;
 }
 function sceneFade(c,w,h){
+ if(directing)return;
  const fade=Math.max(0,1-(performance.now()-sceneStarted)/260);
  if(!fade)return;
  c.fillStyle='rgba(30,21,42,'+(fade*.65)+')';c.fillRect(0,0,w,h);
@@ -645,16 +669,12 @@ function graduationArt(c,w,h,place,art){
  const ground=h*(w<h?.47:.58),edge=w*.6;
  const sky=c.createLinearGradient(0,0,0,h);
  sky.addColorStop(0,'#443b65');sky.addColorStop(.62,'#bd868e');sky.addColorStop(1,'#f1c99d');
- c.fillStyle=sky;c.fillRect(0,0,w,h);
- c.fillStyle='#eecec07a';
- for(let i=0;i<4;i++){
-  const x=(i*.32*w+w-(t*6)%w)%w,y=h*(.18+i*.13);
-  c.beginPath();c.ellipse(x,y,w*.16,5+i,0,0,Math.PI*2);c.fill();
- }
+ c.fillStyle=sky;c.fillRect(-w,-h,3*w,3*h);
+ drift(c,w,h,t,{clouds:true});
  c.fillStyle='#674247';
- c.beginPath();c.moveTo(0,ground);c.lineTo(edge,ground);c.quadraticCurveTo(edge-3,h*.9,edge-70,h);c.lineTo(0,h);c.fill();
+ c.beginPath();c.moveTo(-w,ground);c.lineTo(edge,ground);c.quadraticCurveTo(edge-3,h*.9,edge-70,h);c.lineTo(edge-70,h*2);c.lineTo(-w,h*2);c.fill();
  c.fillStyle='#8eaa52';
- c.beginPath();c.moveTo(0,ground-13);c.quadraticCurveTo(edge*.54,ground-26,edge,ground);c.quadraticCurveTo(edge*.8,ground+10,0,ground+9);c.fill();
+ c.beginPath();c.moveTo(-w,ground-13);c.quadraticCurveTo(edge*.54,ground-26,edge,ground);c.quadraticCurveTo(edge*.8,ground+10,-w,ground+9);c.fill();
  image(c,art.tree,{x:edge*.29,y:ground},Math.min(50,w*.24));
  const rush=rescue?Math.min(1,t/.7):1;
  const catchStep=rescue?Math.min(1,Math.max(0,(t-.52)/.66)):1;
@@ -666,19 +686,20 @@ function graduationArt(c,w,h,place,art){
  root.KiCast?.draw(c,'raditz',rx,ry,{dir:rescue?'left':'right',lean:rescue?.22:0,t});
  image(c,art.bubbles,{x:bx,y:by},17);
  halo(c,rx,ry-46);
+ drift(c,w,h,t,{halos:true});
 }
 function paintReturnWish(c,w,h,art){
  const age=Math.max(0,(performance.now()-sceneStarted)/1000);
  const charge=1-Math.exp(-age*2.4),x=w*.50,y=h*(w<h?.43:.52);
  const sky=c.createLinearGradient(0,0,0,h);
  sky.addColorStop(0,'#222443');sky.addColorStop(.58,'#625478');sky.addColorStop(1,'#9b766e');
- c.fillStyle=sky;c.fillRect(0,0,w,h);
+ c.fillStyle=sky;c.fillRect(-w,-h,3*w,3*h);
  c.fillStyle='#e9d6b8a3';
  for(let i=0;i<22;i++)c.fillRect(w*(i*37%103)/103,h*(i*13%37)/100,i%4===0?1.2:.6,.65);
  const grass=c.createLinearGradient(0,y-7,0,h);
  grass.addColorStop(0,'#4d6259');grass.addColorStop(1,'#283b48');
- c.fillStyle=grass;c.beginPath();c.moveTo(0,y+4);
- c.quadraticCurveTo(w*.46,y-19,w,y+8);c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ c.fillStyle=grass;c.beginPath();c.moveTo(-w,y+4);
+ c.quadraticCurveTo(w*.46,y-19,w*2,y+8);c.lineTo(w*2,h*2);c.lineTo(-w,h*2);c.fill();
  image(c,art.tree,{x:w*.13,y:y+1},Math.min(w*.26,51));
  const radius=Math.min(w,h)*(.13+.13*charge);
  const aura=c.createRadialGradient(x,y-7,0,x,y-7,radius);
@@ -700,52 +721,190 @@ function paintReturnWish(c,w,h,art){
  c.restore();
  root.KiCast?.draw(c,'roshi',w*.30,y+4,{dir:'right',talk:true});
  root.KiCast?.draw(c,'bulma',w*.70,y+7,{dir:'left'});
+ drift(c,w,h,age,{halos:true});
+}
+// ---- directed staging (KiCutscene): helpers, atmosphere, the original ogre guide, and the scene painters
+const focus=(fx,fy,zoom,dur=.8)=>({follow:()=>({x:fx*lw,y:fy*lh}),zoom,dur});
+function stagePlace(place){
+ if(scene!==place){sceneStarted=performance.now();sceneFx={}}
+ scene=place;
+}
+// One scene change: fade to black, swap the painter, fade back in (white flash on the afterlife arrival).
+function cut(place,o={}){
+ const beats=[
+  {fade:{to:'black',dur:o.first?.6:.45},wait:o.first?.65:.5},
+  {call:()=>{stagePlace(place);sceneSpeaker=null},camera:{x:lw/2,y:lh/2,zoom:1.04,dur:.01}}
+ ];
+ if(o.arrive)beats.push({fade:{to:'white',dur:.01},sfx:'quest'},{fade:{to:null,dur:1.3},wait:.9});
+ else beats.push({fade:{to:null,dur:.55},wait:.3});
+ return beats;
+}
+function line(who,text,cam){
+ const portrait=who==='King Yemma'?'assets/otherworld/king-yemma.webp':who==='King Kai'?'assets/otherworld/king-kai.webp':who==='Ogre Guide'?ogrePortrait():null;
+ return {call:()=>{sceneSpeaker=who;if(who==='Kami')sceneFx.voice=performance.now()},camera:cam,say:{who,text,...(portrait?{portrait}:{})}};
+}
+function direct(beats,done){
+ directing=true;
+ root.KiCutscene.play([
+  ...beats,
+  {fade:{to:'black',dur:.5},wait:.55},
+  {call:()=>{directing=false;scene=null;sceneSpeaker=null;sceneFx={};done()},fade:{to:null,dur:.7}}
+ ]);
+}
+// Drifting cloud banks and rising halo motes. Calm, low alpha, never covers a fighter.
+function drift(c,w,h,t,o={}){
+ c.save();
+ if(o.clouds)for(let layer=0;layer<3;layer++){
+  const speed=3+layer*4.5,alpha=.16+layer*.07;
+  c.fillStyle='rgba(255,236,214,'+alpha+')';
+  for(let i=0;i<5;i++){
+   const span=w*1.6,x=((i*span/5+layer*29-t*speed)%span+span)%span-w*.3,y=h*(.12+((i*37+layer*23)%46)/100);
+   for(let k=0;k<3;k++){c.beginPath();c.ellipse(x+k*11,y-(k%2)*3,15-k*2+layer*3,4.4+layer,0,0,Math.PI*2);c.fill()}
+  }
+ }
+ if(o.halos){
+  c.strokeStyle='#ffe9a0';c.lineWidth=.9;
+  for(let i=0;i<9;i++){
+   const ph=(t*.1+i/9)%1,x=w*(.08+((i*53)%86)/100)+Math.sin(t*.8+i)*3,y=h*.8-ph*h*.62;
+   c.globalAlpha=Math.sin(Math.PI*ph)*.7;
+   c.beginPath();c.ellipse(x,y,2.6+i%3*.7,1+i%3*.25,0,0,Math.PI*2);c.stroke();
+  }
+ }
+ c.restore();
+}
+// Original ogre attendant (generic guide, not modelled on any franchise design): teal skin, cream horns, tusks, lantern pole.
+function drawOgre(c,x,y,o={}){
+ const t=o.t??performance.now()/1000,talk=!!o.talk,face=o.dir==='left'?-1:1,s=o.scale||1;
+ const bob=Math.sin(t*2.6)*.8,nod=talk?Math.sin(t*13)*.9:0,open=talk?(Math.sin(t*15)>0?1:.35):0;
+ const OUT='#34221e',BASE='#58b392',SHADE='#3b8a74',CREAM='#f6e3b0',GOLD='#f2b632',PURPLE='#6b4a9c';
+ const blob=(cx,cy,rx,ry,fill,rot=0)=>{c.fillStyle=fill;c.beginPath();c.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2);c.fill();c.stroke()};
+ c.save();c.translate(x,y);c.scale(face*s,s);c.lineJoin='round';c.lineCap='round';c.lineWidth=1.1;c.strokeStyle=OUT;
+ c.fillStyle='rgba(30,20,40,.28)';c.beginPath();c.ellipse(0,1,12,3.4,0,0,Math.PI*2);c.fill();
+ for(const lx of [-5,5]){blob(lx,-5,3.4,5,SHADE);blob(lx+(lx>0?1:-1),-1,4.4,2.4,'#6a4a3a')}
+ c.beginPath();c.moveTo(14,-4);c.lineTo(14,-41);c.stroke();
+ const sway=Math.sin(t*1.9)*.8;
+ c.fillStyle='#ffb347';c.beginPath();c.roundRect(10.5+sway,-47,7,8.5,2);c.fill();c.stroke();
+ c.fillStyle='rgba(255,236,170,.75)';c.beginPath();c.ellipse(14+sway,-43,1.8,2.6,0,0,Math.PI*2);c.fill();
+ blob(0,-18+bob*.5,11,11,BASE);
+ blob(0,-16+bob*.5,7.6,8,CREAM);
+ c.fillStyle=PURPLE;c.beginPath();c.moveTo(-9,-9);c.lineTo(9,-9);c.lineTo(7.5,-3);c.lineTo(-7.5,-3);c.closePath();c.fill();c.stroke();
+ c.fillStyle=GOLD;c.fillRect(-10,-11.5,20,3);c.strokeRect(-10,-11.5,20,3);
+ blob(-11,-19,3,6,BASE,.2);
+ const hand=talk?-24-Math.abs(Math.sin(t*6))*3:-19;
+ blob(12,hand,3,5.6,BASE,-.15);
+ blob(0,-33+bob+nod,11,9.5,BASE);
+ blob(-11.4,-33+bob+nod,2.6,3.2,SHADE);blob(11.4,-33+bob+nod,2.6,3.2,SHADE);
+ for(const hx of [-5.5,5.5]){
+  c.fillStyle=CREAM;c.beginPath();c.moveTo(hx-2.4,-40+bob+nod);c.lineTo(hx+(hx>0?1.4:-1.4),-48+bob+nod);c.lineTo(hx+2.4,-40+bob+nod);c.closePath();c.fill();c.stroke();
+ }
+ const eb=-34+bob+nod;
+ for(const ex of [-4,4]){
+  c.fillStyle='#fff';c.beginPath();c.ellipse(ex,eb,2.4,2.7,0,0,Math.PI*2);c.fill();c.stroke();
+  c.fillStyle=OUT;c.beginPath();c.arc(ex+.9,eb+.3,1.1,0,Math.PI*2);c.fill();
+ }
+ c.lineWidth=1.5;c.beginPath();c.moveTo(-7,eb-4.2);c.lineTo(-2,eb-3);c.moveTo(7,eb-4.2);c.lineTo(2,eb-3);c.stroke();c.lineWidth=1.1;
+ blob(0,-30+bob+nod,2.6,2,SHADE);
+ c.fillStyle='#7a2f3d';c.beginPath();c.ellipse(0,-26.2+bob+nod,3.8,.8+open*1.8,0,0,Math.PI*2);c.fill();c.stroke();
+ for(const tx of [-4,4]){c.fillStyle=CREAM;c.beginPath();c.moveTo(tx-1.3,-26.6+bob+nod);c.lineTo(tx,-30.4+bob+nod);c.lineTo(tx+1.3,-26.6+bob+nod);c.closePath();c.fill();c.stroke()}
+ c.restore();
+}
+let ogreFace=null;
+function ogrePortrait(){
+ if(ogreFace!==null)return ogreFace||null;
+ try{
+  const cv=root.document.createElement('canvas');cv.width=cv.height=96;
+  const k=cv.getContext('2d');k.fillStyle='#fff1cf';k.fillRect(0,0,96,96);
+  drawOgre(k,48,104,{t:0,scale:2.3});
+  ogreFace=cv.toDataURL('image/png');
+ }catch(e){ogreFace=''}
+ return ogreFace||null;
+}
+function yemmaBox(w,h){
+ const ht=Math.min(h*.38,w*.58/1.072),wd=ht*1.072,bottom=h*.58;
+ return {x0:w*.5-wd/2,x1:w*.5+wd/2,y0:bottom-ht,y1:bottom};
+}
+function courtArt(c,w,h,art,t){
+ const floorY=h*.58;
+ const backdrop=c.createLinearGradient(0,0,0,h);
+ backdrop.addColorStop(0,'#372a56');backdrop.addColorStop(1,'#996e87');
+ c.fillStyle=backdrop;c.fillRect(-w,-h,3*w,3*h);
+ drift(c,w,h,t,{clouds:true});
+ c.fillStyle='#dcaeb2';c.fillRect(-w,floorY,3*w,h*2);
+ c.fillStyle='#6e4966';c.fillRect(w*.35,floorY,w*.30,h*2);
+ c.fillStyle='#d48c66';
+ for(const x of [w*.12,w*.88]){c.fillRect(x-5,-h,10,floorY+h);c.fillRect(x-10,floorY-2,20,5)}
+ const box=yemmaBox(w,h);
+ // a pale shaft of light from above while Kami's voice speaks
+ const voice=sceneFx.voice?Math.min(1,(performance.now()-sceneFx.voice)/500):0;
+ if(sceneSpeaker==='Kami'&&voice){
+  const g=c.createLinearGradient(0,-h,0,floorY);g.addColorStop(0,'rgba(255,244,190,0)');g.addColorStop(1,'rgba(255,244,190,'+(.34*voice)+')');
+  c.fillStyle=g;c.beginPath();c.moveTo(w*.40,-h);c.lineTo(w*.60,-h);c.lineTo(w*.66,floorY);c.lineTo(w*.34,floorY);c.fill();
+ }
+ const talk=sceneSpeaker==='King Yemma'?Math.abs(Math.sin(t*7))*1.1:0;
+ const breathe=Math.sin(t*1.6)*.5;
+ if(art.yemma?.naturalWidth){c.imageSmoothingEnabled=true;c.drawImage(art.yemma,box.x0,box.y0-talk+breathe*.3,box.x1-box.x0,box.y1-box.y0+talk*.5)}
+ sceneDbg.yemma=box;
+ drift(c,w,h,t,{halos:true});
+}
+function heroSpot(place,w,h){
+ if(place==='court')return {x:w*.27,y:h*.63,facing:-Math.PI/3};
+ if(place==='road')return {x:w*.37,y:h*.54,facing:0};
+ return null;
 }
 function cutsceneArt(c,w,h,place){
- const art=sprites(),court=place==='court',farewell=place==='farewell';
+ const art=sprites(),farewell=place==='farewell';
+ lw=w;lh=h;
+ const t=Math.max(0,(performance.now()-sceneStarted)/1000);
+ sceneDbg={place,yemma:null,ogre:null,discs:0};
  if(place==='planet-rescue'||place==='planet-reunion')return graduationArt(c,w,h,place,art);
  if(place==='return-road')return returnRoad(c,w,h);
  if(place==='return-wish'){
   paintReturnWish(c,w,h,art);
   return;
  }
+ if(place==='court')return courtArt(c,w,h,art,t);
  if(place==='road'){
   const offset=roadY(w*.55)-h*.52;
-  c.save();c.translate(0,-offset);background(c,0,offset,w,h);c.restore();
-  const x=w*.66,y=h*.52;
-  root.KiCast?.draw(c,'raditz',x,y,{dir:'left',talk:sceneSpeaker==='Raditz'});
-  halo(c,x,y-46);return;
+  c.save();c.translate(0,-offset);background(c,-w*.7,offset-h*.7,w*2.4,h*2.4,false);c.restore();
+  drift(c,w,h,t,{clouds:true});
+  const ox=w*.14,oy=h*.54;
+  drawOgre(c,ox,oy,{dir:'right',talk:sceneSpeaker==='Ogre Guide',t});
+  sceneDbg.ogre={x:ox,y:oy};
+  if(sceneFx.raditz){
+   const rin=Math.min(1,(performance.now()-sceneFx.raditz)/1100);
+   const x=w*(1.12-.46*(1-Math.pow(1-rin,3))),y=h*.52;
+   root.KiCast?.draw(c,'raditz',x,y,{dir:'left',talk:sceneSpeaker==='Raditz',walk:rin<1,t});
+   halo(c,x,y-46);
+  }
+  drift(c,w,h,t,{halos:true});
+  return;
  }
  const backdrop=c.createLinearGradient(0,0,0,h);
- backdrop.addColorStop(0,court?'#372a56':'#514552');
- backdrop.addColorStop(1,court?'#996e87':'#bd8b65');
- c.fillStyle=backdrop;c.fillRect(0,0,w,h);
- c.fillStyle=court?'#dcaeb2':'#b59468';
- c.fillRect(0,h*.62,w,h*.38);
- if(court){
-  c.fillStyle='#6e4966';c.fillRect(w*.35,h*.62,w*.30,h*.38);
-  c.fillStyle='#d48c66';
-  for(const x of [w*.16,w*.84]){c.fillRect(x-5,0,10,h*.62);c.fillRect(x-10,h*.61,20,5)}
-  image(c,art.yemma,{x:w*.55,y:h*.49},Math.min(w*.60,h*.9));
-
+ backdrop.addColorStop(0,'#514552');backdrop.addColorStop(1,'#bd8b65');
+ c.fillStyle=backdrop;c.fillRect(-w,-h,3*w,3*h);
+ c.fillStyle='#b59468';
+ c.fillRect(-w,h*.62,3*w,h*2);
+ const floorY=h*.47;
+ c.fillStyle='#797950';c.beginPath();c.ellipse(w*.5,h*.66,w*.63,h*.25,0,0,Math.PI*2);c.fill();
+ image(c,art.tree,{x:w*.16,y:floorY},Math.min(52,w*.32));
+ image(c,art.tree,{x:w*.88,y:floorY+4},Math.min(50,w*.30));
+ if(farewell){
+  root.KiCast?.draw(c,'piccolo',w*.29,floorY,{dir:'right'});
+  root.KiCast?.draw(c,'krillin',w*.71,floorY,{dir:'left',talk:true});
+  root.KiCast?.draw(c,'goku',w*.43,floorY+24,{dir:'left',fall:.94});
+  root.KiCast?.draw(c,'raditz',w*.57,floorY+24,{dir:'right',fall:.94});
  }else{
-  const floorY=h*.47;
-  c.fillStyle='#797950';c.beginPath();c.ellipse(w*.5,h*.66,w*.63,h*.25,0,0,Math.PI*2);c.fill();
-  image(c,art.tree,{x:w*.16,y:floorY},Math.min(52,w*.32));
-  image(c,art.tree,{x:w*.88,y:floorY+4},Math.min(50,w*.30));
-  if(farewell){
-   root.KiCast?.draw(c,'piccolo',w*.29,floorY,{dir:'right'});
-   root.KiCast?.draw(c,'krillin',w*.71,floorY,{dir:'left',talk:true});
-   root.KiCast?.draw(c,'goku',w*.43,floorY+24,{dir:'left',fall:.94});
-   root.KiCast?.draw(c,'raditz',w*.57,floorY+24,{dir:'right',fall:.94});
-  }else{
-   root.KiCast?.draw(c,'piccolo',w*.36,floorY+9,{dir:'right',talk:sceneSpeaker==='Piccolo'});
-   root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:place==='return-ridge'?0:.42});
-   root.KiCast?.draw(c,'krillin',w*.70,floorY+10,{dir:'left',talk:sceneSpeaker==='Krillin'});
-  }
+  root.KiCast?.draw(c,'piccolo',w*.36,floorY+9,{dir:'right',talk:sceneSpeaker==='Piccolo'});
+  root.KiCast?.draw(c,'gohan',w*.52,floorY+18,{dir:'left',fall:place==='return-ridge'?0:.42});
+  root.KiCast?.draw(c,'krillin',w*.70,floorY+10,{dir:'left',talk:sceneSpeaker==='Krillin'});
  }
+ drift(c,w,h,t,{halos:true});
 }
-root.KiOtherWorld={get active(){return state.active},mapBounds,minimapLayer,mapTarget,cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
+function overlay(c,x,y,w,h){
+ if(!directing||scene!=='planet')return;
+ c.save();c.translate(x,y);drift(c,w,h,performance.now()/1000,{clouds:true,halos:true});c.restore();
+}
+root.KiOtherWorld={overlay,heroSpot,sceneDebug:()=>({...sceneDbg,directing,scene,w:lw,h:lh,discs:0}),get active(){return state.active},mapBounds,minimapLayer,mapTarget,cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  trainingComplete:()=>state.rewarded,
  kaiokenLessonActive:()=>state.active&&state.stage==='kaio',
  kaiokenLearned:()=>stages.indexOf(state.stage)>=stages.indexOf('spirit'),
