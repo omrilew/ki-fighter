@@ -50,6 +50,7 @@ jobs:
           - tests/cutscene-director-e2e.cjs
           - tests/cutscene-finisher-e2e.cjs
           - tests/cutscene-saiyan-e2e.cjs
+          - tests/cutscene-otherworld-e2e.cjs
           - tests/minimap-e2e.cjs
           - tests/active-fighter-sprite-e2e.cjs
           - tests/ux-polish-e2e.cjs
