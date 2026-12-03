@@ -4782,14 +4782,16 @@ function drawActiveFighter(o,recharging=false){
   character(o,o.surge?1:0,referencePose);
 }
 function character(o,type,referencePose){
-  if(o.hero&&fighterIndex===1&&window.KiCast?.has('piccolo')){
-    // Piccolo uses his own cast art, never the Goku hero atlas.
+  if(o.hero&&fighterIndex===1){
+    // Piccolo uses his own cast art, never the Goku hero atlas (not even
+    // while the cast sheet is still loading).
     const state=fighterAnimationState(o);
-    if(window.KiCast.draw(c,'piccolo',o.x,o.y,{
+    window.KiCast?.draw(c,'piccolo',o.x,o.y,{
       dir:window.KiCast.dirTo(0,0,o.fx,o.fy),walk:state==='walk'||state==='dash',lift:o.flightLift,t:now,alpha:o.ghost,
       lean:state==='attack'||state==='ki'?.19:state==='hurt'?-.15:0,
       flash:state==='hurt'?.55:0,fall:state==='ko'?lim((now-(o.fallStarted??now))/.3,0,1):0
-    }))return;
+    });
+    return;
   }
   if(o.hero&&fighterIndex===2){
     const state=fighterAnimationState(o),moving=state==='walk'||state==='dash';
