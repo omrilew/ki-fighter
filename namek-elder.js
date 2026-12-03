@@ -14,18 +14,18 @@ let stage='briefing',defeated=new Set(),scene=null;
 const images={};
 const ball=new Image();
 ball.src='assets/ki-fighter-art-library/master-art-pack/20_items_ui/item-dragonball-1.png';
-function draw(c,id,x,y,elapsed=0,gesture=false){
+function draw(c,id,x,y,elapsed=0,gesture=false,row=0){
  if(!images[id]){
   images[id]=new Image();
-  images[id].src='assets/namek-elder/'+id+'.png'+(id==='guru'?'?v=approved-1':'');
+  images[id].src='assets/namek-elder/'+id+'.png?v=approved-1';
  }
  const sprite=images[id];
  if(!sprite.naturalWidth)return;
  const width=id==='guru'?65:40;
- const frame=id==='guru'?(gesture?Math.min(3,Math.floor(elapsed/.44)):Math.floor(elapsed*2)%2):gesture&&elapsed>.32?1:0;
- const bob=id==='guru'?0:Math.sin(elapsed*2)*.3;
+ const gestureFrame=Math.floor(elapsed/(id==='guru'?.44:.19));
+ const frame=gesture?(id==='guru'?Math.min(3,gestureFrame):gestureFrame%4):Math.floor(elapsed*2)%2;
  c.save();c.imageSmoothingEnabled=true;
- c.drawImage(sprite,frame*128,0,128,192,x-width/2,y-width*180/128+bob,width,width*1.5);
+ c.drawImage(sprite,frame*128,row*192,128,192,x-width/2,y-width*180/128,width,width*1.5);
  c.restore();
 }
 function target(hideout){
@@ -141,7 +141,7 @@ function paint(c,w,h,background,hideout){
   }
  }else if(scene.shot==='gate'){
   root.KiNamekVisuals.building(c,'sanctuary',house.x,house.y,102);
-  draw(c,'nail',at.x+16,at.y-4,t,scene.speaker==='Nail');
+  draw(c,'nail',at.x+16,at.y-4,t,scene.speaker==='Nail',2);
  }else root.KiCast.draw(c,'bulma',at.x+20,at.y,{dir:'left',t});
  root.KiCast.draw(c,'gohan',at.x-24,at.y+12,{dir:'right',t,talk:scene.speaker==='Gohan'});
  root.KiNamekVillage.drawDende(c,{x:at.x-4,y:at.y+15},t,false,scene.speaker==='Dende');
