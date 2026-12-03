@@ -7,18 +7,18 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | ID | Scene | Code | Status | Known problems (from 2026-12 review) | Fixed in |
 |---|---|---|---|---|---|
 | kidnap | Raditz kidnaps Gohan | story-mode.js `startKidnap` (~672) | Re-staged, awaiting owner review | was: static camera, HUD on, frozen cast, 8px grab. Open: no grab/carry pose art | Batch A (PR #50) |
-| finisher | Raditz finisher | story-mode.js `beginFinisher` (~482) | Re-staged, awaiting owner review | was: no camera, flat flash, weak beam. Open: Gohan partly hidden by a bush mid-scene; Piccolo charge, Goku grip and Raditz pinned poses need owner art | Batch B |
+| finisher | Raditz finisher | story-mode.js `beginFinisher` (~482) | Re-staged, awaiting owner review | was: no camera, flat flash, weak beam. Fixed: Gohan hidden by a bush. Open: Piccolo charge, Goku grip and Raditz pinned poses need owner art; Raditz's position was checked only at the test's spawn point | Batch C |
 | afterlife | Arrival in Other World | otherworld.js `startChapter` (~161) | Re-staged, awaiting owner review | was: "K"/"O" letter discs, Yemma cropped. Open: Kami is voice-only until owner art; the original Ogre Guide is procedural (partial) and needs owner review | Batch B |
-| kingkai-meet | Meet King Kai | otherworld.js (~232) | Re-staged, awaiting owner review | was: static. Open: Raditz overlaps Goku (blocking pass in Batch C) | Batch B |
+| kingkai-meet | Meet King Kai | otherworld.js (~232) | Re-staged, awaiting owner review | was: static. Fixed: Raditz overlapping Goku. Open: Bubbles has no talk reaction | Batch C |
 | kingkai-grad | King Kai graduation | otherworld.js (~253) | Re-staged, awaiting owner review | was: static. Open: graduation steps of otherworld-e2e unverified locally | Batch B |
 | return | Return to Earth | otherworld.js (~132) | Re-staged, awaiting owner review | was: static. Open: none known | Batch B |
-| saiyan-beats | Saiyan arrival battle beats | saiyan-arrival.js (89, 96, 106, 114, 120, 131) | Re-staged, awaiting owner review | was: Great Ape ~1.5x, weak Spirit Bomb, Nappa dies with no blast. Open: the dialogue box covers heroes in some desktop shots; many poses need owner art (see fix record). Raditz uses a dedicated airborne pose during the diversion. | Batch B |
+| saiyan-beats | Saiyan arrival battle beats | saiyan-arrival.js (89, 96, 106, 114, 120, 131) | Re-staged, awaiting owner review | was: Great Ape ~1.5x, weak Spirit Bomb, Nappa dies with no blast. Fixed: dialogue box covering heroes. Open: Goku and Raditz 18 px apart in the Great Ape shots; Vegeta flies off screen during his retreat line; many poses need owner art (see Batch B record) | Batch C |
 | gohan-moon | Gohan moon transformation | gohan-training.js (~215) | Needs work | static staging | — |
-| namek-landing | Namek arrival | namek-surface.js (~142) | Needs work | character overlaps | — |
-| namek-village | Namek village | namek-village.js (~58) | Needs work | character overlaps | — |
-| namek-elder | Grand Elder audience | namek-elder.js (~51) | Needs work | overlaps | — |
-| namek-relay | Namek relay | namek-relay.js (~87) | Needs work | overlaps | — |
-| ginyu-body-change | Ginyu's Body Change | namek-relay.js (Captain Ginyu chapter, PR #49) | Not reviewed | added after the 2026-12 review; needs a director pass check | — |
+| namek-landing | Namek arrival | namek-surface.js (~142) | Re-staged, awaiting owner review | was: character overlaps. Fixed: shore and shelter overlaps, stacked scouts. Open: on phone, Goku's first shore walk frames still touch the ship hull | Batch C |
+| namek-village | Namek village | namek-village.js (~58) | Re-staged, awaiting owner review | was: character overlaps. Fixed: Goku/Gohan overlap, bunched lineup, Dende visible during the approach. Open: no separate village test (checked by namek-surface-e2e) | Batch C |
+| namek-elder | Grand Elder audience | namek-elder.js (~51) | Re-staged, awaiting owner review | was: overlaps. Fixed: Gohan and Dende overlap, Dende on Guru's robe, Guru's head at the top edge. Open: audience glow washes Gohan out slightly | Batch C |
+| namek-relay | Namek relay | namek-relay.js (~87) | Re-staged, awaiting owner review | was: overlaps. Fixed: Bulma behind Raditz, feet in the dialogue box, Raditz 21 px from Goku in the alliance, intercept and duo shots. Open: western, Recoome, duo, Zarbon and Dodoria shots use the new lineups but are checked only by a capture script, not their own e2e tests | Batch C |
+| ginyu-body-change | Ginyu's Body Change | namek-relay.js (Captain Ginyu chapter, PR #49) | Reviewed and re-staged, awaiting owner review | was: added after the 2026-12 review. Fixed: Goku and Raditz overlap, Ginyu's head cut at the top, Raditz's feet in the dialogue box, Vegeta walking through Goku. Open: on phone, Raditz's hair sits at the left edge in the swap shots; Ginyu's "Change!" beam aim not verified frame by frame | Batch C |
 | ginyu-restore | Goku intercepts Body Change | namek-relay.js (`swapEnd`) | Staged, awaiting owner review | Uses the Namek cinematic renderer. Long speaker names elide on narrow phones. | PR #51 |
 | namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | PR #53 |
 | namek-nail | Nail joins with Piccolo and Goku returns to Western Shoal | namek-nail.js (`paint`) | Staged, awaiting owner review | Nail’s injury pose is posed from his existing atlas. Frieza’s approach is shown by a distant light and a reaction shot. | Namek 15 |
@@ -27,9 +27,82 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
+## Frame-capture tests
+
+The frame-capture tests are `tests/cutscene-frames-{earth,otherworld,namek}-e2e.cjs`, built on the shared runner `tests/lib/cutscene-frames-runner.cjs`. They capture the start, middle and end frames of each scene on desktop (1280x720) and phone (390x844) into the CI artifact `test-artifacts/cutscenes/`.
+
+- Covered: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet, kingkai-grad, return, namek-elder, ginyu-body-change, namek-wishes, namek-frieza, namek-frieza-second.
+- Not yet covered: namek-nail, gohan-moon, namek-landing, namek-village, namek-relay, ginyu-restore, ship, road-run (they need walk or fight setup).
+- Per AGENTS §11, a scene becomes Done only after its frame test passes in CI and the owner has seen the proof.
+
 ## Fix record
 
 Add one entry per re-staged cutscene, newest first, using this template.
+
+### director-framing — 2026-12-03 (Batch C, c1)
+- Scope: every directed scene (`cutscene-director.js`).
+- What was wrong: framed subjects sat at screen centre, so the dialogue box (bottom ~25% of the screen) covered feet and legs. Fixes were per-scene +14 offsets.
+- What changed: while a line shows, the camera lowers so the framed point sits between the top bar and the box. `camera.keep` lists on-screen bodies that must stay above the box. During a directed scene, props in front of a conversation actor fade to 0.1 (`drawForestProp` and `KiWorld` sceneryOpacity). `KiGame.view` added.
+- Test: `tests/cutscene-finisher-e2e.cjs`, `tests/cutscene-otherworld-e2e.cjs`, `tests/cutscene-saiyan-e2e.cjs` check that the box covers no keep-listed body on each line.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c1/contact.png` (combined: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/batch-c-contact.png`).
+- Still open: other directed scenes (kidnap, afterlife, Namek chapters) get the lift but have no keep lists or box checks, and their tests were not re-run here (CI). Raditz reads slightly pale under the drifting clouds on the other-world planet (pre-existing).
+
+### finisher — 2026-12-03 (Batch C, c1)
+- What was wrong: Gohan could be hidden by a bush mid-scene. All finisher actors shared one draw object sorted at Raditz, and Gohan's recoil dropped him into the scenery and under the dialogue box.
+- What changed: each actor (Piccolo, Gohan, Raditz) sorts by its own feet and is flagged as a conversation actor, so props in front fade. Gohan waits on a mark behind Piccolo, flies in and recoils to the same mark. Beam and impact shots zoom to 1.42 on the cast centre.
+- Test: `tests/cutscene-finisher-e2e.cjs` (desktop 1280x720). On every line the box covers no cast rect, Gohan is on screen, and he is at least 18 px from Piccolo.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c1/contact.png`.
+- Still open: Piccolo charge, Goku grip and Raditz pinned poses need owner art. Raditz's position was checked only at the test's spawn point, not wherever he is beaten.
+
+### kingkai-meet — 2026-12-03 (Batch C, c1)
+- What was wrong: Goku stood 5 px from King Kai, and Raditz followed 19 px behind Goku, overlapping. The "King Kai" label drew during the cutscene.
+- What changed: meeting marks put Goku (1545,267) in front of King Kai and Raditz (1510,271) a clear step left. Both lines reframed with `keep`. The label is hidden during the cutscene.
+- Test: `tests/cutscene-otherworld-e2e.cjs` meet case: Goku and Raditz feet at least 30 px apart, no body overlap, box covers none of the three.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c1/contact.png`.
+- Still open: Bubbles has no talk reaction (Batch B).
+
+### saiyan-beats — 2026-12-03 (Batch C, c1)
+- What was wrong: the dialogue box covered heroes in the Great Ape and Spirit Bomb shots, Raditz in the Nappa fate shot, and the aftermath. The Nappa shot cut his head at the top bar.
+- What changed: `line()` passes `keep` for every staged body except the Great Ape. Stage objects carry id, height and lift. The Nappa fate shot zoom goes from 1.3 to 1.15.
+- Test: `tests/cutscene-saiyan-e2e.cjs` (desktop 1280x720): every watched line in the report and ape-finish scenes, box covers no on-screen body.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c1/contact.png`.
+- Still open: Goku and Raditz stand 18 px apart in the Great Ape shots (POS.ape), touching at gameplay scale. Vegeta lifts off during his own retreat line and is off screen while he speaks; `saiyan-team-e2e` waits on that moment name. Great Ape lines on desktop crop the ape's head (intended low angle, not owner-reviewed).
+
+### namek-landing — 2026-12-03 (Batch C, c2)
+- What was wrong: the shore shot put Goku and Raditz in front of the ship hull. The shelter shot had Raditz in front of Goku with feet in the dialogue box. Two scout shots stacked 8 px apart.
+- What changed: `KiNamekVisuals.stage` draws cast and scenery in world feet order. The shore camera moves right of the ship; the shelter lineup is Raditz / Goku / Bulma on a shallow band; scouts sit in a wedge with 30 px lanes; the scouter light follows the lead scout.
+- Test: `tests/namek-surface-e2e.cjs` checks every beat of signal, hideout and report. Each Namek e2e runs a staging check (no overlap, in frame, feet above the box).
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c2/contact.png`.
+- Still open: Goku's first shore walk frames still touch the ship hull edge.
+
+### namek-village — 2026-12-03 (Batch C, c2)
+- What was wrong: Goku and Gohan overlapped at the hideout. Gohan, Dende and Krillin bunched, with Dende over Gohan. Dende stood in view during "someone behind that dome". No depth sort.
+- What changed: lineups with their own lanes and explicit facings, depth-sorted. Dende is hidden during the approach.
+- Test: `tests/namek-surface-e2e.cjs` plays all four village talks (available, approach, rescue, escort).
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c2/contact.png`.
+- Still open: no separate village e2e file.
+
+### namek-elder — 2026-12-03 (Batch C, c2)
+- What was wrong: Gohan and Dende overlapped, Dende touched Guru's robe, and Guru's head sat at the top edge.
+- What changed: Gohan and Dende hold the left, the host (Bulma, Nail, Guru) the right. The audience camera is lifted 8 px. Gohan's glow follows him. The sanctuary is sorted with the cast.
+- Test: `tests/namek-elder-e2e.cjs` checks every beat of briefing, gate and audience.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c2/contact.png`.
+- Still open: the audience glow washes Gohan out slightly (unchanged effect).
+
+### namek-relay — 2026-12-03 (Batch C, c2)
+- What was wrong: the hideout put Bulma behind Raditz. The default lineup's feet sat at the dialogue edge. Alliance, intercept and duo lineups put Raditz 21 px from Goku.
+- What changed: one lineup table per shot family. Every figure (Vegeta, Guldo, Dodoria, Zarbon, tracker, Recoome, Burter/Jeice) is a cast entry sorted by feet.
+- Test: `tests/namek-relay-e2e.cjs` checks briefing, approach and recover.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c2/contact.png`.
+- Still open: western, Recoome, duo, Zarbon and Dodoria shots use the new lineups but were checked only by a capture script (0 overlaps), not their own e2e tests.
+
+### ginyu-body-change — 2026-12-03 (Batch C, c2)
+- Review: captain gate and report (3 beats), body swap (3 beats) and restore (3 beats), desktop and phone.
+- What was wrong: Goku and Raditz overlapped. Ginyu's head was cut by the frame top. Raditz's feet sat in the dialogue box. Goku-in-Ginyu's crossing ended on Raditz. The fallen Ginyu lay across Raditz. Vegeta walked through Goku with his head out of frame.
+- What changed: camera lifted 4 px for Ginyu scenes. Swap lanes: Raditz -42, Ginyu body +10 to -10 (into the beam), Goku body +40. The fallen box follows the pose. On Vegeta's line the camera pulls back and pans right while he walks in on Goku's right.
+- Test: `tests/namek-body-change-e2e.cjs` checks every swap and restore beat.
+- Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c2/contact.png`.
+- Still open: on phone, Raditz's hair sits at the left edge in the swap shots. Ginyu's "Change!" beam now aims at Goku's new chest height, not verified frame by frame.
 
 ### <id> — <date>
 - PR / commit:
