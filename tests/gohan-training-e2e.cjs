@@ -80,6 +80,13 @@ async function fight(page,id) {
     const shot = name => page.screenshot({ path: path.join(out, name + '.png'), scale: 'css' });
     const choice = (name) => page.locator('#kfstory-choices').getByRole('button', { name, exact: true }).tap();
     const interact = () => page.getByRole('button', { name: 'Interact', exact: true }).tap();
+    // Saiyan arrival scenes run through KiCutscene: Enter completes a typed line, then advances it
+    const next = async () => {
+      await page.waitForFunction(() => KiCutscene.state().line && KiCutscene.state().phase === 'play', null, { timeout: 20000 });
+      const line = await page.evaluate(() => KiCutscene.state().line);
+      for (let i = 0; i < 6 && await page.evaluate(l => KiCutscene.state().line === l, line); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(80); }
+    };
+    const sceneEnd = () => page.waitForFunction(() => !KiCutscene.active(), null, { timeout: 20000 });
     const load = async () => {
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: /Continue/i }).first().tap();
@@ -143,16 +150,17 @@ async function fight(page,id) {
     await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent==='Meet Piccolo at Standoff Ridge');
     await walk(page,2500,360,15);
     await interact();
-    await choice('Next');
+    await next();
     await page.waitForTimeout(450);
     await shot('saiyans-arrive');
-    await choice('Next');
+    await next();
     await shot('piccolo-saves-gohan');
-    await choice('Next');
-    await choice('Next');
+    await next();
+    await next();
     await shot('brothers-return');
-    await choice('Next');
-    await choice('Continue');
+    await next();
+    await next();
+    await sceneEnd();
     assert.equal(await page.evaluate(()=>KiGame.activeFighter),'goku');
     await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='saiyan-arrival-nappa'));
     await shot('nappa-battle');
@@ -164,9 +172,10 @@ async function fight(page,id) {
     await interact();
     await page.waitForTimeout(550);
     await shot('nappas-fate');
-    await choice('Next');
-    await choice('Next');
-    await choice('Continue');
+    await next();
+    await next();
+    await next();
+    await sceneEnd();
     assert.equal(await page.evaluate(()=>KiGame.activeFighter),'goku');
     await load();
     assert.equal(await page.evaluate(()=>KiGame.activeFighter),'goku');
@@ -180,10 +189,11 @@ async function fight(page,id) {
     await walk(page,2500,360,15);
     await interact();
     await shot('raditz-after-the-battle');
-    await choice('Next');
-    await choice('Next');
-    await choice('Next');
-    await choice('Continue');
+    await next();
+    await next();
+    await next();
+    await next();
+    await sceneEnd();
     await dismissLevel(page);
     await load();
     assert.equal(await page.evaluate(()=>KiSaiyanArrival.save().stage),'saiyan-victory');
