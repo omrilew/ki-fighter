@@ -36,7 +36,8 @@ const entries=[
  ['ginyu-body-change','The Stolen Body',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'bodySwapNext'}},{x:923,y:623})],
  ['namek-wishes','The Wishes of Namek',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'porungaNext'}},{x:950,y:616})],
  ['namek-nail','The Last Guardian',17,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaNext'}},{x:901,y:616})],
- ['namek-frieza','The Emperor Arrives',19,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaBattleNext'}},{x:931,y:617})]
+ ['namek-frieza','The Emperor Arrives',19,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaBattleNext'}},{x:931,y:617})],
+ ['namek-frieza-second','The Emperor Unbound',20,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaSecondNext'}},{x:931,y:617})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),

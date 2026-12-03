@@ -22,6 +22,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | ginyu-restore | Goku intercepts Body Change | namek-relay.js (`swapEnd`) | Staged, awaiting owner review | Uses the Namek cinematic renderer. Long speaker names elide on narrow phones. | PR #51 |
 | namek-wishes | Dende summons Porunga, then Goku meets Piccolo | namek-wishes.js (`paint`) | Staged, awaiting owner review | Porunga uses a single authored illustration animated as a cinematic rig. | PR #53 |
 | namek-nail | Nail joins with Piccolo and Goku returns to Western Shoal | namek-nail.js (`paint`) | Staged, awaiting owner review | Nail’s injury pose is posed from his existing atlas. Frieza’s approach is shown by a distant light and a reaction shot. | Namek 15 |
+| namek-frieza-second | Second-form reveal and Piccolo’s intervention | namek-frieza.js (`paintSecond`) | Staged, awaiting owner review | Piccolo forces Frieza back and covers Vegeta. Form three is the next handoff. | The Emperor Unbound |
 | namek-frieza | Frieza arrives and begins transforming | namek-frieza.js (`paint`) | Staged, awaiting owner review | Only first-form Frieza appears in this chapter; the second-form reveal follows. | The Emperor Arrives |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
@@ -37,6 +38,13 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### namek-frieza-second — 2026-12-03
+- PR / commit: [The Emperor Unbound](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-frieza-second).
+- What changed: Frieza rises, changes into his horned second form and settles into the new pose. After the duel, Piccolo rushes between Vegeta and Frieza and makes Frieza recoil.
+- Test: `tests/namek-frieza-second-e2e.cjs` checks second-form reveal, combat, and the return to Piccolo on desktop and mobile.
+- Proof: `namek-frieza-second-proof/desktop-and-mobile.jpg`.
+- Still open: Frieza’s third form follows in the next chapter.
 
 ### namek-frieza — 2026-12-03
 - PR / commit: [The Emperor Arrives](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-frieza).

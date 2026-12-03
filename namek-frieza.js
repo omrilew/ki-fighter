@@ -3,9 +3,8 @@
 'use strict';
 const clamp=value=>Math.max(0,Math.min(1,value));
 const cast=(c,id,x,y,t,options)=>root.KiCast.draw(c,id,x,y,{t,...options});
-function actors(spot,frieza,t,drawVegeta,ending){
- return [
-  {y:spot.y+5,storyDraw:c=>cast(c,'raditz',spot.x-24,spot.y+5,t,{dir:'right'})},
+function actors(spot,frieza,t,drawVegeta,ending,piccolo=false,showRaditz=true){
+ const figures=[
   {y:spot.y-13,storyDraw:c=>drawVegeta(c,{x:spot.x-5,y:spot.y-13,angle:0},t)},
   {y:spot.y-7,storyDraw:c=>{
    const opponent={...frieza,x:spot.x+24,y:spot.y-7,visualLift:ending?4+Math.sin(t*4):2};
@@ -13,6 +12,9 @@ function actors(spot,frieza,t,drawVegeta,ending){
    if(ending)pressure(c,opponent.x,opponent.y,t,.32);
   }}
  ];
+ if(showRaditz)figures.unshift({y:spot.y+5,storyDraw:c=>cast(c,'raditz',spot.x-24,spot.y+5,t,{dir:'right'})});
+ if(piccolo)figures.push({y:spot.y+7,storyDraw:c=>cast(c,'piccolo',spot.x+8,spot.y+7,t,{dir:'right'})});
+ return figures;
 }
 function pressure(c,x,y,t,amount){
  c.save();
@@ -48,5 +50,28 @@ function paint(c,w,h,background,scene,frieza,drawVegeta,aftermath){
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
-root.KiFriezaChapter={actors,paint};
+function paintSecond(c,w,h,background,scene,first,second,drawVegeta,report){
+ const {shot,speaker,line,start,sceneStart}=scene;
+ const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
+ const opening=line===0,change=opening&&!report?clamp(t/.72):1;
+ const intervene=opening&&report?clamp(t/.69):1;
+ const baseline=h*(w<h?.42:.48),k=(w<h?1.03:1.19)+.09*(1-Math.exp(-elapsed*2));
+ const x=shot.x+37,y=shot.y-8;
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
+ background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
+ drawVegeta(c,{x:shot.x-17-(report?intervene*9:0),y:shot.y-9,angle:0,talk:speaker==='Vegeta',
+  hurt:report&&opening&&t<.44?.08:0},elapsed);
+ cast(c,'goku',shot.x-12,shot.y+15,elapsed,{dir:'right'});
+ cast(c,'raditz',shot.x+13,shot.y+22,elapsed,{dir:'right',talk:speaker==='Raditz'});
+ if(report)cast(c,'piccolo',shot.x+7-24*(1-intervene),shot.y+2-10*(1-intervene),elapsed,
+  {dir:'right',walk:intervene<1,talk:speaker==='Piccolo'&&intervene===1});
+ const recoil=report&&opening?Math.sin(intervene*Math.PI):0;
+ root.KiEncounterSprites.draw(c,{...(change<.67?first:second),x:x+recoil*9,y,
+  visualLift:change<1?9+Math.sin(change*Math.PI)*11:0,talk:speaker==='Frieza',
+  hurt:recoil>.35?.08:0},Math.PI,elapsed);
+ if(change<1||report&&line===3)pressure(c,x,y,elapsed,change<1?.92*Math.sin(change*Math.PI):clamp(t)*.55);
+ c.restore();
+ root.KiNamekVisuals.lens(c,w,h);
+}
+root.KiFriezaChapter={actors,paint,paintSecond};
 })(window);

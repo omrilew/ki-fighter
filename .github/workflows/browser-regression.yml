@@ -38,6 +38,7 @@ jobs:
           - tests/namek-wishes-e2e.cjs
           - tests/namek-nail-e2e.cjs
           - tests/namek-frieza-e2e.cjs
+          - tests/namek-frieza-second-e2e.cjs
           - tests/namek-elder-e2e.cjs
           - tests/namek-flight-e2e.cjs
           - tests/namek-guldo-e2e.cjs
