@@ -56,7 +56,7 @@ These instructions apply whenever creating, replacing, animating, or integrating
 4. Integrate the new atlas through **one** authoritative render path. Remove or disable superseded draw layers and stale asset references; do not stack ghosted characters.
 5. Keep existing movement, controls, collisions, camera, NPC interactions, and performance unchanged unless the task explicitly changes them.
 6. Test normal and transformed forms, each direction, every action, transitions, attacks, damage, KO, and effects. Verify on desktop Chromium and mobile viewport, including screenshots/video of the actual gameplay.
-7. Run repository smoke and browser regression checks. Do not claim visually verified or production-ready merely because a commit or static assertion succeeded.
+7. Run repository smoke checks locally; browser regression runs once per batch in CI (see §10). Do not claim visually verified or production-ready merely because a commit or static assertion succeeded.
 8. Commit on the active feature branch. Merge tested and validated changes to `main` in the same turn. Keep changes on the feature branch when a required check fails or the owner asks to review them before merging.
 
 ## 7. Acceptance checklist
@@ -85,3 +85,26 @@ If an atlas is only a partial pack (e.g., 16 combat frames), label it **partial*
 - Before merging to `main`, review [docs/STORY_INDEX.md](docs/STORY_INDEX.md) against the changes being merged.
 - If a change affects playable story, quest objectives or rewards, worlds or locations, unlocks, or campaign save and resume behavior, update the index in the same merge. Include stable IDs, handoffs, and source links where applicable.
 - Check that each affected entry reflects what the game actually supports. Review-only and unrelated changes require no index edit.
+
+## 10. Work with a small token budget
+
+Every session and agent works this way unless the owner asks otherwise.
+
+**Plan**
+- Start from [docs/CODEMAP.md](docs/CODEMAP.md) to find the code, then read only the needed ranges (`grep -n`, `sed -n 'a,bp'`). Never read `index.html` whole; it is about 6,500 lines.
+- Group work into batches of 2–3 tasks that touch different files. Give each task exact file and function pointers so nobody re-explores the repo.
+- Model per task: the smallest that fits. Mechanical edits, tests and docs use a small, fast model. Normal features and bug fixes use the default model. Use the strongest model only for new art, visual design or hard debugging.
+- Run at most 3 agents at once, each in its own worktree, because Chromium runs compete for the same CPU.
+
+**Build**
+- Make small, local edits. Don't reformat or move code you didn't need to touch. Bump the `?v=` token only for files you changed.
+- Agents run only `node tests/smoke.cjs`, the node unit tests and at most their own new or changed browser test, once. They never run the full Chromium suite.
+- Screenshots: after-shots only, one desktop and one phone, of the changed screens. Use a before-shot only when the change is visual and the difference is the point. Build one labelled contact sheet rather than sending many files.
+- Commit when the task is done. An agent's report is at most 15 lines: branch, commit, what changed, what is unverified, and screenshot paths.
+
+**Merge and test**
+- The coordinator merges the batch branches into the feature branch. On a `?v=` conflict in the script line of `index.html`, keep every changed token from both sides. Then rerun the smoke and unit tests.
+- Push and open one pull request per batch. CI is the Chromium run for the whole batch: `browser-regression.yml` runs the e2e matrix, and the owner pays no tokens for it.
+- Merge to `main` only when every check run has completed with `success`. A failure is either fixed or rerun once to show it is flaky; report which. Never skip a test to get green. A test that still fails stays out of the CI matrix and is listed in the pull request.
+- Reproduce a CI failure locally only for that one test, using `scripts/run-tests.cjs <filter>`.
+- Send the owner the contact sheet plus a short summary covering what changed, what is unverified and what is next.
