@@ -407,8 +407,9 @@ function actors(from){
 function paint(c,w,h,background){
  const {shot,speaker,start,sceneStart}=scene,t=(performance.now()-start)/1000;
  const k=1.27+(1-Math.exp(-t*3))*.13,baseline=h*(w<h?.4:.52);
- c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-shot.x,-shot.y);
- background(c,shot.x-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
+ const cameraX=shot.x+(shot===duoGate&&w<h?8:0);
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-shot.y);
+ background(c,cameraX-w/(2*k),shot.y-baseline/k,w/k,h/k,false);
  if(shot===camp||shot===cache)relayScenery(c);
  else if(shot===hideout)root.KiNamekVisuals.building(c,'hall',1100,431,84);
  else if(shot===basin||shot===rally){
