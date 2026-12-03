@@ -110,7 +110,7 @@ const {chromium,devices}=require('playwright');
    await shot('vegeta');
    await done.click();
    await stage('porungaNext');
-   await page.locator('#kftbc-continue').click();
+   assert.equal(await page.locator('#kftbc').evaluate(e=>e.open),false);
    await atlas('goku-toon');
    assert.deepEqual(await page.evaluate(()=>KiNamekRelay.save().balls),[2]);
    assert.deepEqual(errors,[]);

@@ -35,6 +35,7 @@ jobs:
           - tests/namek-ginyu-duo-e2e.cjs
           - tests/namek-captain-e2e.cjs
           - tests/namek-body-change-e2e.cjs
+          - tests/namek-wishes-e2e.cjs
           - tests/namek-elder-e2e.cjs
           - tests/namek-flight-e2e.cjs
           - tests/namek-guldo-e2e.cjs

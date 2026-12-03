@@ -33,7 +33,8 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | namek-flight.js | KiNamekFlight | gravity ship and landing; delegates to the surface once landed |
 | namek-geo.js | KiNamekGeo | the one Namek scale (1.5× about the landing site): modules author places in chart units and wrap them with `at`/`pt`/`place`/`prop`; `migrate` lifts old saves |
 | namek-surface.js | KiNamekSurface | the Namek surface; its `inland()` routes to the next three |
-| namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through The Stolen Body (`stage`) |
+| namek-wishes.js | | The Dragon Ball ceremony and Piccolo’s arrival shots |
+| namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through The Wishes of Namek (`stage`) |
 | chapter-test.js | KiChapterTest | in-memory chapter sessions: `list`, `seed(id)` |
 
 Cutscene status and known problems for every scene: [docs/CUTSCENES.md](docs/CUTSCENES.md).
