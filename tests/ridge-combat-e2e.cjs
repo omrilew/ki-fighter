@@ -17,7 +17,7 @@ const out = process.env.TEST_ARTIFACT_DIR || '/tmp/ki-ridge-combat';
       // Plant a deterministic foreground tree so the test exercises actual canopy rendering.
       await page.route(url,async route=>{
         const response=await route.fetch();
-        const html=(await response.text()).replace('const pond={x:528', 'trees.push({x:2500,y:389,scale:1.24,variant:0});const pond={x:528');
+        const html=(await response.text()).replace('const pond={x:528', 'trees.push({x:2526,y:389,scale:1.24,variant:0});const pond={x:528');
         await route.fulfill({response,body:html});
       });
       await page.addInitScript(()=>{
