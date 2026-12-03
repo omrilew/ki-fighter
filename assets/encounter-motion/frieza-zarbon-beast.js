@@ -1,4 +1,4 @@
-window.KiZarbonBeastMotion{
+window.KiZarbonBeastMotion={
   "cell":[128, 192],
   "directions":["front", "rear", "left", "right"],
   "feet":[64, 180],
