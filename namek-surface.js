@@ -222,7 +222,28 @@ function update(dt){
  if(stage==='complete'&&village().active()){village().update(dt);return}
  if(stage==='complete'&&village().completed())inland().update(dt);
  if(stage==='complete'&&!p.fly){
-  for(const group of reinforcementGroups)if(close(p,group,46))spawnPatrol(group.units,66);
+  const atHideout=close(p,hideout,hideoutSafeRadius);
+  if(!atHideout)for(const group of reinforcementGroups)if(close(p,group,46))spawnPatrol(group.units,66);
+  keepPatrolsAway(dt,atHideout);
+ }
+}
+// Optional patrols stay on their own ground: they never follow the hero into the
+// hideout, wander far from their home, or pile onto the partner they patrol with.
+const hideoutSafeRadius=90,patrolLeash=150;
+function keepPatrolsAway(dt,atHideout){
+ const live=g().enemies().filter(e=>e.id?.startsWith('namek-reinforcement-')&&e.hp>0);
+ for(const e of live){
+  const away=Math.hypot(e.x-e.homeX,e.y-e.homeY)>patrolLeash||atHideout||close(e,hideout,hideoutSafeRadius*.6);
+  if(e.engaged&&away){e.engaged=false;e.returning=true;e.attack=null}
+ }
+ for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
+  const a=live[i],b=live[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  if(d>=26)continue;
+  const nx=d>.5?dx/d:1,ny=d>.5?dy/d:0,push=(26-d)*Math.min(1,dt*6)/2;
+  for(const [e,k] of [[a,-1],[b,1]]){
+   const x=e.x+nx*push*k,y=e.y+ny*push*k;
+   if(!solid(x,y)){e.x=x;e.y=y}
+  }
  }
 }
 function spawnPatrol(units,radius){

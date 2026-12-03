@@ -17,6 +17,9 @@ const {chromium,devices}=require('playwright');
    await page.locator('#kfchapter-select').selectOption('elder');
    await page.getByRole('button',{name:'Start Test'}).click();
    await page.waitForFunction(()=>KiGame.isPlaying());
+   // Chapter start at the hideout: no optional patrol soldier walks up to the hero.
+   await page.waitForTimeout(3000);
+   assert.deepEqual(await page.evaluate(()=>KiGame.enemies().filter(e=>e.hp>0&&Math.hypot(e.x-KiGame.player.x,e.y-KiGame.player.y)<120).map(e=>e.id)),[]);
    const stage=value=>page.waitForFunction(value=>KiNamekElder.save().stage===value,value);
    const shot=label=>page.screenshot({path:path.join(out,name+'-'+label+'.png')});
    const choose=label=>page.locator('#kfstory-choices').getByRole('button',{name:label,exact:true}).click();

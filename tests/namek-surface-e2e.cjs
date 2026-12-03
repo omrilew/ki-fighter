@@ -126,6 +126,10 @@ const {chromium,devices}=require('playwright');
    await load();
    await stage('complete');
    await page.screenshot({path:path.join(output,name+'-complete.png')});
+   // Optional patrols stay away from the hideout: no hostile soldier closes on the hero there.
+   await page.evaluate(()=>Object.assign(KiGame.player,{x:1127,y:448,vx:0,vy:0}));
+   await page.waitForTimeout(3000);
+   assert.deepEqual(await page.evaluate(()=>KiGame.enemies().filter(e=>e.hp>0&&Math.hypot(e.x-KiGame.player.x,e.y-KiGame.player.y)<120).map(e=>e.id)),[]);
    const patrols=[[641,521,'crimson-crest','lavender-spike'],[763,574,'orange-cyclops','gold-reptile'],
     [1033,491,'four-arm','pink-amphibian'],[1200,518,'silver-scouter','tusked-heavy']];
    for(const [x,y,...fighters] of patrols){
