@@ -6,7 +6,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 
 | ID | Scene | Code | Status | Known problems (from 2026-12 review) | Fixed in |
 |---|---|---|---|---|---|
-| kidnap | Raditz kidnaps Gohan | story-mode.js `startKidnap` (~672) | In progress (Batch A1: cutscene director) | camera never moves; HUD stays on; cast frozen; grab is an 8px slide | — |
+| kidnap | Raditz kidnaps Gohan | story-mode.js `startKidnap` (~672) | Re-staged, awaiting owner review | was: camera never moves; HUD stays on; cast frozen; grab is an 8px slide. Open: no cast grab/carry pose art yet | Batch A (cutscene director) |
 | finisher | Raditz finisher | story-mode.js `beginFinisher` (~482) | Needs work | static staging, no camera, weak effects | — |
 | afterlife | Arrival in Other World | otherworld.js `startChapter` (~161) | Needs work | "K"/"O" placeholder letters; Yemma cropped | — |
 | kingkai-meet | Meet King Kai | otherworld.js (~232) | Needs work | static, poses missing | — |
@@ -32,6 +32,14 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### kidnap — 2026-12-03
+- PR / commit: Batch A PR (cutscene director), commit 648986a
+- What was wrong: static camera, HUD and labels left on, everyone frozen, the grab was an 8px slide.
+- What changed (camera, staging, effects, sound): new `cutscene-director.js` (`KiCutscene`) with letterbox bars, HUD/minimap/labels/touch controls hidden, camera pan and ease-back, impact shake and flash, typewriter dialogue with voice blips, music duck, Skip button and Esc. Raditz now lands on open ground in front of the house; the cast turns to face the speaker with a talk bob; Raditz exits with the camera following, then a fade to black.
+- Test: tests/cutscene-director-e2e.cjs (letterbox, HUD hidden, typewriter, skip, camera return, watched and skipped give the same story state; desktop and phone)
+- Proof: contact sheet of 10 frames, desktop and iPhone 13 (sent to the owner 2026-12-03)
+- Still open: no grab/carry pose art for Raditz and Gohan (cast poses come from the owner's drawings); the zoom is a CSS scale, slightly soft at 1.28x; only the Earth renderer has the camera hook so far.
 
 ## Root causes
 
