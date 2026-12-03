@@ -255,9 +255,10 @@ function paint(c,w,h,background){
   const {x,y}=root.KiNamekElder.house;
   root.KiNamekVisuals.building(c,'sanctuary',x,y,102);
  }
- root.KiCast.draw(c,'goku',shot.x-20,shot.y+13,{dir:'right',talk:speaker==='Goku',t});
+ const castX=shot.x+(shot===ridge?18:0);
+ root.KiCast.draw(c,'goku',castX-20,shot.y+13,{dir:'right',talk:speaker==='Goku',t});
  const intercept=shot===basin||shot===ridge||shot===duel;
- root.KiCast.draw(c,'raditz',shot.x+(intercept?1:20),shot.y+(intercept?25:11),
+ root.KiCast.draw(c,'raditz',castX+(intercept?1:20),shot.y+(intercept?25:11),
   {dir:intercept?'right':'left',talk:speaker==='Raditz',t});
  if(shot===hideout)root.KiCast.draw(c,'bulma',shot.x+9,shot.y-10,{dir:'down',talk:speaker==='Bulma',t});
  if(shot===basin)drawGuldo(c,shot.x+43,shot.y-7,t,speaker==='Guldo');
