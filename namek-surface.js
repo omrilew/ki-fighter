@@ -454,7 +454,7 @@ function actors(drawShip){
   ...props.map(([src,x,y,size])=>({y,storyDraw:c=>visuals().draw(c,src,x,y,size)})),
   {y:501,storyDraw:c=>drawShip(c,700,505,64)},
   {y:bunker.y,storyDraw:c=>visuals().building(c,'hall',bunker.x,bunker.y,84)},
-  {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+12,hideout.y-2,{dir:'down'})},
+  {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+24,hideout.y-2,{dir:'left'})},
   stage==='signal'||stage==='hideout'
    ?{y:525,storyDraw:c=>root.KiCast?.draw(c,'raditz',725,525,{dir:'right'})}
    :{y:456,storyDraw:c=>{if(!relayOpen())root.KiCast?.draw(c,'raditz',1080,456,{dir:'right'})}}
