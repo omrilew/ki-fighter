@@ -656,7 +656,10 @@ function placeCast(dt){
  go.cry=kidnapped;
  if(kidnapped){Object.assign(go,{x:raditzHome.x+26,y:raditzHome.y-8,lift:0,walking:false,flying:false,dir:'left'});return}
  // follower: trails Goku, flies with him, catches up if left far behind
- const tx=p.x-(p.fx||0)*22-8,ty=p.y-(p.fy||0)*16+4,dx=tx-go.x,dy=ty-go.y,d=Math.hypot(dx,dy);
+ let tx=p.x-(p.fx||0)*22-8,ty=p.y-(p.fy||0)*16+4;
+ // never stand on top of the hero: keep about one body width (26px) away, to the left when facing is unknown
+ {let ox=tx-p.x,oy=ty-p.y,od=Math.hypot(ox,oy);if(od<26){if(od<1){ox=-1;oy=0;od=1}tx=p.x+ox/od*26;ty=p.y+oy/od*26;if(solid(tx,ty)){tx=p.x-ox/od*26;ty=p.y-oy/od*26}}}
+ const dx=tx-go.x,dy=ty-go.y,d=Math.hypot(dx,dy);
  if(!go.x&&!go.y||d>420){go.x=tx;go.y=ty}
  else if(d>6){const sp=Math.min(d,Math.max(40,d*3.2)*dt);go.x+=dx/d*sp;go.y+=dy/d*sp}
  go.flying=!!p.fly;go.walking=!go.flying&&d>8;
