@@ -190,7 +190,8 @@ async function watch(page, shots, framing) {
       for (const stage of ['ape-ready', 'aftermath']) {
         page = await open(browser, profile, stage);
         const framing = [];
-        await watch(page, {}, framing);
+        fs.mkdirSync(out, {recursive: true});
+        await watch(page, stage === 'aftermath' ? {'vegeta-retreat': [path.join(out, `d5-vegeta-${name}.png`), 2500]} : {}, framing);
         for (const f of framing) assert.deepEqual(f.covered, [], `${name} ${stage}: dialogue box covers ${f.covered} during ${f.who}'s line (${f.moment})`);
         if (stage === 'ape-ready') {
           assert.ok(framing.length >= 3, `ape lines sampled (${framing.length})`);
@@ -203,6 +204,14 @@ async function watch(page, shots, framing) {
           const v = framing.find(f => f.who === 'Vegeta');
           assert.equal(v?.moment, 'vegeta-retreat');
           assert.ok(framed(v, 'vegeta'), `${name}: Vegeta on screen during his retreat line ${JSON.stringify(v.rects.vegeta)}`);
+          for (const id of ['goku', 'raditz', 'gohan', 'vegeta']) assert.ok(framed(v, id), `${name}: ${id} fully on screen during Vegeta's line ${JSON.stringify(v.rects[id])}`);
+          for (const f of framing) {
+            const ids = ['goku', 'raditz', 'gohan', 'vegeta'].filter(id => f.rects[id]).sort((a, b) => f.rects[a].l - f.rects[b].l);
+            for (let i = 1; i < ids.length; i++) {
+              const gap = f.rects[ids[i]].l - f.rects[ids[i - 1]].r;
+              assert.ok(gap >= 0, `${name} ${f.moment}: ${ids[i - 1]} and ${ids[i]} overlap (${gap.toFixed(1)} px)`);
+            }
+          }
         }
         await finish(page);
         assert.deepEqual(page.errors, []);

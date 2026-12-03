@@ -109,7 +109,7 @@ const POS={
  ape:{goku:at(-58,-4),raditz:at(-26,2),vegeta:at(36,-10)},   // ~10 px clear between Goku and Raditz
  finale:{ape:at(40,-10),raditz0:at(-30,4),raditz:at(-12,4),raditzFlank:at(80,8),yajirobe0:at(140,-6),yajirobe:at(98,-4),
   goku:at(-66,10),krillin:at(-48,2),gohan:at(-10,14),dodge:at(60,-30)},
- after:{goku:at(-40,10),raditz:at(-20,16),gohan:at(-58,18),piccolo:at(-58,18),vegeta:at(40,-6)}
+ after:{goku:at(-46,10),raditz:at(-20,16),gohan:at(-70,18),piccolo:at(-70,18),vegeta:at(36,-6)}
 };
 function interact(){
  if(!nearby())return false;
@@ -191,7 +191,7 @@ function interact(){
    line('aftermath','Raditz','Vegeta is beaten. I’ll stay here and help the others. Earth is my home now, too.',cam(mid(P.goku,P.raditz),-22,1.3)),
    line('aftermath','Goku','Let Vegeta go. You got another chance, Raditz. Maybe he’ll do something with his.',cam(mid(P.goku,P.vegeta),-22,1.15)),
    line('vegeta-mercy','Raditz','I know what he used to be to me. I’ll let him go. Come on, brother.',cam(mid(P.raditz,P.vegeta),-22,1.2)),
-   line('vegeta-retreat','Vegeta','You’ll regret letting me leave.',cam(P.vegeta,-40,1.15)),
+   line('vegeta-retreat','Vegeta','You’ll regret letting me leave.',cam(mid(P.gohan,P.vegeta),-30,.9)),
    {call:()=>moment('vegeta-liftoff'),camera:cam(P.vegeta,-70,1.05,1),sfx:'takeoff',wait:1.4},   // lifts off after his line
    line(state.piccoloFell?'earth-loss':'piccolo-talk',last[0],last[1],cam(mid(P.gohan,P.raditz),-22,1.3))
   ],()=>{
