@@ -253,7 +253,7 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 - Still open: no grab/carry pose art for Raditz and Gohan (cast poses come from the owner's drawings); the zoom is a CSS scale, slightly soft at 1.28x; only the Earth renderer has the camera hook so far.
 
 ### Batch D — 2026-12-03
-- PR: Batch D pull request (see PR list), branch claude/repo-check-95fec6
+- PR: #63
 - saiyan-beats (saiyan-arrival.js `?v=cutscene-d5`): Great Ape shots space Goku and Raditz 32 px (were 18); Vegeta faces the brothers on screen for his whole `vegeta-retreat` line and lifts off in a new `vegeta-liftoff` beat; that line's camera frames Gohan, Goku, Raditz and Vegeta on phone (zoom 0.9); aftermath positions separated. Test: tests/cutscene-saiyan-e2e.cjs section 3 (ape spacing ≥12 screen px, everyone on screen and above the box during Vegeta's line, no aftermath overlaps); saiyan-team-e2e unchanged.
 - namek-landing (namek-surface.js, namek-visuals.js `?v=staging-d2`): Goku's shore walk moved right so his box stays ≥12 px off the hull; a `hull` staging box was added. Test: tests/namek-surface-e2e.cjs checkStaging (hull clearance, 12 px screen-edge margin).
 - ginyu-body-change (namek-relay.js `?v=staging-d2`): phone camera offset for the swap shots moved so Raditz keeps a margin. Test: tests/namek-body-change-e2e.cjs checkStaging (12 px screen-edge margin).
