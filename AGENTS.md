@@ -108,3 +108,8 @@ Every session and agent works this way unless the owner asks otherwise.
 - Merge to `main` only when every check run has completed with `success`. A failure is either fixed or rerun once to show it is flaky; report which. Never skip a test to get green. A test that still fails stays out of the CI matrix and is listed in the pull request.
 - Reproduce a CI failure locally only for that one test, using `scripts/run-tests.cjs <filter>`.
 - Send the owner the contact sheet plus a short summary covering what changed, what is unverified and what is next.
+
+## 11. Keep the cutscene log current
+- Any PR that adds or re-stages a cutscene updates [docs/CUTSCENES.md](docs/CUTSCENES.md) in the same merge: the status row, plus a Fix record entry with the PR, the test and the proof.
+- A cutscene is Done only when its frame-capture test passes in CI and the owner has seen the proof.
+- Known remaining problems are listed in the log, never hidden.
