@@ -1,8 +1,7 @@
 // Kidnap cutscene staging check: during every spoken line the dialogue box must stay inside the viewport and
 // cover none of the cast (Goku, Krillin, Roshi, Gohan, Raditz). Same projection as cutscene-finisher-e2e.cjs.
 // Run with a static server on 8765: node tests/cutscene-kidnap-framing-e2e.cjs
-// Known failure (2026-12-03): Raditz's lower body sits behind the dialogue box during Krillin's, Gohan's and Raditz's
-// lines on desktop and phone (a staging bug in story-mode.js startKidnap), so this test is NOT in browser-matrix.json yet.
+// Fixed 2026-12-03 (Batch D4): startKidnap passes a camera.keep list so the lift clears every cast body.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const url = process.env.TEST_URL || 'http://127.0.0.1:8765/';

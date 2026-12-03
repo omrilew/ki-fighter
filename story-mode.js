@@ -757,7 +757,8 @@ function startKidnap(){
  ];
  lines.forEach(([who,text],i)=>{
   const to=at(who);
-  beats.push({camera:i===0?{x:wide.x,y:wide.y,zoom:1.18,dur:.9}:{x:(to.x+wide.x)/2,y:(to.y+wide.y)/2-18,zoom:1.28,dur:.6}});
+  const keep=()=>[p,kr,ro,go,kid&&kid.r].filter(Boolean).map(a=>({x:a.x,y:a.y-(a.lift||0),h:root.KiCast?.height(a===kid?.r?'raditz':a===p?'goku':'npc')||40}));
+  beats.push({camera:i===0?{x:wide.x,y:wide.y,zoom:1.18,dur:.9,keep}:{x:(to.x+wide.x)/2,y:(to.y+wide.y)/2-18,zoom:1.28,dur:.6,keep}});
   beats.push({call:()=>{faceNow(who);if(who==='Gohan')go.cry=true;if(who==='Goku')kr.lean=-.1;if(who==='Krillin')kr.lean=.14},say:{who,text}});
  });
  beats.push(
