@@ -34,8 +34,9 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | namek-geo.js | KiNamekGeo | the one Namek scale (1.5× about the landing site): modules author places in chart units and wrap them with `at`/`pt`/`place`/`prop`; `migrate` lifts old saves |
 | namek-surface.js | KiNamekSurface | the Namek surface; its `inland()` routes to the next three |
 | namek-wishes.js | KiNamekWishes | The Dragon Ball ceremony and Piccolo’s arrival shots |
+| namek-frieza.js | KiFriezaChapter | Frieza’s Western Shoal arrival and first transformation cutscenes |
 | namek-nail.js | KiNailChapter | Nail’s cove, fusion and the return to Raditz |
-| namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through The Last Guardian (`stage`) |
+| namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through The Emperor Arrives (`stage`) |
 | chapter-test.js | KiChapterTest | in-memory chapter sessions: `list`, `seed(id)` |
 
 Cutscene status and known problems for every scene: [docs/CUTSCENES.md](docs/CUTSCENES.md).

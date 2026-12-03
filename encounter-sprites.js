@@ -3,6 +3,7 @@
 'use strict';
 const motion=root.KiEncounterMotion;
 const profiles={
+ 'frieza-first':{height:38,speed:74,reach:32,lunge:94,windup:.58,recovery:.49},
  'frieza-zarbon':{height:48,speed:63,reach:35,lunge:112,windup:.52,recovery:.54},
  'frieza-zarbon-beast':{height:51,speed:69,reach:39,lunge:140,windup:.47,recovery:.51},
  'frieza-dodoria':{height:50,speed:54,reach:37,lunge:108,windup:.52,recovery:.5},
@@ -36,6 +37,7 @@ function sprite(id){
  return sheets.get(id);
 }
 const authored={
+ 'frieza-first':root.KiFriezaFirstMotion,
  'ginyu-guldo':root.KiGuldoMotion,
  'ginyu-captain':root.KiCaptainGinyuMotion,
  'ginyu-jeice':root.KiJeiceMotion,
@@ -52,7 +54,7 @@ function pose(o,angle,t){
  const profile=profiles[o.variant]||boss;
  const atlas=authored[o.variant];
  if(!profile||(!atlas&&!motion?.roster[o.variant]))return null;
- if(o.attack&&(o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'||o.variant==='ginyu-recoome'||o.variant==='ginyu-jeice'||o.variant==='ginyu-burter'||o.variant==='ginyu-captain'))angle=Math.atan2(o.attack.y,o.attack.x);
+ if(o.attack&&(o.variant==='frieza-first'||o.variant==='frieza-dodoria'||o.variant==='frieza-zarbon'||o.variant==='frieza-zarbon-beast'||o.variant==='ginyu-recoome'||o.variant==='ginyu-jeice'||o.variant==='ginyu-burter'||o.variant==='ginyu-captain'))angle=Math.atan2(o.attack.y,o.attack.x);
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
  const attack=o.attack;
@@ -93,12 +95,13 @@ function draw(c,o,angle,t){
  const image=sprite(o.variant);
  if(!image.naturalWidth)return false;
  const {row,frame,w,h,cx,cy,scale,lift,bodyHeight}=frameData;
+ const rise=o.visualLift||0;
  c.save();
  if(o.koTime)c.globalAlpha*=clamp(o.koTime/.29);
  c.fillStyle='#203e2c80';
  c.beginPath();c.ellipse(o.x,o.y+1,bodyHeight*.28,3,0,0,Math.PI*2);c.fill();
  c.imageSmoothingEnabled=true;
- c.drawImage(image,frame*w,row*h,w,h,o.x-cx*scale,o.y-cy*scale-lift,w*scale,h*scale);
+ c.drawImage(image,frame*w,row*h,w,h,o.x-cx*scale,o.y-cy*scale-lift-rise,w*scale,h*scale);
  c.restore();
  return true;
 }
