@@ -482,7 +482,7 @@ function paintVegetaFinale(c,w,h,beat,art){
   const dash=beat==='ape-tail-cut'?1:progress(.10,.65);
   const rx=w*(.40+(diversion?.11*dash:0));
   const ry=ground+4-(diversion?9*Math.sin(Math.PI*dash):0);
-  root.KiCast?.draw(c,'raditz',rx,ry,{dir:'right',lean:diversion?.23:.09,walk:diversion&&dash<1,t});
+  root.KiCast?.draw(c,'raditz',rx,ry,{dir:'right',lean:diversion?.23:.09,fly:diversion&&dash>0&&dash<1,t});
   if(beat==='ape-diversion'&&dash>.58){
    c.save();c.globalAlpha=1-progress(.61,1.05);
    c.strokeStyle='#ffdf9d';c.lineWidth=2;

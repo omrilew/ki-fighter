@@ -12,7 +12,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | kingkai-meet | Meet King Kai | otherworld.js (~232) | Needs work | static, poses missing | — |
 | kingkai-grad | King Kai graduation | otherworld.js (~253) | Needs work | static, poses missing | — |
 | return | Return to Earth | otherworld.js (~132) | Needs work | review pending detail | — |
-| saiyan-beats | Saiyan arrival battle beats | saiyan-arrival.js (89, 96, 106, 114, 120, 131) | Needs work | Great Ape only ~1.5x Goku height; weak Spirit Bomb; Nappa dies with no blast | — |
+| saiyan-beats | Saiyan arrival battle beats | saiyan-arrival.js (89, 96, 106, 114, 120, 131) | Needs work | Great Ape only ~1.5x Goku height; weak Spirit Bomb; Nappa dies with no blast. Raditz uses a dedicated airborne pose during the diversion. | — |
 | gohan-moon | Gohan moon transformation | gohan-training.js (~215) | Needs work | static staging | — |
 | namek-landing | Namek arrival | namek-surface.js (~142) | Needs work | character overlaps | — |
 | namek-village | Namek village | namek-village.js (~58) | Needs work | character overlaps | — |
@@ -38,6 +38,12 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### raditz-motion — 2026-12-03
+- What changed: Raditz uses a directional airborne pose during the Great Ape diversion and a planted-foot walk during grounded movement scenes.
+- Test: `tests/saiyan-team-e2e.cjs` captures the diversion. The Frieza second-form test exercises the new companion walk and Double Sunday windup and release.
+- Proof: `raditz-motion-proof/`.
+- Still open: the broader Saiyan battle staging issues remain listed above.
 
 ### namek-frieza-second — 2026-12-03
 - PR / commit: [The Emperor Unbound](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-frieza-second).

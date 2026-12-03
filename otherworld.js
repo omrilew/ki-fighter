@@ -42,7 +42,6 @@ function sprites(){
    bubbles:'assets/otherworld/bubbles.webp',
    bubblesRun:'assets/otherworld/bubbles-run.png',
    yemma:'assets/otherworld/king-yemma.webp',
-   raditzWalk:'assets/otherworld/raditz-partner-walk.webp?v=grounded-1',
    tree:'assets/ki-fighter-art-library/master-art-pack/27_world/vegetation/tree-round.png'
   })){
    art[key]=new Image();
@@ -517,13 +516,7 @@ function image(c,art,p,width){
 function actors(){
  const art=sprites(),b=bubbles();
  const companions=[{x:partner.x,y:partner.y,storyDraw:c=>{
-  const walk=art.raditzWalk;
-  if(partner.walking&&walk.naturalWidth){
-   const row={down:0,up:1,left:2,right:3}[partner.dir]??0,frame=Math.floor(partner.distance/3)%6;
-   c.imageSmoothingEnabled=true;
-   c.fillStyle='#24243952';c.beginPath();c.ellipse(partner.x,partner.y+1,9,2.8,0,0,Math.PI*2);c.fill();
-   c.drawImage(walk,frame*128,row*192,128,192,partner.x-16.3,partner.y-46.8,32.6,48.8);
-  }else root.KiCast?.draw(c,'raditz',partner.x,partner.y,{dir:partner.dir});
+  root.KiCast?.draw(c,'raditz',partner.x,partner.y,{dir:partner.dir,walk:partner.walking,distance:partner.distance});
   halo(c,partner.x,partner.y-46);
   if(state.stage==='kaio'&&practice>0){
    c.strokeStyle='#ff7048';c.lineWidth=1.7;c.beginPath();c.ellipse(partner.x,partner.y-15,13,17,0,0,Math.PI*2);c.stroke();

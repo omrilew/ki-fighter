@@ -29,16 +29,34 @@ const gohanActions=new Image();
 gohanActions.src='assets/cast-toon/gohan-actions.webp';
 const gohanActionRows={charge:0,masenkoGather:1,masenkoRelease:2,punch:3,kick:4,kiShot:5,hurt:6,ko:7,dash:8};
 const directionRows={down:0,up:1,left:2,right:3};
+const raditzMotion={
+ image:new Image(),cell:[128,192],feet:[64,184],scale:48.8/192,stride:24,
+ clips:{walk:{start:0,count:4},windup:{start:4,count:2},release:{start:6,count:2},hurt:{start:8,count:2},fly:{start:10,count:2}}
+};
+raditzMotion.image.src='assets/cast-toon/raditz-motion.webp?v=1';
+function drawRaditzMotion(c,x,y,dir,o,t){
+ const {image,cell:[w,h],feet:[cx,cy],scale,stride,clips}=raditzMotion;
+ const action=o.pose||(o.fly?'fly':o.walk&&!o.talk?'walk':null),clip=clips[action];
+ if(!clip||!image.naturalWidth)return false;
+ const progress=o.progress??(action==='walk'?((o.distance??t*32)%stride)/stride:t*2%1);
+ const frame=clip.start+Math.max(0,Math.min(clip.count-1,Math.floor(progress*clip.count)));
+ const lift=o.lift||0;
+ c.save();
+ c.globalAlpha*=o.alpha??1;
+ c.fillStyle='#24243952';c.beginPath();c.ellipse(x,y+1,9,2.8,0,0,Math.PI*2);c.fill();
+ if(o.flash)c.filter='brightness(1.5)';
+ c.imageSmoothingEnabled=true;
+ c.drawImage(image,frame*w,(directionRows[dir]??0)*h,w,h,x-cx*scale,y-lift-cy*scale,w*scale,h*scale);
+ c.restore();
+ return true;
+}
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)*1.2?(dx<0?'left':'right'):(dy<0?'up':'down')}
 function draw(c,id,x,y,o={}){
  if(root.KiLibrarySprites?.drawVillager(c,id,x,y,o))return true;
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
+ if(id==='raditz'&&!o.fall&&drawRaditzMotion(c,x,y,dir,o,t))return true;
  if(o.walk&&!o.talk&&!o.fly&&!o.cry&&!o.fall&&!o.flash){
-  if(id==='raditz'&&root.KiStory?.drawRaditzCompanion(c,{
-   x,y,faceAngle:{right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[dir],
-   stride:1,distance:t*27
-  }))return true;
   if(root.KiLibrarySprites?.drawNpcWalk(c,id,x,y,dir,HERO_H*m.scale/meta.sourceHeight,t,o.alpha))return true;
  }
  const action=id==='gohan'?gohanActionRows[o.pose]:undefined;

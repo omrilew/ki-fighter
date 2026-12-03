@@ -230,12 +230,11 @@ function blitRaditz(c,frame,x,y,alpha=1,flash=0,scale=RADITZ_SCALE){
 function drawRaditz(c,o){
  const direction=dir4(o.faceAngle??Math.atan2(o.fy||0,o.fx||-1));
  if(root.KiCast?.has('raditz')){
-  // cartoon Raditz (partial pack): one pose per direction with procedural motion
   const opt={dir:direction,t:clock+(o.phase||0),flash:o.flash||0};
   if(o.koTime)opt.fall=1-o.koTime/.29;
-  else if(o.hurt){opt.lean=-.12;opt.flash=Math.max(opt.flash,.6)}
+  else if(o.hurt){opt.pose='hurt';opt.progress=1-o.hurt/.1;opt.lean=-.12;opt.flash=Math.max(opt.flash,.6)}
   else if(o.attack){const {time,windup}=o.attack;opt.lean=time<windup?-.1*time/windup:.22;if(time<windup)opt.flash=.25*Math.sin(time*40)**2}
-  else if(o.stride>.15)opt.walk=true;
+  else if(o.stride>.15){opt.walk=true;opt.distance=o.gait===undefined?undefined:o.gait/(Math.PI*2)*24}
   if(root.KiCast.draw(c,'raditz',o.x,o.y,opt))return true;
  }
  let frame;
@@ -251,25 +250,18 @@ function drawRaditz(c,o){
  return true;
 }
 
-const companionWalk=new Image();
-companionWalk.src='assets/otherworld/raditz-partner-walk.webp?v=grounded-1';
 function drawRaditzCompanion(c,o){
- const direction=dir4(o.faceAngle);
- if(o.stride>.15&&!o.attack&&ready(companionWalk)){
-  const row={down:0,up:1,left:2,right:3}[direction];
-  const frame=Math.floor(o.distance/3)%6;
-  c.save();c.imageSmoothingEnabled=true;
-  c.fillStyle='#24243952';c.beginPath();c.ellipse(o.x,o.y+1,9,2.8,0,0,Math.PI*2);c.fill();
-  c.drawImage(companionWalk,frame*128,row*192,128,192,o.x-16.3,o.y-46.8,32.6,48.8);
-  c.restore();return true;
+ const dir=dir4(o.faceAngle);
+ const attack=o.attack;
+ if(attack){
+  const {time,windup,ranged}=attack;
+  if(ranged&&root.KiCast?.draw(c,'raditz',o.x,o.y,{dir,pose:time<windup?'windup':'release',
+   progress:time<windup?time/windup:(time-windup)/.22}))return true;
+  const frame=time<windup?raditzFrame('rushTell',dir,0,time/windup)
+   :raditzFrame(ranged?'kiShot':'rush',dir,0,Math.min(.99,(time-windup)/.22));
+  if(blitRaditz(c,frame,o.x,o.y,1,0,.51))return true;
  }
- if(o.attack){
-  const {time,windup,ranged}=o.attack;
-  const pose=time<windup?raditzFrame('rushTell',direction,0,time/windup)
-   :raditzFrame(ranged?'kiShot':'rush',direction,0,Math.min(.99,(time-windup)/.22));
-  if(blitRaditz(c,pose,o.x,o.y,1,0,.51))return true;
- }
- return drawRaditz(c,o);
+ return root.KiCast?.draw(c,'raditz',o.x,o.y,{dir,walk:o.stride>.15,distance:o.distance})||drawRaditz(c,o);
 }
 
 function drawNpc(c,n){

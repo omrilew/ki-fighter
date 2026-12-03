@@ -400,7 +400,10 @@ function update(dt){
  if(ally.stride){
   const x=ally.x,y=ally.y;
   g.moveAlly(ally,Math.cos(flankAngle)*62*dt,Math.sin(flankAngle)*62*dt);
-  ally.distance+=Math.hypot(ally.x-x,ally.y-y);
+  const travel=Math.hypot(ally.x-x,ally.y-y);
+  if(travel>.01)ally.faceAngle=Math.atan2(ally.y-y,ally.x-x);
+  ally.stride=travel>.01?1:0;
+  ally.distance+=travel;
  }else if(ally.cd<=0&&enemy.engaged&&g.activeFighter!=='raditz'){
   ally.attack={time:0,windup:.31,ranged:true};
   ally.cd=2.9;
