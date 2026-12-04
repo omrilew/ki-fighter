@@ -817,13 +817,13 @@ UPLOAD HERE: assets/incoming/UI7/goku-preview.png + manifest.json (final home af
 
 Effects stay out of character atlases. Each has its own origin and timing.
 
-### FX1. Auras  (status: legacy-pixel (pixel-aura.js), no outline)
+### FX1. Auras  (status: partial, Goku uses layered vector flames)
 ```
 [paste Shared style header]
 Three auras (normal white-blue, Super Saiyan GOLD, Kaioken red) x 8-frame loop = 24, soft toon
-flame layers, 128x192 cell, centred on the feet anchor, drawn BEHIND the body. Today the aura
-is a pale-blue translucent flame from the legacy pixel sprite; the SSJ aura captured as
-blue-white (a code/palette fix is also listed under "Not art").
+flame layers, 128x192 cell, centred on the feet anchor, drawn BEHIND the body. Goku’s
+current charge uses vector flames in blue and gold. Kaio-ken uses red-tinted atlas art.
+The requested hand-drawn loops remain open.
 REFERENCES: hero-animation/charge-aura.png, charge-ssj-matched-24.png.
 UPLOAD HERE: assets/incoming/FX1/aura-<normal|ssj|kaioken>.png + manifest.json (final home after integration: assets/hero-animation/)
 ```
@@ -886,7 +886,7 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 4. **Done (Batch 3): Cast dialogue uses the speaking state outside the kidnap scene.** Reuses Bulma, Krillin and Roshi's talk poses and gives other standing cast a speaking motion on their current sprite. Raditz and Gohan's earlier outfits stay in the kidnap scene. Additional drawn talk frames remain tracked under CS-G6 and NP1.
 5. **Bridge art is never loaded.** `bridge-wood.png` and `bridge-stone.png` are built by `scripts/build-terrain-art.py` but no game code references them, so no bridge is ever shown.
 6. **Kame House, Capsule Corp and the Namek buildings have no interiors** (missing feature). Only the Cedar dojo hall and the gravity ship are walkable. The art for the three backdrops is WD4 (optional) once the feature exists.
-7. **The SSJ aura looked blue-white instead of gold** in the capture (`pixel-aura.js`). A palette/code fix; the new aura art is FX1.
+7. **Done (Batch 4): Super Saiyan charge aura reads gold.** Strengthened the amber edge and gold middle of the active cartoon aura, keeping the normal-form charge blue. The hand-drawn loops remain tracked under FX1.
 8. **In the Namek finale and homecoming the cast is about 30-40 px tall on desktop.** Too small against the 128x192 cell and the rest of the game; scene scale in `namek-homecoming.js` and the finale scene.
 
 ## Priority order (whole game)
