@@ -339,6 +339,6 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 - Proof and regression: desktop and mobile Namek departure captures in `tests/namek-homecoming-e2e.cjs` verify Bulma and Raditz swap speaking states on consecutive lines. New drawn talk sequences remain tracked as CS-G6 and NP1.
 
 ### Namek closer cast framing — art audit Batch 5
-- Western Shoal fills more of the vertical space with the brothers and Frieza on desktop and phone. Bulma’s report and the boarding shot use tighter group framing, with a pullback during liftoff.
+- Western Shoal fills more of the vertical space with the brothers and Frieza on desktop and phone. The ignition keeps its horizontal shake and holds the camera vertically so Goku stays above the story box. Bulma’s report and the boarding shot use tighter group framing, with a pullback during liftoff.
 - Porunga’s full-height wish shots keep the wide framing. The final line cuts back to Piccolo, Dende, Guru and Goku after Porunga leaves.
 - Test and proof: `tests/cutscene-namek-finale-e2e.cjs` checks minimum cast height alongside margins, overlap and dialogue clearance. The Batch 5 contact sheet shows desktop and phone frames from the running game.

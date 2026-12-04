@@ -159,9 +159,8 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
  const quaking=Math.sin(burst*Math.PI)+Math.sin(fullPower*Math.PI)+Math.sin(ignition*Math.PI);
  const shake=Math.sin(t*56)*quaking*3;
  const x=shot.x+48+(report?Math.min(6,t*9):0),y=shot.y-12;
- const focusY=shot.y-(charging?Math.sin(ignition*Math.PI)*8:0);
- c.save();c.translate(w/2+shake,baseline);c.scale(k,k);c.translate(-cx,-focusY);
- background(c,cx-(w/2+shake)/k,focusY-baseline/k,w/k,h/k,false);
+ c.save();c.translate(w/2+shake,baseline);c.scale(k,k);c.translate(-cx,-shot.y);
+ background(c,cx-(w/2+shake)/k,shot.y-baseline/k,w/k,h/k,false);
  const enemy={...(change<.48?third:fullPower>0?full:finalForm),fullPower,x,y,
   visualLift:(1-change)*13+(powerUp&&line===1?Math.sin(fullPower*Math.PI)*9:0),
   talk:!report&&speaker.startsWith('Frieza')};
