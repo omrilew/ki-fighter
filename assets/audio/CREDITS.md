@@ -96,7 +96,7 @@ Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), an
 | `voice/dash-1.mp3` | effort exhale (jump0.wav) | jump0.wav | Voice Clip Pack - Male Adventurer RPG (Brandon Song (wolfwoot)) | CC0 1.0 |
 | `voice/dash-2.mp3` | effort exhale (jump1.wav) | jump1.wav | Voice Clip Pack - Male Adventurer RPG (Brandon Song (wolfwoot)) | CC0 1.0 |
 | `voice/kaioken.mp3` | big shout for Kaio-ken (attackbig5.wav) | attackbig5.wav | Voice Clip Pack - Male Adventurer RPG (Brandon Song (wolfwoot)) | CC0 1.0 |
-| `voice/charge-scream.mp3` | long power-up scream (yell11) | yell11.ogg | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 |
+| `voice/charge-scream.mp3` | long power-up scream (yell11), leading silence trimmed | yell11.ogg | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 |
 | `voice/beam-charge.mp3` | straining grunt over the beam charge (3grunt2) | 3grunt2.ogg | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 |
 | `voice/beam-fire.mp3` | sustained release shout (3yell1) | 3yell1.ogg | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 |
 | `voice/transform-scream.mp3` | build-up yell crossfaded into a full scream (3yell13 + yell10) | 3yell13.ogg, yell10.ogg | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 |
@@ -110,6 +110,17 @@ Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), an
 | `music/ravine.mp3` | Foggy Woods; mysterious, looped | Foggy Woods.mp3 | Generic RPG Pack (soundtrack) (Bakudas and Gabe Fern, Estudio Vaca Roxa) | CC0 1.0 |
 | `music/ridge.mp3` | Call to Battle; epic orchestral, looped | trampent.mp3 | Call to Battle (Eldritch Grim) | CC0 1.0 |
 | `music/battle.mp3` | Determination; anime-style battle theme, looped | determination_1.mp3 | Determination - Anime Style Music (HydroGene) | CC0 1.0 |
+
+## Voice candidates (not used by default)
+
+Alternative hero voices for A/B listening, chosen in Settings > Voice or on `sound-test.html`; `candidates/candidates.json` lists set, role, file, licence and source. Each set is one actor only (the default mixes two). All clips were trimmed of leading silence, converted to 44.1 kHz mono MP3 and peak-normalised to -1 dBFS. The sets were taken from public GitHub mirrors; the original pages are listed too.
+
+| Set | Pack (author) | Licence | Original page | Mirror used |
+|---|---|---|---|---|
+| `candidates/brandon-single/` | Voice Clip Pack - Male Adventurer RPG (Brandon Song (wolfwoot)) | CC0 1.0 | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/main/voice-clip-pack-male-adventurer-rpg |
+| `candidates/haeldb-single/` | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 (OGA page is dual CC0 / OGA-BY 3.0; used under CC0) | https://opengameart.org/content/male-gruntyelling-sounds | https://github.com/ChristopherOko96/2D-PixelDungeon/tree/main/assets/audio/library/male_grunt_yelling |
+
+Source recording for each candidate file is in `originals` of `candidates.json`. A third pack, Kenney "Voiceover Pack: Fighter" (CC0, https://github.com/Boyquotes/kenney-voiceover-fighter-for-godot), was reviewed and rejected: it holds spoken announcer lines ("power up", "you lose"), not grunts or kiai.
 
 ## Notes
 
