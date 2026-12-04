@@ -10,7 +10,7 @@ A quick index, so you don't have to re-read the repo. The line numbers are appro
 - **Module bridge:** `window.KiGame` (about 1429, extended near the end). It exposes `player`, `heroSprite` and `minimapMarkers()` / `minimapState()`.
 - **Journal:** `renderJournal`, `questCard` and `trackQuestButton`, about 2740–2830.
 - **World map:** `redrawWorldMap` and `mapView`, about 2614.
-- **Super Saiyan:** `superSaiyanUnlocked()` returns false, because SSJ is locked by design.
+- **Super Saiyan:** `superSaiyanUnlocked()` uses the Namek relay’s `brothersAwakened()` milestone to unlock Goku’s transformation.
 - **Characters:**
   - `character()` dispatches each fighter or NPC to its art.
   - `drawActiveFighter(o)` is the only draw path for the controlled fighter, in every world renderer.

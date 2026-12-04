@@ -24,6 +24,12 @@ const gokuMotion=Object.fromEntries([['idle',4,3,.47],['walk',6,10,.4441],['fly'
  const image=new Image();image.src='assets/goku-toon/goku-'+action+'.png';
  return [action,{image,count,fps,scale:GOKU_SCALE*clipScale/.47,feet:180}];
 }));
+const gokuSurgeMotion=Object.fromEntries([['idle',4,3],['charge',4,8]].map(([action,count,fps])=>{
+ const image=new Image();image.src='assets/goku-toon/goku-ssj-'+action+'.png';
+ return [action,{image,count,fps,scale:GOKU_SCALE,feet:180}];
+}));
+const raditzSurge=new Image();
+raditzSurge.src='assets/cast-toon/raditz-ssj-motion.webp?v=1';
 const castMotion={gohan:gohanMotion,goku:gokuMotion};
 const gohanActions=new Image();
 gohanActions.src='assets/cast-toon/gohan-actions.webp';
@@ -35,8 +41,9 @@ const raditzMotion={
 };
 raditzMotion.image.src='assets/cast-toon/raditz-motion.webp?v=1';
 function drawRaditzMotion(c,x,y,dir,o,t){
- const {image,cell:[w,h],feet:[cx,cy],scale,stride,clips}=raditzMotion;
- const action=o.pose||(o.fly?'fly':o.walk&&!o.talk?'walk':null),clip=clips[action];
+ const {cell:[w,h],feet:[cx,cy],scale,stride,clips}=raditzMotion;
+ const image=o.surge?raditzSurge:raditzMotion.image;
+ const action=o.pose||(o.fly?'fly':o.walk&&!o.talk?'walk':o.surge?'windup':null),clip=clips[action];
  if(!clip||!image.naturalWidth)return false;
  const progress=o.progress??(action==='walk'?((o.distance??t*32)%stride)/stride:t*2%1);
  const frame=clip.start+Math.max(0,Math.min(clip.count-1,Math.floor(progress*clip.count)));
@@ -76,7 +83,7 @@ function draw(c,id,x,y,o={}){
  }
  // Gohan and Goku: the same toon sheets as gameplay in every state, so a scene
  // never swaps to a differently proportioned static view mid-conversation.
- const motion=castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':'idle'];
+ const motion=id==='goku'&&o.surge?gokuSurgeMotion[o.charge?'charge':'idle']:castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':'idle'];
  if(motion&&motion.image.naturalWidth){
   const phase=id==='gohan'&&motion===gohanMotion.walk&&o.gait!==undefined?o.gait/(2*Math.PI):t*motion.fps/motion.count;
   const frame=Math.floor(phase*motion.count)%motion.count,row=directionRows[dir]??0;
@@ -119,5 +126,24 @@ function draw(c,id,x,y,o={}){
  c.restore();
  return true;
 }
-root.KiCast={draw,dirTo,has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
+function saiyanAura(c,x,y,t,power=.65){
+ c.save();
+ const height=46;
+ const glow=c.createRadialGradient(x,y-22,3,x,y-22,35);
+ glow.addColorStop(0,'rgba(255,226,106,'+power*.36+')');
+ glow.addColorStop(1,'rgba(255,166,31,0)');
+ c.fillStyle=glow;c.fillRect(x-35,y-57,70,70);
+ for(let i=0;i<9;i++){
+  const phase=(t*(1.3+i*.07)+i*.17)%1,side=i%2?1:-1;
+  const dx=side*(10+i%4*3+phase*5),dy=-phase*height;
+  c.strokeStyle=i%3?'#ffbd2e':'#fff6ba';
+  c.globalAlpha=power*Math.sin(phase*Math.PI);
+  c.lineWidth=i%3?1.5:.8;
+  c.beginPath();c.moveTo(x+dx,y+dy+9);
+  c.lineTo(x+dx+side*3,y+dy+2);c.lineTo(x+dx+side*2,y+dy);
+  c.lineTo(x+dx+side*6,y+dy-10);c.stroke();
+ }
+ c.restore();
+}
+root.KiCast={saiyanAura,draw,dirTo,has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
 })(typeof window!=='undefined'?window:globalThis);
