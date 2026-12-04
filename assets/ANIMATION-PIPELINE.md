@@ -7,7 +7,6 @@ The illustrated overview is a visual reference, **not** a sprite atlas. Do not c
 - `matching-actions.webp`: walking, melee, dash, hit, charging and SSJ action poses.
 - `beam-body.webp`: beam charging and casting.
 - `ssj-transformation-12.png`: 12-frame transformation cinematic only.
-- `ssj-aura-atlas.svg`: aura effect; rendered behind fighter.
 - `hero-approved-effects.webp`, `ki-actions.webp`: combat effects.
 
 ## Frame production contract

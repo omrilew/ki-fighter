@@ -67,7 +67,7 @@ Legend. **Style**: toon = chunky cartoon (current direction); pixel = legacy GBA
 |---|---|---|---|---|
 | 1 | High | master-ren | Legacy pixel art (192x192 front-only) in the toon Cedar Village | Needs an original toon design sheet with idle, talk and greet in 4 directions. A recolor of a villager would read as a duplicate villager |
 | 2 | High | master-sora | Legacy pixel 64x96 sheet (palette-reduced) at the East Dojo | Needs a toon redraw of the full clip set (walk x4, bow, demonstration strike, hurt, knockdown) |
-| 3 | High | piccolo (playable) | No punch, kick, ki, charge, beam, hurt or KO clips; static views with procedural motion | The master-art-pack draft Piccolo combat sheets are marked "draft" (held poses, side views missing the turban), so they do not meet §1 |
+| 3 | High | piccolo (playable) | No punch, kick, ki, charge, beam, hurt or KO clips; static views with procedural motion | The master-art-pack draft Piccolo combat sheets (held poses, side views missing the turban) did not meet §1 and were removed from the repository in the asset cleanup; new Piccolo combat art must be drawn |
 | 4 | High | gohan (playable) | Actions are single held key poses; no per-frame hand or muzzle anchors for Masenko | Needs multi-frame action art plus an anchor manifest |
 | 5 | Medium | saibaman | No hurt or KO clips; 1-frame idle, 2-frame walk | New frames needed |
 | 6 | Medium | nappa, vegeta, raditz, piccolo-spar | No dedicated recovery clip (bosses need telegraph, attack, recovery, hit, defeat) | Needs new recovery frames, or an explicitly documented reuse of idle frames 0–2 as recovery |
