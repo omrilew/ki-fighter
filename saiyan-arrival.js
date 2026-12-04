@@ -167,7 +167,7 @@ function interact(){
   const P=POS.finale;
   direct('finale',[
    line('ape-diversion','Raditz','I’ll keep his eyes on me. Yajirobe, get behind him and cut the tail!',{x:mid(P.raditz,P.ape).x,y:P.ape.y-56,zoom:1,dur:.9}),
-   {call:()=>moment('ape-tail-cut','Yajirobe'),camera:{x:P.ape.x+12,y:P.ape.y-34,zoom:1.05,dur:.6},wait:.55},
+   {call:()=>moment('ape-tail-cut','Yajirobe'),camera:{x:P.ape.x+22,y:P.ape.y-60,zoom:1,dur:.6,wait:true,resetLift:true,barScale:.35},wait:.55},
    {shake:{dur:.3},sfx:'hit',wait:.6},
    {shake:{dur:.4},sfx:'fall',wait:.4},
    line('ape-tail-cut','Yajirobe','Hey, over here! I’m only doing this once!',cam(mid(P.ape,P.yajirobe),-22,1.25)),

@@ -75,6 +75,11 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: `CUTSCENE_ONLY=kingkai-meet node tests/cutscene-frames-otherworld-e2e.cjs` passed at 1280×720 and 390×844. The batch PR records the test and proof.
 - Still open: Bubbles talk artwork (CS-G4).
 
+### saiyan-beats tail cut — 2026-12-04 (art audit batch 2)
+- Reframed the tail-cut shot and let its camera settle before starting the animation. Cleared the previous dialogue offset and reduced the letterbox for this shot.
+- Proof: desktop 1280×720 and phone 390×844 captures check the painted bounds of the first tail-cut frame against the letterbox and viewport.
+- Coverage: `tests/cutscene-saiyan-e2e.cjs` and `tests/cutscene-frames-earth-e2e.cjs`.
+
 ### saiyan-beats — 2026-12-03 (Batch C, c1)
 - What was wrong: the dialogue box covered heroes in the Great Ape and Spirit Bomb shots, Raditz in the Nappa fate shot, and the aftermath. The Nappa shot cut his head at the top bar.
 - What changed: `line()` passes `keep` for every staged body except the Great Ape. Stage objects carry id, height and lift. The Nappa fate shot zoom goes from 1.3 to 1.15.
