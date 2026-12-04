@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=journey-tabs-1"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=shoal-hud-notices-1"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
@@ -195,14 +195,19 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
     <p id="kfobjective" class="world-objective" hidden></p>
   </div>
   <div class="hud-world">
-    <div class="boss-bar" id="kfboss" hidden><span id="kfboss-name"></span><div class="boss-meter"><i id="kfboss-meter"></i><span id="kfboss-pct"></span></div></div><div id="kfminimap" class="minimap" hidden>
+    <div id="kfminimap" class="minimap" hidden>
       <button id="kfminimap-zoom" class="minimap-view" type="button" aria-label="Minimap zoom: normal. Tap to change zoom, hold to open the world map."><canvas id="kfminimap-view" width="312" height="168" aria-hidden="true"></canvas></button>
       <button id="kfminimap-open" class="minimap-open" type="button" aria-label="Open world map" title="World map (M)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6.5l5-2 7 2.5 5-2v13l-5 2-7-2.5-5 2z" fill="#fff3c9" stroke="#34221E" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 4.5v13M15.5 7v13" stroke="#34221E" stroke-width="1.8"/></svg></button>
     </div>
     <div class="counters"><span id="kfregion">Cedar Village</span><span id="kfko">0 KO</span></div>
   </div>
+  <div class="hud-center">
+    <div class="boss-bar" id="kfboss" hidden><span id="kfboss-name"></span><div class="boss-meter"><i id="kfboss-meter"></i><span id="kfboss-pct"></span></div></div>
+    <div class="hud-callouts">
+      <div class="notice" id="kfnotice" role="status" hidden></div>
+    </div>
   </div>
-  <div class="notice" id="kfnotice" role="status" hidden></div>
+  </div>
   <button id="kfinteract" class="world-interact" type="button" hidden>Interact</button>
   <div class="controls">
     <div class="stick" role="img" aria-label="Movement joystick"><span class="stick-knob"></span></div>
@@ -997,7 +1002,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function iconEl(id){const im=document.createElement('img');im.src=itemIcon(id);im.alt='';im.className='inv-icon';im.width=32;im.height=32;return im}
 // "item found" card: icon, name, rarity
 const itemToastEl=document.createElement('div');itemToastEl.className='item-toast';itemToastEl.hidden=true;itemToastEl.setAttribute('role','status');
-root.appendChild(itemToastEl);
+root.querySelector('.hud-callouts').appendChild(itemToastEl);
 let itemToastTimer=0;
 function itemToast(id,n=1){
  const item=itemCatalog[id]||consumableCatalog[id];if(!item)return;
@@ -2663,26 +2668,21 @@ function refreshSenzu(){
 const floatingHudObstacles=[stick,...root.querySelectorAll('.action-col button, .keyboard')];
 let floatingHudKey='';
 function placeFloatingHud(){
-  const noticeBox=root.querySelector('#kfnotice');
-  const key=[innerWidth,innerHeight,interactButton.hidden,noticeBox.hidden,noticeBox.textContent,senzuButton.hidden].join('|');
+  const key=[innerWidth,innerHeight,interactButton.hidden,senzuButton.hidden].join('|');
   if(key===floatingHudKey)return;
   floatingHudKey=key;
+  interactButton.style.bottom='';
+  if(interactButton.hidden)return;
   const obstacles=floatingHudObstacles.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
-  let ceiling=Infinity;
-  for(const el of [interactButton,noticeBox]){
-    el.style.bottom='';
-    if(el.hidden)continue;
-    const box=el.getBoundingClientRect(),parent=(el.offsetParent||root).getBoundingClientRect();
-    let bottom=Math.min(box.bottom,ceiling-8);
-    for(let moved=true,guard=0;moved&&guard<4;guard++){
-      moved=false;
-      for(const r of obstacles){
-        if(box.left<r.right&&r.left<box.right&&bottom-box.height<r.bottom&&r.top<bottom){bottom=r.top-8;moved=true}
-      }
+  const box=interactButton.getBoundingClientRect(),parent=(interactButton.offsetParent||root).getBoundingClientRect();
+  let bottom=box.bottom;
+  for(let moved=true,guard=0;moved&&guard<4;guard++){
+    moved=false;
+    for(const r of obstacles){
+      if(box.left<r.right&&r.left<box.right&&bottom-box.height<r.bottom&&r.top<bottom){bottom=r.top-8;moved=true}
     }
-    if(bottom!==box.bottom)el.style.bottom=`${Math.round(parent.bottom-bottom)}px`;
-    ceiling=bottom-box.height;
   }
+  if(bottom!==box.bottom)interactButton.style.bottom=`${Math.round(parent.bottom-bottom)}px`;
 }
 document.addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&mode==='play'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();useSenzu()}});
 const pauseButton=root.querySelector('#kfpause');
@@ -6950,8 +6950,6 @@ setButtonLabel(menuSaveButton,'save','Save Game');
 setButtonLabel(menuTitleButton,'quit','Quit to Title');
 setButtonLabel(root.querySelector('#kftitle-options'),null,'Options');
 root.querySelector('#kfmenu-x').onclick=closeJourneyMenu;
-// boss bar joins the HUD grid (centre column on wide screens, its own row on phones)
-root.querySelector('.hud').appendChild(root.querySelector('#kfboss'));
 
 // ---- title, game over and victory share #kfmodal
 const backTitleButton=root.querySelector('#kfback-title'),endKills=root.querySelector('#kfend-kills');
