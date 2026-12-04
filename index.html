@@ -3083,7 +3083,12 @@ function updateKi(p,dt){
     else held.add('charge');
   }
   if(p.beam){spendKi(p,beam.drain*dt);return}
-  if(held.has('charge')&&!p.surge&&p.beamCharge===null){
+  if(held.has('charge')&&p.surge&&p.beamCharge===null){
+    // Super Saiyan: charging refills ki net of the form's upkeep; no hyper/transform path.
+    p.ki=Math.min(p.mki,p.ki+(34*itemEffects().ki-8)*dt);
+    if(p.ki<=0){p.surge=false;p.hyper=0;p.hyperReady=false;notice('SUPER SAIYAN ENDED')}
+    return;
+  }else if(held.has('charge')&&!p.surge&&p.beamCharge===null){
     const before=p.ki;
     p.ki=Math.min(p.mki,p.ki+34*dt*itemEffects().ki);
     if(superSaiyanUnlocked()&&before>=p.mki-.01){
