@@ -5,7 +5,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8765/';
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  try{
-  const page=await browser.newPage({viewport:{width:960,height:640}});
+  const page=await browser.newPage({viewport:process.env.SHOT_DIR?{width:390,height:844}:{width:960,height:640}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await page.evaluate(()=>localStorage.clear());await page.reload();
   await page.getByRole('button',{name:/New Game/i}).first().click();
@@ -13,9 +13,28 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8765/';
   await page.evaluate(()=>{KiAudio.setEnabled?.(true);KiAudio.talkBlip('Goku')});
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(()=>KiAudio.dialogHeld),false);
-  await page.evaluate(()=>KiGame.dialog('Master Roshi','Ho ho, hello there, young one.',[{label:'Goodbye',close:true}]));
+  const LINE='Ho ho, hello there, young one. Come and sit a while.';
+  await page.evaluate(l=>{window.__b=0;const o=KiAudio.talkBlip;KiAudio.talkBlip=(...a)=>{window.__b++;return o(...a)};KiGame.dialog('Master Roshi',l,[{label:'Goodbye',close:true}])},LINE);
   await page.waitForSelector('#kfstory[open]',{timeout:8000});
-  await page.waitForTimeout(1200);
+  const btn=page.locator('#kfstory-choices button');
+  assert.equal(await page.evaluate(()=>document.querySelector('#kfstory-text').innerText),LINE);
+  assert.equal(await btn.first().isDisabled(),true,'disabled while revealing');
+  assert.equal(await page.evaluate(()=>KiStoryTyping.done),false);
+  await page.waitForTimeout(300);
+  await page.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/mid-reveal.png':undefined});
+  // tapping the text completes the reveal without advancing
+  await page.locator('#kfstory-text').click();
+  assert.equal(await page.evaluate(()=>KiStoryTyping.done),true);
+  assert.equal(await page.evaluate(()=>document.querySelector('#kfstory').open),true);
+  assert.equal(await btn.first().isDisabled(),true,'still gated 220ms after skip');
+  await page.waitForFunction(()=>!document.querySelector('#kfstory-choices button').disabled,null,{timeout:2000});
+  assert.equal(await page.evaluate(()=>document.querySelector('#kfstory-text').innerText),LINE);
+  assert.ok(await page.evaluate(()=>window.__b)>=2,'blips played');
+  // natural reveal also enables the button
+  await page.evaluate(l=>KiGame.dialog('Goku',l,[{label:'Goodbye',close:true}]),LINE);
+  await page.waitForFunction(()=>KiStoryTyping.done,null,{timeout:4000});
+  await page.waitForFunction(()=>!document.querySelector('#kfstory-choices button').disabled,null,{timeout:2000});
+  await page.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/ready.png':undefined});
   assert.equal(await page.evaluate(()=>KiAudio.dialogHeld),true);
   const open=await page.evaluate(()=>KiAudio.duckLevels());
   if(open){assert.ok(open.music<.65,'music ducked '+open.music);assert.ok(open.sfx<.95,'sfx ducked '+open.sfx)}

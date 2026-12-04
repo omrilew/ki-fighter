@@ -275,7 +275,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
   </div>
   </div>
 </dialog>
-<dialog id="kfstory" aria-labelledby="kfstory-title">
+<style>#kfstory-text span{transition:opacity .08s}#kfstory button.ready{animation:ksfade .3s ease-out}#kfstory button:disabled{opacity:.45;pointer-events:none}#kfstory-continue.ready .ico,#kfstory-continue.ready svg{animation:ksbounce .9s ease-in-out infinite}@keyframes ksfade{from{opacity:.4}to{opacity:1}}@keyframes ksbounce{50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){#kfstory button.ready,#kfstory-continue.ready svg{animation:none}}</style><dialog id="kfstory" aria-labelledby="kfstory-title">
   <div class="ks-box">
   <div class="ks-portrait" aria-hidden="true"><i class="kf-cell"></i><b class="ks-badge"></b></div>
   <div class="ks-name"><h2 id="kfstory-title"></h2><small id="kfstory-role"></small></div>
@@ -1197,16 +1197,43 @@ const storyPanel=root.querySelector('#kfstory');
 const storyNext=root.querySelector('#kfstory-continue');
 const interactButton=root.querySelector('#kfinteract');
 const objective=root.querySelector('#kfobjective');
-let storyBlipTimer=0;
-// Story/NPC dialogue audio: duck the bed while open, babble the speaker's voice while the line "types".
-function storyVoice(name,text){
-  const A=window.KiAudio;if(!A)return;
-  try{A.dialogHold?.(true)}catch(e){}
-  clearInterval(storyBlipTimer);
-  let i=0;const n=Math.min(16,Math.ceil(String(text||'').replace(/\W/g,'').length/2));
-  storyBlipTimer=setInterval(()=>{if(i++>=n||!storyPanel.open){clearInterval(storyBlipTimer);return}try{A.talkBlip?.(name)}catch(e){}},70);
+let storyType=null;
+// Story/NPC dialogue: duck the bed while open; the full line is in the DOM at once and a typewriter reveals it (28 ms/char, <=2.2 s).
+function storyGate(on){
+  [storyNext,...root.querySelectorAll('#kfstory-choices button')].forEach(b=>{
+    if(on){b.disabled=true;b.classList.remove('ready')}else{b.disabled=false;b.classList.add('ready')}
+  });
 }
-storyPanel.addEventListener('close',()=>{clearInterval(storyBlipTimer);try{window.KiAudio?.dialogHold?.(false)}catch(e){}});
+function storyFinish(){
+  const t=storyType;if(!t||t.done)return;
+  clearTimeout(t.timer);t.done=true;t.el.querySelectorAll('span').forEach(x=>x.style.opacity=1);
+  t.gate=setTimeout(()=>{if(storyType===t){t.open=true;storyGate(false)}},t.instant?0:220);
+}
+function storyVoice(name,text){
+  const A=window.KiAudio;
+  try{A?.dialogHold?.(true)}catch(e){}
+  if(storyType){clearTimeout(storyType.timer);clearTimeout(storyType.gate)}
+  const el=root.querySelector('#kfstory-text');
+  const chars=[...String(text||'')];
+  const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const t=storyType={el,done:false,open:false,instant:reduced,blips:0};
+  el.replaceChildren(...chars.map(c=>{const sp=document.createElement('span');sp.textContent=c;sp.style.opacity=reduced?1:0;return sp}));
+  if(reduced||!chars.length){storyFinish();return}
+  const delays=chars.map(c=>28+(/[.,!?;:…]/.test(c)?110:0));
+  const sum=delays.reduce((x,y)=>x+y,0),k=Math.min(1,2200/sum);
+  let i=0,letters=0;
+  const step=()=>{
+    if(storyType!==t||t.done)return;
+    const sp=el.children[i],c=chars[i];if(sp)sp.style.opacity=1;
+    if(c&&/\w/.test(c)&&++letters%2===0){t.blips++;try{A?.talkBlip?.(name)}catch(e){}}
+    if(++i>=chars.length){storyFinish();return}
+    t.timer=setTimeout(step,delays[i-1]*k);
+  };
+  step();
+}
+root.querySelector('#kfstory-text').addEventListener('click',()=>storyFinish());
+window.KiStoryTyping={get done(){return !storyType||storyType.done},get blips(){return storyType?.blips||0}};
+storyPanel.addEventListener('close',()=>{if(storyType){clearTimeout(storyType.timer);clearTimeout(storyType.gate)}storyType=null;try{window.KiAudio?.dialogHold?.(false)}catch(e){}});
 function showStory(name,lines,label,action){
   resetStick();
   pressed.clear();
@@ -1216,7 +1243,6 @@ function showStory(name,lines,label,action){
   setPowers(false);
   mode='talk';
   root.querySelector('#kfstory-title').textContent=name;
-  root.querySelector('#kfstory-text').textContent=lines;
   setStorySpeaker(name);
   storyAction=action;
   storyNext.hidden=!action;
@@ -1224,6 +1250,7 @@ function showStory(name,lines,label,action){
   styleChoice(root.querySelector('#kfstory-close'),{label:'Close',close:true});
   storyPanel.showModal();
   storyVoice(name,lines);
+  if(storyType&&!storyType.open)storyGate(true);
 }
 // Multi-step conversations (story mode): text plus a list of buttons. Each
 // button either runs (and may call storyDialog again) or closes the box.
@@ -1233,7 +1260,6 @@ function storyDialog(name,text,buttons,speaker){
     mode='talk';
   }
   root.querySelector('#kfstory-title').textContent=name;
-  root.querySelector('#kfstory-text').textContent=text;
   setStorySpeaker(name,speaker);
   storyVoice(name,text);
   storyAction=null;
@@ -1251,6 +1277,7 @@ function storyDialog(name,text,buttons,speaker){
     return button;
   }));
   box.hidden=false;
+  if(storyType&&!storyType.open)storyGate(true);
   if(!storyPanel.open)storyPanel.showModal();
   const action=box.querySelector('button.primary')||box.querySelector('button:not(.seen)')||box.querySelector('button');
   action?.focus();
@@ -7135,6 +7162,7 @@ function uxObjective(text){
 // Dialogue keys: Enter/Space = primary button, number keys = choices
 storyPanel.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(storyType&&!storyType.done&&(e.code==='Enter'||e.code==='Space'||e.code==='NumpadEnter')){e.preventDefault();storyFinish();return}
   const box=root.querySelector('#kfstory-choices');
   const choices=box.hidden?[]:[...box.querySelectorAll('button')];
   let target=null;
