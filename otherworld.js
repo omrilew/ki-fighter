@@ -482,6 +482,11 @@ function background(c,x,y,w,h,showMarkers=true){
    for(let k=0;k<4;k++){c.beginPath();c.ellipse(px+k*17,py-Math.sin(k)*7,22,8+k%2*3,0,0,Math.PI*2);c.fill()}
   }
  }
+ if(directing&&scene==='planet'){
+  c.save();c.translate(x,y);
+  drift(c,w,h,performance.now()/1000,{clouds:true});
+  c.restore();
+ }
  c.lineJoin='round';c.lineCap='round';
  track(c,66,1450);c.strokeStyle='#6e3c57';c.lineWidth=floor+7;c.stroke();
  c.strokeStyle='#a15a70';c.lineWidth=floor;c.stroke();
@@ -908,7 +913,7 @@ function cutsceneArt(c,w,h,place){
 }
 function overlay(c,x,y,w,h){
  if(!directing||scene!=='planet')return;
- c.save();c.translate(x,y);drift(c,w,h,performance.now()/1000,{clouds:true,halos:true});c.restore();
+ c.save();c.translate(x,y);drift(c,w,h,performance.now()/1000,{halos:true});c.restore();
 }
 root.KiOtherWorld={overlay,heroSpot,sceneDebug:()=>({...sceneDbg,directing,scene,w:lw,h:lh,discs:0,partner:{x:partner.x,y:partner.y},kai:{...kai}}),get active(){return state.active},mapBounds,minimapLayer,mapTarget,cutscene,cutsceneArt,returnScene,returnSceneActive,sceneFade,objectiveTarget,onDefeat,beginAfterlife,retrySpar,suspend,resumeTraining,leaveTraining:leave,blocksDismissal:()=>state.handoff,get stage(){return state.stage},title,objective,region,solid,nearby,interact,update,renderPortal,portal,background,actors,map,save,load,resume,
  trainingComplete:()=>state.rewarded,

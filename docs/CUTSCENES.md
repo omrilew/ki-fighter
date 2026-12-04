@@ -70,6 +70,11 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c1/contact.png`.
 - Still open: Bubbles has no talk reaction (Batch B).
 
+### kingkai-meet — 2026-12-04 (art audit code batch 1)
+- Moved drifting clouds into the Other World background so they pass behind the cast. Halo motes still render above the scene.
+- Test: `CUTSCENE_ONLY=kingkai-meet node tests/cutscene-frames-otherworld-e2e.cjs` passed at 1280×720 and 390×844. The batch PR records the test and proof.
+- Still open: Bubbles talk artwork (CS-G4).
+
 ### saiyan-beats — 2026-12-03 (Batch C, c1)
 - What was wrong: the dialogue box covered heroes in the Great Ape and Spirit Bomb shots, Raditz in the Nappa fate shot, and the aftermath. The Nappa shot cut his head at the top bar.
 - What changed: `line()` passes `keep` for every staged body except the Great Ape. Stage objects carry id, height and lift. The Nappa fate shot zoom goes from 1.3 to 1.15.

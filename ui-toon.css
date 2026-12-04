@@ -448,7 +448,7 @@
  #kfg #kfmenu .menu-tabs button{flex:1 1 0;min-width:0;padding:8px 0;font-size:clamp(9px,2.55vw,11px);letter-spacing:-.01em;border-radius:12px 12px 4px 4px;white-space:normal;line-height:1.1}
  #kfg .km-main{padding:12px 14px 12px}
  #kfg #kfmenu .menu-actions{padding:6px 14px 16px;gap:8px}
- #kfg #kfmenu .menu-actions .tb{font-size:14px;padding:8px 4px;white-space:nowrap}
+ #kfg #kfmenu .menu-actions .tb{font-size:14px;padding:8px 4px;white-space:normal;line-height:1.15}
  #kfg #kfmenu .menu-actions .ui-ic{display:none}
  #kfg .kq-grid,#kfg .ko-cols{grid-template-columns:1fr}
  #kfg #kfmenu .ko-opt{font-size:14px;gap:9px;min-height:50px;padding:6px 10px}
