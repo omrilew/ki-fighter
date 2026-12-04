@@ -86,7 +86,7 @@ const saiyan = stage => ({
   advance: 'director', done: () => !KiCutscene.active() && KiGame.isPlaying()
 });
 // Namek chapters: seed through the chapter picker, press Interact and read the story dialogue.
-const namek = (chapter, cutscene) => ({
+const namek = (chapter, opts = {}) => ({
   async setup(page) {
     await page.goto(L.url, {waitUntil: 'domcontentloaded'});
     await page.locator('#kfchapter-open').click();
@@ -95,11 +95,35 @@ const namek = (chapter, cutscene) => ({
     await page.waitForFunction(() => KiGame.isPlaying());
     await page.waitForTimeout(800);
     await levelUp(page);
+    if (opts.teleport) await page.evaluate(opts.teleport);
+    await page.waitForFunction(() => document.querySelector('#kfinteract') && !document.querySelector('#kfinteract').hidden, null, {timeout: 8000});
     await page.locator('#kfinteract').click();
     await page.waitForFunction(() => document.querySelector('#kfstory')?.open || KiCutscene.active(), null, {timeout: 8000});
   },
-  advance: 'story', until: () => !document.querySelector('#kfstory')?.open && !KiCutscene.active() && !KiNamekFlight.cutscene(),
-  done: () => !document.querySelector('#kfstory')?.open && !KiCutscene.active()
+  advance: 'story', until: opts.until || (() => !document.querySelector('#kfstory')?.open && !KiCutscene.active() && !KiNamekFlight.cutscene()),
+  done: opts.done || (() => !document.querySelector('#kfstory')?.open && !KiCutscene.active())
+});
+
+// Seeded checkpoint: take a chapter-picker fixture, patch the save in the page, Continue, then press Interact.
+const seeded = (chapter, patch, teleport, ready, until, done) => ({
+  async setup(page) {
+    await page.goto(L.url, {waitUntil: 'domcontentloaded'});
+    await page.evaluate(([chapter, patch, key]) => {
+      const {save} = KiChapterTest.seed(chapter);
+      localStorage.setItem(key, JSON.stringify(new Function('save', patch)(save) || save));
+    }, [chapter, patch, L.KEY]);
+    await page.reload({waitUntil: 'domcontentloaded'});
+    await page.waitForFunction(() => document.querySelector('#kfplay.tb:not(:disabled)'));
+    await page.locator('#kfplay').click();
+    await page.waitForFunction(() => KiGame.isPlaying() && window.KiCutscene);
+    await levelUp(page);
+    await page.waitForFunction(ready, null, {timeout: 8000});
+    await page.evaluate(teleport);
+    await page.waitForFunction(() => document.querySelector('#kfinteract') && !document.querySelector('#kfinteract').hidden, null, {timeout: 8000});
+    await page.locator('#kfinteract').click();
+    await page.waitForFunction(() => document.querySelector('#kfstory')?.open || KiCutscene.active(), null, {timeout: 8000});
+  },
+  advance: 'story', until, done
 });
 
 // ---- the table ----
@@ -120,17 +144,26 @@ const SCENES = [
   {id: 'namek-wishes', region: 'namek', ...namek('namek-wishes')},
   {id: 'namek-frieza', region: 'namek', ...namek('namek-frieza')},
   {id: 'namek-frieza-second', region: 'namek', ...namek('namek-frieza-second')},
-  {id: 'namek-super-saiyan-brothers', region: 'namek', ...namek('namek-super-saiyan-brothers')}
+  {id: 'namek-super-saiyan-brothers', region: 'namek', ...namek('namek-super-saiyan-brothers')},
+  {id: 'namek-landing', region: 'namek', ...namek('namek')},
+  {id: 'namek-village', region: 'namek', ...namek('moori')},
+  {id: 'namek-relay', region: 'namek', ...namek('relay')},
+  {id: 'ginyu-restore', region: 'namek', ...seeded('namek-wishes', "save.namekFlight.surface.relay={stage:'swapRecovery'};return save", () => Object.assign(KiGame.player, KiNamekRelay.target()),
+    () => KiNamekRelay.save().stage === 'swapRecovery', () => KiNamekRelay.save().stage === 'porungaNext' && !document.querySelector('#kfstory')?.open,
+    () => KiNamekRelay.save().stage === 'porungaNext')},
+  {id: 'gohan-moon', region: 'earth', ...seeded('gohan', "save.gohanTraining={stage:'moon',arcVersion:2,gathered:[0,1]};return save", () => Object.assign(KiGame.player, {x: 2275, y: 352, vx: 0, vy: 0}),
+    () => KiGohanTraining.save().stage === 'moon', () => KiGohanTraining.save().stage === 'focus' && !KiGohanTraining.moonScene() && !document.querySelector('#kfstory')?.open,
+    () => KiGohanTraining.save().stage === 'focus' && KiGame.isPlaying())},
+  {id: 'ship-launch', region: 'namek', ...seeded('expedition', "save.expeditionPrep={briefed:true,complete:true,parts:['pod-scanner','reserve-kit']};return save", () => Object.assign(KiGame.player, {x: 1660, y: 272, vx: 0, vy: 0}),
+    () => !!window.KiNamekFlight, () => !!KiNamekFlight.save().stage && !document.querySelector('#kfstory')?.open,
+    () => !!KiNamekFlight.save().stage && KiGame.isPlaying())},
+  {id: 'ship-arrival', region: 'namek', ...seeded('gravity', "save.namekFlight={stage:'arrival-ready',round:1};return save", () => Object.assign(KiGame.player, {x: 718, y: 510, vx: 0, vy: 0}),
+    () => KiNamekFlight.save().stage === 'arrival-ready', () => KiNamekFlight.save().stage === 'landed' && !document.querySelector('#kfstory')?.open,
+    () => KiNamekFlight.save().stage === 'landed')},
+  {id: 'namek-nail', region: 'namek', ...namek('namek-nail', {teleport: () => Object.assign(KiGame.player, KiNamekRelay.target())})}
 ];
 const SKIPPED = [
-  {id: 'namek-nail', reason: 'seed starts before the shoreline walk and a Ki-fight with Nail (namek-nail-e2e); Interact is not available from the seed'},
-  {id: 'gohan-moon', reason: 'needs a played-through night training sequence in gohan-training-e2e; no seed or hook starts the transformation directly'},
-  {id: 'namek-landing', reason: 'Landing shore needs a flight to the island before the scene; chapter picker starts after it'},
-  {id: 'namek-village', reason: 'needs walking to Moori and a flying approach (namek-surface-e2e); not reachable from a plain seed'},
-  {id: 'namek-relay', reason: 'briefing needs flight between islands and a fight chain (namek-relay-e2e); covered by ginyu-body-change and later seeds'},
-  {id: 'ginyu-restore', reason: 'only reachable after the body-swap fight is won; no seed starts at swapEnd'},
-  {id: 'ship-launch / ship-arrival', reason: 'reference-quality flight scene driven by the flight controls (namek-flight-e2e); not a dialogue-stepped scene'},
-  {id: 'road-run', reason: 'not driven by a seed; part of the continuous story-mode run covered by story-e2e'}
+  {id: 'road-run', reason: 'no dedicated scene code exists (story-mode.js has no road-run beat); it is the continuous overworld run, not a staged cutscene to frame-capture'}
 ];
 
 (async () => {

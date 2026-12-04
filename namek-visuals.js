@@ -132,7 +132,7 @@ function lens(c,w,h){
 // and canvas-relative screen box) is kept as a read-only copy for tests.
 const bodies={goku:[19,41],raditz:[22,46],bulma:[17,43],gohan:[15,38],krillin:[14,43],dende:[14,28],
  nail:[21,46],guru:[58,53],vegeta:[18,43],ginyu:[24,51],'ginyu-down':[46,26],recoome:[28,53],burter:[22,52],jeice:[20,44],
- dodoria:[30,50],guldo:[24,34],zarbon:[20,48],scout:[20,40]};
+ dodoria:[30,50],guldo:[24,34],zarbon:[20,48],scout:[20,40],hull:[64,50]};
 let staged=[];
 function stage(c,layers){
  const sorted=layers.slice().sort((a,b)=>a.y-b.y),m=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;
