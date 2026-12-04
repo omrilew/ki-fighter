@@ -132,16 +132,23 @@ function lens(c,w,h){
 // and canvas-relative screen box) is kept as a read-only copy for tests.
 const bodies={goku:[19,41],raditz:[22,46],bulma:[17,43],gohan:[15,38],krillin:[14,43],dende:[14,28],
  nail:[21,46],guru:[58,53],vegeta:[18,43],ginyu:[24,51],'ginyu-down':[46,26],recoome:[28,53],burter:[22,52],jeice:[20,44],
- dodoria:[30,50],guldo:[24,34],zarbon:[20,48],scout:[20,40],hull:[64,50]};
+ dodoria:[30,50],guldo:[24,34],zarbon:[20,48],scout:[20,40],hull:[64,50],
+ piccolo:[21,46],frieza:[22,47],'frieza-down':[36,20],'vegeta-down':[36,18]};
 let staged=[];
-function stage(c,layers){
- const sorted=layers.slice().sort((a,b)=>a.y-b.y),m=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;
- staged=sorted.filter(l=>l.id).map(({id,x,y,body=id})=>{
-  const [w,h]=bodies[body]||[20,42];
+function boxes(c,list){
+ const m=c.getTransform(),cw=c.canvas.width,ch=c.canvas.height;
+ return list.filter(l=>l.id).map(({id,x,y,body=id,size})=>{
+  const [w,h]=size||bodies[body]||[20,42];
   return {id,x,y,w,h,screen:{left:(m.a*(x-w/2)+m.e)/cw,right:(m.a*(x+w/2)+m.e)/cw,top:(m.d*(y-h)+m.f)/ch,feet:(m.d*y+m.f)/ch}};
  });
+}
+function stage(c,layers){
+ const sorted=layers.slice().sort((a,b)=>a.y-b.y);
+ staged=boxes(c,sorted);
  for(const layer of sorted)layer.draw(c);
 }
+// Hand-painted scenes keep their own draw order and only record their cast: {id,x,y,body?,size?}.
+function note(c,cast){staged=boxes(c,cast)}
 const staging=()=>staged.map(o=>({...o,screen:{...o.screen}}));
-root.KiNamekVisuals={draw,building,water,shoreline,floorDetail,trail,beacon,flightWake,lens,clock,stage,staging};
+root.KiNamekVisuals={draw,building,water,shoreline,floorDetail,trail,beacon,flightWake,lens,clock,stage,note,staging};
 })(window);
