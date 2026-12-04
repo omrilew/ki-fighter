@@ -1263,7 +1263,7 @@ function applyVoiceSet(name){
   if(name==='default')Object.assign(files.voice,defaultVoice);
   else if(name==='off'){}
   else if(sets[name])Object.assign(files.voice,sets[name].roles);
-  else{voiceSet='default';Object.assign(files.voice,defaultVoice)}   // unknown set: back to the default
+  else{voiceSet='off'}   // unknown or removed set: silent, like the default
   if(live)for(const p of voicePaths())decode(p);
   return voiceSet;
  });
