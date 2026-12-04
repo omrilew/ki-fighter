@@ -438,11 +438,19 @@ function update(dt){
  }
  ally.cd-=dt;
  const distance=Math.hypot(enemy.x-ally.x,enemy.y-ally.y);
- const flankAngle=details.boss&&details!==fighters[1]?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
- ally.stride=distance>48?1:0;
+ // A fixed point south of the boss can be off the shoal. Fire from a
+ // reachable position, and approach Frieza directly when outside Ki range.
+ if(ally.surge&&distance<=86&&enemy.engaged&&ally.cd<=0&&g.activeFighter!=='raditz'){
+  ally.stride=0;
+  ally.attack={time:0,windup:.26,ranged:true};
+  ally.cd=1.65;
+  return;
+ }
+ const flankAngle=!ally.surge&&details.boss&&details!==fighters[1]?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
+ ally.stride=distance>(ally.surge?60:48)?1:0;
  if(ally.stride){
-  const x=ally.x,y=ally.y;
-  g.moveAlly(ally,Math.cos(flankAngle)*62*dt,Math.sin(flankAngle)*62*dt);
+  const x=ally.x,y=ally.y,speed=ally.surge?83:62;
+  g.moveAlly(ally,Math.cos(flankAngle)*speed*dt,Math.sin(flankAngle)*speed*dt);
   const travel=Math.hypot(ally.x-x,ally.y-y);
   if(travel>.01)ally.faceAngle=Math.atan2(ally.y-y,ally.x-x);
   ally.stride=travel>.01?1:0;

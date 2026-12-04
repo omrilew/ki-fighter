@@ -29,7 +29,7 @@ const gokuSurgeMotion=Object.fromEntries([['idle',4,3],['charge',4,8]].map(([act
  return [action,{image,count,fps,scale:GOKU_SCALE,feet:180}];
 }));
 const raditzSurge=new Image();
-raditzSurge.src='assets/cast-toon/raditz-ssj-motion.webp?v=1';
+raditzSurge.src='assets/cast-toon/raditz-ssj-motion.webp?v=2';
 const castMotion={gohan:gohanMotion,goku:gokuMotion};
 const gohanActions=new Image();
 gohanActions.src='assets/cast-toon/gohan-actions.webp';

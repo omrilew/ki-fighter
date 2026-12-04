@@ -128,6 +128,11 @@ const {chromium,devices}=require('playwright');
      return volley(ally,target,multiplier);
     };
    });
+   // Hold position without attacking. This checks damage, rather than only
+   // counting calls to the volley renderer or the companion's windup.
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-final'&&e.hp<e.max),
+    null,{timeout:10000});
+   await shot('raditz-support');
    let beamSeen=false;
    const start=Date.now();
    while(Date.now()-start<60000){
