@@ -4,83 +4,106 @@ What art the game still needs, why, and a copy-pasteable request for each piece.
 
 Rules: reference only this repo's own in-game art. Do not use, trace or import official Dragon Ball art, sprites or audio. All drawings are original to this project.
 
-Audit limits (read before trusting a row): the character rows come from `CHARACTER_AUDIT.md`, which is dated 2026-12-03 and tested chapters up to Guldo and Dodoria; later Namek bosses (Frieza forms, Recoome, Burter, Jeice, Ginyu, Zarbon) were not audited clip by clip, so BS1 is marked "verify manifests first". World, UI and effects rows come from a file and code inventory, not a visual review; the "Cartoon restyle: world art" task is in progress, so WD rows must be re-checked against what that task lands before anyone is paid to draw them. Frame counts are total frames (frames per direction times directions), and tiles/elements for World and UI.
+Validation (2026-12-04): every row below was checked in the running game (origin/main, desktop 1280x720 plus a phone sample, one Chromium). The "Checked in game" column shows the result: ✅ confirmed, ✏️ corrected (the row text was rewritten to match what the game really does). Rows the check found NOT to be an issue were removed (NP3 Dende; WD3 props; WD7 Namek zones; UI1 HUD; UI3 item icons; UI4 touch controls), as was ChiChi (she never appears: dropped from NP1 and UI2). New art findings were added as HR6, HR7, BS4, NP10, WD8, UI7. Things that are bugs or missing features, not drawings, are in "Not art: code fixes". Not fully verified: Namek boss clips were read from the renderer and atlas, not fought live; Dende's walk, the dummy hit wobble, a waterfall, Yemma's court, the gold/pink/death beams and the SSJ HUD badge were not captured. Frame counts are total frames (frames per direction times directions); tiles/elements for World and UI. Rows marked "optional" are counted at their optional size.
+
+## How to upload art
+
+Every prompt block ends with an `UPLOAD HERE:` line giving the exact folder and file names. Files always arrive first in `assets/incoming/<asset-id>/` (for example `assets/incoming/CS-E1/piccolo-shield.png` plus `manifest.json`); the line also names the folder the game uses for that character, where the file is moved after it is validated.
+
+**Route A, simplest: send it to Claude.** Drop the PNGs in a chat message to Claude with the asset id (for example "CS-E1"). Claude puts them in the right folder, writes the manifest and handles the rest.
+
+**Route B, through GitHub** (works in a phone browser):
+1. Open github.com and sign in. Open the repository `omrilew/ki-fighter`.
+2. Tap or click the `assets` folder, then `incoming`, then the asset-id folder (for example `CS-E1`). If the folder does not exist, use Add file, Create new file, type `assets/incoming/CS-E1/README.txt` as the name, add any text, and commit it first.
+3. Choose Add file, then Upload files. On a phone: tap the "Add file" button (it may sit behind the three-dot menu), then "Upload files", then tap "choose your files" and pick the PNGs from Photos or Files.
+4. Wait for the uploads to finish. In "Commit changes", write a short message and select "Create a new branch for this commit and start a pull request". Do not commit to `main`.
+5. Tap Propose changes, then Create pull request. Tell Claude the id and the branch name.
+
+**Rules for every file**
+- PNG, RGBA, a genuinely transparent background (no white or magenta fringe), no gridlines, labels or padding.
+- Exact cell size as stated in the block: 128x192 for fighters and NPCs, 256x320 for the Great Ape and moon ape (feet anchor (64,184) or (128,310)), 160x160 for portraits, 64x64 for tiles. Sheets are exactly columns x cell width by rows x cell height.
+- One sheet per clip set (rows = directions in the order down, up, left, right; columns = frames), or individual frames named `<clip>-<dir>-<n>.png` (dir = down|up|left|right, n from 0), for example `punch-left-2.png`.
+- File names follow the `UPLOAD HERE:` line. Do not rename, and do not overwrite files that already exist in the game.
+- Manifest: copy the stub under "How to deliver" and fill it in, or just say "Claude writes it" and Claude will make `manifest.json` from your sheet layout.
+- Only original drawings for this project. No official or ripped Dragon Ball art, sprites or audio.
+
+Claude validates (dimensions, transparency, baselines), integrates, tests and sends desktop and phone screenshots before anything ships; nothing goes to `main` until you have seen the proof.
 
 ## Summary table
 
-| ID | Area | Character / item | What is missing | Status | Affects | Frames |
-|---|---|---|---|---|---|---|
-| HR1 | Hero & common | Piccolo (playable) | punch, kick, Ki shot, charge, beam charge/release, hurt, KO, dash; real sheet | partial (static views, procedural motion) | 3 areas | 132 |
-| HR2 | Hero & common | Gohan (playable) | multi-frame punch/kick/Ki/Masenko/hurt/KO/dash + per-frame anchors | partial (single held poses) | 5 areas | 116 |
-| HR3 | Hero & common | Earth enemies: bandit, thug, ninja, soldier, brute | drawn idle/walk/attack/hurt/KO cycles (5 sheets) | partial (static pose + procedural) | 3 areas | 440 |
-| HR4 | Hero & common | Saibaman | idle, walk, hurt, KO | partial (1f idle, 2f walk, no hurt/KO) | 1 chapter | 64 |
-| HR5 | Hero & common | Raditz, Nappa, Vegeta, Piccolo-spar bosses | recovery clip | partial | 4 fights | 48 |
-| CS-A1 | Cutscene cast | Raditz | carry, arm around Gohan | placeholder (recomposited) | 1 scene | 24 |
-| CS-A2 | Cutscene cast | Raditz | pinned/hit poses | missing | 1 scene | 9 |
-| CS-B1 | Cutscene cast | Goku | restraining grip | missing | 1 scene | 6 |
-| CS-B2 | Cutscene cast | Goku | arms-raised gather | placeholder (fallen pose) | 1 scene | 20 |
-| CS-C1 | Cutscene cast | Vegeta | leaping dodge | placeholder | 1 scene | 15 |
-| CS-C2 | Cutscene cast | Vegeta | Spirit Bomb hit | placeholder | 1 scene | 8 |
-| CS-C3 | Cutscene cast | Vegeta | finger blast | placeholder | 1 scene | 9 |
-| CS-C4 | Cutscene cast | Vegeta | energy-ball throw | placeholder | 1 scene | 16 |
-| CS-D1 | Cutscene cast | Krillin | Spirit Bomb hold/throw + real idle | placeholder (static view) | 1 scene | 28 |
-| CS-E1 | Cutscene cast | Piccolo | shielding Gohan/Vegeta | placeholder (walk + flash) | 2 scenes | 20 |
-| CS-E2 | Cutscene cast | Piccolo | two-finger charge | placeholder | 1 scene | 12 |
-| CS-F1 | Cutscene cast | Great Ape | fall after tail cut | missing (draft rejected) | 1 scene | 18 |
-| CS-F2 | Cutscene cast | Great Ape | transformation in-betweens | placeholder (scaled roar) | 1 scene | 18 |
-| CS-G1 | Cutscene cast | Yajirobe | sword slash | placeholder (rotated static) | 1 scene | 10 |
-| CS-G2 | Cutscene cast | Nappa, Vegeta, Goku, Raditz | pod/flight landings | placeholder (idle + lift) | 1 scene | 48 |
-| CS-G3 | Cutscene cast | Kami | portrait + sprite | missing (voice only) | 1 scene | 21 |
-| CS-G4 | Cutscene cast | Bubbles | talk reaction | missing | 1 scene | 15 |
-| CS-G5 | Cutscene cast | Ogre Guide | real atlas + portrait | placeholder (procedural canvas) | 1 scene | 35 |
-| CS-G6 | Cutscene cast | Goku, Raditz, Gohan, Piccolo, Krillin, Vegeta, Nappa | real mouth/gesture talk frames | placeholder (talk = idle + bob) | about 20 scenes | 84 |
-| CS-H1 | Cutscene cast | Nail | injury poses | placeholder | 1 scene | 12 |
-| CS-H2 | Cutscene cast | Porunga | animated pose set | partial (one illustration, procedural) | 2 scenes | 15 |
-| BS1 | Bosses | Frieza (1st form), Recoome, Burter, Jeice, Ginyu, Zarbon, Zarbon beast | recovery clip, true left profile (verify manifests first) | unverified; Frieza 1st is partial | 6 chapters | 84 |
-| BS2 | Bosses | Great Ape (gameplay) | stomp, tail swat, hurt | partial (manifest says partial) | 1 fight | 36 |
-| BS3 | Bosses | Gohan Great Ape / moon | transformation in-betweens, roar, idle | partial (one 512x512 image) | 1 scene | 10 |
-| NP1 | NPCs | Bulma, Roshi, ChiChi | drawn idle + talk, true left | partial (static view + bob) | 4 areas | 96 |
-| NP2 | NPCs | Villagers x7 (farmer, grandpa, granny, chef, girl, kid, masked) | drawn idle + talk | partial | Cedar Village + cities | 196 |
-| NP3 | NPCs | Dende | talk, fuller walk | partial (2f idle, 3f walk) | 3 scenes | 32 |
-| NP4 | NPCs | Nail | toon-proportion redraw, 4 directions | partial (front only, realistic) | 1 scene | 56 |
-| NP5 | NPCs | King Kai | grid sheet: idle, talk, hop | partial (single image) | 2 scenes | 36 |
-| NP6 | NPCs | King Yemma | grid sheet: idle, talk, stamp | partial (single image) | 1 scene | 10 |
-| NP7 | NPCs | Master Ren | toon redesign (idle, talk, greet, walk) | legacy-pixel | 1 area | 68 |
-| NP8 | NPCs | Master Sora | toon redraw of full clip set | legacy-pixel | 1 area | 108 |
-| NP9 | NPCs | Training dummy | toon prop with hit/KO | placeholder (canvas vector) | 2 areas | 5 |
-| WD1 | World | Ground tiles per biome | toon tile sets (Earth x4, city, Namek, Other World) | legacy/in progress (world restyle task) | all areas | 48 |
-| WD2 | World | Terrain pieces | bridges, cliffs, stairs, waterfall in toon | legacy-pixel (verify) | 6+ areas | 12 |
-| WD3 | World | Props and forest detail | trees, rocks, signs, fences, crates, flowers | partial (world-props.webp, forest-detail.webp) | all areas | 30 |
-| WD4 | World | Interiors | Kame House, Capsule Corp, gravity ship, Namek hall, huts | placeholder/partial | 5 areas | 5 |
-| WD5 | World | Dojo hall + courtyard | painted toon backdrops | placeholder (SVG) | 2 areas | 2 |
-| WD6 | World | Other World | King Kai planet, Snake Way, cloud and halo tiles | partial | 3 areas | 20 |
-| WD7 | World | Namek | ground, water, ship interior zones beyond the current scenery set | partial | 6 areas | 12 |
-| UI1 | UI | HUD kit | health, Ki, XP bars, form badges, party frames | unaudited by pixel; verify vs toon | every screen | 20 |
-| UI2 | UI | Dialogue portraits (16 characters x 3 expressions) | neutral, talking, hurt | partial (letter badge fallback) | about 20 scenes | 48 |
-| UI3 | UI | Item and inventory icons | training weights, charms, dragon balls, scouter | partial (7 dragon balls + scouter in art pack) | inventory | 14 |
-| UI4 | UI | Touch controls and menu buttons | D-pad, action buttons, menu frames | verify vs toon | mobile | 14 |
-| UI5 | UI | Map markers and quest icons | diamond, arrow, quest-state icons | vector placeholder | minimap | 10 |
-| UI6 | UI | Title, chapter cards, menus | title logo, chapter card frames, save slots | missing/verify | menus | 5 |
-| FX1 | Effects | Auras | normal, Super Saiyan, blue, Kaioken, 8 frames each | legacy-pixel (pixel-aura.js) / procedural | all fights | 32 |
-| FX2 | Effects | Impacts and explosions | small, medium, large, 8 frames each | procedural | all fights | 24 |
-| FX3 | Effects | Spirit Bomb orb | grow, hold, throw | procedural | 1 scene | 12 |
-| FX4 | Effects | Smoke, dust, scorch, debris | puffs, scorch mark, rubble | procedural | many scenes | 16 |
-| FX5 | Effects | Great Ape roar and stomp | shockwave ring, stomp dust | procedural | 1 fight + scene | 14 |
-| FX6 | Effects | Beam variants | blue, gold, pink (Nappa), death beam: body, tip, impact | partial (cinematic SVG + webp) | all beam scenes | 32 |
-| FX7 | Effects | Namek wish light | pillar, sky darkening, glow | procedural | 3 scenes | 10 |
+| ID | Area | Character / item | What is missing | Status | Affects | Frames | Checked in game (2026-12-04) |
+|---|---|---|---|---|---|---|---|
+| HR1 | Hero & common | Piccolo (playable) | punch, kick, Ki shot, charge, beam charge/release, hurt, dash; every action but walk is one held cast.webp cell | partial (static view, procedural motion) | 3 areas | 132 | ✏️ |
+| HR2 | Hero & common | Gohan (playable) | multi-frame punch/kick/Ki/Masenko/hurt/KO/dash + per-frame anchors | partial (one cell per action; Masenko 2) | 5 areas | 116 | ✅ |
+| HR3 | Hero & common | Earth enemies: bandit, thug, ninja, soldier, brute (original) | drawn idle/walk/telegraph/attack/hurt cycles; today one front pose with squash | partial (static pose + procedural) | 3 areas | 360 | ✏️ |
+| HR4 | Hero & common | Saibaman | idle 4, walk 6, telegraph 2, hurt 2, KO 4 | partial (1f idle, 2f walk, telegraph = idle) | 1 chapter | 72 | ✏️ |
+| HR5 | Hero & common | Raditz, Nappa, Vegeta, Piccolo-spar bosses | recovery clip (they snap straight back to idle) | partial | 4 fights | 48 | ✅ |
+| HR6 | Hero & common | Earth enemies + playable Piccolo | KO fall (enemies fade standing; Piccolo stays upright at HP 0) | missing | 3 areas + 3 areas | 96 | ✅ |
+| HR7 | Hero & common | Piccolo: turban in side and rear views | turban missing on every side/rear view (walk sheet, cast view, sparring boss); boss "up" row is a side view. HIGH PRIORITY identity fix | missing detail | playable, cast, boss | 44 | ✅ |
+| CS-A1 | Cutscene cast | Raditz | carry, arm around Gohan | placeholder (recomposited) | 1 scene | 24 | ✅ |
+| CS-A2 | Cutscene cast | Raditz | pinned/hit poses | missing | 1 scene | 9 | ✅ |
+| CS-B1 | Cutscene cast | Goku | restraining grip | missing | 1 scene | 6 | ✅ |
+| CS-B2 | Cutscene cast | Goku | arms-raised gather | placeholder (fallen pose) | 1 scene | 20 | ✅ |
+| CS-C1 | Cutscene cast | Vegeta | leaping dodge | placeholder | 1 scene | 15 | ✅ |
+| CS-C2 | Cutscene cast | Vegeta | Spirit Bomb hit | placeholder | 1 scene | 8 | ✅ |
+| CS-C3 | Cutscene cast | Vegeta | finger-specific blast pose (atlas Ki pose reads fine today) | optional | 1 scene | 9 | ✏️ |
+| CS-C4 | Cutscene cast | Vegeta | energy-ball throw | placeholder | 1 scene | 16 | ✅ |
+| CS-D1 | Cutscene cast | Krillin | Spirit Bomb hold/throw + real idle | placeholder (static view) | 1 scene | 28 | ✅ |
+| CS-E1 | Cutscene cast | Piccolo | shielding Gohan/Vegeta (side view, no turban) | placeholder | 1 scene | 20 | ✏️ |
+| CS-E2 | Cutscene cast | Piccolo | two-finger charge (static side view, no turban) | placeholder | 1 scene | 12 | ✅ |
+| CS-F1 | Cutscene cast | Great Ape | ape to Vegeta shrink in-betweens (replaces the fall) | partial (tail-cut clip exists) | 1 scene | 18 | ✏️ |
+| CS-F2 | Cutscene cast | Great Ape | transformation in-betweens | placeholder (scaled roar) | 1 scene | 18 | ✅ |
+| CS-G1 | Cutscene cast | Yajirobe | sword slash (one still; idle/walk are NP10) | placeholder | 1 scene | 10 | ✅ |
+| CS-G2 | Cutscene cast | Nappa, Vegeta, Raditz (Goku optional) | pod/flight landings | placeholder (idle + lift) | 1 scene | 36 | ✏️ |
+| CS-G3 | Cutscene cast | Kami | sprite (portrait is UI2) | missing | 1 scene | 18 | ✅ |
+| CS-G4 | Cutscene cast | Bubbles | talk reaction (portrait is UI2) | missing | 1 scene | 15 | ✅ |
+| CS-G5 | Cutscene cast | Ogre Guide | real atlas (portrait is UI2) | placeholder (flat vector) | 1 scene | 33 | ✅ |
+| CS-G6 | Cutscene cast | Goku, Raditz, Gohan, Piccolo, Krillin, Vegeta, Nappa | real mouth/gesture talk frames (talk clip only used in kidnap) | placeholder | about 20 scenes | 84 | ✏️ |
+| CS-H1 | Cutscene cast | Nail | injury poses (idle cel rotated 90 degrees) | placeholder | 1 scene | 12 | ✅ |
+| CS-H2 | Cutscene cast | Porunga | animated pose set | partial (one illustration) | 2 scenes | 15 | ✅ |
+| BS1 | Bosses | Frieza (1st form) | hand-drawn left profile for 5 mirrored cells (other bosses already complete) | optional | 1 chapter | 5 | ✏️ |
+| BS2 | Bosses | Great Ape (gameplay) | distinct hurt and defeat | partial (hurt reads as idle, KO = fade) | 1 fight | 20 | ✏️ |
+| BS3 | Bosses | Gohan Great Ape / moon | transformation in-betweens | partial (hard cut) | 1 scene | 5 | ✏️ |
+| BS4 | Bosses | Gohan moon ape | toon redesign matching the Great Ape (today a realistic gorilla) | off-style | 1 scene | 5 | ✅ |
+| NP1 | NPCs | Bulma, Roshi | drawn idle + talk, true left (ChiChi dropped: never appears) | partial (static view + bob) | 4 areas | 64 | ✏️ |
+| NP2 | NPCs | Villagers x7 (original) | drawn idle + talk with a mouth | partial (packs repeat one pose) | Cedar Village + cities | 196 | ✅ |
+| NP4 | NPCs | Nail | toon-proportion redraw (4 directions already exist) | partial | 1 scene | 16 | ✏️ |
+| NP5 | NPCs | King Kai | grid sheet: idle, talk, hop | partial (single image) | 2 scenes | 36 | ✅ |
+| NP6 | NPCs | King Yemma | grid sheet: idle, talk, stamp | partial (single image) | 1 scene | 10 | ✅ |
+| NP7 | NPCs | Master Ren (original) | toon redesign (idle, talk, greet, walk) | legacy-pixel | 1 area | 68 | ✅ |
+| NP8 | NPCs | Master Sora (original) | toon redraw of full clip set | legacy-pixel | 1 area | 108 | ✅ |
+| NP9 | NPCs | Training dummy (original) | toon prop with hit/KO | placeholder (flat vector post) | 2 areas | 5 | ✅ |
+| NP10 | NPCs | Yajirobe | idle, walk, beat poses | partial (one image for every beat) | 1 scene | 24 | ✅ |
+| WD1 | World | Waste and rock ground (original) | outlined toon tiles (the other biomes are already toon) | weakest toon | some areas | 6 | ✏️ |
+| WD2 | World | Bridges (original) | wood and stone bridges, only if bridges are wanted | optional (art never loaded) | 0 today | 2 | ✏️ |
+| WD4 | World | Interior backdrops (original) | only if interiors are added (missing feature) | optional | 3 areas | 3 | ✏️ |
+| WD5 | World | Dojo hall + courtyard (original) | optional toon repaint (renders fine) | optional | 2 areas | 2 | ✏️ |
+| WD6 | World | Other World leftovers (original) | Kai tree outline, Yemma court floor, Snake Way edges | optional | 3 areas | 4 | ✏️ |
+| WD8 | World | City paving: West City, Northgate, Sunport (original) | toon paving tiles (today pixel-edged grey blobs) | legacy-pixel | 3 cities | 6 | ✅ |
+| UI2 | UI | Dialogue portraits (original except Kami/Saibaman/Ogre) | Ren, Sora, Kami, Bubbles, Ogre Guide, Saibaman, villagers x 3 expressions | missing (letter badge) | about 20 scenes | 21 | ✏️ |
+| UI5 | UI | Map markers and quest icons (original) | small polish only | optional | minimap | 3 | ✏️ |
+| UI6 | UI | Chapter card and save slots (original) | chapter-card frame, save slot frame | missing | menus | 2 | ✏️ |
+| UI7 | UI | Goku preview render | toon render for title screen and Character menu | pixel-edged upscale | title + menu | 2 | ✅ |
+| FX1 | Effects | Auras (original) | normal, SSJ gold, Kaioken x 8 | legacy-pixel, no outline | all fights | 24 | ✏️ |
+| FX2 | Effects | Impacts and explosions (original) | small, medium, large x 8 | procedural | all fights | 24 | ✅ |
+| FX3 | Effects | Spirit Bomb orb (original) | grow, hold, throw (today tiny) | procedural | 1 scene | 12 | ✅ |
+| FX4 | Effects | Smoke, dust, scorch, debris (original) | puffs, scorch, rubble (dust is a few flecks) | procedural | many scenes | 16 | ✅ |
+| FX5 | Effects | Great Ape roar and stomp (original) | shockwave ring, stomp dust | procedural | 1 fight + scene | 14 | ✅ |
+| FX6 | Effects | Beam variants (original) | gold, pink, (death) body/tip/impact | partial | all beam scenes | 16 | ✏️ |
+| FX7 | Effects | Namek wish light (original) | pillar, sky glow, sparkle | procedural | 3 scenes | 10 | ✅ |
 
 | Category | Assets | Frames/tiles |
 |---|---|---|
-| Hero & common | 5 | 800 |
-| Cutscene cast | 21 | 443 |
-| Bosses | 3 | 130 |
-| NPCs | 9 | 607 |
-| World | 7 | 129 |
-| UI | 6 | 111 |
-| Effects | 7 | 140 |
-| **Total** | **58** | **2360** |
+| Hero & common | 7 | 868 |
+| Cutscene cast | 21 | 426 |
+| Bosses | 4 | 35 |
+| NPCs | 9 | 527 |
+| World | 6 | 23 |
+| UI | 4 | 28 |
+| Effects | 7 | 116 |
+| **Total** | **58** | **2023** |
 
-Status words: **missing** (nothing in game), **partial** (real art but incomplete clips or procedural motion), **legacy-pixel** (old pixel style), **placeholder** (stand-in or vector).
+Status words: **missing** (nothing in game), **partial** (real art but incomplete clips or procedural motion), **legacy-pixel** (old pixel style), **placeholder** (stand-in or vector), **optional** (works today; draw only if wanted).
 
 ## Shared style header (paste before every request)
 
@@ -114,7 +137,7 @@ Reference files, by character (attach the ones each entry names):
 | Goku (base / Super Saiyan) | `assets/goku-toon/goku-idle.png`, `goku-walk.png`, `goku-punch.png`, `goku-hurt.png`, `goku-charge.png`, `goku-beamcharge.png`, `goku-ssj-idle.png`, `assets/cast-toon/cast.webp`; grid in `assets/goku-toon/manifest.js` |
 | Raditz | `assets/cast-toon/raditz-motion.webp`, `raditz-ssj-motion.webp`, `raditz-carry.webp`, `cast.webp`, `assets/campaign-cast/raditz/raditz-atlas.png` |
 | Gohan | `assets/cast-toon/gohan-idle.png`, `gohan-walk.png`, `gohan-fly.png`, `gohan-actions.webp` + `gohan-actions.json`, `assets/gohan-great-ape/moon-poses.webp` |
-| Piccolo, Krillin, Bulma, Roshi, ChiChi | `assets/cast-toon/cast.webp` (static views; map in `assets/cast-toon/manifest.js`), `assets/npc-walks/piccolo.png`; use `goku-idle.png` for line weight |
+| Piccolo, Krillin, Bulma, Roshi | `assets/cast-toon/cast.webp` (static views; map in `assets/cast-toon/manifest.js`), `assets/npc-walks/piccolo.png`; use `goku-idle.png` for line weight |
 | Vegeta, Nappa | `assets/saiyan-bosses/vegeta-toon.webp`, `nappa-toon.webp`, `toon-manifest.json`, `vegeta-idle.png`, `vegeta-hurt.png`, `vegeta-ko.png`, `vegeta-guard.png`, `assets/encounter-motion/saiyan-vegeta.webp` |
 | Saibaman, Great Ape, Yajirobe | `assets/saiyan-bosses/saibaman.webp` + `saibaman.json`, `great-ape.webp` + `great-ape.json` (cell 256x320, feet 128,310), `yajirobe.webp` + `yajirobe.json` |
 | Earth enemies | `assets/encounter-motion/hooded-raider.webp`, `mohawk-brawler.webp`, `blue-wolf.webp`, `bandit-telegraph.webp`, `brute-telegraph.webp`, `assets/encounter-motion/manifest.js` |
@@ -133,22 +156,26 @@ Per-entry fields: scene or area, pose, directions, frames and timing, cell, anch
 
 # Part 1. Hero and common enemies
 
-### HR1. Piccolo, playable combat set  (status: partial)
+### HR1. Piccolo, playable combat set  (status: partial: one held cast.webp cell with transforms)
 ```
 [paste Shared style header]
-ASSET: Piccolo's full playable clip set as real animated sheets (today: static views,
-procedural lean/flash/tip-over). Walk exists (npc-walks/piccolo.png); keep it.
+ASSET: Piccolo's full playable clip set as real animated sheets. In game today every action
+except walk draws ONE static cast.webp cell with procedural lean/flash/tip-over. (KO is HR6;
+the turban fix on the existing walk and cast views is HR7.) Walk exists
+(npc-walks/piccolo.png, 6f x 4); keep its pose and timing.
 CLIPS (frames per direction): idle 4, run/dash 4, punch 4, kick 4, Ki shot 3, Ki charge 4,
-Special Beam Cannon two-finger charge 4, beam release 4, hurt 2, KO 4. 33 frames x 4.
+Special Beam Cannon two-finger charge 4, beam release 4, hurt 2 = 33 x 4 directions = 132.
 Piccolo keeps his turban, cape, antennae and armour seams in EVERY direction, including the
-side views (the old draft side views lost the turban and were rejected).
+side and rear views (the in-game side/rear views lost the turban: identity bug, see HR7).
 GRID: 128x192, one sheet per clip, rows down/up/left/right. Left drawn separately (cape
 and turban are asymmetric in 3/4).
 ANCHORS per frame: feet, centre, left hand, right hand, fingertips (beam muzzle).
-FPS: idle 5 loop, run 12 loop, punch/kick 14, Ki 12, charge 8 loop, beam 10, hurt 10, KO 8.
-REFERENCES: cast.webp (piccolo), npc-walks/piccolo.png, goku-toon sheets for grid/timing.
+FPS: idle 5 loop, run 12 loop, punch/kick 14, Ki 12, charge 8 loop, beam 10, hurt 10.
+REFERENCES: cast.webp (piccolo front view for the turban), npc-walks/piccolo.png, goku-toon
+sheets for grid/timing.
 ACCEPT: next to Goku at gameplay size: same outline weight, head-third proportions; no
-legacy pixel; feet baseline stable.
+legacy pixel; feet baseline stable; turban visible in all four directions.
+UPLOAD HERE: assets/incoming/HR1/piccolo-<clip>.png (one per clip: idle, run, punch, kick, ki, charge, beamcharge, beamrelease, hurt) + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
 ### HR2. Gohan, playable multi-frame actions  (status: partial)
@@ -164,47 +191,91 @@ FPS: attacks 14, gather 8, release 10, hurt 10, KO 8, dash 12.
 REFERENCES: gohan-idle.png, gohan-walk.png, gohan-actions.webp + gohan-actions.json.
 ACCEPT: Gohan stays the smaller chunky kid next to Goku; muzzle anchor on the hands for
 every release frame.
+UPLOAD HERE: assets/incoming/HR2/gohan-<clip>.png (punch, kick, ki, masenko-gather, masenko-release, hurt, ko, dash) + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
-### HR3. Earth enemy pack: bandit, thug, ninja, soldier, brute  (status: partial)
+### HR3. Earth enemy pack: bandit, thug, ninja, soldier, brute  (status: partial: one front pose with squash)
 ```
 [paste Shared style header]
-ASSET: five enemy sheets with drawn cycles (today: a static pose plus procedural motion
-and runtime hue-shifted variants).
-CLIPS (frames per direction, per enemy): idle 4, walk 6, telegraph 3, attack 4, hurt 2,
-KO 4 = 22 (telegraph 2 minimum). 5 enemies x 22 x 4 directions = 440.
-Each enemy needs its OWN silhouette and costume (bandit: bandana and knife; thug: heavy
-build, club; ninja: slim, mask, short blade; soldier: helmet, rifle-less stance; brute:
-wide, bare arms). Do not recolour one body. Provide a second palette swatch per enemy
-for the region variants instead of a runtime hue filter.
+ASSET: five enemy sheets with drawn cycles. Today idle, walk, telegraph, attack and hurt are
+the SAME front pose with slight squash, plus runtime hue-shifted variants. (The KO fall is HR6.)
+KEEP THE IN-GAME DESIGNS (validated in game 2026-12-04): bandit = red bandana; thug = white
+helmet + orange suit; ninja = hood + scarf; soldier = white helmet + armour; brute = mohawk.
+Ignore any older description of them. These are original (non-Dragon Ball) designs.
+CLIPS (frames per direction, per enemy): idle 4, walk 6, telegraph 3 (2 minimum), attack 4,
+hurt 2 = 19 (18 with the 2-frame telegraph minimum). 5 enemies x 18 x 4 directions = 360
+minimum (380 with 3-frame telegraphs).
+Each enemy keeps its OWN silhouette and costume. Do not recolour one body. Provide a second
+palette swatch per enemy for the region variants instead of a runtime hue filter.
 GRID 128x192. ANCHORS: feet, centre, weapon hand.
 REFERENCES: encounter-motion/hooded-raider.webp, mohawk-brawler.webp, blue-wolf.webp
 (the approved toon enemy benchmark), bandit-telegraph.webp, brute-telegraph.webp.
 ACCEPT: five distinct silhouettes at gameplay size; each cycle reads without the
 procedural wobble.
+UPLOAD HERE: assets/incoming/HR3/<enemy>-<clip>.png, enemy = bandit|thug|ninja|soldier|brute + manifest.json (final home after integration: assets/encounter-motion/)
 ```
 
-### HR4. Saibaman  (status: partial)
+### HR4. Saibaman  (status: partial: 1f idle, 2f walk, telegraph reuses idle, hurt = tilt, KO = fade)
 ```
 [paste Shared style header]
-ASSET: Saibaman full set. Today idle is a held pose, walk 2 frames, hurt a tilt, KO a
-procedural fade. CLIPS per direction: idle 4, walk 6 (hunched scuttle),
-hurt 2, KO 4 (shrivels, falls) = 16 minimum x 4 directions = 64 (telegraph 2 and attack 3 are
-extras if the current attack art is weak).
-CELL 128x192. ANCHORS: feet, centre, head (the Saibaman is explosive, mark chest).
+ASSET: Saibaman full set. Today idle is one frame, walk 2 frames, the telegraph reuses idle,
+hurt is a 0.15 rad tilt and KO is rotate + fade.
+CLIPS per direction: idle 4, walk 6 (hunched scuttle), telegraph 2 (crouch and swell, so the
+player can read the attack), hurt 2, KO 4 (shrivels, falls) = 18 x 4 directions = 72.
+CELL 128x192. ANCHORS: feet, centre, head (mark the chest: the Saibaman is explosive).
 REFERENCES: saiyan-bosses/saibaman.webp + saibaman.json.
 ACCEPT: keeps the green-skin, small, wide-eyed design; no dither.
+UPLOAD HERE: assets/incoming/HR4/saibaman-<clip>.png (idle, walk, telegraph, hurt, ko) + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
 ### HR5. Boss recovery clips: Raditz, Nappa, Vegeta, Piccolo (sparring)  (status: partial)
 ```
 [paste Shared style header]
-ASSET: a "recovery" clip (3 frames per direction, 6 fps, no loop) for each: the beat after
+ASSET: a "recovery" clip (today all four bosses snap straight back to idle after the attack) (3 frames per direction, 6 fps, no loop) for each: the beat after
 an attack where the boss is open (arm still extended, weight forward, shaking off).
 DIRECTIONS: down, up, left, right. CELL 128x192. ANCHORS: feet, centre, hands.
 REFERENCES: encounter-motion/saiyan-nappa.webp, saiyan-vegeta.webp, raditz and Piccolo
 rows in encounter-motion/manifest.js, vegeta-toon.webp.
+The Piccolo sparring boss's missing rear row and missing turban are HR7.
 ACCEPT: frame 0 continues the last attack frame; frame 2 blends into idle frame 0.
+UPLOAD HERE: assets/incoming/HR5/<boss>-recovery.png, boss = raditz|nappa|vegeta|piccolo + manifest.json (final home after integration: assets/encounter-motion/)
+```
+
+### HR6. KO fall: Earth enemies and playable Piccolo  (status: missing: enemies fade out standing, playable Piccolo stays upright at HP 0)
+```
+[paste Shared style header]
+ASSET: a real knockdown/KO fall. Today bandit, thug, ninja, soldier and brute "KO" by
+fading while standing, and playable Piccolo does not fall at all at HP 0.
+CLIP per character: KO 4 (stagger, buckle, fall, lie still; last frame HELD, no fade).
+5 enemies + Piccolo = 6 characters x 4 frames x 4 directions = 96.
+GRID 128x192, rows down/up/left/right, 8 fps, no loop. Body stays inside the cell; do not
+enlarge. ANCHORS: feet, centre, head.
+REFERENCES: goku-toon/goku-hurt.png and the Goku KO frames for the fall shape, the HR3 enemy
+designs, cast.webp (piccolo; keep the turban while lying down).
+ACCEPT: last frame is a readable lying pose; no standing fade; same outline and costume as
+the idle sheet.
+UPLOAD HERE: assets/incoming/HR6/<character>-ko.png, character = bandit|thug|ninja|soldier|brute|piccolo + manifest.json (final home after integration: assets/encounter-motion/ (enemies), assets/cast-toon/ (Piccolo))
+```
+
+### HR7. Piccolo turban fix: side and rear views (identity bug)  (status: missing detail: turban absent in every side/rear view. HIGH PRIORITY)  (playable, cast, sparring boss)
+```
+[paste Shared style header]
+ASSET: restore Piccolo's turban (and cape and antennae detail) on EVERY side and rear view.
+AGENTS.md section 1: one identity in every frame; today it is broken.
+WHERE IT IS MISSING (validated in game 2026-12-04):
+ 1. playable walk sheet npc-walks/piccolo.png: up, left, right rows (3 rows x 6 = 18)
+ 2. cast.webp piccolo static views: the right view (used by playable idle/attacks, finisher,
+    shield, gohan-moon) plus up and left = 3 frames
+ 3. sparring boss atlas (story-piccolo): left and right rows redrawn with the turban, and the
+    "up" row is currently a SIDE profile, so draw a true back view. 23 frames in all.
+Frames: 18 + 3 + 23 = 44. Keep each existing pose, timing and feet baseline; only head,
+turban, cape and back detail change. Deliver replacement sheets, not new clips.
+GRID/CELL: same as each existing sheet (128x192). ANCHORS unchanged.
+REFERENCES: cast.webp (piccolo front view, the approved face and turban), npc-walks/piccolo.png
+(its down row is correct), goku-toon sheets for outline weight.
+ACCEPT: turban visible and the same shape in down, up, left and right at gameplay size; the
+rear view shows the back of the turban and cape, not a side profile.
+UPLOAD HERE: assets/incoming/HR7/piccolo-walk.png (replacement), piccolo-cast-views.png, story-piccolo-fixed.png + manifest.json (final home after integration: assets/npc-walks/, assets/cast-toon/, assets/encounter-motion/)
 ```
 
 ---
@@ -212,30 +283,6 @@ ACCEPT: frame 0 continues the last attack frame; frame 2 blends into idle frame 
 # Part 2. Main cast in cutscenes
 
 Source: `docs/CUTSCENES.md` row ids shown in each block.
-
-### CS-G6. Real talk frames for the main cast  (status: placeholder)  (about 20 scenes: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet and every Namek dialogue scene)
-```
-[paste Shared style header]
-ASSET: real talk clips. The current talk sheets (assets/cast-toon/talk.webp) equal idle and
-only bob. Draw mouth and gesture frames for Goku, Raditz, Gohan, Piccolo, Krillin, Vegeta,
-Nappa.
-PER CHARACTER: talk A (mouth open, small gesture), talk B (mouth mid, hand gesture), talk C
-(mouth closed, head tilt), emphasis (mouth wide, arm out). 4 frames, 6 fps, loop A-B-C,
-emphasis on cue. DIRECTIONS: down, left, right. CELL 128x192 (Vegeta/Nappa follow
-toon-manifest.json). ANCHORS: feet, centre, head.
-REFERENCES: talk.webp, kidnap-cast.json, each character's idle sheet from the table.
-ACCEPT: body, outfit and baseline identical to idle; only mouth, eyes, head and arms change.
-```
-
-### CS-E1. Piccolo shielding with arms spread  (status: placeholder)  (saiyan-beats, namek-frieza-second)
-```
-[paste Shared style header]
-ASSET: Piccolo planted with both arms spread wide, cape flared, facing a threat.
-POSE: step in (1), arms spread (2 hold), brace under hit (1, cape whipped), recover (1).
-DIRECTIONS: down, up, left, right. 5 frames; hold loops 5 fps, others 10 fps. CELL 128x192.
-ANCHORS: feet, centre, left hand, right hand, head. REFERENCES: cast.webp (piccolo).
-ACCEPT: arms span the cell; cape and turban match cast.webp; feet stable.
-```
 
 ### CS-A1. Raditz carry with an arm around Gohan  (status: placeholder)  (kidnap)
 ```
@@ -250,6 +297,85 @@ ANCHORS per frame: feet (64,180), centre, Raditz both hands, Gohan head.
 REFERENCES: raditz-motion.webp, raditz-carry.webp (stand-in; shows grid), gohan-idle.png,
 gohan-fly.png, kidnap-cast.json.
 ACCEPT: arm clearly around Gohan in all 4 directions; same grid as kidnap-cast.json.
+UPLOAD HERE: assets/incoming/CS-A1/raditz-carry.png + manifest.json (final home after integration: assets/cast-toon/)
+```
+
+### CS-A2. Raditz pinned and hit  (status: missing)  (finisher)
+```
+[paste Shared style header]
+POSE: held from behind, arms pulled back, strained 1; taking the beam hit, arched, hair
+whipped back 1 (side-lit, cooler shadow tone); collapsing onto one knee 1.
+DIRECTIONS: left, right, down. 3 frames; hold 1.0/0.25/0.6 s; no loop. CELL 128x192.
+ANCHORS: feet, centre, both hands, chest (impact). REFERENCES: raditz-motion.webp, cast.webp.
+UPLOAD HERE: assets/incoming/CS-A2/raditz-pinned.png + manifest.json (final home after integration: assets/cast-toon/)
+```
+
+### CS-B1. Goku restraining grip  (status: missing)  (finisher)
+```
+[paste Shared style header]
+POSE: Goku low and braced, both arms wrapped forward around a gap at chest height (the Raditz
+sprite is separate), strained face, feet wide. grab 1, strain A/B 2.
+DIRECTIONS: left, right. 3 frames, 6 fps, strain loops. CELL 128x192.
+ANCHORS: feet, centre, both hands (they meet Raditz's chest).
+REFERENCES: goku-idle.png, goku-punch.png, goku-hurt.png. ACCEPT: hands land on the chest
+anchor shared with CS-A2.
+UPLOAD HERE: assets/incoming/CS-B1/goku-grip.png + manifest.json (final home after integration: assets/goku-toon/)
+```
+
+### CS-B2. Goku raising his arms to gather energy  (status: placeholder)  (saiyan-beats)
+```
+[paste Shared style header]
+ASSET: Goku arms raised, palms up. POSE: kneel 1, rise 2, arms-up hold A/B 2, face tilted up,
+eyes shut, effort in the face.
+DIRECTIONS: down, up, left, right. 5 frames, 6 fps, hold loops. CELL 128x192.
+ANCHORS: feet, centre, both hands. REFERENCES: goku-idle.png, goku-charge.png,
+goku-hurt.png, goku-beamcharge.png. ACCEPT: hands clearly above head; no energy drawn.
+UPLOAD HERE: assets/incoming/CS-B2/goku-gather.png + manifest.json (final home after integration: assets/goku-toon/)
+```
+
+### CS-C1. Vegeta leaping dodge  (status: placeholder)  (saiyan-beats)
+```
+[paste Shared style header]
+POSE: crouch 1, take-off stretched 1, airborne tuck A/B 2, landing 1. Alert smirk.
+DIRECTIONS: left, right, down. 5 frames, 10 fps, no loop. CELL 128x192.
+ANCHORS: feet (grounded frames), centre every frame, both hands; airborne frames carry a
+separate jump-height offset.
+REFERENCES: vegeta-toon.webp, toon-manifest.json, vegeta-guard.png.
+ACCEPT: same grid and baseline as vegeta-toon.webp.
+UPLOAD HERE: assets/incoming/CS-C1/vegeta-dodge.png + manifest.json (final home after integration: assets/saiyan-bosses/)
+```
+
+### CS-C2. Vegeta hit by the Spirit Bomb  (status: placeholder)  (saiyan-beats)
+```
+[paste Shared style header]
+POSE: brace, arms crossed 1; pushed back, arched, yelling 2; knocked down, torn scorched
+armour, dizzy 1. No energy or smoke drawn.
+DIRECTIONS: left, right. 4 frames; hold 0.4/0.2/0.2/1.0 s; no loop. CELL 128x192.
+ANCHORS: feet, centre, chest (impact), head. REFERENCES: vegeta-toon.webp, vegeta-hurt.png,
+vegeta-ko.png. ACCEPT: ends on the existing KO pose so the cut is invisible.
+UPLOAD HERE: assets/incoming/CS-C2/vegeta-spiritbomb-hit.png + manifest.json (final home after integration: assets/saiyan-bosses/)
+```
+
+### CS-C3. Vegeta finger blast  (status: placeholder)  (saiyan-beats)
+```
+[paste Shared style header]
+OPTIONAL: in game Vegeta already uses the atlas Ki/attack pose (arm out, palm) and it reads
+as the blast; only the finger-specific pose is missing.
+POSE: arm extended, index finger out, other arm back, torso twisted, cold stare. Aim 1, fire
+recoil 1, hold 1. DIRECTIONS: left, right, down. 3 frames, 8 fps. CELL 128x192.
+ANCHORS: feet, centre, FINGERTIP as muzzle, other hand.
+REFERENCES: vegeta-toon.webp, toon-manifest.json. ACCEPT: muzzle anchor on every frame.
+UPLOAD HERE: assets/incoming/CS-C3/vegeta-finger.png + manifest.json (final home after integration: assets/saiyan-bosses/)
+```
+
+### CS-C4. Vegeta energy-ball throw  (status: placeholder)  (saiyan-beats)
+```
+[paste Shared style header]
+POSE: palm up 1, lifts and throws overhead 2, follow-through grin 1. No ball drawn.
+DIRECTIONS: down, up, left, right. 4 frames, 10 fps. CELL 128x192.
+ANCHORS: feet, centre, throwing hand (ball spawn), other hand.
+REFERENCES: vegeta-toon.webp, toon-manifest.json.
+UPLOAD HERE: assets/incoming/CS-C4/vegeta-throw.png + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
 ### CS-D1. Krillin holding and throwing the Spirit Bomb  (status: placeholder)  (saiyan-beats)
@@ -263,55 +389,20 @@ DIRECTIONS: down, up, left, right. 7 frames; 5 fps idle/hold (loop), 12 fps thro
 ANCHORS: feet, centre, both hands (orb overhead), release point.
 REFERENCES: cast.webp (krillin), goku-idle.png. ACCEPT: shorter than Goku and Gohan next to
 cast.webp.
+UPLOAD HERE: assets/incoming/CS-D1/krillin-spiritbomb.png + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
-### CS-B2. Goku raising his arms to gather energy  (status: placeholder)  (saiyan-beats)
+### CS-E1. Piccolo shielding with arms spread  (status: placeholder (side view, no turban, steps in, takes the blast, tips over))  (saiyan-beats)
 ```
 [paste Shared style header]
-ASSET: Goku arms raised, palms up. POSE: kneel 1, rise 2, arms-up hold A/B 2, face tilted up,
-eyes shut, effort in the face.
-DIRECTIONS: down, up, left, right. 5 frames, 6 fps, hold loops. CELL 128x192.
-ANCHORS: feet, centre, both hands. REFERENCES: goku-idle.png, goku-charge.png,
-goku-hurt.png, goku-beamcharge.png. ACCEPT: hands clearly above head; no energy drawn.
-```
-
-### CS-C1. Vegeta leaping dodge  (status: placeholder)  (saiyan-beats)
-```
-[paste Shared style header]
-POSE: crouch 1, take-off stretched 1, airborne tuck A/B 2, landing 1. Alert smirk.
-DIRECTIONS: left, right, down. 5 frames, 10 fps, no loop. CELL 128x192.
-ANCHORS: feet (grounded frames), centre every frame, both hands; airborne frames carry a
-separate jump-height offset.
-REFERENCES: vegeta-toon.webp, toon-manifest.json, vegeta-guard.png.
-ACCEPT: same grid and baseline as vegeta-toon.webp.
-```
-
-### CS-C2. Vegeta hit by the Spirit Bomb  (status: placeholder)  (saiyan-beats)
-```
-[paste Shared style header]
-POSE: brace, arms crossed 1; pushed back, arched, yelling 2; knocked down, torn scorched
-armour, dizzy 1. No energy or smoke drawn.
-DIRECTIONS: left, right. 4 frames; hold 0.4/0.2/0.2/1.0 s; no loop. CELL 128x192.
-ANCHORS: feet, centre, chest (impact), head. REFERENCES: vegeta-toon.webp, vegeta-hurt.png,
-vegeta-ko.png. ACCEPT: ends on the existing KO pose so the cut is invisible.
-```
-
-### CS-C3. Vegeta finger blast  (status: placeholder)  (saiyan-beats)
-```
-[paste Shared style header]
-POSE: arm extended, index finger out, other arm back, torso twisted, cold stare. Aim 1, fire
-recoil 1, hold 1. DIRECTIONS: left, right, down. 3 frames, 8 fps. CELL 128x192.
-ANCHORS: feet, centre, FINGERTIP as muzzle, other hand.
-REFERENCES: vegeta-toon.webp, toon-manifest.json. ACCEPT: muzzle anchor on every frame.
-```
-
-### CS-C4. Vegeta energy-ball throw  (status: placeholder)  (saiyan-beats)
-```
-[paste Shared style header]
-POSE: palm up 1, lifts and throws overhead 2, follow-through grin 1. No ball drawn.
-DIRECTIONS: down, up, left, right. 4 frames, 10 fps. CELL 128x192.
-ANCHORS: feet, centre, throwing hand (ball spawn), other hand.
-REFERENCES: vegeta-toon.webp, toon-manifest.json.
+ASSET: Piccolo planted with both arms spread wide, cape flared, facing a threat. Validated in
+game: this is ONE scene (the saiyan-beats shield beat); Piccolo is not in namek-frieza-second.
+POSE: step in (1), arms spread (2 hold), brace under hit (1, cape whipped), recover (1).
+DIRECTIONS: down, up, left, right. 5 frames x 4 = 20; hold loops 5 fps, others 10 fps.
+CELL 128x192. ANCHORS: feet, centre, left hand, right hand, head. REFERENCES: cast.webp
+(piccolo). Turban visible in every direction (HR7).
+ACCEPT: arms span the cell; cape and turban match cast.webp; feet stable.
+UPLOAD HERE: assets/incoming/CS-E1/piccolo-shield.png + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
 ### CS-E2. Piccolo two-finger charge  (status: placeholder)  (finisher)
@@ -321,39 +412,24 @@ POSE: raise 1, fingers to forehead hold A/B 2 (slight sway), thrust forward 1.
 DIRECTIONS: left, right, down. 4 frames; hold loops 4 fps, thrust 12 fps. CELL 128x192.
 ANCHORS: feet, centre, fingertips (muzzle), other hand. No beam baked in.
 REFERENCES: cast.webp (piccolo), goku-beamcharge.png.
+The current static side view has no turban: keep it on every frame (HR7).
+UPLOAD HERE: assets/incoming/CS-E2/piccolo-twofinger.png + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
-### CS-B1. Goku restraining grip  (status: missing)  (finisher)
-```
-[paste Shared style header]
-POSE: Goku low and braced, both arms wrapped forward around a gap at chest height (the Raditz
-sprite is separate), strained face, feet wide. grab 1, strain A/B 2.
-DIRECTIONS: left, right. 3 frames, 6 fps, strain loops. CELL 128x192.
-ANCHORS: feet, centre, both hands (they meet Raditz's chest).
-REFERENCES: goku-idle.png, goku-punch.png, goku-hurt.png. ACCEPT: hands land on the chest
-anchor shared with CS-A2.
-```
-
-### CS-A2. Raditz pinned and hit  (status: missing)  (finisher)
-```
-[paste Shared style header]
-POSE: held from behind, arms pulled back, strained 1; taking the beam hit, arched, hair
-whipped back 1 (side-lit, cooler shadow tone); collapsing onto one knee 1.
-DIRECTIONS: left, right, down. 3 frames; hold 1.0/0.25/0.6 s; no loop. CELL 128x192.
-ANCHORS: feet, centre, both hands, chest (impact). REFERENCES: raditz-motion.webp, cast.webp.
-```
-
-### CS-F1. Great Ape fall after the tail cut  (status: missing)  (saiyan-beats)
+### CS-F1. Great Ape shrinks back to Vegeta (replaces the fall)  (status: partial: tail-cut clip exists, no shrink in-betweens)  (saiyan-beats)
 ```
 [paste Shared style header; cell override 256x320, feet (128,310)]
-ASSET: the Great Ape toppling after its tail is cut. The earlier draft tumbled mid-air and
-cropped the head; do not repeat that.
-POSE: stagger 1, knees buckle 1, slow forward topple with flailing arms (head fully in the
-cell) 2, crash onto back or side 1, lie still 1. The baseline follows the ground.
-DIRECTIONS: left, right, down. 6 frames, 6 fps, no loop, hold last.
-ANCHORS: feet every frame, centre, head, tail stump.
-REFERENCES: great-ape.webp + great-ape.json, vegeta-toon.webp.
-ACCEPT: head never cropped; same grid as great-ape.json.
+ASSET: in-betweens for the ape shrinking back into Vegeta after the tail is cut. great-ape.json
+already has a 6f x4 "tail-cut" clip that plays while the ape reverts to Vegeta; NO fall is
+wanted (this row replaces "fall after tail cut"; a distinct ape hurt/defeat is BS2).
+POSE: tail-cut hit 1 (reuse), shrinking steps 3 (full ape, two thirds, Vegeta-sized in torn
+ape-skin), Vegeta crouched in torn armour 1, Vegeta rises 1. Each step at its own true size
+inside the cell; do not scale one sprite. The head must be inside the cell on every frame.
+DIRECTIONS: left, right, down. 6 frames x 3 = 18, 6 fps, no loop. CELL 256x320, feet
+(128,310). ANCHORS: feet, centre, head.
+REFERENCES: great-ape.webp + great-ape.json, vegeta-toon.webp, toon-manifest.json.
+ACCEPT: first step matches the ape tail-cut last frame; last step matches Vegeta idle.
+UPLOAD HERE: assets/incoming/CS-F1/great-ape-shrink.png + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
 ### CS-F2. Great Ape transformation in-betweens  (status: placeholder)  (saiyan-beats)
@@ -365,57 +441,81 @@ true size inside the cell; do not scale one sprite.
 DIRECTIONS: down, left, right. 6 frames, 5 fps, no loop. ANCHORS: feet, centre, head.
 REFERENCES: vegeta-toon.webp, great-ape.webp + great-ape.json.
 ACCEPT: step 0 matches vegeta idle; step 5 matches the ape roar frame 0.
+UPLOAD HERE: assets/incoming/CS-F2/great-ape-transform.png + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
 ### CS-G1. Yajirobe sword slash  (status: placeholder)  (saiyan-beats)
 ```
 [paste Shared style header]
+NOTE: the one slash still is also used while he stands and walks with Raditz; idle and
+walk are NP10.
 POSE: draw back 1, diagonal slash 2, follow-through 1, recover 1; sword inside the cell.
 DIRECTIONS: left, right (drawn separately). 5 frames, 12 fps, no loop. CELL 128x192.
 ANCHORS: feet, centre, hands, sword tip. REFERENCES: yajirobe.webp + yajirobe.json.
+UPLOAD HERE: assets/incoming/CS-G1/yajirobe-slash.png + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
-### CS-G2. Pod and flight landings: Nappa, Vegeta, Goku, Raditz  (status: placeholder)  (saiyan-beats)
+### CS-G2. Pod and flight landings: Nappa, Vegeta, Raditz (Goku optional)  (status: placeholder (idle + lift, no pods))  (saiyan-beats)
 ```
 [paste Shared style header]
 NAPPA / VEGETA: out of a crash-landed pod: crouch drop 1, stand tall arms folded 1, look
-around 1 (+1 spare). GOKU / RADITZ: flight landing: descend feet-first 2, knee-bend land 1,
-rise to idle 1.
-DIRECTIONS: down, left, right. 4 frames each, 8 fps, no loop. CELL 128x192. ANCHORS: feet,
-centre. OPTIONAL PROP (own PNG, 192x192): crashed open Saiyan pod, 3/4 view.
+around 1 (+1 spare). RADITZ: flight landing: descend feet-first 2, knee-bend land 1, rise to
+idle 1. GOKU (optional; he already uses the real 4f fly sheet): same landing as Raditz.
+DIRECTIONS: down, left, right. 4 frames x 3 characters x 3 directions = 36 (Goku optional +12),
+8 fps, no loop. CELL 128x192. ANCHORS: feet, centre. OPTIONAL PROP (own PNG, 192x192): crashed
+open Saiyan pod, 3/4 view.
 REFERENCES: vegeta-toon.webp, nappa-toon.webp, goku-fly.png, raditz-motion.webp.
+UPLOAD HERE: assets/incoming/CS-G2/<character>-landing.png, character = nappa|vegeta|raditz + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
-### CS-G3. Kami  (status: missing)  (afterlife)
+### CS-G3. Kami (sprite; portrait is UI2)  (status: missing: line plays with no sprite or portrait)  (afterlife)
 ```
 [paste Shared style header]
 ASSET: Kami, currently voice-only. Original design: tall elderly green guardian, white robe,
 long staff, calm face, antennae. Do NOT copy official art.
-DELIVER: (a) dialogue portrait, 3 expressions (neutral, speaking, stern), 160x160; (b) sprite
-idle 4 frames (4 fps loop) and talk 2 frames (5 fps loop), down/left/right, 128x192, floats
-slightly. ANCHORS: feet, centre, head.
+DELIVER: sprite idle 4 frames (4 fps loop) and talk 2 frames (5 fps loop), down/left/right,
+128x192, floats slightly = 18 frames. The dialogue portrait is in UI2. ANCHORS: feet, centre, head.
 REFERENCES: king-yemma.webp, king-kai.webp, cast.webp (Piccolo, shared species).
 ACCEPT: sits beside King Yemma at the same scale.
+UPLOAD HERE: assets/incoming/CS-G3/kami.png + manifest.json (final home after integration: assets/otherworld/)
 ```
 
 ### CS-G4. Bubbles talk reaction  (status: missing)  (kingkai-meet)
 ```
 [paste Shared style header]
 POSE: talk A/B 2 (mouth, head tilt), startled hop-back 1, laugh 2.
-DIRECTIONS: left, right, down. 5 frames, 6 fps talk loop. CELL: bubbles-run.json's declared
+DIRECTIONS: left, right, down. 5 frames, 6 fps talk loop. The portrait is in UI2. CELL: bubbles-run.json's declared
 cell. ANCHORS: feet, centre, head. REFERENCES: bubbles.webp, bubbles-run.png,
 bubbles-run.json, king-kai.webp.
+UPLOAD HERE: assets/incoming/CS-G4/bubbles-talk.png + manifest.json (final home after integration: assets/otherworld/)
 ```
 
-### CS-G5. Ogre Guide  (status: placeholder)  (afterlife)
+### CS-G5. Ogre Guide (sprite; portrait is UI2)  (status: placeholder: flat vector canvas art, thin line, off-style)  (afterlife)
 ```
 [paste Shared style header]
-ASSET: the Ogre Guide as a real atlas (today procedural canvas art). KEEP the current design:
-teal skin, cream horns, tusks, lantern pole (see the ogre draw in otherworld.js).
-CLIPS: idle 4 (5 fps), walk 6 x 4 directions (8 fps), talk 2 (6 fps), bow 3. Portrait
-160x160, neutral and talking. CELL 128x192. ANCHORS: feet, centre, lantern, head.
+ASSET: the Ogre Guide as a real atlas (today flat procedural canvas art). KEEP the current
+design: teal skin, cream horns, tusks, lantern pole (see the ogre draw in otherworld.js).
+CLIPS: idle 4 (5 fps), walk 6 x 4 directions (8 fps), talk 2 (6 fps), bow 3. The portrait is
+in UI2. CELL 128x192. ANCHORS: feet, centre, lantern, head.
 REFERENCES: king-yemma.webp, king-kai.webp, bubbles.webp, a screenshot of the current ogre.
 ACCEPT: lantern pole inside the cell; outline and shading match king-yemma.webp.
+UPLOAD HERE: assets/incoming/CS-G5/ogre-guide.png + manifest.json (final home after integration: assets/otherworld/)
+```
+
+### CS-G6. Real talk frames for the main cast  (status: placeholder)  (about 20 scenes: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet and every Namek dialogue scene)
+```
+[paste Shared style header]
+ASSET: real talk clips. In game the talk clip (idle + bob) plays ONLY in the kidnap scene;
+every other scene keeps the speaker in plain idle (wiring is a code fix, see "Not art"). The current talk sheets (assets/cast-toon/talk.webp) equal idle and
+only bob. Draw mouth and gesture frames for Goku, Raditz, Gohan, Piccolo, Krillin, Vegeta,
+Nappa.
+PER CHARACTER: talk A (mouth open, small gesture), talk B (mouth mid, hand gesture), talk C
+(mouth closed, head tilt), emphasis (mouth wide, arm out). 4 frames, 6 fps, loop A-B-C,
+emphasis on cue. DIRECTIONS: down, left, right. CELL 128x192 (Vegeta/Nappa follow
+toon-manifest.json). ANCHORS: feet, centre, head.
+REFERENCES: talk.webp, kidnap-cast.json, each character's idle sheet from the table.
+ACCEPT: body, outfit and baseline identical to idle; only mouth, eyes, head and arms change.
+UPLOAD HERE: assets/incoming/CS-G6/<character>-talk.png, one per character + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
 ### CS-H1. Nail injury pose  (status: placeholder)  (namek-nail)
@@ -424,6 +524,7 @@ ACCEPT: lantern pole inside the cell; outline and shading match king-yemma.webp.
 POSE: kneeling, hand to the wound, breathing hard 2 (3 fps loop); slumped, fading 2 (no loop).
 DIRECTIONS: left, right, down. CELL: nail.png's cell. ANCHORS: feet, centre, head, wound.
 REFERENCES: namek-elder/nail.png, guru.png, cast.webp.
+UPLOAD HERE: assets/incoming/CS-H1/nail-injured.png + manifest.json (final home after integration: assets/namek-elder/)
 ```
 
 ### CS-H2. Porunga animation set  (status: partial)  (namek-wishes, namek-homecoming)
@@ -435,85 +536,104 @@ sink and fade 3. Portrait: 3 expressions in the style of porunga-portrait.png.
 DIRECTIONS: front. CELL: match porunga.png size, declare it in the manifest. One shared base
 baseline for rise and sink. No sky or energy baked in.
 REFERENCES: namek-wishes/porunga.png, porunga-portrait.png, manifest.json.
+UPLOAD HERE: assets/incoming/CS-H2/porunga-set.png + manifest.json (final home after integration: assets/namek-wishes/)
 ```
 
 ---
 
 # Part 3. Bosses
 
-### BS1. Boss gap filler: Frieza (1st), Recoome, Burter, Jeice, Captain Ginyu, Zarbon, Zarbon beast  (status: unverified)
+### BS1. Frieza (1st form) hand-drawn left profile  (status: optional: 5 of 23 left-row cells are mirrored)
 ```
 [paste Shared style header]
-BEFORE DRAWING: open each boss's manifest (encounter-motion/<id>.js) and list which of the
-AGENTS §3 boss clips are missing (telegraph, attack, recovery, hit, defeat). frieza-first.js
-says "Partial: profile cel artwork is mirrored for the symmetric costume".
-DRAW ONLY WHAT IS MISSING. Default expectation: recovery clip, 3 frames x 4 directions, 6 fps,
-no loop, per boss; and a hand-drawn left profile where it is mirrored.
-CELL 128x192 (Zarbon beast and large forms at their declared cell). ANCHORS: feet, centre,
-hands, muzzle.
-REFERENCES: encounter-motion/frieza-first.webp, ginyu-recoome.webp, ginyu-captain.webp,
-frieza-zarbon.webp, ginyu-guldo.webp (Complete benchmark, with anchors).
-ACCEPT: matches the boss's current face and colours exactly.
+Validated in game 2026-12-04: Frieza 1st, Recoome, Burter, Jeice, Ginyu, Zarbon and the Zarbon
+beast ALREADY have recovery clips and real rear views. Only Frieza's 1st form left row is
+partly mirrored (5 of 23 cells, to keep the tail on one side). Draw those 5 cells by hand ONLY
+if the owner does not accept the tail swap (AGENTS section 3 allows mirroring when the result
+is correct).
+CELL 128x192. ANCHORS: feet, centre, hands.
+REFERENCES: encounter-motion/frieza-first.webp + frieza-first.js.
+ACCEPT: tail on the correct side; same face and colours.
+UPLOAD HERE: assets/incoming/BS1/frieza-first-left.png + manifest.json (final home after integration: assets/encounter-motion/)
 ```
 
-### BS2. Great Ape gameplay clips: stomp, tail swat, hurt  (status: partial)
+### BS2. Great Ape distinct hurt and defeat  (status: partial: hurt cells read as idle, KO is a fade of hurt)
 ```
-[paste Shared style header; cell 256x320, feet (128,310)]
-CLIPS: stomp 5, tail swat 5, hurt 2 = 12 frames. DIRECTIONS: down, left, right.
-FPS: stomp 8, swat 10, hurt 10. ANCHORS: feet, centre, head, both fists, tail tip.
-REFERENCES: great-ape.webp + great-ape.json. ACCEPT: same body and 3.1x Goku scale; the head
-is never cropped.
+[paste Shared style header; cell override 256x320, feet (128,310)]
+great-ape.json already has idle 4, walk 6, roar 4, swipe 6, tail-cut 6 and hurt 2 in 4
+directions, but the hurt cells look like idle and the defeat is a fade of hurt. (Stomp and
+tail swat are new MOVES, not missing art: draw them only if the owner adds them to the fight.)
+CLIPS: hurt 2 (head snaps back, arms flail), defeat 3 (stagger, kneel, slump; last frame held)
+= 5 x 4 directions = 20. FPS: hurt 10, defeat 6 no loop. ANCHORS: feet, centre, head, both
+fists, tail tip.
+REFERENCES: great-ape.webp + great-ape.json. ACCEPT: hurt is clearly different from idle at
+gameplay size; same body and 3.1x Goku scale; head never cropped.
+UPLOAD HERE: assets/incoming/BS2/great-ape-hurt-defeat.png + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
-### BS3. Gohan moon transformation and Great Ape  (status: partial)  (gohan-moon)
+### BS3. Gohan moon transformation in-betweens  (status: partial: hard cut from Gohan to the ape)  (gohan-moon)
 ```
-[paste Shared style header]
-ASSET: gohan-moon is one static 512x512 image (assets/gohan-great-ape/moon-poses.webp).
-Draw: Gohan looks up at the moon 1, tense 1, swelling/fur 2, half-ape 1, full-ape roar 1,
-ape idle 4 (loop) = 10 frames, one front-ish view. CELL: declare yours (suggest 256x320 like
-great-ape.json). ANCHORS: feet, centre, head.
+[paste Shared style header; cell override 256x320, feet (128,310)]
+Today gohan-moon cuts hard from Gohan to a single 512x512 ape image
+(assets/gohan-great-ape/moon-poses.webp). Draw the transformation steps ONLY: looks up at the
+moon 1, tense 1, swelling/fur 2, half-ape 1 = 5 frames, one front-ish view. The ape itself is
+BS4. CELL 256x320. ANCHORS: feet, centre, head.
 REFERENCES: gohan-great-ape/moon-poses.webp, gohan-idle.png, great-ape.webp.
+ACCEPT: last step matches the first BS4 frame.
+UPLOAD HERE: assets/incoming/BS3/gohan-ape-transform.png + manifest.json (final home after integration: assets/gohan-great-ape/)
+```
+
+### BS4. Gohan moon ape: toon redesign to match the Great Ape  (status: off-style: realistic brown gorilla)  (gohan-moon)
+```
+[paste Shared style header; cell override 256x320, feet (128,310)]
+Gohan's moon ape is a realistic brown gorilla, not the toon Great Ape used for Vegeta
+(validated in game 2026-12-04). Redesign it in chunky toon style, the same family as
+great-ape.webp: same outline weight, cel shading, head and fist proportions. Keep Gohan's
+identity cues (his smaller build, his tail, torn clothes).
+CLIPS: roar 1, idle 4 (loop) = 5 frames, front-ish view. CELL 256x320, feet (128,310).
+ANCHORS: feet, centre, head. REFERENCES: great-ape.webp + great-ape.json,
+gohan-great-ape/moon-poses.webp, gohan-idle.png.
+ACCEPT: beside the Vegeta ape they read as the same toon family; head never cropped.
+UPLOAD HERE: assets/incoming/BS4/gohan-moon-ape.png + manifest.json (final home after integration: assets/gohan-great-ape/)
 ```
 
 ---
 
 # Part 4. NPCs
 
-### NP1. Bulma, Roshi, ChiChi  (status: partial)
+### NP1. Bulma and Roshi  (status: partial: static cast views with breathing/talk bob, left mirrored)
 ```
 [paste Shared style header]
-ASSET: real sheets (today one static view with procedural breathing and a mirrored left).
-CLIPS per character: idle 4 (4 fps loop), talk 4 (6 fps loop) = 8 frames x 4 directions.
-Each keeps outfit, hair and build from cast.webp. Left drawn separately (asymmetric hair,
-staff).
+ASSET: real sheets (today one static view with procedural breathing and talk bob, left
+mirrored). ChiChi is NOT included: she never appears in the game.
+CLIPS per character: idle 4 (4 fps loop), talk 4 (6 fps loop) = 8 frames x 4 directions x 2
+characters = 64. Each keeps outfit, hair and build from cast.webp. Left drawn separately
+(asymmetric hair, staff). Krillin's real idle is in CS-D1 and his talk in CS-G6.
 CELL 128x192. ANCHORS: feet, centre, head, hands.
-REFERENCES: cast.webp (bulma, roshi, chichi views), cast-toon/manifest.js.
+REFERENCES: cast.webp (bulma, roshi views), cast-toon/manifest.js.
+UPLOAD HERE: assets/incoming/NP1/<character>-idle-talk.png, character = bulma|roshi + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
 ### NP2. Villagers x7  (status: partial)
 ```
 [paste Shared style header]
-ASSET: idle 4 + talk 3 per villager (farmer, grandpa, granny, chef, girl, kid, masked) x 4
+ASSET (validated: farmer/grandpa/granny/chef use 4f idle + 2f talk pack sheets that repeat
+one pose with no mouth; girl/kid/masked are static cast views; these are original designs): idle 4 + talk 3 per villager (farmer, grandpa, granny, chef, girl, kid, masked) x 4
 directions. Walk sheets already exist (npc-walks/*.png); keep them and match their style and
 cell. CELL 128x192. ANCHORS: feet, centre, head.
 REFERENCES: npc-walks/*.png + manifest.json, cast.webp.
+UPLOAD HERE: assets/incoming/NP2/<villager>-idle-talk.png + manifest.json (final home after integration: assets/npc-walks/)
 ```
 
-### NP3. Dende talk and fuller walk  (status: partial)
+### NP4. Nail toon proportion redraw  (status: partial: 4 directions, idle 2f, talk 4f exist; proportions off)
 ```
 [paste Shared style header]
-CLIPS: talk 2 (6 fps loop), walk 6 (replaces 3) x 4 directions. CELL 128x192.
-ANCHORS: feet, centre, head. REFERENCES: namek-village/dende-idle.png, dende-talk.png,
-dende.json.
-```
-
-### NP4. Nail toon redraw  (status: partial)
-```
-[paste Shared style header]
-Today Nail is tall and realistic and front-only. Redraw in chunky toon proportions (head about
-a third), keeping his face, armour and Namekian colours. CLIPS: idle 4, walk 6, guard 2,
-talk 2 = 14 x 4 directions. CELL 128x192. ANCHORS: feet, centre, head.
+Nail already has 4 directions, idle 2f and gesture/talk 4f; he is stationary, so no walk. The
+only gap is proportion: taller and smaller-headed than the toon cast. Redraw in chunky toon
+proportions (head about a third), keeping his face, armour and Namekian colours.
+CLIPS: idle 2, talk 2 = 4 x 4 directions = 16. CELL 128x192. ANCHORS: feet, centre, head.
 REFERENCES: namek-elder/nail.png, guru.png, cast.webp (Piccolo).
+UPLOAD HERE: assets/incoming/NP4/nail-toon.png + manifest.json (final home after integration: assets/namek-elder/)
 ```
 
 ### NP5. King Kai  (status: partial)
@@ -522,6 +642,7 @@ REFERENCES: namek-elder/nail.png, guru.png, cast.webp (Piccolo).
 Single image today. CLIPS: idle 4, talk 4, hop 4 = 12 x 3 directions (down, left, right).
 CELL 128x192 (his own scale, declare if different). ANCHORS: feet, centre, head, antennae.
 REFERENCES: otherworld/king-kai.webp.
+UPLOAD HERE: assets/incoming/NP5/king-kai-sheet.png + manifest.json (final home after integration: assets/otherworld/)
 ```
 
 ### NP6. King Yemma  (status: partial)
@@ -530,6 +651,7 @@ REFERENCES: otherworld/king-kai.webp.
 Seated giant, single front view. CLIPS: idle 4, talk 4, stamp 2 = 10 frames. CELL: declare
 yours (current art is 386x360). ANCHORS: feet/base, mouth, hands.
 REFERENCES: otherworld/king-yemma.webp.
+UPLOAD HERE: assets/incoming/NP6/king-yemma-sheet.png + manifest.json (final home after integration: assets/otherworld/)
 ```
 
 ### NP7. Master Ren, toon redesign  (status: legacy-pixel)
@@ -539,6 +661,7 @@ ASSET: Cedar Village mentor, currently legacy pixel (assets/mentor.webp, 192x192
 Keep his role and identity (read the mentor draw in the game for details); draw him in toon.
 CLIPS: idle 4, talk 4, greet 3, walk 6 x 4 directions. CELL 128x192. ANCHORS: feet, centre.
 REFERENCES: mentor.webp, npc-walks/villager-1.png (nearest villager; he must NOT look like one).
+UPLOAD HERE: assets/incoming/NP7/master-ren.png + manifest.json (final home after integration: assets/campaign-cast/master-ren/ (new))
 ```
 
 ### NP8. Master Sora, toon redraw  (status: legacy-pixel)
@@ -548,6 +671,7 @@ ASSET: East Dojo master, currently 64x96 palette-reduced pixel. Keep his identit
 CLIPS (27 per direction set): walk 6 x 4 directions, idle 4, talk 4, bow 3, demonstration
 strike 4, hurt 2, knockdown 4. CELL 128x192. ANCHORS: feet, centre, hands.
 REFERENCES: campaign-cast/master-sora/master-sora.png + manifest.js.
+UPLOAD HERE: assets/incoming/NP8/master-sora.png + manifest.json (final home after integration: assets/campaign-cast/master-sora/)
 ```
 
 ### NP9. Training dummy  (status: placeholder)
@@ -555,119 +679,136 @@ REFERENCES: campaign-cast/master-sora/master-sora.png + manifest.js.
 [paste Shared style header]
 Prop: toon wooden/sandbag dummy, idle 1, hit wobble 3, broken 1. CELL 128x192, front view,
 feet baseline. REFERENCES: the training dummy in the Earth dojo (screenshot).
+UPLOAD HERE: assets/incoming/NP9/training-dummy.png + manifest.json (final home after integration: assets/campaign-cast/ (new folder training-dummy/))
+```
+
+### NP10. Yajirobe: idle, walk and beat poses  (status: partial: one image for every beat)
+```
+[paste Shared style header]
+ASSET: Yajirobe has a single image for all beats (and the slash still, CS-G1). Draw idle 2,
+walk 4 and two beat poses (2: eating/shrug and pointing/shouting) = 8 x 3 directions (down,
+left, right) = 24. CELL 128x192. ANCHORS: feet, centre, head, hands.
+REFERENCES: saiyan-bosses/yajirobe.webp + yajirobe.json.
+ACCEPT: same build, hat and sword as the current art; stays shorter than Goku.
+UPLOAD HERE: assets/incoming/NP10/yajirobe-sheet.png + manifest.json (final home after integration: assets/saiyan-bosses/)
 ```
 
 ---
 
 # Part 5. World art
 
-The "Cartoon restyle: world art" task is in progress. Re-check each WD row against what it lands; do not commission a piece that task already delivered. Benchmark for toon scenery: `assets/buildings-toon/*.webp`.
+Validated in game 2026-12-04: most ground, props and Namek scenery are already toon. The real clash is city paving (WD8). Rows below are only what the check found missing; several are optional. Benchmark for toon scenery: `assets/buildings-toon/*.webp`.
 
-### WD1. Ground tiles per biome  (status: legacy-pixel / in progress)
+### WD1. Waste and rock ground tiles  (status: toon but weakest: cracked clay and grey crackle have no outlines)
 ```
-[paste Shared style header; ignore character lines]
-ASSET: seamless ground tile sets, top-down 3/4, soft toon grass/earth, 3 px outline only at
-edges, no noise. 6 tiles per biome (base, 2 variants, edge to path, edge to water, corner):
-Earth grass, Earth desert, Earth snow, city paving, Namek (blue-green grass, green-tinted
-soil), Other World clouds. 48 tiles, 64x64 each, tile-safe.
-REFERENCES: ground-textures.png, ground-textures.js, buildings-toon/*.webp for palette.
-```
-
-### WD2. Terrain pieces  (status: legacy-pixel, verify)
-```
-[paste Shared style header; ignore character lines]
-Bridges (wood, stone), cliff lip, cliff wall, stairs, waterfall: 2 variants each, with
-matching 3 px outlines and top-left light. 12 pieces, size matches assets/terrain/*.png.
-REFERENCES: assets/terrain/*.png.
+[paste Shared style header]
+Validated in game: grass, forest, meadow, blossom, pine, snow, desert, beach and Namek /
+Other World ground are already toon and fine. Only WASTE (cracked clay) and ROCK (grey
+crackle) lack outlines. 3 tiles each (base, 2 variants) = 6, 64x64, tile-safe, 3 px outline at
+edges only. REFERENCES: ground-textures.png, buildings-toon/*.webp for palette. City paving
+is WD8.
+UPLOAD HERE: assets/incoming/WD1/ground-waste.png, ground-rock.png + manifest.json (final home after integration: assets/terrain/)
 ```
 
-### WD3. Props and forest detail  (status: partial)
+### WD8. City paving tiles: West City, Northgate, Sunport  (status: legacy-pixel: grey brick blobs, stair-stepped edges, no outline)
 ```
-[paste Shared style header; ignore character lines]
-30 props: trees (4), bushes (3), rocks (4), flowers, fence, signs, crates, barrels, lamps,
-banners, tents, campfire, boulders. Each with a soft foot shadow, transparent PNG, native
-size at gameplay scale (no scaling). One atlas + manifest.
-REFERENCES: world-props.webp, forest-detail.webp, scenery-atlas.webp.
-```
-
-### WD4. Interiors  (status: placeholder/partial)
-```
-[paste Shared style header; ignore character lines]
-Five top-down 3/4 room backdrops with separate prop PNGs: Kame House, Capsule Corp lab,
-gravity ship, Namek elder hall, Namek hut. Walkable floor area marked in the manifest.
-Backdrop 960x540, props transparent. REFERENCES: buildings-toon/*.webp, namek-scenery/*.webp.
+[paste Shared style header]
+The real ground clash in game: city paving is big grey brick blobs with pixel-stepped edges
+and no outline, beside toon NPCs. Redraw as toon paving. 2 tiles per city (base + variant)
+x 3 cities = 6, 64x64, tile-safe, 3 px outline at edges, soft top-left shading, a different
+paving colour/pattern for each city (West City grey slab, Northgate cold stone, Sunport warm
+sandy planks). Original design.
+REFERENCES: ground-textures.png, buildings-toon/*.webp (palette and outline).
+ACCEPT: next to Cedar Village NPCs at gameplay size it reads as the same toon world.
+UPLOAD HERE: assets/incoming/WD8/paving-<city>.png, city = westcity|northgate|sunport + manifest.json (final home after integration: assets/terrain/)
 ```
 
-### WD5. Dojo hall and courtyard  (status: placeholder, SVG)
+### WD2. Bridges (never shown in game)  (status: optional: art built by a script, never loaded)
 ```
-[paste Shared style header; ignore character lines]
-Repaint dojo-hall.svg and dojo-courtyard.svg as toon raster backdrops, same layout and
-walkable areas, 960x540. REFERENCES: assets/dojo-hall.svg, dojo-courtyard.svg,
-buildings-toon/dojo.webp.
-```
-
-### WD6. Other World  (status: partial)
-```
-[paste Shared style header; ignore character lines]
-King Kai's small planet (ground ring, tree, house), Snake Way segment tiles, cloud and halo
-tiles, Yemma's court floor. About 20 tiles/pieces. REFERENCES: otherworld/*, king-kai.webp.
+[paste Shared style header]
+bridge-wood.png and bridge-stone.png are built by scripts/build-terrain-art.py but no game code
+references them (code fix listed under "Not art"). Cliffs, lips, stairs are used and fine;
+the waterfall could not be found on screen (unverified). Redraw bridges ONLY if bridges are
+wanted: wood and stone, 3 px outline, top-left light; size matches assets/terrain/*.png.
+2 pieces. REFERENCES: assets/terrain/*.png.
+UPLOAD HERE: assets/incoming/WD2/bridge-wood.png, bridge-stone.png + manifest.json (final home after integration: assets/terrain/)
 ```
 
-### WD7. Namek zones  (status: partial)
+### WD4. Interior backdrops (feature not built yet)  (status: optional: only if interiors are added)
 ```
-[paste Shared style header; ignore character lines]
-Extra Namek tiles beyond namek-scenery: water edge, shoal, rocky ridge, crater, ship-wreck
-ground; 12 tiles. REFERENCES: namek-scenery/*.webp, namek-flight/namek-shore.webp.
+[paste Shared style header]
+Only two interiors exist (Cedar dojo hall and the gravity ship, both toon and fine). Kame
+House, Capsule Corp and the Namek hall/hut are exteriors only. This is a missing FEATURE (see
+"Not art"). If it is added: three top-down 3/4 room backdrops, Kame House, Capsule Corp lab,
+Namek hall/hut, 960x540 plus separate prop PNGs, walkable floor in the manifest.
+3 backdrops. REFERENCES: buildings-toon/*.webp, namek-scenery/*.webp.
+UPLOAD HERE: assets/incoming/WD4/interior-<name>.png + props + manifest.json (final home after integration: assets/buildings-toon/)
+```
+
+### WD5. Dojo hall and courtyard (low priority)  (status: optional: SVG renders as warm wood, no outline)
+```
+[paste Shared style header]
+dojo-hall.svg and dojo-courtyard.svg are loaded and sit well with the toon cast. Optional:
+repaint as toon raster backdrops, same layout and walkable areas, 960x540, with an outline.
+2 pieces. REFERENCES: assets/dojo-hall.svg, dojo-courtyard.svg, buildings-toon/dojo.webp.
+UPLOAD HERE: assets/incoming/WD5/dojo-hall.png, dojo-courtyard.png + manifest.json (final home after integration: assets/)
+```
+
+### WD6. Other World leftovers  (status: optional: Snake Way and King Kai planet are consistent toon)
+```
+[paste Shared style header]
+Snake Way (flat road) and King Kai's planet (flat green, toon house, tree, monkey) are already
+consistent. Optional polish: pixel-edged outline on the Kai-planet tree, Yemma's court floor
+(not seen on screen, unverified), 2 Snake Way edge pieces. About 4 pieces.
+REFERENCES: otherworld/*, king-kai.webp.
+UPLOAD HERE: assets/incoming/WD6/otherworld-tiles.png + manifest.json (final home after integration: assets/otherworld/)
 ```
 
 ---
 
 # Part 6. UI, HUD, icons, items
 
-Audit note: the UI was not visually reviewed here; start with a screenshot comparison before commissioning.
+Validated in game 2026-12-04: the HUD, item icons, touch controls and title are already toon. Only the rows below remain.
 
-### UI1. HUD kit  (verify)
+### UI2. Dialogue portraits for the 7 speakers with a letter badge  (status: partial: sprite-cell portraits exist for 14 of 24 speakers)
 ```
-[paste Shared style header; ignore character lines]
-Health, Ki and XP bars (frame + fill), form badges (base, SSJ), party portrait frames, level
-chip: 20 elements, rounded chunky, 3 px outline, top-left light. REFERENCES: a screenshot of
-the current HUD.
-```
-
-### UI2. Dialogue portraits  (partial)
-```
-[paste Shared style header; ignore character lines]
-16 portraits x 3 expressions (neutral, talking, hurt), 160x160: Goku, Gohan, Raditz, Piccolo,
-Krillin, Bulma, Roshi, ChiChi, Vegeta, Nappa, Kami, King Kai, Yemma, Dende, Nail, Guru.
+[paste Shared style header]
+Portraits are cropped sprite cells in a toon frame. Speakers with NO art show a letter badge:
+Master Ren, Master Sora, Kami, Bubbles, Ogre Guide, Saibaman and the villagers (Mira and
+the other villager types). ChiChi is not in the game: do not draw her.
+7 portraits x 3 expressions (neutral, talking, hurt) = 21, 160x160. The villager set is one
+shared style with a face per villager type (farmer, grandpa, granny, chef, girl, kid,
+masked); deliver Mira first. Match each speaker's in-game sprite design.
 REFERENCES: raditz-ssj-portrait.webp, encounter-motion/frieza-first-portrait.webp,
 namek-wishes/porunga-portrait.png.
+UPLOAD HERE: assets/incoming/UI2/portrait-<speaker>-<expression>.png, speaker = ren|sora|kami|bubbles|ogre|saibaman|villager-<type> + manifest.json (final home after integration: assets/portraits/ (new))
 ```
 
-### UI3. Item and inventory icons  (partial)
+### UI5. Map markers and quest icons  (status: optional: small vector diamonds, consistent but tiny)
 ```
-[paste Shared style header; ignore character lines]
-14 icons 64x64: training weights, charms (see docs/items-and-dojo-quest.md), 7 dragon balls,
-scouter, empty slot frame. REFERENCES: master-art-pack/20_items_ui/*.
-```
-
-### UI4. Touch controls and menu buttons  (verify)
-```
-[paste Shared style header; ignore character lines]
-D-pad, 5 action buttons, menu button, 8 menu frame pieces; normal and pressed: 14 elements.
+[paste Shared style header]
+Optional polish, not a style clash: quest start/active/done, shop, save, dojo, enemy camp
+and boss icons, 32x32. About 3 new ones beyond the diamond/arrow set.
+UPLOAD HERE: assets/incoming/UI5/marker-<name>.png + manifest.json (final home after integration: assets/ (ui))
 ```
 
-### UI5. Map markers and quest icons  (placeholder)
+### UI6. Chapter card frame and save slots  (status: partial: logo and cream buttons are toon; no chapter-card frame or save slots seen)
 ```
-[paste Shared style header; ignore character lines]
-Minimap diamond, edge arrow, quest start/active/done, shop, save, dojo, enemy camp, boss:
-10 icons 32x32.
+[paste Shared style header]
+Title logo and cream panel buttons already exist. Missing: a chapter card frame and 1
+save slot frame set (2 elements). Original design, no official marks.
+UPLOAD HERE: assets/incoming/UI6/chapter-card.png, save-slot.png + manifest.json (final home after integration: assets/ (ui))
 ```
 
-### UI6. Title and chapter cards  (missing/verify)
+### UI7. Goku preview render (title screen and Character menu)  (status: pixel-edged upscaled sprite)  (title, menu)
 ```
-[paste Shared style header; ignore character lines]
-Title logo, chapter card frame, 3 save slot frames: 5 elements. Original logo, no official
-marks.
+[paste Shared style header]
+Goku's preview on the title screen and in the Character menu is an upscaled sprite with
+pixel edges beside smooth toon UI. Draw a proper toon preview render (smooth edges, same
+outline weight as the HUD). 2 renders: front 3/4 pose, 256x384 (large preview), plus the
+smaller menu size. The form-change versions (Super Saiyan) are optional.
+REFERENCES: goku-toon/goku-idle.png (identity), ui-toon.css (frame), assets/cast-toon/cast.webp.
+UPLOAD HERE: assets/incoming/UI7/goku-preview.png + manifest.json (final home after integration: assets/goku-toon/)
 ```
 
 ---
@@ -676,86 +817,113 @@ marks.
 
 Effects stay out of character atlases. Each has its own origin and timing.
 
-### FX1. Auras  (legacy-pixel, pixel-aura.js)
+### FX1. Auras  (status: legacy-pixel (pixel-aura.js), no outline)
 ```
-[paste Shared style header; ignore character lines]
-Four auras (normal white, Super Saiyan gold, blue, Kaioken red) x 8-frame loop, soft toon
-flame layers, 128x192 cell, centred on the feet anchor, drawn BEHIND the body.
+[paste Shared style header]
+Three auras (normal white-blue, Super Saiyan GOLD, Kaioken red) x 8-frame loop = 24, soft toon
+flame layers, 128x192 cell, centred on the feet anchor, drawn BEHIND the body. Today the aura
+is a pale-blue translucent flame from the legacy pixel sprite; the SSJ aura captured as
+blue-white (a code/palette fix is also listed under "Not art").
 REFERENCES: hero-animation/charge-aura.png, charge-ssj-matched-24.png.
+UPLOAD HERE: assets/incoming/FX1/aura-<normal|ssj|kaioken>.png + manifest.json (final home after integration: assets/hero-animation/)
 ```
 
 ### FX2. Impacts and explosions
 ```
 [paste Shared style header; ignore character lines]
 Small (64x64), medium (128x128), large (256x256) bursts x 8 frames, no smoke baked in.
+UPLOAD HERE: assets/incoming/FX2/impact-<small|medium|large>.png + manifest.json (final home after integration: assets/)
 ```
 
 ### FX3. Spirit Bomb orb
 ```
 [paste Shared style header; ignore character lines]
 Grow 6 frames, hold 4 loop, throw loop 2; blue-white, 256x256 cell, centre origin.
+UPLOAD HERE: assets/incoming/FX3/spirit-bomb.png + manifest.json (final home after integration: assets/)
 ```
 
 ### FX4. Smoke, dust, scorch, debris
 ```
 [paste Shared style header; ignore character lines]
 Puff x 6, dust ring x 4, scorch mark (1), rubble x 5: 16 pieces.
+UPLOAD HERE: assets/incoming/FX4/fx-<smoke|dust|scorch|rubble>.png + manifest.json (final home after integration: assets/)
 ```
 
 ### FX5. Great Ape roar shockwave and stomp dust
 ```
 [paste Shared style header; ignore character lines]
 Roar ring 6 frames, stomp dust 8 frames, 256x128 cell, ground-plane ellipse.
+UPLOAD HERE: assets/incoming/FX5/ape-roar-ring.png, ape-stomp-dust.png + manifest.json (final home after integration: assets/)
 ```
 
-### FX6. Beam variants
+### FX6. Beam variants  (status: partial: blue beam is close to toon)
 ```
-[paste Shared style header; ignore character lines]
-Body, tip and impact for blue, gold, pink (Nappa blast) and death-beam: 8 frames per
-variant. REFERENCES: beam-body.webp, beam-plasma.webp, cinematic-kamehameha-continuous.svg.
-Continuous white-hot core, layered plasma, no tiled motif.
+[paste Shared style header]
+The blue Kamehameha is already a layered white-core beam, close to toon (edges slightly
+stepped, no outline). Draw body, tip and impact for gold, pink (Nappa blast) and the death
+beam: 8 frames per variant, 2 variants minimum (gold, pink) = 16; gold, pink and death beams
+were not captured in the check. REFERENCES: beam-body.webp, beam-plasma.webp,
+cinematic-kamehameha-continuous.svg. Continuous white-hot core, layered plasma, no tiled motif.
+UPLOAD HERE: assets/incoming/FX6/beam-<gold|pink|death>-<body|tip|impact>.png + manifest.json (final home after integration: assets/)
 ```
 
 ### FX7. Namek wish light
 ```
 [paste Shared style header; ignore character lines]
 Light pillar 4 frames, sky glow 3, sparkle 3: 10 frames, wide cell.
+UPLOAD HERE: assets/incoming/FX7/wish-light.png + manifest.json (final home after integration: assets/namek-wishes/)
 ```
-
 
 ---
 
+## Not art: code fixes found during validation
+
+These showed up while checking the game and cannot be fixed by drawing. They go to code, not to the art pipeline.
+
+1. **Great Ape head cut off.** At the top of the tail-cut shots on desktop the ape's head is above the frame (cutscene `saiyan-beats`, Spirit Bomb/ape beats, capture `cs-saiyan-beats-spirit-desktop/002`). Camera/staging in the saiyan-beats cutscene code (see `docs/CUTSCENES.md`, `saiyan-arrival.js` for the arrival scenes).
+2. **Clouds draw over Raditz and Goku in the King Kai scene.** `kingkai-meet` in `otherworld.js` (~232) draws the drifting cloud sprites after the actors; reorder so clouds draw behind.
+3. **Phone Journey footer buttons are clipped.** The Journey menu footer ("Save Test Checkpoint", Quit, Resume) is cramped at 390x844 and the first label is cut off. Button label set in `index.html` (~2948, `menuSaveButton`); fix the footer layout and shorten the label on narrow screens.
+4. **Talk state only used in the kidnap scene.** `cast-toon.js` (`KiCast.clip`, ~line 94) plays the talk clip only in kidnap; in finisher, saiyan-beats, afterlife, kingkai and the Namek scenes the speaker stays in plain idle. Wire every speaking line to the talk state.
+5. **Bridge art is never loaded.** `bridge-wood.png` and `bridge-stone.png` are built by `scripts/build-terrain-art.py` but no game code references them, so no bridge is ever shown.
+6. **Kame House, Capsule Corp and the Namek buildings have no interiors** (missing feature). Only the Cedar dojo hall and the gravity ship are walkable. The art for the three backdrops is WD4 (optional) once the feature exists.
+7. **The SSJ aura looked blue-white instead of gold** in the capture (`pixel-aura.js`). A palette/code fix; the new aura art is FX1.
+8. **In the Namek finale and homecoming the cast is about 30-40 px tall on desktop.** Too small against the 128x192 cell and the rest of the game; scene scale in `namek-homecoming.js` and the finale scene.
+
 ## Priority order (whole game)
 
-Ranked by how much of the game players see, then by how many scenes an asset fixes. Order of tiers: hero and common enemies, main cast in cutscenes, bosses, NPCs, world and UI, effects.
+Ranked by how much of the game players see, then by how many scenes an asset fixes. Tiers: hero and common enemies, main cast in cutscenes, bosses, NPCs, world and UI, effects. Exceptions to the tier order: HR7 (identity bug, cheap) goes first, and UI7 (seen on every launch) goes with the playable fighters.
 
-| Rank | Assets | Why | Scenes / areas unblocked |
-|---|---|---|---|
-| 1 | HR3 Earth enemy pack | most-seen enemies; motion is procedural | 3 areas, every Earth fight |
-| 2 | HR1 Piccolo playable | playable fighter with no combat art | 3 areas |
-| 3 | HR2 Gohan playable | playable fighter with single-pose actions | 5 areas |
-| 4 | HR4 Saibaman, HR5 boss recovery clips | common fights, §3 boss minimum | 1 chapter + 4 fights |
-| 5 | CS-G6 talk frames, UI2 portraits | every dialogue shows them | about 20 scenes |
-| 6 | CS-E1 Piccolo shield | one asset, two scenes | 2 scenes |
-| 7 | CS-A1 Raditz carry | the most visible open item in the opening story | 1 scene (kidnap) |
-| 8 | Spirit Bomb group: CS-D1, CS-B2, CS-C2, CS-C1, CS-C3, CS-C4, FX3 | largest single gap | 1 scene (saiyan-beats) |
-| 9 | Finisher group: CS-E2, CS-B1, CS-A2 | fixes all open poses of one scene | 1 scene (finisher) |
-| 10 | CS-F1, CS-F2, BS2, FX5 (Great Ape) | boss spectacle | 1 fight, 1 scene |
-| 11 | CS-H2 Porunga, CS-H1 + NP4 Nail, NP3 Dende | Namek set pieces | 4 scenes |
-| 12 | BS1 other bosses, CS-G3 Kami, CS-G5 Ogre, CS-G4 Bubbles | story bosses and other-world scenes | 4 scenes |
-| 13 | NP1, NP2, NP5, NP6 stationary NPCs | idle/talk polish | many areas |
-| 14 | NP7, NP8 masters (legacy pixel) | style mismatch in two towns | 2 areas |
-| 15 | WD1-WD7 world art | after the world restyle task lands | all areas |
-| 16 | UI1, UI3-UI6 | after a screenshot comparison | every screen |
-| 17 | FX1, FX2, FX4, FX6, FX7, CS-G1, CS-G2, BS3, NP9 | polish | various |
+"Original" = an original (non-Dragon Ball) design, so the coordinator can produce it without owner art: Earth enemies, villagers, Master Ren and Sora, the dummy, world, UI and effects. Everything else is a Dragon Ball cast design that follows the approved in-game art and needs the owner's art or approval.
+
+| Rank | Assets | Why | Scenes / areas unblocked | Original (no owner art needed) |
+|---|---|---|---|---|
+| 1 | HR7 Piccolo turban fix | identity bug in every side/rear view; also fixes CS-E1, CS-E2 | playable, cast, sparring boss | no (Dragon Ball cast) |
+| 2 | HR3 Earth enemy pack, HR6 KO fall (enemies) | most-seen enemies; motion and KO are procedural | 3 areas, every Earth fight | yes |
+| 3 | HR1 Piccolo playable, HR6 (Piccolo KO) | playable fighter with no combat art | 3 areas | no |
+| 4 | HR2 Gohan playable | single-pose actions | 5 areas | no |
+| 5 | UI7 Goku preview | on screen at every launch and in every menu | title, menu | no (from existing Goku art) |
+| 6 | HR4 Saibaman, HR5 boss recovery clips | common fights, section 3 boss minimum | 1 chapter + 4 fights | no |
+| 7 | CS-G6 talk frames, UI2 portraits | every dialogue shows them (7 speakers still show a letter badge) | about 20 scenes | UI2 yes for Ren, Sora, Bubbles' frame, villagers; Kami, Saibaman, Ogre follow in-game art |
+| 8 | CS-E1 Piccolo shield | one asset, one scene | 1 scene | no |
+| 9 | CS-A1 Raditz carry | most visible open item in the opening story | 1 scene (kidnap) | no |
+| 10 | Spirit Bomb group: CS-D1, CS-B2, CS-C2, CS-C1, CS-C4, FX3 | largest single gap | 1 scene (saiyan-beats) | FX3 only |
+| 11 | Finisher group: CS-E2, CS-B1, CS-A2 | fixes all open poses of one scene | 1 scene (finisher) | no |
+| 12 | Great Ape: BS2 hurt/defeat, CS-F1 shrink, CS-F2, BS4 + BS3 (moon ape), FX5 | boss spectacle; moon ape must match the Great Ape | 1 fight, 2 scenes | FX5 only |
+| 13 | Namek set pieces: CS-H2 Porunga, CS-H1 + NP4 Nail | Namek story scenes | 3 scenes | no |
+| 14 | CS-G3 Kami, CS-G5 Ogre, CS-G4 Bubbles, NP10 Yajirobe + CS-G1, CS-G2 | other-world and arrival scenes | about 5 scenes | no |
+| 15 | NP1, NP2, NP5, NP6 stationary NPCs | idle/talk polish | many areas | NP2 yes |
+| 16 | NP7 Ren, NP8 Sora (legacy pixel), NP9 dummy | style mismatch in two towns | 2 areas | yes |
+| 17 | WD8 city paving, WD1 waste and rock | the real ground clash is city paving | 3 cities | yes |
+| 18 | FX1 auras, FX2, FX4, FX6, FX7 | polish | various | yes |
+| 19 | Optional: BS1, CS-C3, WD2, WD4, WD5, WD6, UI5, UI6 | only if the owner wants them | various | WD, UI yes |
 
 ## Totals
 
-See the summary table: 58 assets (one request each), 2,360 frames/tiles/elements in total (the three tables above are generated from the same list). Cutscene-only items: 21 assets, 443 frames. Frames for HR3 and HR4 use the minimum counts in the prompts; the stretch frames mentioned there are extra.
+See the summary table: 58 assets (one request each), 2,023 frames/tiles/elements in total. Cutscene-only items: 21 assets, 426 frames. Frames for HR3 use the minimum counts in the prompt (2-frame telegraph); the stretch frames are extra.
 
 ## How to deliver
 
-- Drop files in `assets/incoming-art/<id>/` (new folder, one per request id, e.g. `assets/incoming-art/CS-A1/`). Do not edit existing assets.
+- Drop files in `assets/incoming/<id>/` (new folder, one per request id, e.g. `assets/incoming/CS-A1/`). Do not edit existing assets.
 - Name files `<character>-<clip>.png`, e.g. `raditz-carry.png`, `piccolo-punch.png`, `great-ape-fall.png`. One PNG per clip: rows = directions in the order down, up, left, right; columns = frames.
 - Next to each file add a manifest stub `<name>.json`:
 
