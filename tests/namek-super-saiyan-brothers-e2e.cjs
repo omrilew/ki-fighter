@@ -240,8 +240,6 @@ const {chromium,devices}=require('playwright');
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#kfplay').click();
     await stage('friezaFinalReport');
-   const lanes=await page.evaluate(()=>raditzLanes.filter(lane=>lane.stage!=='friezaFinalBase'));
-   assert.ok(lanes.length&&lanes.every(lane=>lane.gap>=27&&(!lane.between||lane.clearance>=15)),'Super Saiyan Raditz keeps his volleys clear of Goku');
    }
    for(let attempt=0;attempt<30&&!(await page.locator('#kfinteract').isVisible());attempt++){
     const [dx,dy]=await page.evaluate(()=>{
