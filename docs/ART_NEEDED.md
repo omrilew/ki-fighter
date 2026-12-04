@@ -887,11 +887,11 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 5. **Bridge art is never loaded.** `bridge-wood.png` and `bridge-stone.png` are built by `scripts/build-terrain-art.py` but no game code references them, so no bridge is ever shown.
 6. **Kame House, Capsule Corp and the Namek buildings have no interiors** (missing feature). Only the Cedar dojo hall and the gravity ship are walkable. The art for the three backdrops is WD4 (optional) once the feature exists.
 7. **Done (Batch 4): Super Saiyan charge aura reads gold.** Strengthened the amber edge and gold middle of the active cartoon aura, keeping the normal-form charge blue. The hand-drawn loops remain tracked under FX1.
-8. **In the Namek finale and homecoming the cast is about 30-40 px tall on desktop.** Too small against the 128x192 cell and the rest of the game; scene scale in `namek-homecoming.js` and the finale scene.
+8. **Done (Batch 5): Namek finale and homecoming cast framing.** Tightened the Western Shoal finale, Bulma’s report and the boarding shot. The wish ceremony returns to a close shot after Porunga leaves. Wide shots keep Porunga and the departing ship in frame.
 
 9. **Phone menu tab overflow.** At 320×690 the Journey menu "Techniques" tab label overruns its tab (`ui-toon.css`, `.menu-tabs button`).
 10. **Check: Super Saiyan charge loses ki.** Holding charge in SSJ at full ki drops ki (498 → 472) — the SSJ drain beats the charge rate. Confirm whether intended; if not, let charging outpace the drain.
-11. **Test follow-up (PR #76).** `tests/dialogue-duck-e2e.cjs` now checks that choices stay gated after a skip only `if(afterSkip.wasTyping)`; when the reveal had already finished, the check is silently skipped. Make the test always start the click while typing (e.g. a longer line) so the assertion always runs.
+11. **Done: dialogue skip regression.** The test skips during an active reveal and always checks the choice gate. It waits for the audio buses to restore after closing the dialogue.
 
 ## Priority order (whole game)
 
