@@ -233,6 +233,10 @@ function update(dt){
  if(stage==='patrol')spawnPatrol(patrol,142);
  if(stage==='complete'&&village().active()){village().update(dt);return}
  if(stage==='complete'&&village().completed())inland().update(dt);
+ if(stage==='complete'&&relay().peace()){
+  for(const enemy of g().enemies())if(enemiesById.has(enemy.id))g().removeEnemy(enemy.id);
+  return;
+ }
  if(stage==='complete'&&!p.fly){
   const atHideout=close(p,hideout,hideoutSafeRadius);
   if(!atHideout)for(const group of reinforcementGroups)if(close(p,group,46))spawnPatrol(group.units,66);
@@ -480,7 +484,7 @@ function mapSites(){
 }
 // Optional Frieza Force patrols roaming the shore after the briefing.
 function sideTargets(){
- if(stage!=='complete'||village().active())return [];
+ if(stage!=='complete'||village().active()||relay().peace())return [];
  return reinforcementGroups.filter(group=>group.units.some(unit=>!cleared.has(unit.id)))
   .map(group=>({x:group.x,y:group.y,id:'namek-patrols',label:'Frieza patrol'}));
 }
@@ -492,7 +496,7 @@ function actors(drawShip){
   ...(stage==='complete'&&village().completed()?elder().actors(hideout):[]),
   ...(stage==='complete'&&relayOpen()?relay().actors(refugeContact):[]),
   ...props.map(([src,x,y,size])=>({y,storyDraw:c=>visuals().draw(c,src,x,y,size)})),
-  {y:501,storyDraw:c=>drawShip(c,700,505,64)},
+  {y:501,storyDraw:c=>{if(!relay().departed())drawShip(c,700,505,64)}},
   {y:bunker.y,storyDraw:c=>visuals().building(c,'hall',bunker.x,bunker.y,84)},
   {y:hideout.y,storyDraw:c=>root.KiCast?.draw(c,'bulma',hideout.x+24,hideout.y-2,{dir:'left'})},
   stage==='signal'||stage==='hideout'

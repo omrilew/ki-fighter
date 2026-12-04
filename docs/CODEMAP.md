@@ -35,6 +35,7 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | namek-surface.js | KiNamekSurface | the Namek surface; its `inland()` routes to the next three |
 | namek-wishes.js | KiNamekWishes | The Dragon Ball ceremony and Piccolo’s arrival shots |
 | namek-frieza.js | KiFriezaChapter | Frieza’s Western Shoal arrival and first transformation cutscenes |
+| namek-homecoming.js | KiNamekHomecoming | the postwar route, Porunga’s restoration, village visuals and the Yardrat departure |
 | namek-nail.js | KiNailChapter | Nail’s cove, fusion and the return to Raditz |
 | namek-village.js / namek-elder.js / namek-relay.js | | Moori / Grand Elder / the relay raid through The Emperor Arrives (`stage`) |
 | chapter-test.js | KiChapterTest | in-memory chapter sessions: `list`, `seed(id)` |

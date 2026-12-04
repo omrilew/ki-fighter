@@ -39,7 +39,8 @@ const entries=[
  ['namek-frieza','The Emperor Arrives',19,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaBattleNext'}},{x:931,y:617})],
  ['namek-frieza-second','The Emperor Unbound',20,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaSecondNext'}},{x:931,y:617})],
  ['namek-frieza-third','Under Fire',21,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaThirdNext'}},{x:937,y:617})],
- ['namek-super-saiyan-brothers','Super Saiyan Brothers',22,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaFinalNext'}},{x:951,y:628})]
+ ['namek-super-saiyan-brothers','Super Saiyan Brothers',22,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaFinalNext'}},{x:951,y:628})],
+ ['namek-homecoming','The Planet That Lived',23,namek({stage:'complete',village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:'friezaFinalBeyond',showdown:1}},{x:1127,y:441})]
 ];
 root.KiChapterTest={
  list:entries.map(([id,label])=>({id,label})),

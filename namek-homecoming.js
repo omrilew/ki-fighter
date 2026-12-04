@@ -1,0 +1,151 @@
+/* Namek's restoration and the departure for Yardrat. */
+(function(root){
+'use strict';
+const {at}=root.KiNamekGeo;
+const hideout=at(1127,441),village=at(1108,323),dock=at(725,525);
+const targets={friezaFinalBeyond:hideout,namekRestore:village,namekDeparture:dock};
+const objectives={friezaFinalBeyond:'Collect Bulma’s Dragon Balls',namekRestore:'Bring the Dragon Balls to Dende',
+ namekDeparture:'Meet the brothers at the ship',yardratBound:'Yardrat awaits'};
+const beats={
+ friezaFinalBeyond:[
+  ['Bulma','The planet’s steady. We ran a full scan. Namek is going to live.'],
+  ['Bulma','Krillin recovered three Dragon Balls on the shoal. Here are two more. Dende has the last pair in Moori’s village.'],
+  ['Goku','Seven again. Let’s bring everyone home.']
+ ],
+ namekRestore:[
+  ['Dende','All seven are here. Grand Elder, I hope you can hear me.'],
+  ['Porunga','I hear you, child of Namek. Speak your wishes.'],
+  ['Dende','Bring back everyone who died on Namek in this war.'],
+  ['Porunga','Their lives are restored. Speak your second wish.'],
+  ['Dende','Restore the homes, fields, and springs the fighting destroyed.'],
+  ['Porunga','The land is whole again. One wish remains.'],
+  ['Dende','Bring the scattered survivors home, to the villages where they belong.'],
+  ['Grand Elder Guru','Dende. You brought our people back. Now we can rebuild our lives.'],
+  ['Piccolo','Look at that. Lights in the houses again.']
+ ],
+ namekDeparture:[
+  ['Bulma','The Force marked a world called Yardrat for invasion. It’s in their navigation logs.'],
+  ['Raditz','Then we’d better get there first and warn them.'],
+  ['Vegeta','I saw you two fight together. I want to learn how you knew where the other would be.'],
+  ['Goku','Come with us, then. We’ll find out what the Yardrats can teach all three of us.'],
+  ['Bulma','Coordinates locked. Next stop, Yardrat.']
+ ]
+};
+const holds={namekRestore:[0,1550,1000,1250,1100,1250,1150,1100],namekDeparture:[0,0,0,0,2350]};
+const next={friezaFinalBeyond:'namekRestore',namekRestore:'namekDeparture',namekDeparture:'yardratBound'};
+const active=stage=>Object.hasOwn(objectives,stage);
+const restored=stage=>stage==='namekDeparture'||stage==='yardratBound';
+const clamp=t=>Math.max(0,Math.min(1,t));
+const litWindows=({x,y})=>[[x-14,y-21],[x+13,y-17]];
+function home(c,hut,damaged,lit=false){
+ const {x,y,hall}=hut;
+ if(damaged&&!hall){
+  c.save();
+  c.fillStyle='#675745';c.beginPath();c.ellipse(x,y-3,23,10,0,0,Math.PI*2);c.fill();
+  root.KiNamekVisuals.draw(c,'rocks',x-9,y,26);
+  root.KiNamekVisuals.draw(c,'rocks',x+12,y-1,22);
+  c.restore();
+  return;
+ }
+ root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53);
+ if(lit){
+  for(const [wx,wy] of litWindows(hut)){
+   const light=c.createRadialGradient(wx,wy,1,wx,wy,10);
+   light.addColorStop(0,'#ffcf75b0');light.addColorStop(1,'#ffcf7500');
+   c.fillStyle=light;c.fillRect(wx-10,wy-10,20,20);
+  }
+ }
+}
+function garden(c,x,y,t,living){
+ c.save();
+ c.translate(x,y);
+ for(let row=0;row<3;row++){
+  const offset=(row-1)*6;
+  c.fillStyle=living?'#796047':'#5e5044';
+  c.beginPath();c.ellipse(0,offset,17,2.6,-.14,0,Math.PI*2);c.fill();
+  if(!living)continue;
+  for(let col=0;col<6;col++){
+   const px=-13+col*5,py=offset-px*.14;
+   c.fillStyle=col%3===0?'#ffe29a':'#84bd62';
+   c.beginPath();c.ellipse(px,py-1.5,1.8,2.5,.18*Math.sin(t*2+col),0,Math.PI*2);c.fill();
+  }
+ }
+ c.translate(40,13);
+ c.fillStyle='#857564';c.beginPath();c.ellipse(0,0,13,7,0,0,Math.PI*2);c.fill();
+ if(living){
+  c.fillStyle='#4caeb3';c.beginPath();c.ellipse(0,-1,10,5,0,0,Math.PI*2);c.fill();
+  c.strokeStyle='#d3f2dcaa';c.beginPath();c.ellipse(0,-1,2+3*(.5+.5*Math.sin(t*3)),2,0,0,Math.PI);c.stroke();
+ }
+ c.restore();
+}
+function villagePeople(c,x,y,t,showGuru,speaker,travel=0){
+ root.KiNamekVillage.drawDende(c,{x:x+21+travel,y:y+10,row:2,travel:Math.abs(travel*3)},t,!!travel,speaker==='Dende');
+ if(showGuru)root.KiNamekElder.drawGuru(c,x-24,y-14,t,speaker==='Grand Elder Guru');
+}
+function actors(stage){
+ const t=performance.now()/1000;
+ if(stage==='namekRestore'||restored(stage))return [
+  {y:village.y-8,storyDraw:c=>garden(c,village.x-68,village.y-16,t,restored(stage))},
+  {y:village.y+10,storyDraw:c=>villagePeople(c,village.x,village.y,t,restored(stage))},
+  ...(stage==='namekDeparture'?[{y:dock.y+10,storyDraw:c=>root.KiCast.draw(c,'raditz',dock.x+10,dock.y+10,{dir:'left',t})},
+   {y:dock.y-6,storyDraw:c=>root.KiEncounterSprites.draw(c,{x:dock.x+21,y:dock.y-6,variant:'saiyan-vegeta'},Math.PI,t)}]:[])
+ ];
+ return [];
+}
+function pulse(c,x,y,t,strength){
+ if(!strength)return;
+ c.save();c.globalAlpha=strength;
+ c.fillStyle='#ffe6a789';c.strokeStyle='#ffe3a3';c.lineWidth=1.4;
+ const p=t%1,r=5+70*p;
+ c.beginPath();c.ellipse(x,y,r,r*.35,0,0,Math.PI*2);c.stroke();
+ for(let i=0;i<18;i++){
+  const q=(p+i*.139)%1,a=i*2.399;
+  c.fillRect(x+Math.cos(a)*(10+q*56),y-q*67+Math.sin(a)*20,2,2);
+ }
+ c.restore();
+}
+function paint(c,w,h,background,scene,stage,drawVegeta){
+ const {shot,speaker,line,start,sceneStart}=scene;
+ const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
+ const wish=stage==='namekRestore',launch=stage==='namekDeparture',mobile=w<h;
+ const baseline=h*(wish?.48:.39),k=wish?Math.min(w/192,baseline/204):mobile?.94:1.08;
+ const {x,y}=shot;
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-x,-y);
+ background(c,x-w/(2*k),y-baseline/k,w/k,h/k,false);
+ const draw=(id,dx,dy,options={})=>root.KiCast.draw(c,id,x+dx,y+dy,{t:elapsed,dir:dx>0?'left':'right',
+  talk:speaker.toLowerCase()===id,...options});
+ if(wish){
+  const rise=line===1?clamp(t/1.25):line>1&&line<7?1:line===7?1-clamp(t/.85):0;
+  const flare=[2,4,6].includes(line)?Math.sin(clamp(t/1.05)*Math.PI):0;
+  c.fillStyle='rgba(16,29,48,'+rise*.46+')';c.fillRect(x-w/(2*k),y-baseline/k,w/k,h/k);
+  const rebuilt=line>4||line===4&&t>=.52;
+  for(const hut of root.KiNamekVillage.houses)home(c,hut,!rebuilt,rebuilt);
+  garden(c,x-68,y-16,elapsed,rebuilt);
+  root.KiNamekWishes.summon(c,shot,elapsed,rise,flare,speaker==='Porunga');
+  if(line<8)root.KiNamekWishes.balls(c,shot,elapsed,rise*.9);
+  if(line===3||line>=7)villagePeople(c,x,y,elapsed,true,speaker,line===7&&t<.75?22*(1-t/.75):0);
+  else villagePeople(c,x,y,elapsed,false,speaker);
+  draw('piccolo',-49,21);
+  draw('goku',45,22);
+  pulse(c,x,y,t,flare);
+ }else if(launch){
+  const departure=line===4?clamp(t/2):0,lift=departure**2*190;
+  root.KiNamekFlight.drawShip(c,700+departure*29,505-lift,68-departure*13);
+  const walk=line===3?clamp(t/.85):0;
+  if(!departure){
+   draw('goku',-19-14*walk,22-15*walk,{walk:walk>0&&walk<1});
+   draw('raditz',14-16*walk,27-15*walk,{walk:walk>0&&walk<1});
+   drawVegeta(c,{x:x+39-14*walk,y:y-5-13*walk,angle:Math.PI,talk:speaker==='Vegeta'},elapsed,walk>0&&walk<1);
+  }
+  draw('bulma',-52,8);
+  pulse(c,700,505,t,.75*Math.sin(departure*Math.PI));
+ }else{
+  draw('bulma',22,-4);
+  draw('krillin',-35,5);
+  draw('goku',-3,26);
+ }
+ c.restore();
+ root.KiNamekVisuals.lens(c,w,h);
+}
+root.KiNamekHomecoming={targets,objectives,beats,holds,next,active,restored,home,actors,paint};
+})(window);

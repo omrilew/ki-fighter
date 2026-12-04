@@ -26,6 +26,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-frieza-third | Third-form reveal, Piccolo evades, final-form warning | namek-frieza.js (`paintThird`) | Staged, awaiting owner review | Raditz and Goku cover Piccolo on Western Shoal. | Under Fire |
 | namek-frieza | Frieza arrives and begins transforming | namek-frieza.js (`paint`) | Staged, awaiting owner review | Only first-form Frieza appears in this chapter; the second-form reveal follows. | The Emperor Arrives |
 | namek-super-saiyan-brothers | Final-form reveal, three Saiyans fall, brothers awaken, 100% reveal and defeat | namek-frieza.js (`paintFinal`) | Staged, awaiting owner review | Vegeta lives and Krillin stays with him. The escape is still ahead. | Namek 19 |
+| namek-homecoming | Final strike, Porunga’s three wishes and Yardrat departure | namek-frieza.js / namek-homecoming.js | Staged, awaiting owner review | Yardrat follows in a separate chapter. | Namek 20 |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -113,6 +114,12 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Test: tests/<file>.cjs
 - Proof: screenshot / contact sheet path
 - Still open:
+
+### Namek homecoming — 2026-12-04
+- PR: [Namek homecoming](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-homecoming).
+- Frieza makes a last attempt on Krillin. The brothers intercept it and finish him. Porunga’s ceremony transitions from damaged village to restored homes and Guru’s return. The ship launches after the three Saiyans agree to go to Yardrat.
+- Test: `tests/namek-homecoming-e2e.cjs` covers the chapter on desktop and mobile. The showdown test covers Frieza’s last attack.
+- Proof: `namek-homecoming-proof/`.
 
 ### Western Shoal showdown — 2026-12-04
 - PR: [Western Shoal showdown](https://github.com/omrilew/ki-fighter/pulls?q=is%3Apr+head%3Afeature%2Fnamek-final-showdown).

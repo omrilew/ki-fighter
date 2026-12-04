@@ -164,6 +164,7 @@ function paint(c,w,h,background,hideout){
  root.KiNamekVisuals.lens(c,w,h);
 }
 root.KiNamekElder={
+ drawGuru:(c,x,y,t,talk)=>draw(c,'guru',x,y,t,talk),
  house,drawNail:(c,x,y,t,talking,row)=>draw(c,'nail',x,y,t,talking,row),nearby,target,interact,update,defeat,retry,actors,paint,load,
  cutscene:()=>scene?.button?.closest('dialog')?.open?'elder':null,
  save:()=>({stage,defeated:[...defeated],balls:stage==='complete'?[1]:[]}),
