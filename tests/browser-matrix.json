@@ -8,6 +8,7 @@
   "tests/hero-render.cjs",
   "tests/journey-location-e2e.cjs",
   "tests/kaioken-e2e.cjs",
+  "tests/ssj-charge-ki.cjs",
   "tests/kamehameha-e2e.cjs",
   "tests/king-kai-chase.cjs",
   "tests/menus.cjs",
