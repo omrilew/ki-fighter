@@ -108,26 +108,34 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
  const {shot,speaker,line,start,sceneStart}=scene;
  const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
  const wish=stage==='namekRestore',launch=stage==='namekDeparture',mobile=w<h;
- const departure=launch&&line===4?clamp(t/2):0,lift=departure**2*140;
- const baseline=h*(wish?.48:launch?.47:.39);
- const k=wish?Math.min(w/192,baseline/204):launch?(mobile?.86:.91):mobile?.94:1.08;
- const {x,y}=shot,cameraY=y-lift*.53;
+ // Desktop liftoff pulls back while the ship climbs, so the ship and Bulma (who speaks) stay in frame.
+ const departure=launch&&line===4?clamp(t/2):0,lift=departure**2*(mobile?140:80);
+ // Wish shots: line 0 (before Porunga rises) is a closer shot of the cast and the Dragon Balls.
+ // The wide shot keeps Porunga's head (about 186 units above the cast) in frame; on desktop it is
+ // height-bound and fills the space down to the story box.
+ const close=wish&&line===0;
+ const k=close?(mobile?w/145:h/190):wish?(mobile?Math.min(w/192,h*.48/204):h*.6/219):
+  launch?(mobile?.86:.8-.25*departure):mobile?.94:1.08;
+ const baseline=wish?(mobile||close?h*.48:h*.03+186*k):launch?h*(mobile?.47:.485):h*.39;
+ const {x,y}=shot,cameraY=close?y+8:y-lift*(mobile?.53:.36);
  c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-x,-cameraY);
  background(c,x-w/(2*k),cameraY-baseline/k,w/k,h/k,false);
- const draw=(id,dx,dy,options={})=>root.KiCast.draw(c,id,x+dx,y+dy,{t:elapsed,dir:dx>0?'left':'right',
-  talk:speaker.toLowerCase()===id,...options});
+ const staged=[];
+ const draw=(id,dx,dy,options={})=>{staged.push({id,x:x+dx,y:y+dy});
+  return root.KiCast.draw(c,id,x+dx,y+dy,{t:elapsed,dir:dx>0?'left':'right',talk:speaker.toLowerCase()===id,...options})};
  if(wish){
   const rise=line===1?clamp(t/1.25):line>1&&line<7?1:line===7?1-clamp(t/.85):0;
   const flare=[2,4,6].includes(line)?Math.sin(clamp(t/1.05)*Math.PI):0;
-  c.fillStyle='rgba(16,29,48,'+rise*.46+')';c.fillRect(x-w/(2*k),y-baseline/k,w/k,h/k);
+  c.fillStyle='rgba(16,29,48,'+rise*.46+')';c.fillRect(x-w/(2*k),cameraY-baseline/k,w/k,h/k);
   const rebuilt=line>4||line===4&&t>=.52;
   for(const hut of root.KiNamekVillage.houses)home(c,hut,!rebuilt,rebuilt);
   garden(c,x-68,y-16,elapsed,rebuilt);
   root.KiNamekWishes.summon(c,shot,elapsed,rise,flare,speaker==='Porunga');
   if(line<8)root.KiNamekWishes.balls(c,shot,elapsed,rise*.9);
-  if(line===3||line>=7)villagePeople(c,x,y,elapsed,true,speaker,line===7&&t<.75?22*(1-t/.75):0);
-  else villagePeople(c,x,y,elapsed,false,speaker);
-  draw('piccolo',-49,21);
+  const guru=line===3||line>=7,travel=line===7&&t<.75?22*(1-t/.75):0;
+  villagePeople(c,x,y,elapsed,guru,speaker,travel);
+  staged.push({id:'dende',x:x+21+travel,y:y+10},...guru?[{id:'guru',x:x-24,y:y-14}]:[]);
+  draw('piccolo',-56,33);   // clear of Guru's cushion when he returns
   draw('goku',45,22);
   pulse(c,x,y,t,flare);
  }else if(launch){
@@ -140,20 +148,24 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
    c.quadraticCurveTo(shipX-7,shipY+length*.72,shipX,shipY+length);
    c.quadraticCurveTo(shipX+8,shipY+length*.55,shipX+7,shipY-4);c.fill();
   }
-  root.KiNamekFlight.drawShip(c,shipX,shipY,68-departure*13);
+  const shipW=68-departure*13;
+  root.KiNamekFlight.drawShip(c,shipX,shipY,shipW);
+  staged.push({id:'ship',x:shipX,y:shipY,size:[shipW,shipW*.96]});
   const walk=line===3?clamp(t/.85):0;
   if(!departure){
    draw('goku',-19-14*walk,22-15*walk,{walk:walk>0&&walk<1});
    draw('raditz',14-16*walk,27-15*walk,{walk:walk>0&&walk<1});
    drawVegeta(c,{x:x+39-14*walk,y:y-5-13*walk,angle:Math.PI,talk:speaker==='Vegeta'},elapsed,walk>0&&walk<1);
+   staged.push({id:'vegeta',x:x+39-14*walk,y:y-5-13*walk});
   }
-  draw('bulma',-52,8);
+  draw('bulma',-84,12);   // beside the ship, not under its hull
   pulse(c,700,505,t,.75*Math.sin(departure*Math.PI));
  }else{
   draw('bulma',22,-4);
   draw('krillin',-35,5);
   draw('goku',-3,26);
  }
+ root.KiNamekVisuals.note(c,staged);
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
