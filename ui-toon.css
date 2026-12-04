@@ -427,7 +427,7 @@
 #kfg .ko-vol input[type=range]{--v:100%;flex:1 1 150px;max-width:170px;min-width:70px;height:28px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-x}
 #kfg .ko-vol input[type=range]::-webkit-slider-runnable-track{height:22px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(#fff6 0 35%,#0000 36%) 0 0/var(--v) 100% no-repeat,linear-gradient(var(--ki),var(--ki)) 0 0/var(--v) 100% no-repeat,#d9c28e;box-shadow:inset 0 3px 0 #0002}
 #kfg .ko-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-6px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 30% 25%,#fff,#ffe48a);box-shadow:0 3px 0 var(--ink)}
-#kfg .ko-sel select{flex:1 1 150px;max-width:170px;min-width:90px;min-height:40px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:#fffaf0;color:var(--ink);font:inherit;font-size:15px;font-weight:900}
+#kfg .ko-sel select{flex:1 1 150px;max-width:min(170px,100%);min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:#fffaf0;color:var(--ink);font:inherit;font-size:15px;font-weight:900}
 #kfg a.ko-link{text-decoration:none;color:var(--ink)}
 #kfg .ko-vol input[type=range]::-moz-range-track{height:16px;border:3px solid var(--ink);border-radius:14px;background:#d9c28e}
 #kfg .ko-vol input[type=range]::-moz-range-progress{height:16px;border-radius:14px;background:var(--ki)}
