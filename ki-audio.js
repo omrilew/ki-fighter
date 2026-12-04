@@ -101,14 +101,57 @@ function loopRange(buf){
  let a=0,b=n;while(a<span&&!loud(a))a++;while(b>n-span&&!loud(b-1))b--;
  r=[a/buf.sampleRate,b/buf.sampleRate];loopPoints.set(buf,r);return r;
 }
-function playFile(path,bus,{loop=false,gain=1,rate=1}={}){
+// SFX voice manager (pure logic, no Web Audio): per-name cooldown, per-name and
+// global polyphony caps with oldest-steal, and per-sound pitch/gain jitter.
+const SFX_JITTER={rate:.06,db:1.5};
+const JITTER_NAMES=['dash','land','blip','select','confirm','denied','pickup','punch','kick','hit','kiImpact','enemyHit'];
+function createVoiceManager({cooldown=.045,maxPerName=3,maxTotal=16,fade=.015,rand=Math.random,jitterNames=JITTER_NAMES}={}){
+ const active=[];let seq=0;const last=new Map();
+ const jit=new Set(jitterNames);
+ return {
+  active,
+  // null when the retrigger is too soon, else {steal:[entries], rate, gain, fade}
+  request(name,t){
+   const l=last.get(name);
+   if(l!==undefined&&t>=l&&t-l<cooldown)return null;
+   last.set(name,t);
+   const steal=[];
+   const same=active.filter(v=>v.name===name);
+   while(same.length>=maxPerName)steal.push(same.shift());
+   const rest=active.filter(v=>!steal.includes(v));
+   while(rest.length+1>maxTotal)steal.push(rest.shift());
+   let rate=1,gain=1;
+   if(jit.has(name)){rate=1+(rand()*2-1)*SFX_JITTER.rate;gain=Math.pow(10,(rand()*2-1)*SFX_JITTER.db/20)}
+   return {steal,rate,gain,fade};
+  },
+  add(name,handle){const e={name,handle,id:++seq};active.push(e);return e},
+  remove(e){const i=active.indexOf(e);if(i>=0)active.splice(i,1)},
+  drop(list){for(const e of list)this.remove(e)}
+ };
+}
+const sfxVoices=createVoiceManager();
+function playFile(path,bus,{loop=false,gain=1,rate=1,name=null}={}){
  const buf=buffers.get(path);
  if(!(buf instanceof AudioBuffer)){decode(path);return null}
- const c=A.ctx,s=c.createBufferSource(),g=c.createGain();
+ const c=A.ctx;
+ let req=null;
+ if(name&&!loop){
+  req=sfxVoices.request(name,c.currentTime);
+  if(!req)return null;
+  const t=c.currentTime;
+  for(const e of req.steal){
+   try{const g=e.handle.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+req.fade);e.handle.s.stop(t+req.fade+.005)}catch{}
+  }
+  sfxVoices.drop(req.steal);
+  rate*=req.rate;gain*=req.gain;
+ }
+ const s=c.createBufferSource(),g=c.createGain();
  s.buffer=buf;s.playbackRate.value=rate;g.gain.value=gain;s.connect(g);g.connect(bus);
  if(loop){const [a,b]=loopRange(buf);s.loop=true;s.loopStart=a;s.loopEnd=b;s.start(c.currentTime,a)}
  else s.start();
- return {s,g};
+ const h={s,g};
+ if(req){const e=sfxVoices.add(name,h);s.onended=()=>sfxVoices.remove(e)}
+ return h;
 }
 // a listed file: an AudioBuffer when ready, 'pending' while loading, null when
 // missing or failed (then the synthesised version plays)
@@ -267,16 +310,33 @@ function ensure(){
  if(!AC)return null;
  live=A=buildGraph(new AC({latencyHint:'interactive'}),false);
  loadManifest();
+ live.ctx.addEventListener?.('statechange',()=>{const st=live.ctx.state;if(st==='suspended'||st==='interrupted')wake();else if(st==='running'&&wanted&&!rig&&!fileMusic)startMusic(wanted)});
  for(const p of [...effectPaths(),...voicePaths()])decode(p);   // decoded up front: no delay on the first hit
  for(const [k,o] of [['attack',{}],['heavy',{}],['hurt',{}],['kiBlast',{}],['dash',{}],['kamehameha',{charge:.55}],['kamehamehaFire',{}],['charge',{n:0,intensity:.65}],['charge',{n:1,intensity:.65}],['transform',{}],['kaioken',{}],['ko',{}]])if(!files.voice[k])voicePrefill(voiceCacheKey(k,o),k,o);
  return live.ctx;
 }
 function unlock(){
  if(!ensure())return;
- if(live.ctx.state==='suspended')live.ctx.resume();
+ if(live.ctx.state!=='running')try{live.ctx.resume().catch(()=>{})}catch{}
  if(wanted&&!rig&&!fileMusic)startMusic(wanted);
 }
-for(const type of ['pointerdown','keydown','touchstart'])root.addEventListener?.(type,unlock,{passive:true});
+const pageHidden=()=>typeof document!=='undefined'&&document.visibilityState==='hidden';
+function wake(){
+ if(!live||pageHidden())return;
+ const st=live.ctx.state;
+ if(st==='suspended'||st==='interrupted'){try{live.ctx.resume().catch(()=>{})}catch{}}
+}
+// iOS only unlocks on a user-activation event (touchend/click/keydown); the
+// listeners stay for the whole session so a context the OS suspended again
+// is resumed by the next tap.
+for(const type of ['pointerdown','touchstart','touchend','click','keydown'])root.addEventListener?.(type,unlock,{passive:true,capture:true});
+root.addEventListener?.('pageshow',()=>{unlock();wake()});
+root.addEventListener?.('pagehide',()=>{try{live?.ctx.suspend()}catch{}});
+if(typeof document!=='undefined')document.addEventListener?.('visibilitychange',()=>{
+ if(!live)return;
+ if(pageHidden()){try{live.ctx.suspend()}catch{}}   // mute when the player switches away
+ else wake();
+});
 loadManifest();
 
 // ---------------------------------------------------------------- voices
@@ -662,11 +722,21 @@ const fx={
 const FILE_DUCK={kick:[.75,.05,.3],hit:[.55,.15,.8],charge:[.7,1.2,.8],beam:[.35,.8,1.2],transform:[.3,2.4,1.5],surge:[.65,.3,.8],kiImpact:[.8,.08,.4],fall:[.8,.1,.5]};
 function sfx(name){
  if(!enabled)return;
- if(!ensure()||live.ctx.state!=='running')return;
+ if(!ensure())return;
+ if(live.ctx.state!=='running'){
+  // suspended (backgrounded, or not yet unlocked): resume, then play it once if still fresh
+  if(pageHidden())return;
+  const t0=Date.now();
+  try{live.ctx.resume().then(()=>{if(live.ctx.state==='running'&&Date.now()-t0<600&&enabled)playSfx(name)},()=>{})}catch{}
+  return;
+ }
+ playSfx(name);
+}
+function playSfx(name){
  A=live;
  const f=fileFor('sfx',name);
  if(f==='pending')return;   // still decoding (the first moments after the first tap): stay quiet, don't mix in the synth
- if(f&&playFile(f.path,A.sfx)){const d=FILE_DUCK[name];if(d)duck(...d);return}
+ if(f){if(playFile(f.path,A.sfx,{name})){const d=FILE_DUCK[name];if(d)duck(...d)}return}   // null = held back by the voice manager
  fx[name]?.();
 }
 
@@ -1205,5 +1275,5 @@ function musicHold(depth){
  const p=A.duck.gain,t=now();
  p.cancelScheduledValues(t);p.setTargetAtTime(depth==null?1:Math.max(.05,Math.min(1,depth)),t,.25);
 }
-root.KiAudio={talkBlip,musicHold,music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+root.KiAudio={createVoiceManager,talkBlip,musicHold,music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);
