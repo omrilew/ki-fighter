@@ -126,6 +126,38 @@ const seeded = (chapter, patch, teleport, ready, until, done) => ({
   advance: 'story', until, done
 });
 
+// Namek finale (relay stages after the final-form reveal): seed the brothers chapter at a relay stage.
+// Stages with a story beat start on their own; the others need Interact at the stage's target.
+const relayStage = (stage, next) => ({
+  async setup(page) {
+    await page.goto(L.url, {waitUntil: 'domcontentloaded'});
+    await page.evaluate(([stage, key]) => {
+      const {save} = KiChapterTest.seed('namek-super-saiyan-brothers');
+      save.namekFlight.surface.relay = {stage, showdown: 1};
+      localStorage.setItem(key, JSON.stringify({...save, tbc: 'namek-homecoming'}));
+    }, [stage, L.KEY]);
+    await page.reload({waitUntil: 'domcontentloaded'});
+    await page.waitForFunction(() => document.querySelector('#kfplay.tb:not(:disabled)'));
+    await page.locator('#kfplay').click();
+    await page.waitForFunction(() => KiGame.isPlaying() || document.querySelector('#kfstory')?.open);
+    await levelUp(page);
+    await page.waitForTimeout(400);
+    if (await page.evaluate(() => document.querySelector('#kfstory')?.open)) return;
+    await page.evaluate(() => {
+      const goal = KiNamekRelay.target(), p = KiGame.player;
+      for (let r = 0; r < 23; r += 3) for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4, x = goal.x + r * Math.cos(a), y = goal.y + r * Math.sin(a);
+        if (!KiNamekSurface.solid(x, y)) { Object.assign(p, {x, y, vx: 0, vy: 0, fly: false}); return; }
+      }
+    });
+    await page.waitForFunction(() => document.querySelector('#kfinteract') && !document.querySelector('#kfinteract').hidden, null, {timeout: 8000});
+    await page.locator('#kfinteract').click();
+    await page.waitForFunction(() => document.querySelector('#kfstory')?.open, null, {timeout: 8000});
+  },
+  advance: 'story', until: new Function(`return KiNamekRelay.save().stage===${JSON.stringify(next)}&&!document.querySelector('#kfstory')?.open`),
+  done: new Function(`return KiNamekRelay.save().stage===${JSON.stringify(next)}`)
+});
+
 // ---- the table ----
 const SCENES = [
   {id: 'kidnap', region: 'earth', ...earthKidnap},
@@ -160,7 +192,13 @@ const SCENES = [
   {id: 'ship-arrival', region: 'namek', ...seeded('gravity', "save.namekFlight={stage:'arrival-ready',round:1};return save", () => Object.assign(KiGame.player, {x: 718, y: 510, vx: 0, vy: 0}),
     () => KiNamekFlight.save().stage === 'arrival-ready', () => KiNamekFlight.save().stage === 'landed' && !document.querySelector('#kfstory')?.open,
     () => KiNamekFlight.save().stage === 'landed')},
-  {id: 'namek-nail', region: 'namek', ...namek('namek-nail', {teleport: () => Object.assign(KiGame.player, KiNamekRelay.target())})}
+  {id: 'namek-nail', region: 'namek', ...namek('namek-nail', {teleport: () => Object.assign(KiGame.player, KiNamekRelay.target())})},
+  {id: 'namek-awakening', region: 'namek', ...relayStage('friezaFinalFall', 'friezaFinalFight')},
+  {id: 'namek-full-power', region: 'namek', ...relayStage('friezaFullPower', 'friezaFullFight')},
+  {id: 'namek-last-strike', region: 'namek', ...relayStage('friezaFinalReport', 'friezaFinalBeyond')},
+  {id: 'namek-homecoming-report', region: 'namek', ...relayStage('friezaFinalBeyond', 'namekRestore')},
+  {id: 'namek-restore', region: 'namek', ...relayStage('namekRestore', 'namekDeparture')},
+  {id: 'namek-departure', region: 'namek', ...relayStage('namekDeparture', 'yardratBound')}
 ];
 const SKIPPED = [
   {id: 'road-run', reason: 'no dedicated scene code exists (story-mode.js has no road-run beat); it is the continuous overworld run, not a staged cutscene to frame-capture'}

@@ -48,5 +48,6 @@
   "tests/cutscene-frames-namek-e2e.cjs",
   "tests/namek-frieza-third-e2e.cjs",
   "tests/namek-super-saiyan-brothers-e2e.cjs",
-  "tests/namek-homecoming-e2e.cjs"
+  "tests/namek-homecoming-e2e.cjs",
+  "tests/cutscene-namek-finale-e2e.cjs"
 ]

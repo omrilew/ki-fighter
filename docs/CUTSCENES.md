@@ -25,8 +25,13 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 | namek-frieza-second | Second-form reveal and Piccolo’s intervention | namek-frieza.js (`paintSecond`) | Staged, awaiting owner review | Piccolo forces Frieza back and covers Vegeta. Form three is the next handoff. | The Emperor Unbound |
 | namek-frieza-third | Third-form reveal, Piccolo evades, final-form warning | namek-frieza.js (`paintThird`) | Staged, awaiting owner review | Raditz and Goku cover Piccolo on Western Shoal. | Under Fire |
 | namek-frieza | Frieza arrives and begins transforming | namek-frieza.js (`paint`) | Staged, awaiting owner review | Only first-form Frieza appears in this chapter; the second-form reveal follows. | The Emperor Arrives |
-| namek-super-saiyan-brothers | Final-form reveal, three Saiyans fall, brothers awaken, 100% reveal and defeat | namek-frieza.js (`paintFinal`) | Staged, awaiting owner review | Vegeta lives and Krillin stays with him. The escape is still ahead. | Namek 19 |
-| namek-homecoming | Final strike, Porunga’s three wishes and Yardrat departure | namek-frieza.js / namek-homecoming.js | Staged, awaiting owner review | Yardrat follows in a separate chapter. | Namek 20 |
+| namek-super-saiyan-brothers | Final-form reveal before the last stand (relay `friezaFinalNext`) | namek-relay.js `interact` (~358); namek-frieza.js `paintFinal` (~142) | Re-staged, awaiting owner review | Fixed (Batch F): on desktop Frieza's and Vegeta's heads were cut off by the top edge; the desktop camera now fits the cast between an 8 px top margin and the story box. Open: none known | Namek 19, Batch F |
+| namek-awakening | Vegeta falls, Krillin reaches him, brothers turn Super Saiyan (`friezaFinalFall`) | namek-relay.js `showAwakening` (~382); namek-frieza.js `paintFinal` | Re-staged, awaiting owner review | New in PR #66, reviewed in Batch F. Fixed: same desktop head crop as above; phone camera zoomed in (k .94 to 1.04) and centred on the group. Open: the ascent aura streaks graze Krillin's legs on the ignition line; Goku and Raditz knock-back uses the `fall` lean, not a hit pose | Batch F |
+| namek-full-power | Frieza at 100% (`friezaFullPower`) | namek-relay.js `showFullPower` (~393); namek-frieza.js `paintFinal` | Re-staged, awaiting owner review | New in PR #66, reviewed in Batch F. Fixed: desktop head crop. Open: none known | Batch F |
+| namek-last-strike | Frieza's last shot at Krillin, the brothers finish him (`friezaFinalReport`) | namek-relay.js `showFinalVictory` (~400); namek-frieza.js `paintFinal` | Re-staged, awaiting owner review | New in PR #66/#68, reviewed in Batch F. Fixed: desktop head crop; lying Frieza touched the phone's right edge (phone camera moved 4 units right). Open: the Death Beam and counter-beams play only during the 2.15 s hold, so the review frame (after the hold) shows the aftermath | Batch F |
+| namek-homecoming-report | Bulma's report after the battle (`friezaFinalBeyond`) | namek-relay.js `interact` (~364); namek-homecoming.js `paint` (~107) | Re-staged, awaiting owner review | New in PR #68, reviewed in Batch F: no framing problem found. Open: Bulma hands over two Dragon Balls in the dialogue but none is drawn | Batch F |
+| namek-restore | Porunga's three wishes, Guru returns (`namekRestore`) | namek-homecoming.js `paint` (wish branch) | Re-staged, awaiting owner review | New in PR #68. Fixed (Batch F): desktop cast was about 80 px tall in the wide shot; the wide shot now fills the space down to the story box (cast about 90 px) and line 0 (before Porunga rises) is a closer shot; Piccolo moved clear of Guru's cushion when Guru returns. Open: on desktop the wide shots keep Porunga whole, so the cast stays small | Batch F |
+| namek-departure | The three Saiyans board the ship for Yardrat (`namekDeparture`) | namek-homecoming.js `paint` (launch branch) | Re-staged, awaiting owner review | New in PR #68. Fixed (Batch F): desktop cropped the top of the ship; on the liftoff line the ship left the frame and Bulma, the speaker, ended behind the story box. The desktop camera now pulls back while the ship climbs (lift 80, was 140) so the ship and Bulma stay in frame; Bulma stands beside the ship instead of under its hull. Open: Goku and Raditz walk into the ship's footprint on line 3 (boarding; the ship has no door/ramp layer, so they are drawn in front of the hull) | Batch F |
 | ship-launch / ship-arrival | Ship flight | namek-flight.js (103, 358) | Good (reference quality) | none; keep as the reference | — |
 | road-run | Road run | story-mode.js | Good (reference quality) | none; keep as the reference | — |
 
@@ -34,7 +39,8 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 
 The frame-capture tests are `tests/cutscene-frames-{earth,otherworld,namek}-e2e.cjs`, built on the shared runner `tests/lib/cutscene-frames-runner.cjs`. They capture the start, middle and end frames of each scene on desktop (1280x720) and phone (390x844) into the CI artifact `test-artifacts/cutscenes/`.
 
-- Covered: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet, kingkai-grad, return, gohan-moon, namek-elder, namek-landing, namek-village, namek-relay, ginyu-body-change, ginyu-restore, namek-wishes, namek-nail, namek-frieza, namek-frieza-second, ship-launch, ship-arrival.
+- Covered: kidnap, finisher, saiyan-beats, afterlife, kingkai-meet, kingkai-grad, return, gohan-moon, namek-elder, namek-landing, namek-village, namek-relay, ginyu-body-change, ginyu-restore, namek-wishes, namek-nail, namek-frieza, namek-frieza-second, ship-launch, ship-arrival, namek-super-saiyan-brothers, namek-awakening, namek-full-power, namek-last-strike, namek-homecoming-report, namek-restore, namek-departure (Batch F).
+- `tests/cutscene-namek-finale-e2e.cjs` (Batch F) checks every line of the seven finale and homecoming beats on desktop and phone: 8 px screen margin, feet above the story box, no overlapping bodies, touch controls hidden. The painted scenes record their cast with `KiNamekVisuals.note`.
 - Not covered: road-run (no dedicated scene code exists; it is the continuous overworld run). `tests/cutscene-kidnap-framing-e2e.cjs` checks that the dialogue box covers none of the kidnap cast; it also checks an 8 px on-screen margin for every cast member, and runs in CI since Batch D fixed the staging. The new frame checks only test that frames are not blank; the 8 newly covered scenes are not visually reviewed yet.
 - Per AGENTS §11, a scene becomes Done only after its frame test passes in CI and the owner has seen the proof.
 
@@ -289,6 +295,22 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 - Great Ape fall: the pack's KO draft was wired and reviewed, then held out (mid-air tumble, head cropped, baseline drift). saiyan-beats unchanged.
 - Asset cleanup: removed 506 unreferenced files (old Goku drafts, rejected candidates, legacy pixel atlases, previews) plus the rejected carry and Great Ape KO drafts; build-script sources kept.
 - Proof: Batch E contact sheet sent to the owner 2026-12-04.
+
+### Batch F — 2026-12-04
+- Scope: the content merged since 3a30861 (PRs #62, #65, #66, #68): the final-form reveal, awakening, 100% and last-strike beats on Western Shoal (namek-frieza.js `paintFinal`) and the homecoming report, wishes and departure (namek-homecoming.js `paint`). Super Saiyan Raditz (#65) is a gameplay ally and appears in the cutscenes through `KiCast` `surge`; no separate scene.
+- What was wrong: on desktop every Western Shoal beat cut off the tops of Frieza and the standing Vegeta at the top edge of the screen; lying Frieza touched the phone's right edge; the wish scene's desktop cast was about 80 px tall with 100 px unused above the story box; Piccolo's head overlapped Guru's cushion when Guru returned; the departure's desktop camera cut off the ship's dome, and at liftoff the ship left the frame while Bulma (the speaker) ended behind the story box; Bulma stood under the ship's hull.
+- What changed: namek-frieza.js `paintFinal` (`?v=batch-f1`) fits the cast height on desktop (k = min(1.12, h·0.6/99), head margin 3% of the height) and uses k 1.04 with a 4-unit right shift on phone; namek-homecoming.js `paint` (`?v=batch-f1`): height-bound desktop wide shot for the wishes, a closer shot on the first wish line, Piccolo at (-56, 33), Bulma at (-84, 12), and a desktop liftoff that pulls back (k 0.8 to 0.55, lift 80, camera follow 0.36); namek-visuals.js (`?v=staging-f1`) adds `note(c, cast)` so painted scenes record their cast for tests, plus body sizes for Piccolo, Frieza, lying Frieza and Vegeta.
+- Tests: new tests/cutscene-namek-finale-e2e.cjs (in the CI matrix); six finale rows added to tests/lib/cutscene-frames-runner.cjs; namek-homecoming, namek-super-saiyan-brothers, namek-frieza-third and namek-body-change e2e rerun.
+- Proof: Batch F contact sheet (batch-f-contact.png).
+- Still open: listed in the rows above. Missing art is listed below.
+
+#### Owner poses needed (Batch F, existing sprites used as stand-ins)
+- Goku and Raditz knocked back by Frieza's burst (stand-in: idle with the `fall` lean).
+- Vegeta collapsing and lying wounded (stand-in: the grounded encounter sprite), and Krillin kneeling beside him (stand-in: idle).
+- Goku and Raditz powering up together for the first Super Saiyan ignition (stand-in: the `charge` clip, Raditz's `windup`).
+- Goku and Raditz firing the finishing blasts at Frieza (stand-in: idle with painted beam lines and a flash).
+- Bulma handing over two Dragon Balls (no prop or pose drawn).
+- Goku, Raditz and Vegeta boarding the ship (stand-in: walk clip toward the hull; no ramp or door layer).
 
 ## Root causes
 
