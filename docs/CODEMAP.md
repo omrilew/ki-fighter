@@ -44,7 +44,7 @@ Cutscene status and known problems for every scene: [docs/CUTSCENES.md](docs/CUT
 
 ## World and art
 - **World:**
-  - overworld.js (KiWorld: chunks and terrain);
+  - overworld.js (KiWorld: chunks and terrain; `BRIDGES` where roads cross rivers, drawn in depth-sorted slices, `bridgeLift` used by `render()`);
   - explore.js (sites, bosses, cities, Dragon Balls);
   - villages.js;
   - atmosphere.js (particles, clouds).
