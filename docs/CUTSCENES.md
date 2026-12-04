@@ -124,6 +124,11 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Proof: `/tmp/claude-0/-home-user-ki-fighter/90a10208-ee5d-5ba0-8085-da284ae1c12c/scratchpad/cutscene-c2/contact.png`.
 - Still open: on phone, Raditz's hair sits at the left edge in the swap shots. Ginyu's "Change!" beam now aims at Goku's new chest height, not verified frame by frame.
 
+### Latest chapters review — 2026-12-04 (main f32336a)
+- Review only, no staging change: namek-super-saiyan-brothers, namek-awakening, namek-full-power, namek-last-strike, namek-homecoming-report, namek-restore, namek-departure, desktop 1280×720 and phone 390×844.
+- Tests: namek-super-saiyan-brothers-e2e, namek-frieza-third-e2e, cutscene-namek-finale-e2e (14/14) and namek-homecoming-e2e passed.
+- Still open: last strike plays in 0.6 s with no beam pose and the wrong target; no get-up after the knock-down; homecoming scale jumps (report ~270 px vs Porunga ~80 px); Guru pops out on restore lines 4–6; revived villagers never appear; no boarding beat at departure; ending text says Goku left while the player stays on Namek; Bulma ponytail/bob switch. Details and fixes: docs/ART_NEEDED.md "Review of the latest chapters", items 17–26.
+
 ### <id> — <date>
 - PR / commit:
 - What was wrong:
