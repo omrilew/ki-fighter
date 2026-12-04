@@ -330,3 +330,9 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 - **Effects are gameplay primitives.** Scenes reuse the combat effects, which are not framed for cinematic beats.
 - **No audio direction.** Scenes have no cue plan for music, stingers or voice.
 - Still open (coordinator review of the contact sheet): in the hand-painted Namek finale and homecoming scenes (namek-frieza.js `paintFinal`, namek-homecoming.js `paint`) the cast is drawn very small on desktop (about 30-40 px tall) because the scenes paint a wide map view instead of using the cutscene camera zoom; needs a closer camera pass.
+
+
+### Shared cast dialogue — 2026-12-04 (art audit batch 3)
+- Directed lines identify the current speaker, and legacy staged lines use the staging module's speaker cue.
+- Reused Bulma, Krillin and Roshi's compatible poses. Other speakers use motion on their current sprite, with combat and movement taking priority.
+- Proof and regression: desktop and mobile Namek departure captures in `tests/namek-homecoming-e2e.cjs` verify Bulma and Raditz swap speaking states on consecutive lines. New drawn talk sequences remain tracked as CS-G6 and NP1.
