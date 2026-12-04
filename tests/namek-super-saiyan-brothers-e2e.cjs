@@ -238,19 +238,16 @@ const {chromium,devices}=require('playwright');
    await page.waitForTimeout(1150);
    await shot('frieza-defeated');
    await line(/I gave it everything/);
-   await line(/stand alone/);
+   await line(/aiming at Krillin/);
    await line(/Vegeta’s alive/);
-   await line(/get everyone off Namek/);
+   await line(/bring everyone home/);
    await stage('friezaFinalBeyond');
-   await page.locator('#kftbc').waitFor({state:'visible'});
-   assert.match(await page.locator('#kftbc').innerText(),/Krillin is safe/);
-   await page.locator('#kftbc-continue')[action]();
    if(!mobile){
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#kfplay').click();
     await stage('friezaFinalBeyond');
-    assert.equal(await page.locator('#kftbc').evaluate(e=>e.open),false);
    }
+   assert.equal(await page.locator('#kftbc').evaluate(e=>e.open),false);
    assert.equal(await page.locator('[data-a=surge]').evaluate(e=>e.hidden),false);
    assert.deepEqual(errors,[]);
    const video=page.video();

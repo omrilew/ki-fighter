@@ -103,5 +103,5 @@ function paint(c,w,h,background,scene,ceremony,drawVegeta){
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
-root.KiNamekWishes={balls,paint,prepare};
+root.KiNamekWishes={balls,summon,paint,prepare};
 })(window);

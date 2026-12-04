@@ -132,7 +132,11 @@ function load(value){
  scene=null;
 }
 function actors(){
- const placement=huts.map(({x,y,hall})=>({y,storyDraw:c=>root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53)}));
+ const placement=huts.map(({x,y,hall})=>({y,storyDraw:c=>{
+  const relay=root.KiNamekRelay;
+  if(relay?.peace())root.KiNamekHomecoming.home(c,{x,y,hall},!relay.restored(),relay.restored());
+  else root.KiNamekVisuals.building(c,hall?'hall':'hut',x,y,hall?60:53);
+ }}));
  if(active()){
   placement.push({y:shelter.y,storyDraw:c=>root.KiCast.draw(c,'krillin',shelter.x,shelter.y,{dir:'left'})});
   placement.push({y:dende.y,storyDraw:c=>body(c,dende,performance.now()/1000,dende.walking)});

@@ -149,7 +149,8 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
  const fall=powerUp||report||falling&&line>=3?1:falling&&line===2?clamp((t-1.15)/.62):0;
  const ignition=falling&&line===4?clamp(t/3.55):powerUp||report||falling&&line>4?1:0;
  const surge=ignition>=.67,charging=ignition>0&&ignition<.89;
- const fullPower=report?1:powerUp?(line===0?0:line===1?clamp(t/1.9):1):0;
+ const lastShot=report&&line===1;
+ const fullPower=report&&line<2?1:powerUp?(line===0?0:line===1?clamp(t/1.9):1):0;
  const mobile=w<h,baseline=h*(mobile?.416:.395);
  const k=mobile?.94:1.12;
  const quaking=Math.sin(burst*Math.PI)+Math.sin(fullPower*Math.PI)+Math.sin(ignition*Math.PI);
@@ -163,12 +164,32 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
   talk:!report&&speaker.startsWith('Frieza')};
  if(falling&&line===0)Object.assign(enemy,t<.5?{poseClip:'charge',poseProgress:t/.5}
   :{poseClip:t<1.06?'beam':'recovery',poseProgress:clamp((t-.5)/.56)});
- if(report)enemy.groundedProgress=line===0?clamp(t/.85):1;
+ if(report){
+  if(lastShot&&t>.2&&t<.64)Object.assign(enemy,{poseClip:t<.45?'charge':'beam',poseProgress:clamp((t-.2)/.44)});
+  else enemy.groundedProgress=line===0?clamp(t/.85):1;
+ }
  root.KiEncounterSprites.draw(c,enemy,Math.PI,elapsed);
  if(change<1)pressure(c,x,y,elapsed,.95*Math.sin(change*Math.PI));
  if(powerUp&&line===1){
   pressure(c,x,y,elapsed,.34*fullPower+.60*Math.sin(fullPower*Math.PI));
   shockRing(c,x,y,clamp((t-1.27)/.74),'#ff8aac',84);
+ }
+ if(lastShot){
+  const fromX=x-12,fromY=y-25,aimX=shot.x+3,aimY=shot.y-23;
+  if(t>.44&&t<.83){
+   const travel=clamp((t-.44)/.25),end=clamp((t-.66)/.17);
+   c.save();c.globalAlpha=1-end;c.lineCap='round';c.strokeStyle='#ff5292';c.lineWidth=3;
+   c.beginPath();c.moveTo(fromX,fromY);c.lineTo(fromX+(aimX-fromX)*travel,fromY+(aimY-fromY)*travel);c.stroke();c.restore();
+  }
+  const impact=clamp((t-.80)/.63);
+  for(const [offset,color,width] of [[-12,'#7eeaff',6],[22,'#d1a3ff',3]]){
+   if(t<.62||t>1.45)continue;
+   c.save();c.globalAlpha=1-impact;c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';
+   c.beginPath();c.moveTo(shot.x+offset,shot.y+9);
+   const travel=clamp((t-.62)/.24);
+   c.lineTo(shot.x+offset+(x-shot.x-offset)*travel,shot.y+9+(y-24-shot.y-9)*travel);c.stroke();c.restore();
+  }
+  shockRing(c,x,y-7,impact,'#ffdf9b',66);
  }
  if(falling&&line===0){
   shockRing(c,x,y,burst,'#ff769d',117);
@@ -189,7 +210,7 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
    shockRing(c,bx,by,charging?clamp((ignition-.66)*3.4):0,'#ffdf74',60);
   }
   cast(c,id,bx,by,elapsed,{dir:'right',surge,charge:charging,fall:recoil*.055,talk:speaker.toLowerCase()===id,
-   flash:charging?Math.max(0,1-Math.abs(ignition-.67)*12):0});
+   flash:charging?Math.max(0,1-Math.abs(ignition-.67)*12):lastShot&&t>.62&&t<1?1-t:0});
  }
  if(charging){
   c.save();
