@@ -120,11 +120,25 @@ const {chromium,devices}=require('playwright');
    assert.equal(await page.evaluate(()=>KiGame.player.surge),false);
    assert.ok(await page.locator('[data-a=surge]').evaluate(e=>e.hidden));
    const hit=page.locator('[data-a=hit]');
-   const tapHit=()=>mobile?hit.tap():page.keyboard.press('j');
+   const tapHit=()=>mobile?hit.tap({timeout:1200}):page.keyboard.press('j');
    await page.waitForFunction(()=>baseTeam.raditz>0&&baseTeam.vegeta>0,null,{timeout:10000});
    await shot('three-saiyans');
-   await tapHit();
-   await page.waitForFunction(()=>KiNamekRelay.save().stage==='friezaFinalFall',null,{timeout:24000});
+   const lastStandDeadline=Date.now()+55000;
+   while(Date.now()<lastStandDeadline){
+    const remaining=await page.evaluate(()=>{
+     if(KiNamekRelay.save().stage!=='friezaFinalBase')return null;
+     const enemy=KiGame.enemies().find(e=>e.id==='namek-frieza-last-stand'),p=KiGame.player;
+     return enemy?[enemy.x-p.x,enemy.y-p.y]:null;
+    });
+    if(!remaining)break;
+    const distance=Math.hypot(...remaining);
+    if(distance>34)await steer(...remaining,85);
+    if(distance<44&&await page.evaluate(()=>KiGame.isPlaying())){
+     try{await tapHit()}catch(error){if(await page.evaluate(()=>KiGame.isPlaying()))throw error}
+    }
+    await page.waitForTimeout(110);
+   }
+   await stage('friezaFinalFall');
    await page.waitForTimeout(900);
    await shot('team-falls');
    await line(/Was that everything/);
