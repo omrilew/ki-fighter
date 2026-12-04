@@ -104,11 +104,12 @@ function draw(c,id,x,y,o={}){
  const speaker=root.KiCutscene?.speaker?.();
  const canTalk=!o.walk&&!o.fly&&!o.fall&&!o.surge&&!o.charge&&!o.pose&&!o.flash;
  const talking=canTalk&&(speaker?speaker.toLowerCase()===id||id==='roshi'&&speaker==='Master Roshi':o.talk);
- // Kidnap art for Raditz and Gohan depicts their earlier story outfits.
- const sharedTalk=id==='bulma'||id==='krillin'||id==='roshi';
+ // Bulma, Raditz and Gohan use their kidnap designs only on explicit scene cues.
+ const sharedTalk=id==='krillin'||id==='roshi';
  const talkClip=o.talkClip||!!(talking&&sharedTalk);
  if((o.carry||talkClip)&&drawSceneClip(c,id,x,y,dir,{...o,talkClip},t,m))return true;
  if(talking&&!o.talk)o={...o,talk:true};
+ const speech=talking?(1-Math.cos(t*13))*.5:0;
  lastClip[id]=o.walk?'walk':o.fly?'fly':o.pose||(talking?'talk-motion':'idle');
  if(id==='raditz'&&!o.fall&&drawRaditzMotion(c,x,y,dir,o,t))return true;
  if(o.walk&&!o.talk&&!o.fly&&!o.cry&&!o.fall&&!o.flash){
@@ -136,15 +137,16 @@ function draw(c,id,x,y,o={}){
   const phase=id==='gohan'&&motion===gohanMotion.walk&&o.gait!==undefined?o.gait/(2*Math.PI):t*motion.fps/motion.count;
   const frame=Math.floor(phase*motion.count)%motion.count,row=directionRows[dir]??0;
   const lift=o.lift||0,shadow=Math.max(.4,1-lift/40),k=motion.scale;
-  const bob=o.talk&&!o.walk?-Math.abs(Math.sin(t*7)):0,lean=o.lean||0;
+  const lean=(o.lean||0)+speech*.07;
   const [fw,fh]=[GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT];
   c.save();
   c.globalAlpha*=o.alpha??1;
   c.fillStyle='rgba(20,30,20,.28)';c.beginPath();c.ellipse(x,y+1,9*shadow,3*shadow,0,0,Math.PI*2);c.fill();
-  c.translate(x,y-lift+bob);
+  c.translate(x,y-lift);
   if(lean)c.transform(1,0,(flip?1:-1)*lean,1,0,0);
   if(o.fall)c.rotate((flip?-1:1)*Math.PI/2*Math.min(1,o.fall));
   c.imageSmoothingEnabled=true;
+  c.scale(1,1-speech*.065);
   const blit=()=>c.drawImage(motion.image,frame*fw,row*fh,fw,fh,-fw*k/2,-motion.feet*k,fw*k,fh*k);
   blit();
   if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=Math.min(1,o.flash)*.7;blit()}
@@ -156,8 +158,8 @@ function draw(c,id,x,y,o={}){
  let bob=0,squash=1,lean=0,shakeX=0;
  if(o.walk){bob=-Math.abs(Math.sin(t*9+ph))*1.6;lean=.05}
  if(o.lean)lean=o.lean;
- else if(o.talk){bob=-Math.abs(Math.sin(t*7))*1;squash=1+Math.sin(t*14)*.015}
- else squash=1+Math.sin(t*2.2+ph)*.012;                     // breathing
+ if(talking){lean+=speech*.07;squash=1-speech*.065}
+ else if(!o.lean)squash=1+Math.sin(t*2.2+ph)*.012;                     // breathing
  if(o.cry)shakeX=Math.sin(t*40)*.5;
  c.save();
  c.globalAlpha*=o.alpha??1;
@@ -167,7 +169,9 @@ function draw(c,id,x,y,o={}){
  c.translate(x+shakeX,y-lift+bob);
  if(lean)c.transform(1,0,(flip?1:-1)*lean,1,0,0);
  if(o.fall)c.rotate((flip?-1:1)*Math.PI/2*Math.min(1,o.fall));   // knocked down: tip over at the feet
- c.scale(flip?-1:1,squash);
+ // The static Bulma profile in cast.webp faces left.
+ const mirror=id==='bulma'&&(dir==='left'||dir==='right')?!flip:flip;
+ c.scale(mirror?-1:1,squash);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  c.drawImage(art,sx,sy,sw,sh,-w/2,-h,w,h);
  if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=Math.min(1,o.flash)*.7;c.drawImage(art,sx,sy,sw,sh,-w/2,-h,w,h)}   // hit flash: additive redraw of the sprite only
