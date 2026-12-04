@@ -2963,7 +2963,7 @@ menuCharacterButton.onclick=()=>openCharacter(menuCharacterButton,'stats');
     else{
       const fill=()=>KiAudio.listVoiceSets().then(({sets,names})=>{
         vsel.textContent='';
-        const short={off:'Off',default:'Mixed','brandon-single':'Adventurer','haeldb-single':'Grunts'};
+        const short={off:'Off',default:'Mixed',voicebosch:'VoiceBosch',"hero-effort":'Hero effort','screams-cc0':'Screams'};
         for(const n of ['off',...names.filter(x=>x!=='off')]){const o=document.createElement('option');o.value=n;o.textContent=short[n]||sets[n]?.name||n;vsel.append(o)}
         vsel.value=names.includes(KiAudio.voiceSet)?KiAudio.voiceSet:'off';
       });
