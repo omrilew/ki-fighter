@@ -893,6 +893,39 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 10. **Check: Super Saiyan charge loses ki.** Holding charge in SSJ at full ki drops ki (498 → 472) — the SSJ drain beats the charge rate. Confirm whether intended; if not, let charging outpace the drain.
 11. **Done: dialogue skip regression.** The test skips during an active reveal and always checks the choice gate. It waits for the audio buses to restore after closing the dialogue.
 
+## Review of the latest chapters (2026-12-04, main f32336a)
+
+Played in the running game on desktop 1280×720 and phone 390×844: "Namek 19: Super Saiyan Brothers" (PR #62, #65), "Western Shoal: Frieza at full power" (PR #66, framing #78) and "The Planet That Lived" (PR #68). Every cutscene line, all fights, the hand-offs, the ending and save/resume. Tests passed: `namek-super-saiyan-brothers-e2e`, `namek-frieza-third-e2e`, `cutscene-namek-finale-e2e` (14/14), `namek-homecoming-e2e`. No page errors, no softlock; objectives, journal and resume after the ending work, and the PR #78 case (Goku's feet under the box in friezaFinalFall line 4) is fixed. These are code fixes for the next batch; numbering continues the list above.
+
+### Fights (Western Shoal: base, Super Saiyan and 100% rounds)
+12. **High: fighters stack on one spot.** Vegeta, Frieza, Goku and Raditz overlap; Raditz parks right behind Goku and covers his legs, his Double Sunday flies through Goku before it reaches Frieza (it does hit, about 189 damage), and Frieza's HP bar is hidden. The boss telegraph, attack and hit are hard to read. Both viewports. Fix: give the ally and Vegeta flank positions clear of the player and the boss (`namek-relay.js` ally placement near `ally??=` ~476 and the flank/approach logic, Vegeta support offsets).
+13. **Medium: ghost Frieza when the 100% fight ends (desktop).** The fighting Frieza and the prone report Frieza are drawn together for about 200 ms (AGENTS.md §6.4), and Goku ends up standing on the downed Vegeta. `namek-relay.js` friezaFinalReport actor list (~738–743) and enemy removal.
+14. **Medium: phone callouts cover the fight.** The "SUPER SAIYAN RADITZ · DOUBLE SUNDAY!" banner lies across Goku and Frieza and the Senzu Bean toast covers Frieza. Move callouts clear of the fighters (`index.html` callout placement).
+15. **Low: boss attack label clipped.** Desktop: "Full-Power Death Beam" is cut off by the top edge and overlaps the boss nameplate and "Lv 23". Phone: a tree trunk draws over the label. `index.html` boss bar / telegraph label.
+16. **Medium (check): the finale has no challenge.** Base round about 2 s, SSJ about 4–8 s, 100% about 4–8 s; Goku lost at most 45 HP. Measured with chapter-test seed stats (Lv 22); confirm with normal campaign stats, then tune `finalForm`/`finalFull` HP and power scale in `namek-relay.js`.
+
+### Cutscenes
+17. **Medium: the last strike plays in about 0.6 s** (friezaFinalReport line 1, "He's aiming at Krillin", both viewports). It finishes while the line is still typing; Frieza's beam points at Vegeta, not Krillin; Frieza drops prone (~510 ms) before the counter-beams arrive; Goku and Raditz stay in idle and the beams start at their heads, not their hands (AGENTS.md §4). Stretch the beat to the line, aim at Krillin, use the beam pose and hand anchors. `namek-frieza.js` `paintFinal`, report branch.
+18. **Medium: no get-up after the knock-down** (awakening / friezaFinalFall line 0→1, both viewports). Goku and Raditz snap from the fall lean to standing at 0 ms of the next line. Vegeta is never knocked back although the line says "All three of you". `namek-relay.js` `showAwakening`, `namek-frieza.js` `paintFinal` hold/cue.
+19. **Low: phone cutscene framing.** The Western Shoal cast sits in the upper half with about 140 px of empty ground above the story box.
+20. **Medium: scale jumps in the homecoming.** Bulma's report shows the cast about 270 px tall on desktop (k=1.38; Goku looks upscaled and jaggy), against about 80 px in the Porunga wide shot and about 170 px at the ship. Pick one close-up scale. `namek-homecoming.js` `paint`, report branch. (The Dragon Balls are still not drawn there; already open.)
+21. **Medium: Guru pops in and out** (namek-restore): he appears on line 3, vanishes on lines 4–6 and returns on line 7 (`guru=line===3||line>=7` in `paint`, wish branch). Keep him on screen once he is revived.
+22. **Medium: the revived Namekians never appear** (namek-restore lines 2–8). The wishes revive the dead and bring survivors home, Guru says "you brought our people back", but the village holds only Guru and Dende (`villagePeople`). Add returning villagers.
+23. **Medium: no boarding beat** (namek-departure line 3→4). Goku and Raditz stop on the hull (already open), then all three Saiyans vanish on the cut. Walk them in, or close the hatch on screen, before liftoff.
+24. **Medium: the ending contradicts play.** The "To be continued" screen says Goku left for Yardrat, then the player keeps controlling Goku on Namek ("Explore Namek — more coming soon"). Reword the screen, or set the free roam after the ending somewhere that fits. `index.html` `closeTbc`, yardratBound free roam.
+25. **Low: restore close shot** (line 8, desktop). Piccolo speaks with his back to the camera; "Lights in the houses again" but the huts are cut off at the top and the window glow is not visible in daylight.
+26. **Low: missing sound beats.** No music or effect cue for Porunga rising, the wishes or the liftoff (only `music(null)` then `'village'`). Audibility itself was not checked (headless).
+
+### Identity (code or recolour, not new drawings)
+27. **Medium: Super Saiyan Raditz's hair is dull khaki** (about #CFB74D in `assets/cast-toon/raditz-ssj-motion.webp`, loaded at `cast-toon.js:34`, and in his portrait) next to Goku's bright gold; PR #65's brighter hair does not show. His sprite eyes are black, his portrait eyes green. Vegeta's scene sprite has a tail; his portrait has none. Match each pair.
+28. **Medium: Frieza at 100% is the final-form atlas stretched 22% wide** (`encounter-sprites.js` `draw()`, `widthScale`), not drawn art (AGENTS.md §1–2). Remove the stretch; a proper 100% form goes on the art list if wanted.
+
+Bulma's ponytail/bob switch also shows in namek-departure (lines 0 and 4): see item 4.
+
+Not verified: real audio output, the next chapter past its first objective, retry after a lost fight, recordings of the motion problems (frame pairs only).
+
+Proof (local contact sheets): `review-ch/A/contact.png` (Super Saiyan Brothers), `review-ch/B/contact.png` (Western Shoal), `review-ch/C/contact.png` (The Planet That Lived) in the session scratchpad.
+
 ## Priority order (whole game)
 
 Ranked by how much of the game players see, then by how many scenes an asset fixes. Tiers: hero and common enemies, main cast in cutscenes, bosses, NPCs, world and UI, effects. Exceptions to the tier order: HR7 (identity bug, cheap) goes first, and UI7 (seen on every launch) goes with the playable fighters.
