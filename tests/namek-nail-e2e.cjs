@@ -71,6 +71,9 @@ const {chromium,devices}=require('playwright');
     assert.equal(view.solid,false,'the quest target is walkable');
     for(let attempt=0;Math.hypot(view.dx,view.dy)>limit&&attempt<60;attempt++){
      await steer(view.dx,view.dy,Math.hypot(view.dx,view.dy)>100?180:65);
+     // Flight keeps about 20 px of momentum after the stick is released. Measure
+     // only once Goku has stopped, so "within the limit" is where he lands.
+     await page.waitForFunction(()=>Math.hypot(KiGame.player.vx,KiGame.player.vy)<4,null,{timeout:4000});
      view=await delta();
     }
     assert.ok(Math.hypot(view.dx,view.dy)<=limit,'reached the quest target: '+JSON.stringify(view));
