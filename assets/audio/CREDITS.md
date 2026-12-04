@@ -6,7 +6,7 @@ The licence of each pack was checked in the copy it was taken from (a `LICENSE`/
 
 Processing (all files): trimmed, faded, loudness-normalised (effects about -16 LUFS short-term, UI about -20, voice about -14, music -20 LUFS integrated), peak-limited to -1 dBFS and encoded to MP3 (44.1 kHz; effects and voice 96 kbps, stereo effects and music 128 kbps). Loops (`charge-loop`, `beam-loop`, every music track) are made seamless with an equal-power crossfade of their end into their start. Several effects are layered from two to six recordings, as listed.
 
-Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), and the OpenGameArt and itch.io authors below.
+Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), VoiceBosch, tinsin, and the OpenGameArt and itch.io authors below.
 
 ## Packs
 
@@ -113,14 +113,15 @@ Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), an
 
 ## Voice candidates (not used by default)
 
-Alternative hero voices for A/B listening, chosen in Settings > Voice or on `sound-test.html`; `candidates/candidates.json` lists set, role, file, licence and source. Each set is one actor only (the default mixes two). All clips were trimmed of leading silence, converted to 44.1 kHz mono MP3 and peak-normalised to -1 dBFS. The sets were taken from public GitHub mirrors; the original pages are listed too.
+Alternative hero voices for A/B listening, chosen in Settings > Voice or on `sound-test.html`; `candidates/candidates.json` lists set, role, file, licence, author and source page. Each set is one performer. All clips were downloaded from the original OpenGameArt pages, trimmed of leading silence, converted to 44.1 kHz mono MP3 and peak-normalised to -1 dBFS. A role a set lacks stays silent. Credit is required for all three (CC-BY / CC-BY-SA); CC0 needs none but is credited too.
 
-| Set | Pack (author) | Licence | Original page | Mirror used |
-|---|---|---|---|---|
-| `candidates/brandon-single/` | Voice Clip Pack - Male Adventurer RPG (Brandon Song (wolfwoot)) | CC0 1.0 | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/main/voice-clip-pack-male-adventurer-rpg |
-| `candidates/haeldb-single/` | Male Grunt/Yelling sounds (HaelDB) | CC0 1.0 (OGA page is dual CC0 / OGA-BY 3.0; used under CC0) | https://opengameart.org/content/male-gruntyelling-sounds | https://github.com/ChristopherOko96/2D-PixelDungeon/tree/main/assets/audio/library/male_grunt_yelling |
+| Set | Pack (author) | Licence | Original page(s) |
+|---|---|---|---|
+| `candidates/voicebosch/` | EFFORT / DAMAGE / DEATH SOUNDS (Male) audio packs (VoiceBosch, SoundBiter SFX library) | CC-BY-SA 4.0 | https://opengameart.org/content/effort-sounds-male-audio-pack, https://opengameart.org/content/damage-sounds-male-audio-pack, https://opengameart.org/content/death-sounds-male-audio-pack |
+| `candidates/hero-effort/` | Generic Hero Effort Noises, "Valiant Genericus" (tinsin) | CC-BY 3.0 | https://opengameart.org/content/generic-hero-effort-noises |
+| `candidates/screams-cc0/` | Aargh! (male screams), clips 3-7 (JohnsonBrandEditing, extracted by Bonsaiheldin) | CC0 1.0 | https://opengameart.org/content/aargh-male-screams |
 
-Source recording for each candidate file is in `originals` of `candidates.json`. A third pack, Kenney "Voiceover Pack: Fighter" (CC0, https://github.com/Boyquotes/kenney-voiceover-fighter-for-godot), was reviewed and rejected: it holds spoken announcer lines ("power up", "you lose"), not grunts or kiai.
+Source recording for each candidate file is in `originals` of `candidates.json`. The voicebosch set has no sustained scream, so its charge, beam, transform and Kaio-ken roles reuse the longest effort grunts. Reviewed and rejected: Kenney "Voiceover Pack: Fighter" (spoken announcer lines, not grunts), Battlecry by spookymodem (a single deep war cry), and 7z-archived packs that could not be unpacked here.
 
 ## Notes
 

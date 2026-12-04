@@ -1,145 +1,163 @@
 {
  "sets": {
-  "brandon-single": {
-   "name": "Male Adventurer (single actor)",
-   "pack": "Voice Clip Pack - Male Adventurer RPG",
-   "author": "Brandon Song (wolfwoot)",
-   "source": "https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg",
-   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/main/voice-clip-pack-male-adventurer-rpg",
-   "licence": "CC0 1.0",
+  "voicebosch": {
+   "name": "VoiceBosch male (effort, damage, death)",
+   "pack": "EFFORT / DAMAGE / DEATH SOUNDS (Male) - Audio Packs",
+   "author": "VoiceBosch (SoundBiter SFX library)",
+   "source": "https://opengameart.org/content/effort-sounds-male-audio-pack",
+   "sources": [
+    "https://opengameart.org/content/effort-sounds-male-audio-pack",
+    "https://opengameart.org/content/damage-sounds-male-audio-pack",
+    "https://opengameart.org/content/death-sounds-male-audio-pack"
+   ],
+   "licence": "CC-BY-SA 4.0 (credit VoiceBosch)",
    "roles": {
     "attack": [
-     "candidates/brandon-single/attack-1.mp3",
-     "candidates/brandon-single/attack-2.mp3",
-     "candidates/brandon-single/attack-3.mp3",
-     "candidates/brandon-single/attack-4.mp3"
+     "candidates/voicebosch/attack-1.mp3",
+     "candidates/voicebosch/attack-2.mp3",
+     "candidates/voicebosch/attack-3.mp3",
+     "candidates/voicebosch/attack-4.mp3"
     ],
     "heavy": [
-     "candidates/brandon-single/heavy-1.mp3",
-     "candidates/brandon-single/heavy-2.mp3",
-     "candidates/brandon-single/heavy-3.mp3"
+     "candidates/voicebosch/heavy-1.mp3",
+     "candidates/voicebosch/heavy-2.mp3",
+     "candidates/voicebosch/heavy-3.mp3"
     ],
     "kiBlast": [
-     "candidates/brandon-single/kiBlast-1.mp3",
-     "candidates/brandon-single/kiBlast-2.mp3"
+     "candidates/voicebosch/kiBlast-1.mp3",
+     "candidates/voicebosch/kiBlast-2.mp3"
     ],
     "hurt": [
-     "candidates/brandon-single/hurt-1.mp3",
-     "candidates/brandon-single/hurt-2.mp3",
-     "candidates/brandon-single/hurt-3.mp3",
-     "candidates/brandon-single/hurt-4.mp3"
+     "candidates/voicebosch/hurt-1.mp3",
+     "candidates/voicebosch/hurt-2.mp3",
+     "candidates/voicebosch/hurt-3.mp3",
+     "candidates/voicebosch/hurt-4.mp3"
     ],
     "charge": [
-     "candidates/brandon-single/charge.mp3"
+     "candidates/voicebosch/charge.mp3"
     ],
     "kamehameha": [
-     "candidates/brandon-single/kamehameha.mp3"
+     "candidates/voicebosch/kamehameha.mp3"
     ],
     "kamehamehaFire": [
-     "candidates/brandon-single/kamehamehaFire.mp3"
+     "candidates/voicebosch/kamehamehaFire.mp3"
     ],
     "transform": [
-     "candidates/brandon-single/transform.mp3"
+     "candidates/voicebosch/transform.mp3"
     ],
     "kaioken": [
-     "candidates/brandon-single/kaioken.mp3"
+     "candidates/voicebosch/kaioken.mp3"
     ],
     "ko": [
-     "candidates/brandon-single/ko.mp3"
+     "candidates/voicebosch/ko-1.mp3",
+     "candidates/voicebosch/ko-2.mp3"
     ]
    },
    "originals": {
-    "attack-1.mp3": "attack1.wav",
-    "attack-2.mp3": "attack3.wav",
-    "attack-3.mp3": "attack5.wav",
-    "attack-4.mp3": "attack6.wav",
-    "heavy-1.mp3": "attackbig0.wav",
-    "heavy-2.mp3": "attackbig2.wav",
-    "heavy-3.mp3": "attackbig3.wav",
-    "kiBlast-1.mp3": "attack3.wav",
-    "kiBlast-2.mp3": "attack7.wav",
-    "hurt-1.mp3": "hurt1.wav",
-    "hurt-2.mp3": "hurt2.wav",
-    "hurt-3.mp3": "hurt5.wav",
-    "hurt-4.mp3": "hurt7.wav",
-    "charge.mp3": "attackbig5.wav",
-    "kamehameha.mp3": "attackbig4.wav",
-    "kamehamehaFire.mp3": "attackbig1.wav",
-    "transform.mp3": "attackbig0.wav",
-    "kaioken.mp3": "attackbig5.wav",
-    "ko.mp3": "death0.wav"
+    "attack-1.mp3": "11.wav",
+    "attack-2.mp3": "25.wav",
+    "attack-3.mp3": "03.wav",
+    "attack-4.mp3": "09.wav",
+    "heavy-1.mp3": "29.wav",
+    "heavy-2.mp3": "20.wav",
+    "heavy-3.mp3": "33.wav",
+    "kiBlast-1.mp3": "35.wav",
+    "kiBlast-2.mp3": "14.wav",
+    "hurt-1.mp3": "05.wav",
+    "hurt-2.mp3": "08.wav",
+    "hurt-3.mp3": "03.wav",
+    "hurt-4.mp3": "07.wav",
+    "charge.mp3": "15.wav",
+    "kamehameha.mp3": "05.wav",
+    "kamehamehaFire.mp3": "34.wav",
+    "transform.mp3": "40.wav",
+    "kaioken.mp3": "18.wav",
+    "ko-1.mp3": "08.wav",
+    "ko-2.mp3": "15.wav"
    }
   },
-  "haeldb-single": {
-   "name": "Grunts and yells (single actor)",
-   "pack": "Male Grunt/Yelling sounds",
-   "author": "HaelDB",
-   "source": "https://opengameart.org/content/male-gruntyelling-sounds",
-   "mirror": "https://github.com/ChristopherOko96/2D-PixelDungeon/tree/main/assets/audio/library/male_grunt_yelling",
-   "licence": "CC0 1.0 (OGA page is dual CC0 / OGA-BY 3.0; used under CC0)",
+  "hero-effort": {
+   "name": "Generic hero effort noises (single actor)",
+   "pack": "Generic Hero Effort Noises (Valiant Genericus)",
+   "author": "tinsin",
+   "source": "https://opengameart.org/content/generic-hero-effort-noises",
+   "sources": [
+    "https://opengameart.org/content/generic-hero-effort-noises"
+   ],
+   "licence": "CC-BY 3.0 (credit tinsin; the page also offers CC-BY-SA 3.0)",
    "roles": {
     "attack": [
-     "candidates/haeldb-single/attack-1.mp3",
-     "candidates/haeldb-single/attack-2.mp3",
-     "candidates/haeldb-single/attack-3.mp3",
-     "candidates/haeldb-single/attack-4.mp3"
+     "candidates/hero-effort/attack-1.mp3",
+     "candidates/hero-effort/attack-2.mp3",
+     "candidates/hero-effort/attack-3.mp3",
+     "candidates/hero-effort/attack-4.mp3"
     ],
     "heavy": [
-     "candidates/haeldb-single/heavy-1.mp3",
-     "candidates/haeldb-single/heavy-2.mp3",
-     "candidates/haeldb-single/heavy-3.mp3",
-     "candidates/haeldb-single/heavy-4.mp3"
+     "candidates/hero-effort/heavy-1.mp3",
+     "candidates/hero-effort/heavy-2.mp3"
     ],
     "kiBlast": [
-     "candidates/haeldb-single/kiBlast-1.mp3",
-     "candidates/haeldb-single/kiBlast-2.mp3"
-    ],
-    "hurt": [
-     "candidates/haeldb-single/hurt-1.mp3",
-     "candidates/haeldb-single/hurt-2.mp3",
-     "candidates/haeldb-single/hurt-3.mp3",
-     "candidates/haeldb-single/hurt-4.mp3"
+     "candidates/hero-effort/kiBlast-1.mp3",
+     "candidates/hero-effort/kiBlast-2.mp3"
     ],
     "charge": [
-     "candidates/haeldb-single/charge.mp3"
-    ],
-    "kamehameha": [
-     "candidates/haeldb-single/kamehameha.mp3"
+     "candidates/hero-effort/charge.mp3"
     ],
     "kamehamehaFire": [
-     "candidates/haeldb-single/kamehamehaFire.mp3"
-    ],
-    "transform": [
-     "candidates/haeldb-single/transform.mp3"
-    ],
-    "kaioken": [
-     "candidates/haeldb-single/kaioken.mp3"
-    ],
-    "ko": [
-     "candidates/haeldb-single/ko.mp3"
+     "candidates/hero-effort/kamehamehaFire.mp3"
     ]
    },
    "originals": {
-    "attack-1.mp3": "1yell1.ogg",
-    "attack-2.mp3": "1yell9.ogg",
-    "attack-3.mp3": "3yell3.ogg",
-    "attack-4.mp3": "3yell4.ogg",
-    "heavy-1.mp3": "2yell7.ogg",
-    "heavy-2.mp3": "2yell2.ogg",
-    "heavy-3.mp3": "3yell8.ogg",
-    "heavy-4.mp3": "3yell12.ogg",
-    "kiBlast-1.mp3": "1yell6.ogg",
-    "kiBlast-2.mp3": "3yell3.ogg",
-    "hurt-1.mp3": "3grunt1.ogg",
-    "hurt-2.mp3": "3grunt3.ogg",
-    "hurt-3.mp3": "3grunt5.ogg",
-    "hurt-4.mp3": "3grunt4.ogg",
-    "charge.mp3": "yell1.ogg",
-    "kamehameha.mp3": "3grunt6.ogg",
-    "kamehamehaFire.mp3": "2yell4.ogg",
-    "transform.mp3": "yell10.ogg",
-    "kaioken.mp3": "3yell15.ogg",
-    "ko.mp3": "3yell16.ogg"
+    "attack-1.mp3": "hero.wav [0.25-0.42s]",
+    "attack-2.mp3": "hero.wav [0.77-1.03s]",
+    "attack-3.mp3": "hero.wav [1.51-1.89s]",
+    "attack-4.mp3": "hero.wav [5.16-5.35s]",
+    "heavy-1.mp3": "hero.wav [2.52-3.45s]",
+    "heavy-2.mp3": "hero.wav [6.04-6.79s]",
+    "kiBlast-1.mp3": "hero.wav [9.88-10.31s]",
+    "kiBlast-2.mp3": "hero.wav [8.83-9.01s]",
+    "charge.mp3": "hero.wav [7.18-8.39s]",
+    "kamehamehaFire.mp3": "hero.wav [11.13-11.88s]"
+   }
+  },
+  "screams-cc0": {
+   "name": "Over-the-top male screams (single actor)",
+   "pack": "Aargh! (male screams), clips 3-7 (human male scream multi)",
+   "author": "JohnsonBrandEditing (extracted by Bonsaiheldin)",
+   "source": "https://opengameart.org/content/aargh-male-screams",
+   "sources": [
+    "https://opengameart.org/content/aargh-male-screams"
+   ],
+   "licence": "CC0 1.0 (clips 3-7 only; they are the CC0 part of the pack)",
+   "roles": {
+    "hurt": [
+     "candidates/screams-cc0/hurt-1.mp3",
+     "candidates/screams-cc0/hurt-2.mp3"
+    ],
+    "charge": [
+     "candidates/screams-cc0/charge.mp3"
+    ],
+    "kamehamehaFire": [
+     "candidates/screams-cc0/kamehamehaFire.mp3"
+    ],
+    "transform": [
+     "candidates/screams-cc0/transform.mp3"
+    ],
+    "kaioken": [
+     "candidates/screams-cc0/kaioken.mp3"
+    ],
+    "ko": [
+     "candidates/screams-cc0/ko.mp3"
+    ]
+   },
+   "originals": {
+    "hurt-1.mp3": "aargh3.ogg",
+    "hurt-2.mp3": "aargh7.ogg",
+    "charge.mp3": "aargh6.ogg",
+    "kamehamehaFire.mp3": "aargh5.ogg",
+    "transform.mp3": "aargh6.ogg",
+    "kaioken.mp3": "aargh5.ogg",
+    "ko.mp3": "aargh4.ogg"
    }
   }
  }

@@ -60,3 +60,13 @@ test('mobile unlock and resume listeners are registered',()=>{
  for(const ev of ['pointerdown','touchstart','touchend','click','keydown','pageshow','visibilitychange','statechange'])assert.ok(src.includes("'"+ev+"'"),ev);
  assert.ok(/resume\(\)\.then/.test(src),'sfx resumes a suspended context then plays');
 });
+
+test('hero voice defaults to off and migrates old default saves once',()=>{
+ const r=globalThis.KiAudio.resolveVoiceSettings;
+ assert.deepEqual(r(null),{voiceSet:'off',migrate:false});
+ assert.deepEqual(r({enabled:true}),{voiceSet:'off',migrate:true});
+ assert.deepEqual(r({enabled:true,voiceSet:'default'}),{voiceSet:'off',migrate:true});
+ assert.deepEqual(r({voiceSet:'brandon-single'}),{voiceSet:'brandon-single',migrate:true});
+ assert.deepEqual(r({voiceSet:'default',voiceDefaultV:2}),{voiceSet:'default',migrate:false});
+ assert.deepEqual(r({voiceSet:'haeldb-single',voiceDefaultV:2}),{voiceSet:'haeldb-single',migrate:false});
+});

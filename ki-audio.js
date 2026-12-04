@@ -58,9 +58,20 @@ const MUSIC_LEVEL=.19,SFX_LEVEL=.82,VOICE_LEVEL=.95;
 const MUSIC_FILE_GAIN=2.0,VOICE_FILE_GAIN=1.2;   // recorded music is mastered to -20 LUFS and voice to -14: music sits well under the effects, the voice a few dB over them
 let enabled=true;
 const vol={music:1,sfx:1,voice:1};  // player volume sliders, stored with the on/off choice
-let voiceSet='default';               // 'default' (audio.json), 'off', or a set from assets/audio/candidates/candidates.json
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean')enabled=saved.enabled;for(const k in vol)if(Number.isFinite(saved?.[k]))vol[k]=Math.min(1,Math.max(0,saved[k]));if(typeof saved?.voiceSet==='string'&&/^[\w-]{1,40}$/.test(saved.voiceSet))voiceSet=saved.voiceSet}catch{}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({enabled,...vol,voiceSet}))}catch{}};
+// Voice settings from the stored object. Saves from before voiceDefaultV:2 that hold 'default' or no voice set
+// move to 'off' once (migrate: true, so the marker gets written); a later explicit choice of 'default' sticks.
+function resolveVoiceSettings(saved){
+ if(!saved)return {voiceSet:'off',migrate:false};
+ const stored=typeof saved.voiceSet==='string'&&/^[\w-]{1,40}$/.test(saved.voiceSet)?saved.voiceSet:null;
+ const migrated=saved.voiceDefaultV===2;
+ if(!migrated&&(stored===null||stored==='default'))return {voiceSet:'off',migrate:true};
+ return {voiceSet:stored??'off',migrate:!migrated};
+}
+let voiceSet='off';                   // 'off' (the default), 'default' (audio.json), or a set from assets/audio/candidates/candidates.json
+let voiceMigrate=false;
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean')enabled=saved.enabled;for(const k in vol)if(Number.isFinite(saved?.[k]))vol[k]=Math.min(1,Math.max(0,saved[k]));const vs=resolveVoiceSettings(saved);voiceSet=vs.voiceSet;voiceMigrate=vs.migrate}catch{}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({enabled,...vol,voiceSet,voiceDefaultV:2}))}catch{}};
+if(voiceMigrate)persist();
 let A=null;                       // the audio graph (live, or an offline one while rendering)
 let live=null;                    // the live graph
 let rig=null,wanted=null,fileMusic=null,charge=null,chargePing=0;
@@ -1151,6 +1162,7 @@ function voiceBuffer(key,buf,t,{hall=.1,prio=1,rate=1,gain=1}={}){
  return v;
 }
 function speak(key,t,o={}){
+ if(voiceSet==='off')return null;   // silent: no voice, no ducking
  const rule=VOICE_RULES[key];
  // user recordings first (arrays mean a random pick)
  let list=files.voice[key]??(key==='heavy'?files.voice.attack:null);
@@ -1251,7 +1263,7 @@ function applyVoiceSet(name){
   if(name==='default')Object.assign(files.voice,defaultVoice);
   else if(name==='off'){}
   else if(sets[name])Object.assign(files.voice,sets[name].roles);
-  else{voiceSet='default';Object.assign(files.voice,defaultVoice)}   // unknown set: back to the default
+  else{voiceSet='off'}   // unknown or removed set: silent, like the default
   if(live)for(const p of voicePaths())decode(p);
   return voiceSet;
  });
@@ -1306,5 +1318,5 @@ function musicHold(depth){
  const p=A.duck.gain,t=now();
  p.cancelScheduledValues(t);p.setTargetAtTime(depth==null?1:Math.max(.05,Math.min(1,depth)),t,.25);
 }
-root.KiAudio={createVoiceManager,setVoiceSet,listVoiceSets,get voiceSet(){return voiceSet},talkBlip,musicHold,music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+root.KiAudio={createVoiceManager,setVoiceSet,listVoiceSets,resolveVoiceSettings,get voiceSet(){return voiceSet},talkBlip,musicHold,music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);
