@@ -97,7 +97,7 @@ function render(){
 }
 function startSay(b){
  return new Promise(res=>{
-  say={who:b.who||'',text:String(b.text||''),n:0,blip:0,done:0,auto:b.auto,pitch:b.pitch||pitchFor(b.who),res};
+  say={who:b.who||'',text:String(b.text||''),n:0,blip:0,done:0,auto:b.auto,pitch:b.pitch||pitchFor(b.who),voice:b.pitch||b.who||1,res};
   ui.name.textContent=say.who;
   ui.img.hidden=!b.portrait;if(b.portrait)ui.img.src=b.portrait;
   ui.box.classList.add('on');render();emit('say',{who:say.who,text:say.text});
@@ -163,7 +163,7 @@ function tick(ts){
   if(say.n<say.text.length){
    const before=Math.floor(say.n);say.n=Math.min(say.text.length,say.n+TYPE_CPS*dt);
    const after=Math.floor(say.n);
-   for(let i=before;i<after;i++){const ch=say.text[i];if(ch!==' '&&/\w/.test(ch)&&++say.blip%2===0)root.KiAudio?.talkBlip?.(say.pitch)}
+   for(let i=before;i<after;i++){const ch=say.text[i];if(ch!==' '&&/\w/.test(ch)&&++say.blip%2===0)root.KiAudio?.talkBlip?.(say.voice)}
    render();
   }else if(say.auto!=null){say.done+=dt;if(say.done>=say.auto)advance()}
  }

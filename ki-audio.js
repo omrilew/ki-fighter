@@ -1368,16 +1368,42 @@ function status(){
  const all=[...new Set([...effectPaths(),...voicePaths(),...Object.values(files.music)])];
  return {loaded:all.filter(p=>buffers.get(p) instanceof AudioBuffer),pending:all.filter(p=>buffers.has(p)&&!(buffers.get(p) instanceof AudioBuffer)),failed:all.filter(p=>failed.has(p))};
 }
-// Cutscene helpers: a short procedural dialogue voice blip (pitch ~0.6..1.8) and a held music duck (null releases).
-function talkBlip(pitch=1){
+// Per-speaker dialogue voices: base Hz, waveform, low-pass, noise mix. Unknown names hash to a stable pitch.
+const TALK_VOICES={
+ gohan:{f:380,type:'triangle',lp:4200,n:0},bulma:{f:360,type:'sawtooth',lp:3800,n:0},
+ goku:{f:250,type:'triangle',lp:2200,n:0},
+ piccolo:{f:140,type:'sawtooth',lp:1500,n:.5},vegeta:{f:165,type:'square',lp:1900,n:.08},
+ nappa:{f:120,type:'square',lp:1300,n:.15},raditz:{f:150,type:'sawtooth',lp:1700,n:.12},
+ frieza:{f:430,type:'sine',lp:5200,n:.05},krillin:{f:300,type:'square',lp:3000,n:0},
+ roshi:{f:175,type:'triangle',lp:1500,n:.1}
+};
+function talkVoice(who){
+ if(typeof who==='number')return {f:240*who,type:'square',lp:2400,n:0};
+ const k=String(who||'').toLowerCase();
+ for(const id in TALK_VOICES)if(k.includes(id))return {...TALK_VOICES[id],id};
+ let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))%97;
+ return {f:180+h/97*200,type:h%2?'triangle':'square',lp:1800+h*20,n:0,id:'hash'};
+}
+// Cutscene/dialogue voice blip (~40 ms): pass a speaker name, or a bare pitch multiplier.
+function talkBlip(who=1){
  if(!enabled||!ensure()||live.ctx.state!=='running')return;
  A=live;
- tone(A.sfx,{f:240*pitch*(.94+Math.random()*.12),type:'square',a:.003,r:.045,gain:.045,lp:2400});
+ const v=talkVoice(who);
+ tone(A.sfx,{f:v.f*(.94+Math.random()*.12),type:v.type,a:.003,r:.03,gain:.045,lp:v.lp});
+ if(v.n)noise(A.sfx,{a:.002,r:.025,gain:.05*v.n,lp:v.lp});
 }
 function musicHold(depth){
  if(!live||!A.duck)return;
  const p=A.duck.gain,t=now();
  p.cancelScheduledValues(t);p.setTargetAtTime(depth==null?1:Math.max(.05,Math.min(1,depth)),t,.25);
 }
-root.KiAudio={createVoiceManager,createLru,fadePoints,planMusicSwitch,setVoiceSet,listVoiceSets,resolveVoiceSettings,get voiceSet(){return voiceSet},talkBlip,musicHold,music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+// Story/NPC dialogue open: music about -6 dB, effects slightly down; false restores both.
+let dialogOn=false;
+function dialogHold(on){
+ dialogOn=!!on;
+ if(!live||!A.duck)return;
+ musicHold(on?.5:null);
+ const p=A.sfxDuck.gain,t=now();p.cancelScheduledValues(t);p.setTargetAtTime(on?.8:1,t,.2);
+}
+root.KiAudio={createVoiceManager,createLru,fadePoints,planMusicSwitch,setVoiceSet,listVoiceSets,resolveVoiceSettings,get voiceSet(){return voiceSet},talkBlip,talkVoice,duckLevels:()=>live&&A.duck?{music:A.duck.gain.value,sfx:A.sfxDuck.gain.value}:null,musicHold,dialogHold,get dialogHeld(){return dialogOn},music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);
