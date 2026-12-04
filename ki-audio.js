@@ -58,19 +58,19 @@ const MUSIC_LEVEL=.19,SFX_LEVEL=.82,VOICE_LEVEL=.95;
 const MUSIC_FILE_GAIN=2.0,VOICE_FILE_GAIN=1.2;   // recorded music is mastered to -20 LUFS and voice to -14: music sits well under the effects, the voice a few dB over them
 let enabled=true;
 const vol={music:1,sfx:1,voice:1};  // player volume sliders, stored with the on/off choice
-// Voice settings from the stored object. Saves from before voiceDefaultV:2 that hold 'default' or no voice set
-// move to 'off' once (migrate: true, so the marker gets written); a later explicit choice of 'default' sticks.
+// Voice settings from the stored object. The default hero voice is 'voicebosch'. Saves without the
+// voiceDefaultV:3 marker (older defaults, including 'off' from the v2 migration) move to it once
+// (migrate: true, so the marker gets written); a later explicit choice then sticks.
 function resolveVoiceSettings(saved){
- if(!saved)return {voiceSet:'off',migrate:false};
+ if(!saved)return {voiceSet:'voicebosch',migrate:true};
  const stored=typeof saved.voiceSet==='string'&&/^[\w-]{1,40}$/.test(saved.voiceSet)?saved.voiceSet:null;
- const migrated=saved.voiceDefaultV===2;
- if(!migrated&&(stored===null||stored==='default'))return {voiceSet:'off',migrate:true};
- return {voiceSet:stored??'off',migrate:!migrated};
+ if(saved.voiceDefaultV!==3)return {voiceSet:'voicebosch',migrate:true};
+ return {voiceSet:stored??'voicebosch',migrate:false};   // an unknown or removed set falls back to 'off' in applyVoiceSet
 }
-let voiceSet='off';                   // 'off' (the default), 'default' (audio.json), or a set from assets/audio/candidates/candidates.json
+let voiceSet='voicebosch';            // default 'voicebosch'; 'off', 'default' (audio.json), or a set from assets/audio/candidates/candidates.json
 let voiceMigrate=false;
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved.enabled==='boolean')enabled=saved.enabled;for(const k in vol)if(Number.isFinite(saved?.[k]))vol[k]=Math.min(1,Math.max(0,saved[k]));const vs=resolveVoiceSettings(saved);voiceSet=vs.voiceSet;voiceMigrate=vs.migrate}catch{}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({enabled,...vol,voiceSet,voiceDefaultV:2}))}catch{}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({enabled,...vol,voiceSet,voiceDefaultV:3}))}catch{}};
 if(voiceMigrate)persist();
 let A=null;                       // the audio graph (live, or an offline one while rendering)
 let live=null;                    // the live graph
