@@ -491,7 +491,7 @@ function update(dt){
  ally.cd-=dt;
  const distance=Math.hypot(enemy.x-ally.x,enemy.y-ally.y);
  if(showdown){
-  const ready=distance>=43&&distance<=86&&clearVolley(ally,enemy,g.player,vegetaSupport);
+  const ready=distance>=43&&distance<=86&&bodyClear(ally,enemy)&&clearVolley(ally,enemy,g.player,vegetaSupport);
   if(ready){
    ally.stride=0;
    if(enemy.engaged&&ally.cd<=0&&g.activeFighter!=='raditz'){
@@ -539,7 +539,7 @@ function flankSpot(enemy,from,radius,...friends){
  for(let i=0;i<12;i++){
   const angle=i*Math.PI/6;
   const spot={x:enemy.x+Math.cos(angle)*radius,y:enemy.y+Math.sin(angle)*radius};
-  if(root.KiNamekSurface.solid(spot.x,spot.y)||!clearVolley(spot,enemy,...friends))continue;
+  if(root.KiNamekSurface.solid(spot.x,spot.y)||!bodyClear(spot,enemy)||!clearVolley(spot,enemy,...friends))continue;
   // Favor side-on positions to keep the boss silhouette and nameplate visible.
   const cost=Math.hypot(spot.x-from.x,spot.y-from.y)+Math.abs(spot.y-enemy.y)*.65;
   if(cost<score){best=spot;score=cost}
@@ -570,7 +570,7 @@ function updateVegeta(enemy,dt){
   return;
  }
  v.cd-=dt;
- if(distance<30||distance>43||!bodyClear(v,g.player)||!bodyClear(v,ally)){
+ if(distance<30||distance>43||!bodyClear(v,enemy)||!bodyClear(v,g.player)||!bodyClear(v,ally)){
   const spot=flankSpot(enemy,v,38,g.player,ally);
   const walked=spot?moveToFlank(v,spot,75*dt):0;
   v.walking=walked>.02;
