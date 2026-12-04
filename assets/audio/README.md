@@ -31,6 +31,12 @@ hurt, levelUp, transform, and the ones added with the recordings: enemyHit
 Two loops: `chargeLoop` plays while the ki charge (R) is held, swells with
 the charge intensity and fades out on release; `beamLoop` roars for as long as
 the beam is held and fades when it ends. Make both seamless loops.
+World sounds (batch 3): `stepDirt` and `stepStone` (lists of footsteps, one
+per walk bob, on road/indoor floors the stone set), `flightLoop` (wind while
+flying; take-off and landing reuse `takeoff` and `land`), `heartbeatLoop`
+(below 25% HP), and an `ambience` section with one seamless loop per region:
+`countryside`, `coast`, `mountain`, `namek`, `city`. Ambience loops are
+decoded on demand (three at most are kept) and follow the effects slider.
 Music tracks loop (make them loop cleanly; MP3 padding is skipped). Anything
 not listed keeps the built-in sound. Files are decoded at the first tap or key
 press, so the first hit plays without delay. Levels: effects about -16 LUFS,

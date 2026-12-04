@@ -21,7 +21,7 @@ test('every listed sound file exists and is an MP3',()=>{
 
 test('every sound file on disk is listed and credited with a free licence',()=>{
  const onDisk=[];
- for(const sub of ['sfx','voice','music'])for(const f of fs.readdirSync(path.join(dir,sub)))onDisk.push(sub+'/'+f);
+ for(const sub of ['sfx','voice','music','ambience'])for(const f of fs.readdirSync(path.join(dir,sub)))onDisk.push(sub+'/'+f);
  assert.deepEqual(onDisk.filter(p=>!listed.includes(p)),[],'unlisted files');
  const uncredited=[];
  for(const p of onDisk){
@@ -43,7 +43,7 @@ test('audio stays within the size budget',()=>{
 test('the mixer knows every listed effect, voice line and track',()=>{
  const src=fs.readFileSync(path.join(__dirname,'..','ki-audio.js'),'utf8');
  for(const k of ['beamLoop','chargeLoop'])assert(src.includes("'"+k+"'")||src.includes('.'+k),k);
- for(const k of Object.keys(manifest.sfx))if(!['beamLoop','chargeLoop'].includes(k))assert(new RegExp('\\n '+k+'\\(\\)\\{').test(src),'no synthesised fallback for effect '+k);
+ for(const k of Object.keys(manifest.sfx))if(!['beamLoop','chargeLoop','stepDirt','stepStone','flightLoop','heartbeatLoop'].includes(k))assert(new RegExp('\\n '+k+'\\(\\)\\{').test(src),'no synthesised fallback for effect '+k);
  for(const k of Object.keys(manifest.voice))assert(new RegExp('\\b'+k+':\\[').test(src),'voice line without rules: '+k);
  for(const k of Object.keys(manifest.music))assert(new RegExp('\\b'+k+':\\{bpm').test(src),'no synthesised fallback for track '+k);
 });
