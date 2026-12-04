@@ -167,7 +167,7 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
  root.KiEncounterSprites.draw(c,enemy,Math.PI,elapsed);
  if(change<1)pressure(c,x,y,elapsed,.95*Math.sin(change*Math.PI));
  if(powerUp&&line===1){
-  pressure(c,x,y,elapsed,.95*Math.sin(fullPower*Math.PI));
+  pressure(c,x,y,elapsed,.34*fullPower+.60*Math.sin(fullPower*Math.PI));
   shockRing(c,x,y,clamp((t-1.27)/.74),'#ff8aac',84);
  }
  if(falling&&line===0){

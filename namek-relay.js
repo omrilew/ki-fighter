@@ -86,7 +86,7 @@ const finalForm={...third,...at(978,612),id:'namek-frieza-final',variant:'frieza
  bossName:'Frieza · Final Form',level:22,hpScale:7.3,powerScale:.67,attackReach:34,
  attackWindup:.43,attackRecovery:.49,attackLunge:150,specialCd:.65};
 const finalBase={...finalForm,id:'namek-frieza-last-stand',hpScale:10,powerScale:.76,specialCd:.9};
-const finalFull={...finalForm,id:'namek-frieza-full-power',bossName:'Frieza · 100% Power',
+const finalFull={...finalForm,id:'namek-frieza-full-power',bossName:'Frieza · 100%',
  fullPower:1,level:23,hpScale:8.8,powerScale:.76,attackWindup:.40,attackReach:38,attackLunge:160,specialCd:.25};
 const finalFights={friezaFinalBase:finalBase,friezaFinalFight:finalForm,friezaFullFight:finalFull};
 const finalObjectives={friezaFinalNext:'Reach Vegeta',friezaFinalBase:'Fight beside Vegeta and Raditz',
@@ -391,13 +391,13 @@ function showAwakening(){
 function showFullPower(){
  sequence([
   ['Raditz','Stay with me, Kakarot. He’s already giving ground.','raditz-ssj'],
-  ['Frieza · 100% Power','I was saving my full power. One hundred percent. Take a good look.'],
+  ['Frieza · 100%','I was saving my full power. One hundred percent. Take a good look.'],
   ['Goku','He’s burning through it. We can win this. Together.','goku-ssj']
  ],finalGate,()=>beginFinalFight('friezaFullFight'));
 }
 function showFinalVictory(){
  sequence([
-  ['Frieza · 100% Power','I gave it everything. How are you both still standing?'],
+  ['Frieza · 100%','I gave it everything. How are you both still standing?'],
   ['Raditz','You kept waiting for one of us to stand alone.','raditz-ssj'],
   ['Krillin','Vegeta’s alive. You did it. Both of you.'],
   ['Goku','Let’s get everyone off Namek.','goku-ssj']
