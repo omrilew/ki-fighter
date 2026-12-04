@@ -101,13 +101,21 @@ function draw(c,o,angle,t){
  const image=sprite(o.variant);
  if(!image.naturalWidth)return false;
  const {row,frame,w,h,cx,cy,scale,lift,bodyHeight}=frameData;
- const rise=o.visualLift||0;
+ const rise=o.visualLift||0,power=o.fullPower||0;
+ const widthScale=scale*(1+power*.22);
  c.save();
  if(o.koTime)c.globalAlpha*=clamp(o.koTime/.29);
  c.fillStyle='#203e2c80';
  c.beginPath();c.ellipse(o.x,o.y+1,bodyHeight*.28,3,0,0,Math.PI*2);c.fill();
+ if(power&&!o.koTime&&o.groundedProgress==null){
+  c.save();
+  const aura=c.createRadialGradient(o.x,o.y-23,5,o.x,o.y-23,35);
+  aura.addColorStop(0,'#fc9de98c');aura.addColorStop(1,'#ff449600');
+  c.globalAlpha=.38+power*.22+Math.sin(t*10)*.1;c.fillStyle=aura;
+  c.fillRect(o.x-36,o.y-60,72,72);c.restore();
+ }
  c.imageSmoothingEnabled=true;
- c.drawImage(image,frame*w,row*h,w,h,o.x-cx*scale,o.y-cy*scale-lift-rise,w*scale,h*scale);
+ c.drawImage(image,frame*w,row*h,w,h,o.x-cx*widthScale,o.y-cy*scale-lift-rise,w*widthScale,h*scale);
  c.restore();
  return true;
 }
@@ -115,7 +123,7 @@ function muzzle(o,t){
  const frame=pose(o,o.faceAngle,t);
  const point=frame?.anchors?.muzzle;
  if(!point)return null;
- return {x:(point[0]-frame.cx)*frame.scale,y:(point[1]-frame.cy)*frame.scale-frame.lift};
+ return {x:(point[0]-frame.cx)*frame.scale*(1+(o.fullPower||0)*.22),y:(point[1]-frame.cy)*frame.scale-frame.lift};
 }
 root.KiEncounterSprites={profiles,draw,muzzle};
 })(window);
