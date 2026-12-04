@@ -130,8 +130,9 @@ function nearRoad(x,y,segs=SEGS){
 // [road, segment, water from x, to x, kind]; deck is the art row on the road's centre line
 // at the bridge's ends, rail the front rail's top (middle, ends) in art px. The deck
 // humps with the rail: bridgeLift raises whoever stands on it by the same curve.
-const BRIDGE_ART={wood:{w:183,h:100,deck:62,rail:[39,58]},stone:{w:154,h:110,deck:43,rail:[43,56]}};
-const BRIDGE_SCALE=.7,DECK=9;
+const BRIDGE_ART={wood:{w:188,h:118,deck:68,rail:[45,64]},stone:{w:156,h:120,deck:50,rail:[47,63]}};
+// BRIDGE_LAND: the landing (plank boards for wood) past each end, in world px
+const BRIDGE_SCALE=.7,DECK=9,BRIDGE_LAND=10;
 const BRIDGES=[[0,6,15821,15878,'stone'],[2,4,10514,10622,'wood'],[2,4,11563,11673,'wood']].map(([r,s,a,b,kind])=>{
  const A=BRIDGE_ART[kind],w=A.w*BRIDGE_SCALE,cx=(a+b)/2,x0=cx-w/2,x1=cx+w/2;
  const [ax,ay]=ROADS[r][s-1],[bx,by]=ROADS[r][s],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
@@ -143,9 +144,9 @@ const BRIDGES=[[0,6,15821,15878,'stone'],[2,4,10514,10622,'wood'],[2,4,11563,116
 // {b, deck} when (x,y) is within a bridge's span (deck: on the walkable deck)
 function bridgeAt(x,y,pad=0){
  for(const b of BRIDGES){
-  if(x<b.x0-2-pad||x>b.x1+2+pad)continue;
+  if(x<b.x0-BRIDGE_LAND-2-pad||x>b.x1+BRIDGE_LAND+2+pad)continue;
   const dy=y-(b.cy+b.k*(x-b.cx));
-  if(Math.abs(dy)<60)return {b,deck:Math.abs(dy)<DECK&&x>=b.x0-2&&x<=b.x1+2};
+  if(Math.abs(dy)<60)return {b,deck:Math.abs(dy)<DECK&&x>=b.x0-BRIDGE_LAND-2&&x<=b.x1+BRIDGE_LAND+2};
  }
  return null;
 }
@@ -183,8 +184,10 @@ function sample(x,y,f,near){
  let n=f?f[1]:fbm(x/700+40,y/700+40,3);
  const br=bridgeAt(x,y);
  if(br?.deck)return {biome:'road',e,bridge:true};
- if(!br&&nearRoad(x,y,near?near.segs:SEGS)<9)return {biome:'road',e};
- {const rd=nearRiver(x,y,near?near.rsegs:RSEGS);if(rd<0)return {biome:rd<-10?'sea':'shallow',e:-.01+rd*.002,river:true};if(rd<4)return {biome:'beach',e:.01}}
+ // beside a bridge the river wins over the road; on land the road runs on to the deck
+ const rd=nearRiver(x,y,near?near.rsegs:RSEGS);
+ if(nearRoad(x,y,near?near.segs:SEGS)<9&&!(br&&rd<4))return {biome:'road',e};
+ if(rd<0)return {biome:rd<-10?'sea':'shallow',e:-.01+rd*.002,river:true};if(rd<4)return {biome:'beach',e:.01};
  // village plazas: cobbled rounds with a slightly wobbly edge
  for(let k=0;k<PLAZAS.length;k++){
   const [px,py,pr,ground]=PLAZAS[k],dx=x-px,dy=(y-py)*1.25,d2=dx*dx+dy*dy;
@@ -859,20 +862,85 @@ function drawFall(c,f){
 // Bridges draw in slices along their length: each slice's back (far rail,
 // walkway) sorts just behind the deck and its front rail and arch just in
 // front, so anyone on the deck walks between the rails. Slices beside an
-// actor on the deck sort around that actor's feet.
+// actor on the deck sort around that actor's feet. Below the ground line the
+// front face shows only over the river: on the banks it sinks into the ground.
 const bridgeArt={wood:new Image(),stone:new Image()};
-bridgeArt.wood.src='assets/terrain/bridge-wood.png?v=2';bridgeArt.stone.src='assets/terrain/bridge-stone.png?v=2';
+bridgeArt.wood.src='assets/terrain/bridge-wood.png?v=3';bridgeArt.stone.src='assets/terrain/bridge-stone.png?v=3';
 const BRIDGE_SLICES=8;
+const bridgeY=(b,x,row)=>b.cy+b.k*(x-b.cx)+(row-b.art.deck)*BRIDGE_SCALE;   // world y of an art row at world x
+const bridgeRail=(b,x)=>{const A=b.art,u=(x-b.x0)/(b.x1-b.x0);return A.rail[0]+(A.rail[1]-A.rail[0])*(2*u-1)**2};
+// world-space runs of river under the bridge face, found once per bridge
+// (and b.land: the columns whose foot stands on the bank)
+function bridgeWater(b){
+ if(b.water)return b.water;
+ const runs=[],ground=b.art.deck+DECK/BRIDGE_SCALE;b.land=[];
+ for(let x=Math.floor(b.x0);x<=b.x1;x++){
+  const y0=bridgeY(b,x,ground),y1=bridgeY(b,x,b.art.h);
+  if(!water(x+.5,y0+1))b.land.push(x);
+  for(let sx=x;sx<x+1;sx+=.25){
+   let r=null;
+   for(let y=y0;y<=y1+1;y+=.5){const w=y<=y1&&water(sx+.12,y);if(w&&r===null)r=y;if(!w&&r!==null){runs.push([sx,r,y-r,y<=y1]);r=null}}
+  }
+ }
+ return b.water=runs;
+}
+// where a river run under the face ends on the bank and the art there is solid: the line the face sinks in at
+const artAlpha={};
+function bridgeInk(b){
+ if(b.ink)return b.ink;
+ const img=bridgeArt[b.kind],A=b.art;
+ if(!artAlpha[b.kind]){const cv=document.createElement('canvas');cv.width=A.w;cv.height=A.h;const g=cv.getContext('2d');g.drawImage(img,0,0);artAlpha[b.kind]=g.getImageData(0,0,A.w,A.h).data}
+ const a=artAlpha[b.kind];
+ return b.ink=bridgeWater(b).filter(([x,y,h,bank])=>{
+  if(!bank)return false;
+  const ax=Math.floor((x-b.x0)/BRIDGE_SCALE),ay=Math.floor(A.deck+(y+h-1-(b.cy+b.k*(x-b.cx)))/BRIDGE_SCALE);
+  return ax>=0&&ay>=0&&ax<A.w&&ay<A.h&&a[(ay*A.w+ax)*4+3]>128;
+ }).map(([x,y,h])=>[x,y+h]).concat(b.land.flatMap(x=>[0,.25,.5,.75].map(f=>x+f)).filter(x=>{
+  const y=bridgeY(b,x,A.deck+DECK/BRIDGE_SCALE+1.5/BRIDGE_SCALE),ax=Math.floor((x-b.x0)/BRIDGE_SCALE),ay=Math.floor(A.deck+(y-1-(b.cy+b.k*(x-b.cx)))/BRIDGE_SCALE);
+  return ax>=0&&ay>=0&&ax<A.w&&ay<A.h&&a[(ay*A.w+ax)*4+3]>128;
+ }).map(x=>[x,bridgeY(b,x,A.deck+DECK/BRIDGE_SCALE+1.5/BRIDGE_SCALE)]));
+}
 function drawBridge(c,b,i,front){
  const img=bridgeArt[b.kind],A=b.art;if(!ready(img))return;
- const n=BRIDGE_SLICES,pad=.6,ax0=i/n*A.w-(i?pad:0),ax1=(i+1)/n*A.w+(i<n-1?pad:0);
- const rail=ax=>A.rail[0]+(A.rail[1]-A.rail[0])*(2*ax/A.w-1)**2;
+ const n=BRIDGE_SLICES,pad=.4,xa=b.x0+(b.x1-b.x0)*i/n-(i?pad:0),xb=b.x0+(b.x1-b.x0)*(i+1)/n+(i<n-1?pad:0);
+ const ground=A.deck+DECK/BRIDGE_SCALE,clip=new Path2D();
+ // back: everything above the front rail; front: the rail down to the ground line, plus the face over the river
+ const foot=ground+1.5/BRIDGE_SCALE;   // a little past the ground line, so the river runs join without a seam
+ clip.moveTo(xa,bridgeY(b,xa,front?foot:-2));
+ for(let s=0;s<=8;s++){const x=xa+(xb-xa)*s/8;clip.lineTo(x,bridgeY(b,x,bridgeRail(b,x)))}
+ clip.lineTo(xb,bridgeY(b,xb,front?foot:-2));clip.closePath();
  c.save();
+ if(front){
+  for(const [x,y,h] of bridgeWater(b))if(x+.25>=xa&&x<=xb)clip.rect(x,y,.3,h);
+  // soft contact shadow where the bridge meets the bank
+  c.fillStyle='rgba(24,30,20,.28)';
+  for(const x of b.land)if(x+1>=xa&&x<=xb)c.fillRect(x,bridgeY(b,x+.5,foot)-.5,1.05,2.6);
+ }
+ c.clip(clip);
  c.translate(b.cx,b.cy);c.transform(1,b.k,0,1,0,0);c.scale(BRIDGE_SCALE,BRIDGE_SCALE);c.translate(-A.w/2,-A.deck);
- c.beginPath();c.moveTo(ax0,front?A.h+1:-1);
- for(let s=0;s<=6;s++){const ax=ax0+(ax1-ax0)*s/6;c.lineTo(ax,rail(ax))}
- c.lineTo(ax1,front?A.h+1:-1);c.closePath();c.clip();
  c.imageSmoothingEnabled=true;c.drawImage(img,0,0);
+ c.restore();
+ // ink line where the face disappears into the bank below the river
+ if(front){c.save();c.clip(clip);c.fillStyle='rgba(52,36,30,.9)';for(const [x,y] of bridgeInk(b))if(x+.25>=xa&&x<=xb)c.fillRect(x,y-1.3,.3,1.3);c.restore()}
+}
+// Wood: a short boardwalk on the ground, planks laid along the way with
+// staggered ends, runs from the road in between the end posts (stone: the
+// walkway itself opens onto the road). It is ground, like the road it
+// continues, so it has no outline of its own.
+function drawLanding(c,b,side){
+ const A=b.art,S=BRIDGE_SCALE,L=BRIDGE_LAND/S,d=DECK/S,y0=A.deck-d,y1=A.deck+d,n=5,ph=(y1-y0)/n;
+ const x0=side<0?-L:A.w-8,x1=side<0?8:A.w+L;
+ c.save();
+ c.translate(b.cx,b.cy);c.transform(1,b.k,0,1,0,0);c.scale(S,S);c.translate(-A.w/2,-A.deck);
+ for(let k=0;k<n;k++){
+  const off=[0,3,1.5,4,.5][k],a=side<0?x0+off:x0,z=side<0?x1:x1-off,py=y0+k*ph;
+  c.fillStyle='rgba(24,30,20,.2)';c.fillRect(side<0?a-1.2:a,py+1,z-a+1.2,ph);       // shadow at the board ends
+  c.fillStyle=['#d99950','#cf8d48','#dca159','#d3914a','#d89a52'][k];c.fillRect(a,py,z-a,ph-.6);
+  c.fillStyle='rgba(255,226,160,.6)';c.fillRect(a,py,z-a,1);                          // lit edge
+  c.fillStyle='rgba(122,67,32,.75)';c.fillRect(a,py+ph-.9,z-a,.9);                    // seam
+  c.fillRect(side<0?a:z-.9,py,.9,ph-.6);                                             // board end
+  c.fillStyle='rgba(122,67,32,.4)';c.fillRect((a+z)/2+(k%2?3:-3),py+ph/2-.5,.9,.9);   // nail
+ }
  c.restore();
 }
 function bridgeObjects(out,vx,vy,w,h){
@@ -880,6 +948,7 @@ function bridgeObjects(out,vx,vy,w,h){
  for(const b of BRIDGES){
   if(b.x1<vx-64||b.x0>vx+w+64||Math.abs(b.cy-(vy+h/2))>h/2+200)continue;
   const on=actors.filter(a=>{const r=bridgeAt(a.x,a.y);return r?.deck&&r.b===b});
+  if(b.kind==='wood')for(const side of [-1,1]){const x=side<0?b.x0-BRIDGE_LAND/2:b.x1+BRIDGE_LAND/2;out.push({x,y:b.cy+b.k*(x-b.cx)-DECK-3,storyDraw:c=>drawLanding(c,b,side)})}
   for(let i=0;i<BRIDGE_SLICES;i++){
    const xa=b.x0+(b.x1-b.x0)*i/BRIDGE_SLICES,xb=b.x0+(b.x1-b.x0)*(i+1)/BRIDGE_SLICES,xm=(xa+xb)/2,ym=b.cy+b.k*(xm-b.cx);
    let back=ym-DECK-1,front=ym+DECK+1;
