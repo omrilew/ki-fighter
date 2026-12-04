@@ -335,4 +335,5 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 ### Shared cast dialogue — 2026-12-04 (art audit batch 3)
 - Directed lines identify the current speaker, and legacy staged lines use the staging module's speaker cue.
 - Reused Bulma, Krillin and Roshi's compatible poses. Other speakers use motion on their current sprite, with combat and movement taking priority.
+- Legacy dialogue reveal follows elapsed time so delayed browser callbacks do not keep choices locked past the reveal.
 - Proof and regression: desktop and mobile Namek departure captures in `tests/namek-homecoming-e2e.cjs` verify Bulma and Raditz swap speaking states on consecutive lines. New drawn talk sequences remain tracked as CS-G6 and NP1.

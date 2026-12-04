@@ -1222,13 +1222,21 @@ function storyVoice(name,text){
   if(reduced||!chars.length){storyFinish();return}
   const delays=chars.map(c=>28+(/[.,!?;:…]/.test(c)?110:0));
   const sum=delays.reduce((x,y)=>x+y,0),k=Math.min(1,2200/sum);
-  let i=0,letters=0;
+  const started=performance.now();
+  let i=0,letters=0,next=0;
   const step=()=>{
     if(storyType!==t||t.done)return;
-    const sp=el.children[i],c=chars[i];if(sp)sp.style.opacity=1;
-    if(c&&/\w/.test(c)&&++letters%2===0){t.blips++;try{A?.talkBlip?.(name)}catch(e){}}
-    if(++i>=chars.length){storyFinish();return}
-    t.timer=setTimeout(step,delays[i-1]*k);
+    const elapsed=performance.now()-started;
+    let blip=false;
+    while(i<chars.length&&next<=elapsed){
+      const sp=el.children[i],c=chars[i];if(sp)sp.style.opacity=1;
+      if(c&&/\w/.test(c)&&++letters%2===0)blip=true;
+      next+=delays[i]*k;
+      i++;
+    }
+    if(blip){t.blips++;try{A?.talkBlip?.(name)}catch(e){}}
+    if(i===chars.length){storyFinish();return}
+    t.timer=setTimeout(step,Math.max(0,next-(performance.now()-started)));
   };
   step();
 }
