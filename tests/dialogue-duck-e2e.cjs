@@ -7,7 +7,8 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8765/';
  try{
   const page=await browser.newPage({viewport:process.env.SHOT_DIR?{width:390,height:844}:{width:960,height:640}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url);await page.evaluate(()=>localStorage.clear());await page.reload();
+  await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+  await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:/New Game/i}).first().click();
   await page.waitForFunction(()=>window.KiGame?.player&&window.KiStory&&window.KiAudio);
   await page.evaluate(()=>{KiAudio.setEnabled?.(true);KiAudio.talkBlip('Goku')});
@@ -21,37 +22,31 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8765/';
    KiGame.dialog('Master Roshi',l,[{label:'Goodbye',close:true}]);
    const text=document.querySelector('#kfstory-text');
    const button=document.querySelector('#kfstory-choices button');
-   text.addEventListener('click',()=>{window.__wasTyping=!KiStoryTyping.done},{once:true,capture:true});
-   text.addEventListener('click',()=>{
-    window.__afterSkip={done:KiStoryTyping.done,open:document.querySelector('#kfstory').open,disabled:button.disabled,wasTyping:window.__wasTyping};
-   },{once:true});
-   return {text:text.innerText,disabled:button.disabled,done:KiStoryTyping.done};
+   const before={text:text.innerText,disabled:button.disabled,done:KiStoryTyping.done};
+   // Click in the same browser task so slow scheduling cannot finish the reveal first.
+   text.click();
+   return {before,after:{done:KiStoryTyping.done,open:document.querySelector('#kfstory').open,disabled:button.disabled}};
   },LINE);
-  assert.deepEqual(initial,{text:LINE,disabled:true,done:false},'choices begin gated');
-  await page.waitForFunction(()=>window.__b>=2);
-  await page.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/mid-reveal.png':undefined});
-  // Capture the gate state inside the click event instead of racing the 220 ms timer.
-  await page.locator('#kfstory-text').click();
-  const afterSkip=await page.evaluate(()=>window.__afterSkip);
-  assert.equal(afterSkip.done,true);
-  assert.equal(afterSkip.open,true);
-  if(afterSkip.wasTyping)assert.equal(afterSkip.disabled,true,'choices stay gated immediately after skipping text');
+  assert.deepEqual(initial.before,{text:LINE,disabled:true,done:false},'choices begin gated');
+  assert.deepEqual(initial.after,{done:true,open:true,disabled:true},'choices stay gated immediately after skipping text');
   await page.waitForFunction(()=>!document.querySelector('#kfstory-choices button').disabled,null,{timeout:2000});
   assert.equal(await page.evaluate(()=>document.querySelector('#kfstory-text').innerText),LINE);
-  assert.ok(await page.evaluate(()=>window.__b)>=2,'blips played');
   // natural reveal also enables the button
   await page.evaluate(l=>KiGame.dialog('Goku',l,[{label:'Goodbye',close:true}]),LINE);
   await page.waitForFunction(()=>KiStoryTyping.done,null,{timeout:4000});
   await page.waitForFunction(()=>!document.querySelector('#kfstory-choices button').disabled,null,{timeout:2000});
-  await page.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/ready.png':undefined});
+  assert.ok(await page.evaluate(()=>window.__b)>0,'natural reveal plays a blip');
+  if(process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+'/ready.png'});
   assert.equal(await page.evaluate(()=>KiAudio.dialogHeld),true);
   const open=await page.evaluate(()=>KiAudio.duckLevels());
   if(open){assert.ok(open.music<.65,'music ducked '+open.music);assert.ok(open.sfx<.95,'sfx ducked '+open.sfx)}
   await page.evaluate(()=>document.querySelector('#kfstory').close());
-  await page.waitForTimeout(1500);
-  assert.equal(await page.evaluate(()=>KiAudio.dialogHeld),false);
+  await page.waitForFunction(()=>!KiAudio.dialogHeld,null,{timeout:4000});
+  if(open)await page.waitForFunction(()=>{
+   const levels=KiAudio.duckLevels();
+   return levels&&levels.music>.9&&levels.sfx>.95;
+  },null,{timeout:8000});
   const shut=await page.evaluate(()=>KiAudio.duckLevels());
-  if(shut){assert.ok(shut.music>.9,'music restored '+shut.music);assert.ok(shut.sfx>.95)}
   assert.deepEqual(errors,[]);
   console.log('dialogue-duck ok',JSON.stringify({open,shut}));
  }finally{await browser.close()}

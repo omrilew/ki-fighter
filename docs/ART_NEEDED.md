@@ -891,7 +891,7 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 
 9. **Phone menu tab overflow.** At 320×690 the Journey menu "Techniques" tab label overruns its tab (`ui-toon.css`, `.menu-tabs button`).
 10. **Check: Super Saiyan charge loses ki.** Holding charge in SSJ at full ki drops ki (498 → 472) — the SSJ drain beats the charge rate. Confirm whether intended; if not, let charging outpace the drain.
-11. **Test follow-up (PR #76).** `tests/dialogue-duck-e2e.cjs` now checks that choices stay gated after a skip only `if(afterSkip.wasTyping)`; when the reveal had already finished, the check is silently skipped. Make the test always start the click while typing (e.g. a longer line) so the assertion always runs.
+11. **Done: dialogue skip regression.** The test skips during an active reveal and always checks the choice gate. It waits for the audio buses to restore after closing the dialogue.
 
 ## Priority order (whole game)
 
