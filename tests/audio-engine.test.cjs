@@ -61,12 +61,16 @@ test('mobile unlock and resume listeners are registered',()=>{
  assert.ok(/resume\(\)\.then/.test(src),'sfx resumes a suspended context then plays');
 });
 
-test('hero voice defaults to off and migrates old default saves once',()=>{
+test('hero voice defaults to voicebosch and migrates old saves once',()=>{
  const r=globalThis.KiAudio.resolveVoiceSettings;
- assert.deepEqual(r(null),{voiceSet:'off',migrate:false});
- assert.deepEqual(r({enabled:true}),{voiceSet:'off',migrate:true});
- assert.deepEqual(r({enabled:true,voiceSet:'default'}),{voiceSet:'off',migrate:true});
- assert.deepEqual(r({voiceSet:'brandon-single'}),{voiceSet:'brandon-single',migrate:true});
- assert.deepEqual(r({voiceSet:'default',voiceDefaultV:2}),{voiceSet:'default',migrate:false});
- assert.deepEqual(r({voiceSet:'haeldb-single',voiceDefaultV:2}),{voiceSet:'haeldb-single',migrate:false});
+ assert.deepEqual(r(null),{voiceSet:'voicebosch',migrate:true});
+ assert.deepEqual(r({enabled:true}),{voiceSet:'voicebosch',migrate:true});
+ assert.deepEqual(r({enabled:true,voiceSet:'default'}),{voiceSet:'voicebosch',migrate:true});
+ assert.deepEqual(r({enabled:true,voiceSet:'off',voiceDefaultV:2}),{voiceSet:'voicebosch',migrate:true});
+ assert.deepEqual(r({voiceSet:'brandon-single'}),{voiceSet:'voicebosch',migrate:true});
+ assert.deepEqual(r({voiceSet:'off',voiceDefaultV:3}),{voiceSet:'off',migrate:false});
+ assert.deepEqual(r({voiceSet:'default',voiceDefaultV:3}),{voiceSet:'default',migrate:false});
+ assert.deepEqual(r({voiceSet:'haeldb-single',voiceDefaultV:3}),{voiceSet:'haeldb-single',migrate:false});
+ assert.deepEqual(r({voiceDefaultV:3}),{voiceSet:'voicebosch',migrate:false});
 });
+
