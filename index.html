@@ -1242,7 +1242,12 @@ function storyVoice(name,text){
 }
 root.querySelector('#kfstory-text').addEventListener('click',()=>storyFinish());
 window.KiStoryTyping={get done(){return !storyType||storyType.done},get blips(){return storyType?.blips||0}};
-storyPanel.addEventListener('close',()=>{if(storyType){clearTimeout(storyType.timer);clearTimeout(storyType.gate)}storyType=null;try{window.KiAudio?.dialogHold?.(false)}catch(e){}});
+storyPanel.addEventListener('close',()=>{
+  if(storyPanel.open)return; // A queued close event can arrive after the next dialogue opens.
+  if(storyType){clearTimeout(storyType.timer);clearTimeout(storyType.gate)}
+  storyType=null;
+  try{window.KiAudio?.dialogHold?.(false)}catch(e){}
+});
 function showStory(name,lines,label,action){
   resetStick();
   pressed.clear();
