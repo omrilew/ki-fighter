@@ -107,11 +107,11 @@ function paintThird(c,w,h,background,scene,second,third,drawVegeta,report){
 function finalActors(spot,frieza,drawVegeta,awakened){
  const t=performance.now()/1000;
  return [
-  {y:spot.y-9,storyDraw:c=>drawVegeta(c,{x:spot.x-17,y:spot.y-9,angle:0,
+  {x:spot.x-17,y:spot.y-9,storyDraw:c=>drawVegeta(c,{x:spot.x-17,y:spot.y-9,angle:0,
    groundedProgress:awakened?1:undefined},t)},
-  {y:spot.y+4,storyDraw:c=>cast(c,'krillin',spot.x-38,spot.y+4,t,{dir:'right'})},
-  {y:spot.y+23,storyDraw:c=>cast(c,'raditz',spot.x+7,spot.y+23,t,{dir:'right',surge:awakened})},
-  {y:spot.y-13,storyDraw:c=>root.KiEncounterSprites.draw(c,{...frieza,x:spot.x+38,y:spot.y-13,
+  {x:spot.x-38,y:spot.y+4,storyDraw:c=>cast(c,'krillin',spot.x-38,spot.y+4,t,{dir:'right'})},
+  {x:spot.x+7,y:spot.y+23,storyDraw:c=>cast(c,'raditz',spot.x+7,spot.y+23,t,{dir:'right',surge:awakened})},
+  {x:spot.x+38,y:spot.y-13,storyDraw:c=>root.KiEncounterSprites.draw(c,{...frieza,x:spot.x+38,y:spot.y-13,
    fullPower:0,groundedProgress:awakened?1:undefined,visualLift:awakened?0:3},Math.PI,t)}
  ];
 }
