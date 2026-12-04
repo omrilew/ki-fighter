@@ -162,7 +162,7 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
   draw('bulma',-84,12);   // beside the ship, not under its hull
   pulse(c,700,505,t,.75*Math.sin(departure*Math.PI));
  }else{
-  draw('bulma',22,-4);
+  draw('bulma',22,4);
   draw('krillin',-35,5);
   draw('goku',-3,26);
  }
