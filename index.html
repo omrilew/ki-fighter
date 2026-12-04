@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=shoal-hud-notices-2"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=shoal-hud-notices-3"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
@@ -1008,7 +1008,7 @@ function itemToast(id,n=1){
  const item=itemCatalog[id]||consumableCatalog[id];if(!item)return;
  itemToastEl.replaceChildren();itemToastEl.style.setProperty('--rarity',RARITY[item.rarity].color);
  {const tile=el('span','it-ic');tile.appendChild(iconEl(id));itemToastEl.appendChild(tile)}
- const b=el('div');b.appendChild(el('small',null,consumableCatalog[id]?'FOUND':'ITEM FOUND'));const nm=el('strong',null,item.name+(n>1?' ×'+n:''));nm.style.color=RARITY[item.rarity].color;b.appendChild(nm);
+ const b=el('div');b.appendChild(el('strong',null,item.name+(n>1?' ×'+n:'')));
  b.appendChild(el('span',null,RARITY[item.rarity].label+(item.slot?' · '+SLOT_INFO[item.slot].label:'')));itemToastEl.appendChild(b);
  itemToastEl.hidden=false;itemToastEl.classList.remove('show');void itemToastEl.offsetWidth;itemToastEl.classList.add('show');
  clearTimeout(itemToastTimer);itemToastTimer=setTimeout(()=>{itemToastEl.hidden=true},2800);

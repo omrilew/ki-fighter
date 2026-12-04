@@ -111,7 +111,7 @@
 #kfg .item-toast .it-ic{flex:none;width:25px;height:25px;border-radius:7px;border:1px solid var(--ink);background:radial-gradient(circle at 30% 25%,#fff,var(--rarity,#2f8fe8) 170%);display:grid;place-items:center}
 #kfg .item-toast .it-ic img,#kfg .item-toast .it-ic svg{width:20px;height:20px}
 #kfg .item-toast div{display:flex;flex-direction:column;min-width:0}
-#kfg .item-toast small,#kfg .item-toast div span{font-size:9px;font-weight:800;color:var(--wood-d)}
+#kfg .item-toast div span{font-size:9px;font-weight:800;color:var(--wood-d)}
 #kfg .item-toast strong{font-size:12px;font-weight:900}
 #kfg .item-toast.show{animation:kf-toast 2.8s ease both}
 @keyframes kf-toast{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
