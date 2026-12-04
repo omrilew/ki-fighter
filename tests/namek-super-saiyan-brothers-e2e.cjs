@@ -230,8 +230,34 @@ const {chromium,devices}=require('playwright');
    await stage('friezaFullFight');
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-full-power'&&e.fullPower===1));
    assert.ok(await page.evaluate(()=>KiGame.player.surge));
+   await page.evaluate(()=>{
+    const defeat=KiNamekSurface.onDefeat,draw=KiEncounterSprites.draw;
+    window.aftermath={grounded:0,duplicate:0};
+    KiNamekSurface.onDefeat=enemy=>{
+     if(enemy.id==='namek-frieza-full-power'){
+      const report=KiNamekGeo.at(966,626);
+      // Reproduce a final hit that leaves Goku where the wounded Vegeta appears.
+      Object.assign(KiGame.player,{x:report.x-17,y:report.y-9});
+     }
+     return defeat(enemy);
+    };
+    KiEncounterSprites.draw=(c,actor,...args)=>{
+     if(actor.id==='namek-frieza-full-power'&&KiNamekRelay.save().stage==='friezaFinalReport'){
+      if(actor.groundedProgress===1)aftermath.grounded++;
+      else aftermath.duplicate++;
+     }
+     return draw(c,actor,...args);
+    };
+   });
    await fight('namek-frieza-full-power','Full-Power Death Beam','full-power-death-beam');
    await stage('friezaFinalReport');
+   await page.waitForFunction(()=>aftermath.grounded>0);
+   assert.equal(await page.evaluate(()=>aftermath.duplicate),0,'only the grounded report Frieza renders');
+   assert.ok(await page.evaluate(()=>{
+    const p=KiGame.player,spot=KiNamekRelay.target();
+    return !KiNamekSurface.solid(p.x,p.y)&&(Math.abs(p.x-(spot.x-17))>=27||Math.abs(p.y-(spot.y-9))>=39);
+   }),'Goku stands clear of the wounded Vegeta on land');
+   await shot('aftermath');
    const lanes=await page.evaluate(()=>raditzLanes.filter(lane=>lane.stage!=='friezaFinalBase'));
    assert.ok(lanes.length&&lanes.every(lane=>lane.gap>=27&&(!lane.between||lane.clearance>=15)),'Super Saiyan Raditz keeps his volleys clear of Goku');
    const level=page.locator('#kflevelup-continue');

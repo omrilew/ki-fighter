@@ -580,6 +580,25 @@ function updateVegeta(enemy,dt){
   v.cd=1.25;
  }
 }
+function clearReportPosition(){
+ const p=game().player;
+ if(p.fly)return;
+ const actors=root.KiFriezaChapter.finalActors(finalReport,finalFull,drawVegeta,true);
+ const clear=point=>actors.every(actor=>bodyClear(point,actor));
+ if(clear(p))return;
+ // Pick the closest clear shore position within each ring around the report.
+ for(const radius of [16,24,36,48,60]){
+  let best=null,distance=Infinity;
+  for(let i=0;i<16;i++){
+   const angle=i*Math.PI/8;
+   const spot={x:finalReport.x+radius*Math.cos(angle),y:finalReport.y+radius*Math.sin(angle)};
+   if(!clear(spot)||root.KiNamekSurface.solid(spot.x,spot.y))continue;
+   const step=Math.hypot(spot.x-p.x,spot.y-p.y);
+   if(step<distance){best=spot;distance=step}
+  }
+  if(best){Object.assign(p,best,{vx:0,vy:0,walking:false});return}
+ }
+}
 function defeat(enemy){
  if(stage==='duoFight'&&(enemy.id===jeice.id||enemy.id===burter.id)){
   stage=enemy.id===jeice.id?'duoBurter':'duoJeice';
@@ -603,7 +622,9 @@ function defeat(enemy){
   game().clearCombatEffects();
  }else if(stage==='friezaFullFight'){
   stage='friezaFinalReport';ally=null;
+  game().removeEnemy(enemy.id,{includeFallen:true});
   game().clearCombatEffects();
+  clearReportPosition();
  }else if(stage==='nailGuard'){
   stage='nailFusion';
   game().clearCombatEffects();
@@ -984,7 +1005,11 @@ root.KiNamekRelay={
  cutscene:()=>scene?.button?.closest('dialog')?.open?'relay':null,
  save:()=>({stage,balls:shipmentRecovered()?[2]:[],...(finalStage()||homecoming.active(stage)?{showdown:1}:{})}),
  load(data){stage=order.includes(data?.stage)?data.stage:'briefing';if(!data?.showdown&&['friezaFinalReport','friezaFinalBeyond'].includes(stage))stage='friezaFullPower';scene=null;ally=null;runner=null;transformation=null;vegetaSupport=null;lastStandTime=0},
- resume(){if(opponent()||usesGinyuBody()||wishStage()||nailStage()||friezaStage()||secondStage()||thirdStage()||finalStage())game().selectStoryFighter('goku');if(opponent()&&brothersAwakened())game().awakenSuperSaiyan()},
+ resume(){
+  if(opponent()||usesGinyuBody()||wishStage()||nailStage()||friezaStage()||secondStage()||thirdStage()||finalStage())game().selectStoryFighter('goku');
+  if(opponent()&&brothersAwakened())game().awakenSuperSaiyan();
+  if(stage==='friezaFinalReport')clearReportPosition();
+ },
  usesGinyuBody,brothersAwakened,ending:()=>stage==='yardratBound',peace:()=>homecoming.active(stage),
  restored:()=>homecoming.restored(stage),departed:()=>stage==='yardratBound',
  canFly:()=>!opponent()&&stage!=='zarbonTransform',objective:()=>homecoming.objectives[stage]||finalObjectives[stage]||thirdObjectives[stage]||secondObjectives[stage]||friezaObjectives[stage]||nailObjectives[stage]||wishObjectives[stage]||swapObjectives[stage]||captainObjectives[stage]||duoObjectives[stage]||objectives[stage]||ginyuObjectives[stage]||dodoriaObjectives[stage]||zarbonObjectives[stage]||westernObjectives[stage]||recoomeObjectives[stage],
