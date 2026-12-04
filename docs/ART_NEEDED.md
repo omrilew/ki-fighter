@@ -889,7 +889,7 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 7. **Done (Batch 4): Super Saiyan charge aura reads gold.** Strengthened the amber edge and gold middle of the active cartoon aura, keeping the normal-form charge blue. The hand-drawn loops remain tracked under FX1.
 8. **Done (Batch 5): Namek finale and homecoming cast framing.** Tightened the Western Shoal finale, Bulma’s report and the boarding shot. The wish ceremony returns to a close shot after Porunga leaves. Wide shots keep Porunga and the departing ship in frame.
 
-9. **Phone menu tab overflow.** At 320×690 the Journey menu "Techniques" tab label overruns its tab (`ui-toon.css`, `.menu-tabs button`).
+9. **Done (Batch 6): Journey tabs fit narrow phones.** The Techniques tab gets enough room for its label at 320×690. The menu test covers compact portrait, standard portrait, landscape and desktop.
 10. **Check: Super Saiyan charge loses ki.** Holding charge in SSJ at full ki drops ki (498 → 472) — the SSJ drain beats the charge rate. Confirm whether intended; if not, let charging outpace the drain.
 11. **Done: dialogue skip regression.** The test skips during an active reveal and always checks the choice gate. It waits for the audio buses to restore after closing the dialogue.
 
