@@ -1,1 +1,0 @@
-Draft only. Great Ape idle illustrated; other actions reuse idle poses with transforms. Tail cut does not remove tail. Destruction strips are debris only, not intact/damaged scenery. No gameplay integration. Transformation and mouth beam effect still missing.
