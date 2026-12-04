@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ki Fighter Sound Test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#fff6e0;--card:#fffaf0;--ink:#2a1d12;--mute:#6f5b44;--line:#2a1d12;--accent:#ffb21e;--on:#78dd62;--bad:#e24b3b}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1712;--card:#2a2219;--ink:#f6ead2;--mute:#b9a98d;--line:#0c0a07;--accent:#ffb21e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif;padding:0 16px 48px}
+h1{font-size:22px;margin:16px 0 4px}
+h2{font-size:18px;margin:28px 0 8px;border-bottom:3px solid var(--line);padding-bottom:4px}
+h3{font-size:15px;margin:14px 0 6px}
+p{margin:4px 0 8px;color:var(--mute)}
+a{color:inherit}
+#unlock{position:sticky;top:0;z-index:5;margin:0 -16px;padding:10px 16px;background:var(--accent);color:#2a1d12;font-weight:800;text-align:center}
+#unlock.ok{background:var(--on)}
+#now{position:sticky;bottom:0;margin:12px -16px 0;padding:8px 16px;background:var(--card);border-top:3px solid var(--line);font-size:14px;min-height:40px}
+.list{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px}
+.row .info{flex:1;min-width:0}
+.row .name{font-weight:800;overflow-wrap:anywhere}
+.row .file,.row .lic{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+button{font:inherit;font-weight:800;color:#2a1d12;background:var(--accent);border:3px solid var(--line);border-radius:12px;min-width:56px;min-height:44px;padding:4px 12px;cursor:pointer;touch-action:manipulation}
+button.on{background:var(--on)}
+button.alt{background:var(--card);color:var(--ink);min-width:44px}
+.sets{display:flex;flex-wrap:wrap;gap:10px}
+.set{flex:1 1 220px;min-width:0;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 10px}
+.set h4{margin:0 0 2px;font-size:14px}
+.set .lic{font-size:12px;color:var(--mute);margin-bottom:6px;overflow-wrap:anywhere}
+.set .item{display:flex;align-items:center;gap:8px;margin:4px 0}
+.set .item .file{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+.empty{color:var(--mute);font-size:13px}
+#err{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div id="unlock" role="button" tabindex="0">Tap anywhere to unlock audio</div>
+<h1>Sound test</h1>
+<p>Every sound in <code>assets/audio/audio.json</code>, and every voice candidate set side by side by role. <a href="index.html">Back to the game</a></p>
+<div id="err" role="alert"></div>
+<div id="app"><p>Loading...</p></div>
+<div id="now" aria-live="polite">Nothing playing</div>
+
+<script src="ki-audio.js?v=s1-1"></script>
+<script>
+(()=>{
+'use strict';
+const BASE='assets/audio/';
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const now=document.getElementById('now'),unlock=document.getElementById('unlock'),err=document.getElementById('err');
+let ctx=null,cur=null,curBtn=null;
+const buffers=new Map();
+
+// The first tap creates and resumes the page's own context (exact-file preview)
+// and wakes the game mixer (KiAudio) for the "game mix" buttons.
+function unlockAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!ctx&&AC)ctx=new AC();
+  if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
+  if(ctx){const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}   // iOS: a silent blip inside the gesture
+  window.KiAudio?.ready?.();
+ }catch(e){}
+ const upd=()=>{if(ctx&&ctx.state==='running'){unlock.textContent='Audio unlocked';unlock.classList.add('ok')}};
+ upd();setTimeout(upd,300);
+}
+for(const ev of ['pointerdown','touchend','click','keydown'])addEventListener(ev,unlockAudio,{passive:true});
+
+function stop(){
+ if(cur){try{cur.stop()}catch{}cur=null}
+ if(curBtn){curBtn.classList.remove('on');curBtn.textContent='Play';curBtn=null}
+}
+async function play(path,btn,loop){
+ unlockAudio();
+ const was=curBtn===btn;
+ stop();
+ if(was){now.textContent='Stopped';return}
+ if(!ctx){now.textContent='Web Audio is not available';return}
+ try{
+  btn.textContent='...';
+  const r=await fetch(BASE+path);if(!r.ok)throw new Error(path+' '+r.status);
+  let buf=buffers.get(path);
+  if(!buf){buf=await new Promise((ok,no)=>r.arrayBuffer().then(b=>ctx.decodeAudioData(b,ok,no)));buffers.set(path,buf)}
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=!!loop;s.connect(ctx.destination);
+  s.onended=()=>{if(cur===s){cur=null;if(curBtn===btn){btn.classList.remove('on');btn.textContent='Play';curBtn=null}now.textContent='Done: '+path}};
+  s.start();cur=s;curBtn=btn;btn.classList.add('on');btn.textContent='Stop';
+  now.textContent='Playing '+path+' ('+buf.duration.toFixed(2)+' s)'+(loop?' looping':'');
+ }catch(e){btn.textContent='Play';now.textContent='Could not play '+path+': '+e.message;err.textContent='Failed: '+path}
+}
+
+function item(cls,title,path,lic,{loop}={}){
+ const row=$('div',cls);const info=$('div','info');
+ if(title)info.append($('div','name',title));
+ info.append($('div','file',path));
+ if(lic)info.append($('div','lic','Licence: '+lic));
+ const b=$('button',null,'Play');b.type='button';b.onclick=()=>play(path,b,loop);
+ row.append(info,b);return row;
+}
+
+function licenceMap(md){
+ const m={};
+ for(const l of md.split('\n')){
+  const c=l.split('|').map(x=>x.trim());
+  const f=(c[1]||'').match(/^`([^`]+)`$/);
+  if(f&&c.length>=6)m[f[1]]=c[c.length-2];
+ }
+ return m;
+}
+
+async function main(){
+ const app=document.getElementById('app');
+ const [man,credits,cands]=await Promise.all([
+  fetch(BASE+'audio.json').then(r=>r.json()),
+  fetch(BASE+'CREDITS.md').then(r=>r.ok?r.text():'').catch(()=>''),
+  fetch(BASE+'candidates/candidates.json').then(r=>r.ok?r.json():{sets:{}}).catch(()=>({sets:{}}))
+ ]);
+ const lic=licenceMap(credits);
+ app.textContent='';
+ const loops=new Set(['chargeLoop','beamLoop']);
+ for(const kind of ['music','sfx','voice']){
+  app.append($('h2',null,kind==='sfx'?'Effects':kind==='music'?'Music':'Voice (default set)'));
+  const list=$('div','list');
+  for(const [name,v] of Object.entries(man[kind]||{})){
+   const paths=Array.isArray(v)?v:[v];
+   paths.forEach((p,i)=>list.append(item('row',paths.length>1?name+' '+(i+1)+'/'+paths.length:name,p,lic[p]||'see CREDITS.md',{loop:loops.has(name)})));
+  }
+  app.append(list);
+ }
+ app.append($('h2',null,'Voice candidates by role'));
+ const sets=cands.sets||{};
+ const defaults={name:'Default (current game voice)',licence:'CC0 1.0 (see CREDITS.md)',roles:man.voice||{}};
+ const all=[['default',defaults],...Object.entries(sets)];
+ if(!Object.keys(sets).length)app.append($('p',null,'No candidate sets found.'));
+ const roles=[...new Set(all.flatMap(([,s])=>Object.keys(s.roles||{})))];
+ for(const role of roles){
+  app.append($('h3',null,role));
+  const wrap=$('div','sets');
+  for(const [id,s] of all){
+   const col=$('div','set');
+   col.append($('h4',null,s.name||id));
+   col.append($('div','lic','Licence: '+(s.licence||'?')+(s.source?' - '+s.source:'')));
+   const v=(s.roles||{})[role];const paths=v==null?[]:Array.isArray(v)?v:[v];
+   if(!paths.length)col.append($('div','empty','no clip for this role'));
+   for(const p of paths){
+    const r=$('div','item');
+    r.append($('div','file',p.split('/').pop()));
+    const b=$('button',null,'Play');b.type='button';b.onclick=()=>play(p,b);
+    r.append(b);col.append(r);
+   }
+   // in-game mix: the same role through the game's voice bus (chorus-free, compressed)
+   if(paths.length&&window.KiAudio?.setVoiceSet){
+    const g=$('button','alt','In game');g.type='button';g.title='Play through the game voice bus';
+    g.onclick=async()=>{unlockAudio();stop();const prev=KiAudio.voiceSet;await KiAudio.setVoiceSet(id);setTimeout(()=>{KiAudio.voice(role,{force:true});now.textContent='Game mix: '+id+' / '+role;setTimeout(()=>KiAudio.setVoiceSet(prev),2500)},350)};
+    col.append(g);
+   }
+   wrap.append(col);
+  }
+  app.append(wrap);
+ }
+}
+main().catch(e=>{err.textContent='Could not load the sound list: '+e.message;document.getElementById('app').textContent=''});
+})();
+</script>
+</body>
+</html>
