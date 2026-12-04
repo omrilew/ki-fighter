@@ -15,6 +15,8 @@ const {chromium,devices}=require('playwright');
    page.on('pageerror',e=>errors.push(e.message));
    page.on('dialog',dialog=>dialog.accept());
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+   // The page loads more than the default 250 resource-timing entries; keep them all so the asset checks below can see late loads.
+   await page.addInitScript(()=>performance.setResourceTimingBufferSize(5000));
    await page.addInitScript(({key,original})=>{
     localStorage.setItem(key,original);
     window.dendeWalkFrames=new Set();

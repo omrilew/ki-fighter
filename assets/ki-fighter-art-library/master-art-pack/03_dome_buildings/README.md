@@ -1,1 +1,0 @@
-Eight illustrated dome building exports. Alpha cleaned and bounds cropped; scaled to 400 px height (tower 600). Ground vegetation remains part of illustrations. Open-door overlays and in-game scale review are pending. Not the complete production pack.

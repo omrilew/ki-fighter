@@ -13,6 +13,7 @@ const {chromium, devices} = require('playwright');
       const errors=[];
       page.on('pageerror',e=>errors.push(e.stack));
       await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+      await page.addInitScript(()=>performance.setResourceTimingBufferSize(5000));
       await page.addInitScript(()=>{
         const key='ki-fighter-cedar-journey-v1';
         if(localStorage.getItem(key))return;

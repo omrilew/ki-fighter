@@ -1,1 +1,0 @@
-New sustained fire candidate supersedes earlier candidate for review only. Rear hands occluded; anchors estimated, not verified. No runtime replacement. Review overlays and anatomy before integration.

@@ -1,1 +1,0 @@
-16 extracted frames; alpha background; 128x192 cells. Visual review and gameplay testing pending. Flight poses scaled to fit width; apparent scale varies by direction.

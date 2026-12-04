@@ -1,1 +1,0 @@
-Six-frame spec export and optional eight-frame variant. Extracted from illustrated source, resized and thresholded alpha. Technical dimensions and alpha checked; visual and in-game QA pending. Supersedes batch 09 walk draft only after review.

@@ -1,0 +1,76 @@
+{
+ "raditz-carry.webp": {
+  "cell": [
+   128,
+   192
+  ],
+  "columns": 6,
+  "rows": [
+   "down",
+   "up",
+   "left",
+   "right"
+  ],
+  "anchor": [
+   64,
+   180
+  ],
+  "smoothing": true,
+  "worldScale": 0.25917,
+  "clips": {
+   "hold": {
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "fps": 5,
+    "loop": true
+   },
+   "fly": {
+    "frames": [
+     4,
+     5
+    ],
+    "fps": 4,
+    "loop": true
+   }
+  },
+  "status": "partial: recomposite of raditz-idle / raditz-motion fly + gohan-fly; no new drawing"
+ },
+ "talk.webp": {
+  "cell": [
+   128,
+   192
+  ],
+  "columns": [
+   "bulma",
+   "krillin",
+   "roshi",
+   "gohan",
+   "raditz"
+  ],
+  "rows": [
+   "down",
+   "up",
+   "left",
+   "right"
+  ],
+  "anchor": [
+   64,
+   180
+  ],
+  "smoothing": true,
+  "clips": {
+   "talk": {
+    "frames": [
+     0
+    ],
+    "loop": true,
+    "note": "held pose; runtime adds talk bob"
+   }
+  },
+  "status": "partial: single held pose per direction (source frames identical)"
+ }
+}
