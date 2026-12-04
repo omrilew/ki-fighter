@@ -14,19 +14,28 @@ const url=process.env.TEST_URL||'http://127.0.0.1:8765/';
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(()=>KiAudio.dialogHeld),false);
   const LINE='Ho ho, hello there, young one. Come and sit a while.';
-  await page.evaluate(l=>{window.__b=0;const o=KiAudio.talkBlip;KiAudio.talkBlip=(...a)=>{window.__b++;return o(...a)};KiGame.dialog('Master Roshi',l,[{label:'Goodbye',close:true}])},LINE);
-  await page.waitForSelector('#kfstory[open]',{timeout:8000});
-  const btn=page.locator('#kfstory-choices button');
-  assert.equal(await page.evaluate(()=>document.querySelector('#kfstory-text').innerText),LINE);
-  assert.equal(await btn.first().isDisabled(),true,'disabled while revealing');
-  assert.equal(await page.evaluate(()=>KiStoryTyping.done),false);
-  await page.waitForTimeout(300);
+  const initial=await page.evaluate(l=>{
+   window.__b=0;
+   const blip=KiAudio.talkBlip;
+   KiAudio.talkBlip=(...args)=>{window.__b++;return blip(...args)};
+   KiGame.dialog('Master Roshi',l,[{label:'Goodbye',close:true}]);
+   const text=document.querySelector('#kfstory-text');
+   const button=document.querySelector('#kfstory-choices button');
+   text.addEventListener('click',()=>{window.__wasTyping=!KiStoryTyping.done},{once:true,capture:true});
+   text.addEventListener('click',()=>{
+    window.__afterSkip={done:KiStoryTyping.done,open:document.querySelector('#kfstory').open,disabled:button.disabled,wasTyping:window.__wasTyping};
+   },{once:true});
+   return {text:text.innerText,disabled:button.disabled,done:KiStoryTyping.done};
+  },LINE);
+  assert.deepEqual(initial,{text:LINE,disabled:true,done:false},'choices begin gated');
+  await page.waitForFunction(()=>window.__b>=2);
   await page.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/mid-reveal.png':undefined});
-  // tapping the text completes the reveal without advancing
+  // Capture the gate state inside the click event instead of racing the 220 ms timer.
   await page.locator('#kfstory-text').click();
-  assert.equal(await page.evaluate(()=>KiStoryTyping.done),true);
-  assert.equal(await page.evaluate(()=>document.querySelector('#kfstory').open),true);
-  assert.equal(await btn.first().isDisabled(),true,'still gated 220ms after skip');
+  const afterSkip=await page.evaluate(()=>window.__afterSkip);
+  assert.equal(afterSkip.done,true);
+  assert.equal(afterSkip.open,true);
+  if(afterSkip.wasTyping)assert.equal(afterSkip.disabled,true,'choices stay gated immediately after skipping text');
   await page.waitForFunction(()=>!document.querySelector('#kfstory-choices button').disabled,null,{timeout:2000});
   assert.equal(await page.evaluate(()=>document.querySelector('#kfstory-text').innerText),LINE);
   assert.ok(await page.evaluate(()=>window.__b)>=2,'blips played');

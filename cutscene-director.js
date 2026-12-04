@@ -284,6 +284,7 @@ rafId=requestAnimationFrame(tick);
 root.KiCutscene={
  play,skip,camera,
  active:()=>running,
+ speaker:()=>say?.who||'',
  hideLabels:()=>running,
  on(ev,fn){(hooks[ev]=hooks[ev]||[]).push(fn)},
  state:()=>({active:running,phase,who:say?.who||'',line:say?.text||'',shown:say?ui.shown.textContent:'',typing:!!say&&say.n<say.text.length,

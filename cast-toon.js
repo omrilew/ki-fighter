@@ -3,7 +3,7 @@
  * Static cast uses procedural breathing and reactions.
  *   KiCast.draw(c, id, x, y, opts)  feet at (x, y)
  *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, fly, cry, lift, alpha, flash, fall 0..1, lean, t,
- *            talkClip (kidnap talk atlas), carry (Raditz holding Gohan; with fly: carry-fly)}
+ *            talkClip (explicit talk atlas cue), carry (Raditz holding Gohan; with fly: carry-fly)}
  *   KiCast.clip(id)  last clip drawn for id (tests)
  *   KiCast.dirTo(fromX, fromY, toX, toY)  facing toward a point
  *   KiCast.has(id)
@@ -78,7 +78,7 @@ function blitCell(c,image,col,row,x,y,k,o,shadowW){
  if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=Math.min(1,o.flash)*.7;draw()}
  c.restore();
 }
-function drawKidnapClip(c,id,x,y,dir,o,t,m){
+function drawSceneClip(c,id,x,y,dir,o,t,m){
  const row=directionRows[dir]??0;
  if(id==='raditz'&&o.carry&&kidnapArt.carry.naturalWidth){
   const col=o.fly?4+Math.floor(t*4)%2:Math.floor(t*5)%4;
@@ -101,8 +101,15 @@ function draw(c,id,x,y,o={}){
  if(root.KiLibrarySprites?.drawVillager(c,id,x,y,o))return true;
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
- if((o.carry||o.talkClip)&&drawKidnapClip(c,id,x,y,dir,o,t,m))return true;
- lastClip[id]=o.walk?'walk':o.fly?'fly':o.pose||'idle';
+ const speaker=root.KiCutscene?.speaker?.();
+ const canTalk=!o.walk&&!o.fly&&!o.fall&&!o.surge&&!o.charge&&!o.pose&&!o.flash;
+ const talking=canTalk&&(speaker?speaker.toLowerCase()===id||id==='roshi'&&speaker==='Master Roshi':o.talk);
+ // Kidnap art for Raditz and Gohan depicts their earlier story outfits.
+ const sharedTalk=id==='bulma'||id==='krillin'||id==='roshi';
+ const talkClip=o.talkClip||!!(talking&&sharedTalk);
+ if((o.carry||talkClip)&&drawSceneClip(c,id,x,y,dir,{...o,talkClip},t,m))return true;
+ if(talking&&!o.talk)o={...o,talk:true};
+ lastClip[id]=o.walk?'walk':o.fly?'fly':o.pose||(talking?'talk-motion':'idle');
  if(id==='raditz'&&!o.fall&&drawRaditzMotion(c,x,y,dir,o,t))return true;
  if(o.walk&&!o.talk&&!o.fly&&!o.cry&&!o.fall&&!o.flash){
   if(root.KiLibrarySprites?.drawNpcWalk(c,id,x,y,dir,HERO_H*m.scale/meta.sourceHeight,t,o.alpha))return true;

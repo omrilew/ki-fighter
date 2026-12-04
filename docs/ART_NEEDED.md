@@ -883,7 +883,7 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 1. **Done (Batch 2): Great Ape tail-cut framing.** The camera settles before the tail-cut animation starts. A thinner letterbox keeps the full ape visible at the start of the shot on desktop (1280×720) and phone (390×844).
 2. **Done (Batch 1, PR #74): King Kai clouds render behind Goku and Raditz.** Verified with desktop and phone captures of `kingkai-meet`.
 3. **Done (Batch 1, PR #74): Journey footer buttons fit on phones.** Shortened the test save label and allowed wrapping. Save and Resume passed at 320×690, 390×844 and 1280×720.
-4. **Talk state only used in the kidnap scene.** `cast-toon.js` (`KiCast.clip`, ~line 94) plays the talk clip only in kidnap; in finisher, saiyan-beats, afterlife, kingkai and the Namek scenes the speaker stays in plain idle. Wire every speaking line to the talk state.
+4. **Done (Batch 3): Cast dialogue uses the speaking state outside the kidnap scene.** Reuses Bulma, Krillin and Roshi's talk poses and gives other standing cast a speaking motion on their current sprite. Raditz and Gohan's earlier outfits stay in the kidnap scene. Additional drawn talk frames remain tracked under CS-G6 and NP1.
 5. **Bridge art is never loaded.** `bridge-wood.png` and `bridge-stone.png` are built by `scripts/build-terrain-art.py` but no game code references them, so no bridge is ever shown.
 6. **Kame House, Capsule Corp and the Namek buildings have no interiors** (missing feature). Only the Cedar dojo hall and the gravity ship are walkable. The art for the three backdrops is WD4 (optional) once the feature exists.
 7. **The SSJ aura looked blue-white instead of gold** in the capture (`pixel-aura.js`). A palette/code fix; the new aura art is FX1.
