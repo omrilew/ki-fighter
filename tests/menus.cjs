@@ -17,6 +17,7 @@ window.__kiMenus={end:win=>end(win),mode:()=>mode,settings:()=>({...settings})};
 `;
 const VIEWPORTS=[
  ['desktop',{viewport:{width:1280,height:720}}],
+ ['compact',{viewport:{width:320,height:690},hasTouch:true,isMobile:true,deviceScaleFactor:1}],
  ['phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2}],
  ['landscape',{viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2}],
 ];
