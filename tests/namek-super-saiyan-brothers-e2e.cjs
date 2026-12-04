@@ -119,8 +119,13 @@ const {chromium,devices}=require('playwright');
    await stage('friezaFinalBase');
    assert.equal(await page.evaluate(()=>KiGame.player.surge),false);
    assert.ok(await page.locator('[data-a=surge]').evaluate(e=>e.hidden));
-   const hit=page.locator('[data-a=hit]');
-   const tapHit=()=>mobile?hit.tap({timeout:1200}):page.keyboard.press('j');
+   const hitBounds=mobile?await page.locator('[data-a=hit]').boundingBox():null;
+   const tapHit=async()=>{
+    if(!mobile){await page.keyboard.press('j');return}
+    const point={x:hitBounds.x+hitBounds.width/2,y:hitBounds.y+hitBounds.height/2};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   };
    await page.waitForFunction(()=>baseTeam.raditz>0&&baseTeam.vegeta>0,null,{timeout:10000});
    await shot('three-saiyans');
    const lastStandDeadline=Date.now()+55000;
@@ -133,9 +138,7 @@ const {chromium,devices}=require('playwright');
     if(!remaining)break;
     const distance=Math.hypot(...remaining);
     if(distance>34)await steer(...remaining,85);
-    if(distance<44&&await page.evaluate(()=>KiGame.isPlaying())){
-     try{await tapHit()}catch(error){if(await page.evaluate(()=>KiGame.isPlaying()))throw error}
-    }
+    if(distance<44&&await page.evaluate(()=>KiGame.isPlaying()))await tapHit();
     await page.waitForTimeout(110);
    }
    await stage('friezaFinalFall');
