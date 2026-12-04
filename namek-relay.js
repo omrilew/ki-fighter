@@ -85,10 +85,16 @@ const finalGate=thirdReport,finalReport=at(966,626);
 const finalForm={...third,...at(978,612),id:'namek-frieza-final',variant:'frieza-final',
  bossName:'Frieza · Final Form',level:22,hpScale:7.3,powerScale:.67,attackReach:34,
  attackWindup:.43,attackRecovery:.49,attackLunge:150,specialCd:.65};
-const finalObjectives={friezaFinalNext:'Reach Vegeta',friezaFinalFight:'Fight Frieza together',
- friezaFinalReport:'Check on Krillin',friezaFinalBeyond:'The battle for Namek continues'};
+const finalBase={...finalForm,id:'namek-frieza-last-stand',hpScale:10,powerScale:.76,specialCd:.9};
+const finalFull={...finalForm,id:'namek-frieza-full-power',bossName:'Frieza · 100%',
+ fullPower:1,level:23,hpScale:8.8,powerScale:.76,attackWindup:.40,attackReach:38,attackLunge:160,specialCd:.25};
+const finalFights={friezaFinalBase:finalBase,friezaFinalFight:finalForm,friezaFullFight:finalFull};
+const finalObjectives={friezaFinalNext:'Reach Vegeta',friezaFinalBase:'Fight beside Vegeta and Raditz',
+ friezaFinalFall:'Protect the others',friezaFinalFight:'Drive Frieza back with Raditz',
+ friezaFullPower:'Frieza is gathering power',friezaFullFight:'Defeat Frieza at 100%',
+ friezaFinalReport:'Regroup with Krillin',friezaFinalBeyond:'Frieza has fallen'};
 const finalStage=()=>Object.hasOwn(finalObjectives,stage);
-const brothersAwakened=()=>finalStage()&&stage!=='friezaFinalNext';
+const brothersAwakened=()=>finalStage()&&order.indexOf(stage)>=order.indexOf('friezaFinalFight');
 const thirdStage=()=>Object.hasOwn(thirdObjectives,stage);
 const secondStage=()=>Object.hasOwn(secondObjectives,stage);
 const friezaStage=()=>Object.hasOwn(friezaObjectives,stage);
@@ -111,10 +117,10 @@ const order=[...Object.keys(objectives),...Object.keys(ginyuObjectives),...Objec
 const shipmentRecovered=()=>order.indexOf(stage)>=order.indexOf('complete');
 const basinOpen=()=>shipmentRecovered()&&stage!=='complete';
 const ridgeOpen=()=>order.indexOf(stage)>=order.indexOf('ridge');
-let stage='briefing',scene=null,ally=null,runner=null,transformation=null;
+let stage='briefing',scene=null,ally=null,runner=null,transformation=null,vegetaSupport=null,lastStandTime=0;
 const image=new Image();
 image.src='assets/ki-fighter-art-library/master-art-pack/20_items_ui/item-dragonball-2.png';
-function opponent(){return stage==='sentry'?fighters[0]:stage==='captain'?fighters[1]:stage==='guldo'?guldo:stage==='dodoria'?dodoria:stage==='zarbonDuel'?zarbon:stage==='zarbonBeast'?beast:stage==='westernTracker'?trackers[0]:stage==='westernCaptain'?trackers[1]:stage==='recoomeFight'?recoome:stage==='duoFight'||stage==='duoBurter'?burter:stage==='duoJeice'?jeice:stage==='captainFight'?captainBoss:stage==='swapFight'?stolenBody:stage==='nailGuard'?nailGuard:stage==='friezaFight'?frieza:stage==='friezaSecondFight'?second:stage==='friezaThirdFight'?third:stage==='friezaFinalFight'?finalForm:null}
+function opponent(){return stage==='sentry'?fighters[0]:stage==='captain'?fighters[1]:stage==='guldo'?guldo:stage==='dodoria'?dodoria:stage==='zarbonDuel'?zarbon:stage==='zarbonBeast'?beast:stage==='westernTracker'?trackers[0]:stage==='westernCaptain'?trackers[1]:stage==='recoomeFight'?recoome:stage==='duoFight'||stage==='duoBurter'?burter:stage==='duoJeice'?jeice:stage==='captainFight'?captainBoss:stage==='swapFight'?stolenBody:stage==='nailGuard'?nailGuard:stage==='friezaFight'?frieza:stage==='friezaSecondFight'?second:stage==='friezaThirdFight'?third:finalFights[stage]||null}
 function target(refuge){
  const enemy=opponent();
  if(enemy)return game().enemies().find(e=>e.id===enemy.id)||enemy;
@@ -136,14 +142,17 @@ function sequence(lines,shot,finish){
    game().save();
   }}],portrait);
   scene={speaker,shot,button,start:performance.now(),sceneStart,line:i};
+  const cue=({friezaFinalFall:{0:[500,'kiImpact'],2:[1430,'fall'],4:[910,'transform']},
+   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{0:[770,'fall']}})[stage]?.[i];
+  if(cue)setTimeout(()=>{if(scene?.button===button)root.KiAudio?.sfx(cue[1])},cue[0]);
   const holdWish=shot===wishCache&&(i===1||i===6);
   const holdArrival=shot===piccoloShore&&i===0;
   const holdFusion=shot===nailSite&&i===2;
   const holdFrieza=shot===friezaGate&&i===0||stage==='friezaAfter'&&last||stage==='friezaSecondNext'&&i===0||shot===secondReport&&i===0||thirdStage()&&i===0;
-  const holdFinal=stage==='friezaFinalNext'&&[0,1,4].includes(i);
+  const holdFinal=({friezaFinalNext:[1300],friezaFinalFall:[1750,0,1900,0,4000],friezaFullPower:[1300,2450],friezaFinalReport:[1700]})[stage]?.[i];
   if(holdFinal||holdWish||holdArrival||holdFusion||holdFrieza||(shot===captainReport&&stage==='captainReport'&&last)||(shot===swapEnd&&i===0)){
    button.disabled=true;
-   setTimeout(()=>{if(scene?.button===button)button.disabled=false},holdFinal?(i===4?2000:1450):holdFusion?1800:holdFrieza?1300:shot===wishCache?1500:shot===swapEnd?1180:1000);
+   setTimeout(()=>{if(scene?.button===button)button.disabled=false},holdFinal?holdFinal:holdFusion?1800:holdFrieza?1300:shot===wishCache?1500:shot===swapEnd?1180:1000);
   }
  }
  show(0);
@@ -347,25 +356,52 @@ function interact(refuge,cleanup){
  ],thirdReport,()=>{stage='friezaFinalNext';ally=null});
  else if(stage==='friezaFinalNext')sequence([
   ['Frieza · Final Form','You were waiting for something bigger?'],
-  ['Vegeta','I am the prince of all Saiyans. You don’t get to decide how we die.'],
+  ['Vegeta','I’ll take the front. Kakarot, keep him busy. Raditz, hit him from the flank.'],
+  ['Raditz','Together, then. Let’s see him keep up with all three of us.']
+ ],finalGate,()=>{cleanup();beginFinalFight('friezaFinalBase')});
+ else if(stage==='friezaFinalReport')showFinalVictory();
+ return true;
+}
+function beginFinalFight(next){
+ const g=game(),p=g.player;
+ stage=next;ally=null;vegetaSupport=null;lastStandTime=0;
+ g.selectStoryFighter('goku');
+ Object.assign(p,finalGate,{hp:p.max,ki:p.mki,hurt:0,inv:.65,vx:0,vy:0,fly:false});
+ if(brothersAwakened())g.awakenSuperSaiyan(true);
+}
+function lastStandEnds(){
+ const g=game(),p=g.player;
+ g.removeEnemy(finalBase.id);g.clearCombatEffects();
+ stage='friezaFinalFall';vegetaSupport=null;ally=null;
+ p.hp=Math.max(1,p.hp);
+ Object.assign(p,finalGate,{fly:false,hurt:0,vx:0,vy:0});
+ g.save();
+}
+function showAwakening(){
+ sequence([
+  ['Frieza · Final Form','All three of you. Was that everything?'],
   ['Vegeta','Kakarot. Raditz. He destroyed our home. Don’t let him take this one, too.'],
-  ['Krillin','I’m here. I’ll stay with him.'],
+  ['Vegeta','I thought I had to beat him alone. You two… don’t make the same mistake.'],
+  ['Krillin','Vegeta! He’s breathing. Go! I’ll stay with him.'],
   ['Frieza · Final Form','That light. What are you two doing?'],
   ['Raditz','Kakarot. I can feel it. You too?','raditz-ssj'],
   ['Goku','Yeah. Krillin, stay back. Raditz, with me.','goku-ssj']
- ],finalGate,()=>{
-  cleanup();stage='friezaFinalFight';ally=null;
-  game().selectStoryFighter('goku');game().awakenSuperSaiyan(true);
- });
- else if(stage==='friezaFinalReport')sequence([
-  ['Krillin','I’m still here! But that blast barely slowed him down.'],
-  ['Raditz','Then we keep him away from you. Same as we practiced at King Kai’s.','raditz-ssj'],
-  ['Goku','Stay behind us, Krillin. He’s still holding back.','goku-ssj']
+ ],finalGate,()=>beginFinalFight('friezaFinalFight'));
+}
+function showFullPower(){
+ sequence([
+  ['Raditz','Stay with me, Kakarot. He’s already giving ground.','raditz-ssj'],
+  ['Frieza · 100%','I was saving my full power. One hundred percent. Take a good look.'],
+  ['Goku','He’s burning through it. We can win this. Together.','goku-ssj']
+ ],finalGate,()=>beginFinalFight('friezaFullFight'));
+}
+function showFinalVictory(){
+ sequence([
+  ['Frieza · 100%','I gave it everything. How are you both still standing?'],
+  ['Raditz','You kept waiting for one of us to stand alone.','raditz-ssj'],
+  ['Krillin','Vegeta’s alive. You did it. Both of you.'],
+  ['Goku','Let’s get everyone off Namek.','goku-ssj']
  ],finalReport,()=>{stage='friezaFinalBeyond';ally=null});
-
-
-
- return true;
 }
 function advancePursuit(dt){
  const p=game().player;
@@ -386,6 +422,10 @@ function advancePursuit(dt){
  game().save();
 }
 function update(dt){
+ if(stage==='friezaFinalFall'||stage==='friezaFullPower'){
+  if(!scene&&game().isPlaying())(stage==='friezaFinalFall'?showAwakening:showFullPower)();
+  return;
+ }
  if(stage==='tail'){advancePursuit(dt);return}
  if(stage==='zarbonTransform'){
   transformation??={x:zarbon.x,y:zarbon.y,faceAngle:Math.PI,time:0};
@@ -414,7 +454,7 @@ function update(dt){
    ?{...guldo,level:11,hpScale:2.45,powerScale:.66,specialCd:1.65,attackArc:1.04,attackLunge:68,commitWindup:true}
    :details===recoome
    ?{...recoome,level:15,hpScale:3.65,powerScale:.72,specialCd:.95,attackArc:1.02,commitWindup:true}
-   :details===captainBoss||details===stolenBody||details===nailGuard||details===frieza||details===second||details===third||details===finalForm?details
+   :details===captainBoss||details===stolenBody||details===nailGuard||details===frieza||details===second||details===third||finalFights[stage]?details
    :trackers.includes(details)
    ?{...details,level:14,hpScale:details===trackers[0]?2.25:2.65,powerScale:.68,specialCd:1.25,
     attackReach:details===trackers[0]?30:36,attackWindup:details===trackers[0]?.46:.64,
@@ -423,10 +463,16 @@ function update(dt){
     attackReach:31,attackWindup:.52,attackLunge:55,attackRecovery:.38,commitWindup:true});
   enemy=g.enemies().find(e=>e.id===details.id);
  }
- if(!enemy||enemy.hp<=0||details===nailGuard)return;
+ if(!enemy||details===nailGuard)return;
+ if(stage==='friezaFinalBase'){
+  if(enemy.engaged)lastStandTime+=dt;
+  if(enemy.hp<=enemy.max*.60||lastStandTime>=14||g.player.hp<=g.player.max*.22){lastStandEnds();return}
+  updateVegeta(enemy,dt);
+ }
+ if(enemy.hp<=0)return;
  const landing=landingFor(details);
  ally??={x:landing.x+5,y:landing.y+(details.boss&&details!==fighters[1]?33:14),distance:0,faceAngle:0,cd:.85,stride:0};
- ally.surge=details===finalForm;
+ ally.surge=brothersAwakened();
  const angle=Math.atan2(enemy.y-ally.y,enemy.x-ally.x);
  ally.faceAngle=angle;
  if(ally.attack){
@@ -440,14 +486,14 @@ function update(dt){
  const distance=Math.hypot(enemy.x-ally.x,enemy.y-ally.y);
  // A fixed point south of the boss can be off the shoal. Fire from a
  // reachable position, and approach Frieza directly when outside Ki range.
- if(ally.surge&&distance<=86&&enemy.engaged&&ally.cd<=0&&g.activeFighter!=='raditz'){
+ if(finalFights[stage]&&distance<=86&&enemy.engaged&&ally.cd<=0&&g.activeFighter!=='raditz'){
   ally.stride=0;
   ally.attack={time:0,windup:.26,ranged:true};
-  ally.cd=1.65;
+  ally.cd=ally.surge?1.65:2.3;
   return;
  }
- const flankAngle=!ally.surge&&details.boss&&details!==fighters[1]?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
- ally.stride=distance>(ally.surge?60:48)?1:0;
+ const flankAngle=!finalFights[stage]&&details.boss&&details!==fighters[1]?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
+ ally.stride=distance>(finalFights[stage]?60:48)?1:0;
  if(ally.stride){
   const x=ally.x,y=ally.y,speed=ally.surge?83:62;
   g.moveAlly(ally,Math.cos(flankAngle)*speed*dt,Math.sin(flankAngle)*speed*dt);
@@ -458,6 +504,32 @@ function update(dt){
  }else if(ally.cd<=0&&enemy.engaged&&g.activeFighter!=='raditz'){
   ally.attack={time:0,windup:.31,ranged:true};
   ally.cd=2.9;
+ }
+}
+function updateVegeta(enemy,dt){
+ const g=game();
+ const v=vegetaSupport??={x:finalGate.x-14,y:finalGate.y-14,angle:0,gait:0,cd:.2};
+ const dx=enemy.x-v.x,dy=enemy.y-v.y,distance=Math.hypot(dx,dy);
+ v.angle=Math.atan2(dy,dx);
+ v.walking=false;
+ if(v.attack){
+  const previous=v.attack.time;
+  v.attack.time+=dt;
+  if(previous<v.attack.windup&&v.attack.time>=v.attack.windup&&distance<49)
+   g.allyStrike(enemy,enemy.max*.033);
+  if(v.attack.time>=v.attack.windup+.36)v.attack=null;
+  return;
+ }
+ v.cd-=dt;
+ if(distance>36){
+  const x=v.x,y=v.y,step=Math.min(75*dt,distance-36);
+  g.moveAlly(v,dx/distance*step,dy/distance*step);
+  const walked=Math.hypot(v.x-x,v.y-y);
+  v.walking=walked>.02;
+  v.gait+=walked*.30;
+ }else if(enemy.engaged&&v.cd<=0){
+  v.attack={x:dx/distance||1,y:dy/distance||0,time:0,windup:.31};
+  v.cd=1.25;
  }
 }
 function defeat(enemy){
@@ -479,6 +551,9 @@ function defeat(enemy){
   stage='friezaThirdReport';ally=null;
   game().clearCombatEffects();
  }else if(stage==='friezaFinalFight'){
+  stage='friezaFullPower';ally=null;
+  game().clearCombatEffects();
+ }else if(stage==='friezaFullFight'){
   stage='friezaFinalReport';ally=null;
   game().clearCombatEffects();
  }else if(stage==='nailGuard'){
@@ -510,7 +585,7 @@ function landingFor(details){
  if(details===frieza)return friezaGate;
  if(details===second)return secondGate;
  if(details===third)return thirdGate;
- if(details===finalForm)return finalGate;
+ if(finalFights[stage]===details)return finalGate;
  if(details===nailGuard)return nailCove;
  if(details===captainBoss)return captainGate;
  if(details===stolenBody)return captainReport;
@@ -521,13 +596,14 @@ function landingFor(details){
 }
 function retry(){
  if(!opponent())return false;
+ if(stage==='friezaFinalBase'){lastStandEnds();return true}
  const g=game(),p=g.player;
- for(const enemy of [...fighters,guldo,dodoria,zarbon,beast,...trackers,recoome,burter,jeice,captainBoss,stolenBody,nailGuard,frieza,second,third,finalForm])g.removeEnemy(enemy.id);
+ for(const enemy of [...fighters,guldo,dodoria,zarbon,beast,...trackers,recoome,burter,jeice,captainBoss,stolenBody,nailGuard,frieza,second,third,...Object.values(finalFights)])g.removeEnemy(enemy.id);
  g.clearCombatEffects();
  ally=null;
  transformation=null;
  Object.assign(p,landingFor(opponent()),{hp:p.max,ki:p.mki,hurt:0,inv:1,vx:0,vy:0,fly:false});
- if(stage==='friezaFinalFight')g.awakenSuperSaiyan();
+ if(brothersAwakened())g.awakenSuperSaiyan();
  g.save();
  return true;
 }
@@ -574,7 +650,7 @@ function drawGuldo(c,x,y,t,talk=false){
  root.KiEncounterSprites.draw(c,{variant:guldo.variant,x,y,talk},Math.PI,t);
 }
 function drawVegeta(c,at,t,walking=false){
- root.KiEncounterSprites.draw(c,{...vegeta,...at,walking,gait:t*11},at.angle??Math.PI,t);
+ root.KiEncounterSprites.draw(c,{...vegeta,...at,walking:at.walking??walking,gait:at.gait??t*11},at.angle??Math.PI,t);
 }
 function drawRecoome(c,at,t){
  root.KiEncounterSprites.draw(c,{...recoome,...at},Math.PI,t);
@@ -657,9 +733,12 @@ function actors(from){
   const spot=stage==='friezaBattleNext'?friezaGate:friezaAfter;
   list.push(...root.KiFriezaChapter.actors(spot,frieza,performance.now()/1000,drawVegeta,false));
  }
- if(finalStage()&&stage!=='friezaFinalFight'){
+ if(stage==='friezaFinalBase'&&vegetaSupport){
+  list.push({y:vegetaSupport.y,storyDraw:c=>drawVegeta(c,vegetaSupport,performance.now()/1000)});
+ }
+ if(finalStage()&&!opponent()){
   const spot=stage==='friezaFinalNext'?finalGate:finalReport;
-  list.push(...root.KiFriezaChapter.finalActors(spot,stage==='friezaFinalNext'?third:finalForm,drawVegeta,brothersAwakened()));
+  list.push(...root.KiFriezaChapter.finalActors(spot,stage==='friezaFinalNext'?third:finalFull,drawVegeta,stage==='friezaFinalBeyond'||stage==='friezaFinalReport'));
  }
  if(thirdStage()&&stage!=='friezaThirdFight'){
   const report=stage!=='friezaThirdNext';
@@ -712,7 +791,7 @@ function drawBodyChange(c,member,targetX,targetY,t,muzzle=root.KiEncounterSprite
 }
 function paint(c,w,h,background){
  if(finalStage()){
-  root.KiFriezaChapter.paintFinal(c,w,h,background,scene,third,finalForm,drawVegeta,stage==='friezaFinalReport');
+  root.KiFriezaChapter.paintFinal(c,w,h,background,scene,third,finalForm,finalFull,drawVegeta,stage);
   return;
  }
  if(thirdStage()){
@@ -854,9 +933,9 @@ const usesGinyuBody=()=>['bodySwapNext','swapFight','swapRecovery'].includes(sta
 root.KiNamekRelay={
  relay,westernShoal,westernOpen:()=>order.indexOf(stage)>=order.indexOf('ginyuNext'),basin,pod,basinOpen,ridge,ridgeOpen,scenery,target,nearby,interact,update,defeat,retry,actors,paint,
  cutscene:()=>scene?.button?.closest('dialog')?.open?'relay':null,
- save:()=>({stage,balls:shipmentRecovered()?[2]:[]}),
- load(data){stage=order.includes(data?.stage)?data.stage:'briefing';scene=null;ally=null;runner=null;transformation=null},
- resume(){if(opponent()||usesGinyuBody()||wishStage()||nailStage()||friezaStage()||secondStage()||thirdStage()||finalStage())game().selectStoryFighter('goku');if(stage==='friezaFinalFight')game().awakenSuperSaiyan()},
+ save:()=>({stage,balls:shipmentRecovered()?[2]:[],...(finalStage()?{showdown:1}:{})}),
+ load(data){stage=order.includes(data?.stage)?data.stage:'briefing';if(!data?.showdown&&['friezaFinalReport','friezaFinalBeyond'].includes(stage))stage='friezaFullPower';scene=null;ally=null;runner=null;transformation=null;vegetaSupport=null;lastStandTime=0},
+ resume(){if(opponent()||usesGinyuBody()||wishStage()||nailStage()||friezaStage()||secondStage()||thirdStage()||finalStage())game().selectStoryFighter('goku');if(opponent()&&brothersAwakened())game().awakenSuperSaiyan()},
  usesGinyuBody,brothersAwakened,ending:()=>stage==='friezaFinalBeyond',
  canFly:()=>!opponent()&&stage!=='zarbonTransform',objective:()=>finalObjectives[stage]||thirdObjectives[stage]||secondObjectives[stage]||friezaObjectives[stage]||nailObjectives[stage]||wishObjectives[stage]||swapObjectives[stage]||captainObjectives[stage]||duoObjectives[stage]||objectives[stage]||ginyuObjectives[stage]||dodoriaObjectives[stage]||zarbonObjectives[stage]||westernObjectives[stage]||recoomeObjectives[stage],
  journal:()=>{

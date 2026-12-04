@@ -102,13 +102,56 @@ const {chromium,devices}=require('playwright');
    await page.waitForTimeout(1200);
    await shot('final-form');
    await line(/waiting for something bigger/);
-   await page.waitForTimeout(880);
-   await shot('vegeta-falls');
-   await line(/prince of all Saiyans/);
+   await line(/I’ll take the front/);
+   await page.evaluate(()=>{
+    window.baseTeam={raditz:0,vegeta:0};
+    const volley=KiGame.raditzVolley,strike=KiGame.allyStrike;
+    KiGame.raditzVolley=(ally,target,multiplier)=>{
+     if(target.id==='namek-frieza-last-stand'&&!ally.surge)baseTeam.raditz++;
+     return volley(ally,target,multiplier);
+    };
+    KiGame.allyStrike=(target,amount)=>{
+     if(target.id==='namek-frieza-last-stand')baseTeam.vegeta++;
+     return strike(target,amount);
+    };
+   });
+   await line(/all three of us/);
+   await stage('friezaFinalBase');
+   assert.equal(await page.evaluate(()=>KiGame.player.surge),false);
+   assert.ok(await page.locator('[data-a=surge]').evaluate(e=>e.hidden));
+   const hitBounds=mobile?await page.locator('[data-a=hit]').boundingBox():null;
+   const tapHit=async()=>{
+    if(!mobile){await page.keyboard.press('j');return}
+    const point={x:hitBounds.x+hitBounds.width/2,y:hitBounds.y+hitBounds.height/2};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   };
+   await page.waitForFunction(()=>baseTeam.raditz>0&&baseTeam.vegeta>0,null,{timeout:10000});
+   await shot('three-saiyans');
+   const lastStandDeadline=Date.now()+55000;
+   while(Date.now()<lastStandDeadline){
+    const remaining=await page.evaluate(()=>{
+     if(KiNamekRelay.save().stage!=='friezaFinalBase')return null;
+     const enemy=KiGame.enemies().find(e=>e.id==='namek-frieza-last-stand'),p=KiGame.player;
+     return enemy?[enemy.x-p.x,enemy.y-p.y]:null;
+    });
+    if(!remaining)break;
+    const distance=Math.hypot(...remaining);
+    if(distance>34)await steer(...remaining,85);
+    if(distance<44&&await page.evaluate(()=>KiGame.isPlaying()))await tapHit();
+    await page.waitForTimeout(110);
+   }
+   await stage('friezaFinalFall');
+   await page.waitForTimeout(900);
+   await shot('team-falls');
+   await line(/Was that everything/);
    await line(/destroyed our home/);
-   await line(/I’ll stay with him/);
+   await page.waitForTimeout(1800);
+   await shot('vegeta-falls');
+   await line(/don’t make the same mistake/);
+   await line(/He’s breathing/);
    assert.equal(await page.evaluate(()=>KiNamekRelay.brothersAwakened()),false);
-   await page.waitForTimeout(1700);
+   await page.waitForTimeout(2920);
    await shot('super-saiyan-brothers');
    await line(/What are you two doing/);
    await line(/I can feel it/);
@@ -124,7 +167,6 @@ const {chromium,devices}=require('playwright');
    }
    assert.equal(await page.evaluate(()=>KiNamekRelay.retry()),true);
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-final'));
-   const hit=page.locator('[data-a=hit]');
    await page.evaluate(()=>{
     const volley=KiGame.raditzVolley;
     window.ssjAllyVolleys=0;
@@ -144,31 +186,39 @@ const {chromium,devices}=require('playwright');
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-final'&&e.hp<e.max),
     null,{timeout:10000});
    await shot('raditz-support');
-   let beamSeen=false;
-   const start=Date.now();
-   while(Date.now()-start<60000){
-    const view=await page.evaluate(()=>{
-     const e=KiGame.enemies().find(e=>e.id==='namek-frieza-final'&&e.hp>0),p=KiGame.player;
-     return e&&{dx:e.x-p.x,dy:e.y-p.y,hp:p.hp,beam:e.attack?.special?.name};
-    });
-    if(!view)break;
-    assert.ok(view.hp>0,'Goku survives final-form Frieza');
-    if(view.beam==='Death Beam'&&!beamSeen){
-     beamSeen=true;
-     await shot('death-beam');
+   async function fight(id,beam,proof){
+    let beamSeen=false;
+    const start=Date.now();
+    while(Date.now()-start<65000){
+     const view=await page.evaluate(id=>{
+      const e=KiGame.enemies().find(e=>e.id===id&&e.hp>0),p=KiGame.player;
+      return e&&{dx:e.x-p.x,dy:e.y-p.y,hp:p.hp,beam:e.attack?.special?.name};
+     },id);
+     if(!view)break;
+     assert.ok(view.hp>0,'Goku survives '+id);
+     if(view.beam===beam&&!beamSeen){beamSeen=true;await shot(proof)}
+     const distance=Math.hypot(view.dx,view.dy);
+     if(distance>15)await steer(view.dx,view.dy,Math.min(135,Math.max(48,(distance-12)*8)));
+     if(distance<40)await tapHit();
+     await page.waitForTimeout(55);
     }
-    const distance=Math.hypot(view.dx,view.dy);
-    if(distance>15)await steer(view.dx,view.dy,Math.min(135,Math.max(48,(distance-12)*8)));
-    if(distance<40){
-     if(mobile)await hit.tap();else await page.keyboard.press('j');
-    }
-    await page.waitForTimeout(55);
+    assert.equal(beamSeen,true,beam+' has a live telegraph');
    }
-   await stage('friezaFinalReport');
-   assert.equal(beamSeen,true,'Frieza telegraphs Death Beam in live combat');
+   await fight('namek-frieza-final','Death Beam','death-beam');
+   await stage('friezaFullPower');
    assert.ok(await page.evaluate(()=>window.ssjAllyVolleys>0),'Raditz attacks Frieza with Double Sunday');
    const raditzFrames=await page.evaluate(()=>[...window.raditzFrames]);
    assert.ok(raditzFrames.some(i=>i===4||i===5)&&raditzFrames.some(i=>i===6||i===7),'Raditz renders a windup and a Double Sunday release');
+   await line(/already giving ground/);
+   await page.waitForTimeout(1940);
+   await shot('full-power');
+   await line(/One hundred percent/);
+   await line(/We can win this/);
+   await stage('friezaFullFight');
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-full-power'&&e.fullPower===1));
+   assert.ok(await page.evaluate(()=>KiGame.player.surge));
+   await fight('namek-frieza-full-power','Full-Power Death Beam','full-power-death-beam');
+   await stage('friezaFinalReport');
    const level=page.locator('#kflevelup-continue');
    if(await level.isVisible())await level[action]();
    if(!mobile){
@@ -183,10 +233,12 @@ const {chromium,devices}=require('playwright');
     if(Math.hypot(dx,dy)>3)await steer(dx,dy,80);
    }
    await interact();
-   await shot('krillin-safe');
-   await line(/I’m still here!/);
-   await line(/practiced at King Kai’s/);
-   await line(/still holding back/);
+   await page.waitForTimeout(1150);
+   await shot('frieza-defeated');
+   await line(/I gave it everything/);
+   await line(/stand alone/);
+   await line(/Vegeta’s alive/);
+   await line(/get everyone off Namek/);
    await stage('friezaFinalBeyond');
    await page.locator('#kftbc').waitFor({state:'visible'});
    assert.match(await page.locator('#kftbc').innerText(),/Krillin is safe/);
@@ -202,7 +254,7 @@ const {chromium,devices}=require('playwright');
    const video=page.video();
    await page.close();
    if(video)await fs.promises.rename(await video.path(),path.join(out,profile+'-campaign.webm'));
-   console.log(profile+' final-form reveal, Vegeta’s defeat, both transformations, Death Beam and Krillin’s survival passed');
+   console.log(profile+' three-Saiyan last stand, brothers’ awakening, both transformed fights and Frieza’s defeat passed');
   }
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
