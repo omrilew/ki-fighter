@@ -144,6 +144,7 @@ const SCENES = [
   {id: 'namek-wishes', region: 'namek', ...namek('namek-wishes')},
   {id: 'namek-frieza', region: 'namek', ...namek('namek-frieza')},
   {id: 'namek-frieza-second', region: 'namek', ...namek('namek-frieza-second')},
+  {id: 'namek-super-saiyan-brothers', region: 'namek', ...namek('namek-super-saiyan-brothers')},
   {id: 'namek-landing', region: 'namek', ...namek('namek')},
   {id: 'namek-village', region: 'namek', ...namek('moori')},
   {id: 'namek-relay', region: 'namek', ...namek('relay')},

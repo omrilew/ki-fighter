@@ -71,9 +71,16 @@ async function advanceDirector(page, frames, until, timeoutMs = 90000) {
   let started = false;
   while (Date.now() - t0 < timeoutMs) {
     if (until && await page.evaluate(until)) return;
-    const s = await page.evaluate(() => KiCutscene.state());
+    const s = await page.evaluate(() => ({
+      ...KiCutscene.state(),
+      fadeOpacity: Number(document.querySelector('.kfcs-fade')?.style.opacity || 0)
+    }));
     if (!s.active) { if (started) return; await page.waitForTimeout(80); continue; }
-    if (!started && s.barPx > 20) { started = true; await frames.grab('start'); }
+    // Letterbox bars can settle before the opening scene fades in.
+    if (!started && s.barPx > 20 && s.fadeOpacity < .25) {
+      started = true;
+      await frames.grab('start');
+    }
     if (s.line && !s.typing) {
       await frames.grab('line');
       await page.keyboard.press('Enter');

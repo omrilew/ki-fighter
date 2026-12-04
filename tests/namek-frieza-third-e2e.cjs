@@ -156,9 +156,7 @@ const {chromium,devices}=require('playwright');
    await line(/preparing to change/);
    await line(/One more form/);
    await stage('friezaFinalNext');
-   await page.locator('#kftbc').waitFor({state:'visible'});
-   assert.match(await page.locator('#kftbc').innerText(),/shedding his armor/);
-   await page.locator('#kftbc-continue')[action]();
+   await page.waitForFunction(()=>document.querySelector('#kfobjective').textContent.includes('Reach Vegeta'));
    if(!mobile){
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#kfplay').click();

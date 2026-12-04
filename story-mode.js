@@ -253,15 +253,16 @@ function drawRaditz(c,o){
 function drawRaditzCompanion(c,o){
  const dir=dir4(o.faceAngle);
  const attack=o.attack;
+ if(o.surge)root.KiCast?.saiyanAura(c,o.x,o.y,performance.now()/1000);
  if(attack){
   const {time,windup,ranged}=attack;
-  if(ranged&&root.KiCast?.draw(c,'raditz',o.x,o.y,{dir,pose:time<windup?'windup':'release',
+  if(ranged&&root.KiCast?.draw(c,'raditz',o.x,o.y,{dir,surge:o.surge,pose:time<windup?'windup':'release',
    progress:time<windup?time/windup:(time-windup)/.22}))return true;
   const frame=time<windup?raditzFrame('rushTell',dir,0,time/windup)
    :raditzFrame(ranged?'kiShot':'rush',dir,0,Math.min(.99,(time-windup)/.22));
   if(blitRaditz(c,frame,o.x,o.y,1,0,.51))return true;
  }
- return root.KiCast?.draw(c,'raditz',o.x,o.y,{dir,walk:o.stride>.15,distance:o.distance})||drawRaditz(c,o);
+ return root.KiCast?.draw(c,'raditz',o.x,o.y,{dir,surge:o.surge,walk:o.stride>.15,distance:o.distance})||drawRaditz(c,o);
 }
 
 function drawNpc(c,n){
