@@ -80,6 +80,17 @@ const {chromium,devices}=require('playwright');
      }
      if(poses.size!==count)throw new Error('Walk requires distinct leg poses in each direction');
     }
+    const companion=new Image();companion.src='assets/cast-toon/raditz-ssj-motion.webp';await companion.decode();
+    for(let row=0;row<4;row++){
+     const poses=new Set();
+     for(let frame=0;frame<4;frame++){
+      ctx.clearRect(0,0,width,height);
+      ctx.drawImage(companion,frame*width,row*height,width,height,0,0,width,height);
+      const data=ctx.getImageData(0,145,width,height-145).data;
+      poses.add(Array.from(data.filter((_,i)=>i%4===3),alpha=>alpha>128?1:0).join(''));
+     }
+     if(poses.size!==4)throw new Error('Super Saiyan Raditz requires four grounded walk poses in each direction');
+    }
     for(const faceAngle of [0,Math.PI/2,Math.PI,-Math.PI/2]){
      for(const poseClip of ['charge','beam']){
       const muzzle=KiEncounterSprites.muzzle({variant:'frieza-final',faceAngle,poseClip,poseProgress:.7},0);
@@ -128,6 +139,11 @@ const {chromium,devices}=require('playwright');
      return volley(ally,target,multiplier);
     };
    });
+   // Hold position without attacking. This checks damage, rather than only
+   // counting calls to the volley renderer or the companion's windup.
+   await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-final'&&e.hp<e.max),
+    null,{timeout:10000});
+   await shot('raditz-support');
    let beamSeen=false;
    const start=Date.now();
    while(Date.now()-start<60000){
@@ -152,7 +168,6 @@ const {chromium,devices}=require('playwright');
    assert.equal(beamSeen,true,'Frieza telegraphs Death Beam in live combat');
    assert.ok(await page.evaluate(()=>window.ssjAllyVolleys>0),'Raditz attacks Frieza with Double Sunday');
    const raditzFrames=await page.evaluate(()=>[...window.raditzFrames]);
-   assert.ok(raditzFrames.filter(i=>i<4).length>=2,'Raditz cycles through more than one grounded walk cel');
    assert.ok(raditzFrames.some(i=>i===4||i===5)&&raditzFrames.some(i=>i===6||i===7),'Raditz renders a windup and a Double Sunday release');
    const level=page.locator('#kflevelup-continue');
    if(await level.isVisible())await level[action]();
