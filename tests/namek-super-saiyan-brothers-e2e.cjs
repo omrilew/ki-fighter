@@ -14,6 +14,15 @@ const {chromium,devices}=require('playwright');
    const errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+   await page.addInitScript(()=>{
+    window.raditzLanes=[];
+    window.checkRaditzLane=(ally,target)=>{
+     const p=KiGame.player,dx=target.x-ally.x,dy=target.y-ally.y;
+     const px=p.x-ally.x,py=p.y-ally.y;
+     const u=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy)));
+     raditzLanes.push({stage:KiNamekRelay.save().stage,gap:Math.hypot(px,py),clearance:Math.hypot(px-u*dx,py-u*dy),between:u>0&&u<1});
+    };
+   });
    await page.goto(process.env.TEST_URL||'http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
    const action=mobile?'tap':'click';
    if(mobile){
@@ -107,9 +116,10 @@ const {chromium,devices}=require('playwright');
    await line(/I’ll take the front/);
    await page.evaluate(()=>{
     window.baseTeam={raditz:0,vegeta:0};
+
     const volley=KiGame.raditzVolley,strike=KiGame.allyStrike;
     KiGame.raditzVolley=(ally,target,multiplier)=>{
-     if(target.id==='namek-frieza-last-stand'&&!ally.surge)baseTeam.raditz++;
+     if(target.id==='namek-frieza-last-stand'&&!ally.surge){baseTeam.raditz++;checkRaditzLane(ally,target)}
      return volley(ally,target,multiplier);
     };
     KiGame.allyStrike=(target,amount)=>{
@@ -129,6 +139,7 @@ const {chromium,devices}=require('playwright');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    };
    await page.waitForFunction(()=>baseTeam.raditz>0&&baseTeam.vegeta>0,null,{timeout:10000});
+   assert.ok((await page.evaluate(()=>raditzLanes)).every(lane=>lane.gap>=27&&(!lane.between||lane.clearance>=15)),'base Raditz fires from a clear flank');
    await shot('three-saiyans');
    const lastStandDeadline=Date.now()+55000;
    while(Date.now()<lastStandDeadline){
@@ -179,7 +190,7 @@ const {chromium,devices}=require('playwright');
      return blit.call(this,image,...args);
     };
     KiGame.raditzVolley=(ally,target,multiplier)=>{
-     if(target.variant==='frieza-final'&&ally.surge&&multiplier>2)window.ssjAllyVolleys++;
+     if(target.variant==='frieza-final'&&ally.surge&&multiplier>2){window.ssjAllyVolleys++;checkRaditzLane(ally,target)}
      return volley(ally,target,multiplier);
     };
    });
@@ -221,6 +232,8 @@ const {chromium,devices}=require('playwright');
    assert.ok(await page.evaluate(()=>KiGame.player.surge));
    await fight('namek-frieza-full-power','Full-Power Death Beam','full-power-death-beam');
    await stage('friezaFinalReport');
+   const lanes=await page.evaluate(()=>raditzLanes.filter(lane=>lane.stage!=='friezaFinalBase'));
+   assert.ok(lanes.length&&lanes.every(lane=>lane.gap>=27&&(!lane.between||lane.clearance>=15)),'Super Saiyan Raditz keeps his volleys clear of Goku');
    const level=page.locator('#kflevelup-continue');
    if(await level.isVisible())await level[action]();
    if(!mobile){
