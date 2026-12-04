@@ -78,15 +78,15 @@ function garden(c,x,y,t,living){
  }
  c.restore();
 }
-function villagePeople(c,x,y,t,showGuru,speaker,travel=0){
+function villagePeople(c,x,y,t,showGuru,speaker,travel=0,guruOffset=-24){
  root.KiNamekVillage.drawDende(c,{x:x+21+travel,y:y+10,row:2,travel:Math.abs(travel*3)},t,!!travel,speaker==='Dende');
- if(showGuru)root.KiNamekElder.drawGuru(c,x-24,y-14,t,speaker==='Grand Elder Guru');
+ if(showGuru)root.KiNamekElder.drawGuru(c,x+guruOffset,y-14,t,speaker==='Grand Elder Guru');
 }
 function actors(stage){
  const t=performance.now()/1000;
  if(stage==='namekRestore'||restored(stage))return [
   {y:village.y-8,storyDraw:c=>garden(c,village.x-68,village.y-16,t,restored(stage))},
-  {y:village.y+10,storyDraw:c=>villagePeople(c,village.x,village.y,t,restored(stage))},
+  {y:village.y+10,storyDraw:c=>villagePeople(c,village.x,village.y,t,restored(stage),null,0,-52)},
   ...(stage==='namekDeparture'?[{y:dock.y+10,storyDraw:c=>root.KiCast.draw(c,'raditz',dock.x+10,dock.y+10,{dir:'left',t})},
    {y:dock.y-6,storyDraw:c=>root.KiEncounterSprites.draw(c,{x:dock.x+21,y:dock.y-6,variant:'saiyan-vegeta'},Math.PI,t)}]:[])
  ];
@@ -108,10 +108,12 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
  const {shot,speaker,line,start,sceneStart}=scene;
  const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
  const wish=stage==='namekRestore',launch=stage==='namekDeparture',mobile=w<h;
- const baseline=h*(wish?.48:.39),k=wish?Math.min(w/192,baseline/204):mobile?.94:1.08;
- const {x,y}=shot;
- c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-x,-y);
- background(c,x-w/(2*k),y-baseline/k,w/k,h/k,false);
+ const departure=launch&&line===4?clamp(t/2):0,lift=departure**2*140;
+ const baseline=h*(wish?.48:launch?.47:.39);
+ const k=wish?Math.min(w/192,baseline/204):launch?(mobile?.86:.91):mobile?.94:1.08;
+ const {x,y}=shot,cameraY=y-lift*.53;
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-x,-cameraY);
+ background(c,x-w/(2*k),cameraY-baseline/k,w/k,h/k,false);
  const draw=(id,dx,dy,options={})=>root.KiCast.draw(c,id,x+dx,y+dy,{t:elapsed,dir:dx>0?'left':'right',
   talk:speaker.toLowerCase()===id,...options});
  if(wish){
@@ -129,8 +131,16 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
   draw('goku',45,22);
   pulse(c,x,y,t,flare);
  }else if(launch){
-  const departure=line===4?clamp(t/2):0,lift=departure**2*190;
-  root.KiNamekFlight.drawShip(c,700+departure*29,505-lift,68-departure*13);
+  const shipX=700+departure*29,shipY=505-lift;
+  if(departure){
+   const length=12+departure*21+Math.sin(t*39)*2;
+   const exhaust=c.createLinearGradient(shipX,shipY,shipX,shipY+length);
+   exhaust.addColorStop(0,'#f6fbff');exhaust.addColorStop(.48,'#9cdbffbe');exhaust.addColorStop(1,'#66d9ff00');
+   c.fillStyle=exhaust;c.beginPath();c.moveTo(shipX-7,shipY-4);
+   c.quadraticCurveTo(shipX-7,shipY+length*.72,shipX,shipY+length);
+   c.quadraticCurveTo(shipX+8,shipY+length*.55,shipX+7,shipY-4);c.fill();
+  }
+  root.KiNamekFlight.drawShip(c,shipX,shipY,68-departure*13);
   const walk=line===3?clamp(t/.85):0;
   if(!departure){
    draw('goku',-19-14*walk,22-15*walk,{walk:walk>0&&walk<1});
