@@ -1,0 +1,146 @@
+{
+ "sets": {
+  "brandon-single": {
+   "name": "Male Adventurer (single actor)",
+   "pack": "Voice Clip Pack - Male Adventurer RPG",
+   "author": "Brandon Song (wolfwoot)",
+   "source": "https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg",
+   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/main/voice-clip-pack-male-adventurer-rpg",
+   "licence": "CC0 1.0",
+   "roles": {
+    "attack": [
+     "candidates/brandon-single/attack-1.mp3",
+     "candidates/brandon-single/attack-2.mp3",
+     "candidates/brandon-single/attack-3.mp3",
+     "candidates/brandon-single/attack-4.mp3"
+    ],
+    "heavy": [
+     "candidates/brandon-single/heavy-1.mp3",
+     "candidates/brandon-single/heavy-2.mp3",
+     "candidates/brandon-single/heavy-3.mp3"
+    ],
+    "kiBlast": [
+     "candidates/brandon-single/kiBlast-1.mp3",
+     "candidates/brandon-single/kiBlast-2.mp3"
+    ],
+    "hurt": [
+     "candidates/brandon-single/hurt-1.mp3",
+     "candidates/brandon-single/hurt-2.mp3",
+     "candidates/brandon-single/hurt-3.mp3",
+     "candidates/brandon-single/hurt-4.mp3"
+    ],
+    "charge": [
+     "candidates/brandon-single/charge.mp3"
+    ],
+    "kamehameha": [
+     "candidates/brandon-single/kamehameha.mp3"
+    ],
+    "kamehamehaFire": [
+     "candidates/brandon-single/kamehamehaFire.mp3"
+    ],
+    "transform": [
+     "candidates/brandon-single/transform.mp3"
+    ],
+    "kaioken": [
+     "candidates/brandon-single/kaioken.mp3"
+    ],
+    "ko": [
+     "candidates/brandon-single/ko.mp3"
+    ]
+   },
+   "originals": {
+    "attack-1.mp3": "attack1.wav",
+    "attack-2.mp3": "attack3.wav",
+    "attack-3.mp3": "attack5.wav",
+    "attack-4.mp3": "attack6.wav",
+    "heavy-1.mp3": "attackbig0.wav",
+    "heavy-2.mp3": "attackbig2.wav",
+    "heavy-3.mp3": "attackbig3.wav",
+    "kiBlast-1.mp3": "attack3.wav",
+    "kiBlast-2.mp3": "attack7.wav",
+    "hurt-1.mp3": "hurt1.wav",
+    "hurt-2.mp3": "hurt2.wav",
+    "hurt-3.mp3": "hurt5.wav",
+    "hurt-4.mp3": "hurt7.wav",
+    "charge.mp3": "attackbig5.wav",
+    "kamehameha.mp3": "attackbig4.wav",
+    "kamehamehaFire.mp3": "attackbig1.wav",
+    "transform.mp3": "attackbig0.wav",
+    "kaioken.mp3": "attackbig5.wav",
+    "ko.mp3": "death0.wav"
+   }
+  },
+  "haeldb-single": {
+   "name": "Grunts and yells (single actor)",
+   "pack": "Male Grunt/Yelling sounds",
+   "author": "HaelDB",
+   "source": "https://opengameart.org/content/male-gruntyelling-sounds",
+   "mirror": "https://github.com/ChristopherOko96/2D-PixelDungeon/tree/main/assets/audio/library/male_grunt_yelling",
+   "licence": "CC0 1.0 (OGA page is dual CC0 / OGA-BY 3.0; used under CC0)",
+   "roles": {
+    "attack": [
+     "candidates/haeldb-single/attack-1.mp3",
+     "candidates/haeldb-single/attack-2.mp3",
+     "candidates/haeldb-single/attack-3.mp3",
+     "candidates/haeldb-single/attack-4.mp3"
+    ],
+    "heavy": [
+     "candidates/haeldb-single/heavy-1.mp3",
+     "candidates/haeldb-single/heavy-2.mp3",
+     "candidates/haeldb-single/heavy-3.mp3",
+     "candidates/haeldb-single/heavy-4.mp3"
+    ],
+    "kiBlast": [
+     "candidates/haeldb-single/kiBlast-1.mp3",
+     "candidates/haeldb-single/kiBlast-2.mp3"
+    ],
+    "hurt": [
+     "candidates/haeldb-single/hurt-1.mp3",
+     "candidates/haeldb-single/hurt-2.mp3",
+     "candidates/haeldb-single/hurt-3.mp3",
+     "candidates/haeldb-single/hurt-4.mp3"
+    ],
+    "charge": [
+     "candidates/haeldb-single/charge.mp3"
+    ],
+    "kamehameha": [
+     "candidates/haeldb-single/kamehameha.mp3"
+    ],
+    "kamehamehaFire": [
+     "candidates/haeldb-single/kamehamehaFire.mp3"
+    ],
+    "transform": [
+     "candidates/haeldb-single/transform.mp3"
+    ],
+    "kaioken": [
+     "candidates/haeldb-single/kaioken.mp3"
+    ],
+    "ko": [
+     "candidates/haeldb-single/ko.mp3"
+    ]
+   },
+   "originals": {
+    "attack-1.mp3": "1yell1.ogg",
+    "attack-2.mp3": "1yell9.ogg",
+    "attack-3.mp3": "3yell3.ogg",
+    "attack-4.mp3": "3yell4.ogg",
+    "heavy-1.mp3": "2yell7.ogg",
+    "heavy-2.mp3": "2yell2.ogg",
+    "heavy-3.mp3": "3yell8.ogg",
+    "heavy-4.mp3": "3yell12.ogg",
+    "kiBlast-1.mp3": "1yell6.ogg",
+    "kiBlast-2.mp3": "3yell3.ogg",
+    "hurt-1.mp3": "3grunt1.ogg",
+    "hurt-2.mp3": "3grunt3.ogg",
+    "hurt-3.mp3": "3grunt5.ogg",
+    "hurt-4.mp3": "3grunt4.ogg",
+    "charge.mp3": "yell1.ogg",
+    "kamehameha.mp3": "3grunt6.ogg",
+    "kamehamehaFire.mp3": "2yell4.ogg",
+    "transform.mp3": "yell10.ogg",
+    "kaioken.mp3": "3yell15.ogg",
+    "ko.mp3": "3yell16.ogg"
+   }
+  }
+ }
+}
