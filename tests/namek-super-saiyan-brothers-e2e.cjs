@@ -32,6 +32,8 @@ const {chromium,devices}=require('playwright');
    const shot=name=>page.screenshot({path:path.join(out,profile+'-'+name+'.png'),scale:'css'});
    const interact=()=>page.locator('#kfinteract')[action]();
    const line=async(pattern)=>{
+    // Wait for the line to arrive: on slow CI phones the previous line can still be showing for a moment.
+    await page.waitForFunction(([src,flags])=>new RegExp(src,flags).test(document.querySelector('#kfstory-text')?.innerText||''),[pattern.source,pattern.flags],{timeout:8000}).catch(()=>{});
     assert.match(await page.locator('#kfstory-text').innerText(),pattern);
     await page.locator('#kfstory-choices button')[action]();
    };
