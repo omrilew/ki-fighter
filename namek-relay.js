@@ -472,30 +472,43 @@ function update(dt){
   updateVegeta(enemy,dt);
  }
  if(enemy.hp<=0)return;
- const landing=landingFor(details);
- ally??={x:landing.x+5,y:landing.y+(details.boss&&details!==fighters[1]?33:14),distance:0,faceAngle:0,cd:.85,stride:0};
+ const landing=landingFor(details),showdown=!!finalFights[stage];
+ if(!ally){
+  const start=showdown&&flankSpot(enemy,landing,62,g.player,vegetaSupport);
+  ally={...(start||{x:landing.x+5,y:landing.y+(details.boss&&details!==fighters[1]?33:14)}),distance:0,faceAngle:0,cd:.85,stride:0};
+ }
  ally.surge=brothersAwakened();
  const angle=Math.atan2(enemy.y-ally.y,enemy.x-ally.x);
  ally.faceAngle=angle;
  if(ally.attack){
   const attack=ally.attack,previous=attack.time;
   ally.attack.time+=dt;
-  if(previous<attack.windup&&attack.time>=attack.windup)g.raditzVolley(ally,enemy,ally.surge?2.25:1.4);
+  if(previous<attack.windup&&attack.time>=attack.windup&&(!showdown||clearVolley(ally,enemy,g.player,vegetaSupport)))
+   g.raditzVolley(ally,enemy,ally.surge?2.25:1.4);
   if(attack.time>=attack.windup+.22)ally.attack=null;
   return;
  }
  ally.cd-=dt;
  const distance=Math.hypot(enemy.x-ally.x,enemy.y-ally.y);
- // A fixed point south of the boss can be off the shoal. Fire from a
- // reachable position, and approach Frieza directly when outside Ki range.
- if(finalFights[stage]&&distance<=86&&enemy.engaged&&ally.cd<=0&&g.activeFighter!=='raditz'){
-  ally.stride=0;
-  ally.attack={time:0,windup:.26,ranged:true};
-  ally.cd=ally.surge?1.65:2.3;
+ if(showdown){
+  const ready=distance>=43&&distance<=86&&clearVolley(ally,enemy,g.player,vegetaSupport);
+  if(ready){
+   ally.stride=0;
+   if(enemy.engaged&&ally.cd<=0&&g.activeFighter!=='raditz'){
+    ally.attack={time:0,windup:.26,ranged:true};
+    ally.cd=ally.surge?1.65:2.3;
+   }
+   return;
+  }
+  const spot=flankSpot(enemy,ally,62,g.player,vegetaSupport);
+  const travel=spot?moveToFlank(ally,spot,(ally.surge?83:62)*dt):0;
+  ally.stride=travel>.01?1:0;
+  ally.distance+=travel;
+  if(ally.stride)ally.faceAngle=ally.moveAngle;
   return;
  }
- const flankAngle=!finalFights[stage]&&details.boss&&details!==fighters[1]?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
- ally.stride=distance>(finalFights[stage]?60:48)?1:0;
+ const flankAngle=details.boss&&details!==fighters[1]?Math.atan2(enemy.y+38-ally.y,enemy.x-ally.x):angle;
+ ally.stride=distance>48?1:0;
  if(ally.stride){
   const x=ally.x,y=ally.y,speed=ally.surge?83:62;
   g.moveAlly(ally,Math.cos(flankAngle)*speed*dt,Math.sin(flankAngle)*speed*dt);
@@ -508,9 +521,43 @@ function update(dt){
   ally.cd=2.9;
  }
 }
+// Foot positions are compared in the same top-down projection used by the sprites.
+function bodyClear(point,other){
+ return !other||Math.abs(point.x-other.x)>=27||Math.abs(point.y-other.y)>=39;
+}
+function clearVolley(from,enemy,...friends){
+ const dx=enemy.x-from.x,dy=enemy.y-from.y;
+ return friends.every(friend=>{
+  if(!friend)return true;
+  if(!bodyClear(from,friend))return false;
+  const u=((friend.x-from.x)*dx+(friend.y-from.y)*dy)/(dx*dx+dy*dy);
+  return u<=0||u>=1||Math.hypot(friend.x-from.x-u*dx,friend.y-from.y-u*dy)>=15;
+ });
+}
+function flankSpot(enemy,from,radius,...friends){
+ let best=null,score=Infinity;
+ for(let i=0;i<12;i++){
+  const angle=i*Math.PI/6;
+  const spot={x:enemy.x+Math.cos(angle)*radius,y:enemy.y+Math.sin(angle)*radius};
+  if(root.KiNamekSurface.solid(spot.x,spot.y)||!clearVolley(spot,enemy,...friends))continue;
+  // Favor side-on positions to keep the boss silhouette and nameplate visible.
+  const cost=Math.hypot(spot.x-from.x,spot.y-from.y)+Math.abs(spot.y-enemy.y)*.65;
+  if(cost<score){best=spot;score=cost}
+ }
+ return best;
+}
+function moveToFlank(fighter,spot,budget){
+ const dx=spot.x-fighter.x,dy=spot.y-fighter.y,distance=Math.hypot(dx,dy);
+ if(distance<1)return 0;
+ const {x,y}=fighter,step=Math.min(budget,distance);
+ game().moveAlly(fighter,dx/distance*step,dy/distance*step);
+ fighter.moveAngle=Math.atan2(fighter.y-y,fighter.x-x);
+ return Math.hypot(fighter.x-x,fighter.y-y);
+}
 function updateVegeta(enemy,dt){
  const g=game();
- const v=vegetaSupport??={x:finalGate.x-14,y:finalGate.y-14,angle:0,gait:0,cd:.2};
+ const start=vegetaSupport?null:flankSpot(enemy,{x:finalGate.x-14,y:finalGate.y-14},38,g.player,ally);
+ const v=vegetaSupport??={...(start||{x:finalGate.x-14,y:finalGate.y-14}),angle:0,gait:0,cd:.2};
  const dx=enemy.x-v.x,dy=enemy.y-v.y,distance=Math.hypot(dx,dy);
  v.angle=Math.atan2(dy,dx);
  v.walking=false;
@@ -523,10 +570,9 @@ function updateVegeta(enemy,dt){
   return;
  }
  v.cd-=dt;
- if(distance>36){
-  const x=v.x,y=v.y,step=Math.min(75*dt,distance-36);
-  g.moveAlly(v,dx/distance*step,dy/distance*step);
-  const walked=Math.hypot(v.x-x,v.y-y);
+ if(distance<30||distance>43||!bodyClear(v,g.player)||!bodyClear(v,ally)){
+  const spot=flankSpot(enemy,v,38,g.player,ally);
+  const walked=spot?moveToFlank(v,spot,75*dt):0;
   v.walking=walked>.02;
   v.gait+=walked*.30;
  }else if(enemy.engaged&&v.cd<=0){
