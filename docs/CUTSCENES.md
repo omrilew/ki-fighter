@@ -6,7 +6,7 @@ Every cutscene is listed here. Each row shows the scene's code location, its sta
 
 | ID | Scene | Code | Status | Known problems (from 2026-12 review) | Fixed in |
 |---|---|---|---|---|---|
-| kidnap | Raditz kidnaps Gohan | story-mode.js `startKidnap` (~672) | Re-staged, awaiting owner review | was: static camera, HUD on, frozen cast, 8px grab. Fixed (Batch D): Raditz's lower body behind the dialogue box; cast now one row in front of Kame House, all on screen with 8 px margin. Open: no grab/carry pose art; grab and fly beats not box-checked | Batch A (PR #50), Batch D |
+| kidnap | Raditz kidnaps Gohan | story-mode.js `startKidnap` (~672) | Re-staged, awaiting owner review | was: static camera, HUD on, frozen cast, 8px grab. Fixed (Batch D): Raditz's lower body behind the dialogue box; cast now one row in front of Kame House, all on screen with 8 px margin. Fixed (Batch E): Raditz carries Gohan at his hip (carry sprite built from existing Raditz and Gohan drawings, no separate Gohan after the grab); he rises straight up out of frame, clear of the tree and Bulma; speaker uses the talk clip; Gohan no longer walks in place. Open: carry is recomposited, not hand-drawn (no arm around Gohan, Gohan mostly hidden in the back view); talk clip has no mouth/gesture frames (pack talk sheets equal idle), only the talk bob | Batch A (PR #50), Batch D, Batch E |
 | finisher | Raditz finisher | story-mode.js `beginFinisher` (~482) | Re-staged, awaiting owner review | was: no camera, flat flash, weak beam. Fixed: Gohan hidden by a bush. Open: Piccolo charge, Goku grip and Raditz pinned poses need owner art; Raditz's position was checked only at the test's spawn point | Batch C |
 | afterlife | Arrival in Other World | otherworld.js `startChapter` (~161) | Re-staged, awaiting owner review | was: "K"/"O" letter discs, Yemma cropped. Open: Kami is voice-only until owner art; the original Ogre Guide is procedural (partial) and needs owner review | Batch B |
 | kingkai-meet | Meet King Kai | otherworld.js (~232) | Re-staged, awaiting owner review | was: static. Fixed: Raditz overlapping Goku. Open: Bubbles has no talk reaction | Batch C |
@@ -209,7 +209,7 @@ Add one entry per re-staged cutscene, newest first, using this template.
 - Goku raising his arms to gather energy (stand-in: fallen pose).
 - Vegeta leaping to dodge, and Vegeta hit by the Spirit Bomb (stand-in: idle translated in the air, then hurt/KO).
 - Vegeta's finger-blast pose (stand-in: punch 'strike' row); Vegeta tossing the power ball upward (stand-in: 'charge').
-- Great Ape transformation in-between frames (stand-in: roar clip scaled up from Vegeta's height); Great Ape falling after the tail cut.
+- Great Ape transformation in-between frames (stand-in: roar clip scaled up from Vegeta's height); Great Ape falling after the tail cut (Batch E checked the pack's great-ape-ko draft: it tumbles mid-air and crops the head; rejected and deleted).
 - Piccolo spreading his arms to shield Gohan (stand-in: walk plus hit flash).
 - Nappa and Vegeta landing in pods or descending (stand-in: idle with lift); Goku and Raditz landing (stand-in: fly/idle with lift).
 - Yajirobe's sword-slash pose (stand-in: the static sprite, rotated).
@@ -270,6 +270,12 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 - namek-wishes-e2e: taps wait for the element to be visible, enabled, uncovered and stable for two frames (CI flake not reproduced locally, so the fix is unproven).
 - Proof: Batch D contact sheet sent to the owner 2026-12-03.
 - Still open: listed in the rows above.
+
+### Batch E — 2026-12-04
+- kidnap (story-mode.js, cast-toon.js `?v=kidnap-e1`): new atlases assets/cast-toon/raditz-carry.webp and talk.webp (build: scripts/build-kidnap-cast.py, manifest assets/cast-toon/kidnap-cast.json, labelled partial). Grab and fly beats use the carry sprite; the fly beat rises straight up. Test: tests/cutscene-kidnap-framing-e2e.cjs now box-checks the grab and fly beats, asserts the speaker's talk clip, at most 10% of the carry sprite covered by later draws, and no cast overlap.
+- Great Ape fall: the pack's KO draft was wired and reviewed, then held out (mid-air tumble, head cropped, baseline drift). saiyan-beats unchanged.
+- Asset cleanup: removed 506 unreferenced files (old Goku drafts, rejected candidates, legacy pixel atlases, previews) plus the rejected carry and Great Ape KO drafts; build-script sources kept.
+- Proof: Batch E contact sheet sent to the owner 2026-12-04.
 
 ## Root causes
 

@@ -103,6 +103,7 @@ async function spar(page,id){
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
     await page.addInitScript(({ key }) => {
       const requestFrame = window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame = callback => requestFrame(callback.name === 'loop' ? time => {

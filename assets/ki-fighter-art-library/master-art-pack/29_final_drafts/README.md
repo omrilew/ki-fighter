@@ -1,1 +1,0 @@
-All new effects are procedural drafts; item and UI exports are contrast-adjusted prior drafts, not new illustrations. Normal aura is optional and must not be used for ordinary charge. Beams face right; rotate at runtime. No gameplay validation. Prior assets retained.

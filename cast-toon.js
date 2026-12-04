@@ -2,7 +2,9 @@
  * illustrated directional poses with dedicated locomotion sheets where available.
  * Static cast uses procedural breathing and reactions.
  *   KiCast.draw(c, id, x, y, opts)  feet at (x, y)
- *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, fly, cry, lift, alpha, flash, fall 0..1, lean, t}
+ *     opts: {dir:'down'|'up'|'left'|'right', talk, walk, fly, cry, lift, alpha, flash, fall 0..1, lean, t,
+ *            talkClip (kidnap talk atlas), carry (Raditz holding Gohan; with fly: carry-fly)}
+ *   KiCast.clip(id)  last clip drawn for id (tests)
  *   KiCast.dirTo(fromX, fromY, toX, toY)  facing toward a point
  *   KiCast.has(id)
  */
@@ -57,11 +59,50 @@ function drawRaditzMotion(c,x,y,dir,o,t){
  c.restore();
  return true;
 }
+// Kidnap scene atlases (scripts/build-kidnap-cast.py, assets/cast-toon/kidnap-cast.json): 128x192 cells,
+// rows down/up/left/right, feet at (64,180). Carry = Raditz holding Gohan (hold 0-3, fly 4-5);
+// talk = one held 21_npc talk pose per character, sized to that character's cast height.
+const kidnapArt={carry:new Image(),talk:new Image()};
+kidnapArt.carry.src='assets/cast-toon/raditz-carry.webp?v=1';
+kidnapArt.talk.src='assets/cast-toon/talk.webp?v=1';
+const CARRY_SCALE=HERO_H*1.12/150*149/176,talkCols={bulma:[0,145],krillin:[1,125],roshi:[2,120],gohan:[3,95],raditz:[4,180]};
+const lastClip={};
+function blitCell(c,image,col,row,x,y,k,o,shadowW){
+ const lift=o.lift||0,shade=Math.max(.35,1-lift/40);
+ c.save();
+ c.globalAlpha*=o.alpha??1;
+ c.fillStyle='rgba(20,30,20,.28)';c.beginPath();c.ellipse(x,y+1,shadowW*shade,shadowW*.32*shade,0,0,Math.PI*2);c.fill();
+ c.imageSmoothingEnabled=true;
+ const draw=()=>c.drawImage(image,col*128,row*192,128,192,x-64*k,y-lift-180*k,128*k,192*k);
+ draw();
+ if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=Math.min(1,o.flash)*.7;draw()}
+ c.restore();
+}
+function drawKidnapClip(c,id,x,y,dir,o,t,m){
+ const row=directionRows[dir]??0;
+ if(id==='raditz'&&o.carry&&kidnapArt.carry.naturalWidth){
+  const col=o.fly?4+Math.floor(t*4)%2:Math.floor(t*5)%4;
+  blitCell(c,kidnapArt.carry,col,row,x,y,CARRY_SCALE,o,10);
+  lastClip[id]=o.fly?'carry-fly':'carry-hold';
+  return true;
+ }
+ const tc=o.talkClip&&talkCols[id];
+ if(tc&&kidnapArt.talk.naturalWidth&&!o.walk&&!o.fly&&!o.fall){
+  const k=HERO_H*m.scale*m.views.down[3]/meta.sourceHeight/tc[1];
+  const bob=-Math.abs(Math.sin(t*7))*1-(o.lift||0),sx=o.cry?Math.sin(t*40)*.5:0;
+  blitCell(c,kidnapArt.talk,tc[0],row,x+sx,y+bob,k,{...o,lift:0},9);
+  lastClip[id]='talk';
+  return true;
+ }
+ return false;
+}
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;return Math.abs(dx)>Math.abs(dy)*1.2?(dx<0?'left':'right'):(dy<0?'up':'down')}
 function draw(c,id,x,y,o={}){
  if(root.KiLibrarySprites?.drawVillager(c,id,x,y,o))return true;
  const m=meta.chars[id];if(!m||!ready())return false;
  const t=o.t??performance.now()/1000,dir=o.dir||'down',flip=dir==='left';
+ if((o.carry||o.talkClip)&&drawKidnapClip(c,id,x,y,dir,o,t,m))return true;
+ lastClip[id]=o.walk?'walk':o.fly?'fly':o.pose||'idle';
  if(id==='raditz'&&!o.fall&&drawRaditzMotion(c,x,y,dir,o,t))return true;
  if(o.walk&&!o.talk&&!o.fly&&!o.cry&&!o.fall&&!o.flash){
   if(root.KiLibrarySprites?.drawNpcWalk(c,id,x,y,dir,HERO_H*m.scale/meta.sourceHeight,t,o.alpha))return true;
@@ -145,5 +186,5 @@ function saiyanAura(c,x,y,t,power=.65){
  }
  c.restore();
 }
-root.KiCast={saiyanAura,draw,dirTo,has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
+root.KiCast={saiyanAura,draw,dirTo,clip:id=>lastClip[id],has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
 })(typeof window!=='undefined'?window:globalThis);
