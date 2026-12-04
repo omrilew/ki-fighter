@@ -887,7 +887,7 @@ These showed up while checking the game and cannot be fixed by drawing. They go 
 5. **Bridge art is never loaded.** `bridge-wood.png` and `bridge-stone.png` are built by `scripts/build-terrain-art.py` but no game code references them, so no bridge is ever shown.
 6. **Kame House, Capsule Corp and the Namek buildings have no interiors** (missing feature). Only the Cedar dojo hall and the gravity ship are walkable. The art for the three backdrops is WD4 (optional) once the feature exists.
 7. **Done (Batch 4): Super Saiyan charge aura reads gold.** Strengthened the amber edge and gold middle of the active cartoon aura, keeping the normal-form charge blue. The hand-drawn loops remain tracked under FX1.
-8. **In the Namek finale and homecoming the cast is about 30-40 px tall on desktop.** Too small against the 128x192 cell and the rest of the game; scene scale in `namek-homecoming.js` and the finale scene.
+8. **Done (Batch 5): Namek finale and homecoming cast framing.** Tightened the Western Shoal finale, Bulma’s report and the boarding shot. The wish ceremony returns to a close shot after Porunga leaves. Wide shots keep Porunga and the departing ship in frame.
 
 ## Priority order (whole game)
 

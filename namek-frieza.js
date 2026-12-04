@@ -154,7 +154,7 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
  // The cast spans about 99 units, from Vegeta's and Frieza's heads (shot.y-62) to the brothers'
  // feet (shot.y+38). Desktop fits that span between a top margin and the story box; phone is
  // width-bound (Krillin to Frieza) and sits a little lower so the group fills the frame.
- const mobile=w<h,k=mobile?1.04:Math.min(1.12,h*.6/99);
+ const mobile=w<h,k=mobile?1.10:Math.min(1.22,h*.625/99);
  const baseline=mobile?h*.43:h*.03+62*k,cx=shot.x+(mobile?4:0);
  const quaking=Math.sin(burst*Math.PI)+Math.sin(fullPower*Math.PI)+Math.sin(ignition*Math.PI);
  const shake=Math.sin(t*56)*quaking*3;

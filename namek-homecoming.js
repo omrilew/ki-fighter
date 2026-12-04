@@ -110,23 +110,24 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
  const wish=stage==='namekRestore',launch=stage==='namekDeparture',mobile=w<h;
  // Desktop liftoff pulls back while the ship climbs, so the ship and Bulma (who speaks) stay in frame.
  const departure=launch&&line===4?clamp(t/2):0,lift=departure**2*(mobile?140:80);
- // Wish shots: line 0 (before Porunga rises) is a closer shot of the cast and the Dragon Balls.
+ // Frame the cast closely before Porunga rises and after he leaves.
  // The wide shot keeps Porunga's head (about 186 units above the cast) in frame; on desktop it is
  // height-bound and fills the space down to the story box.
- const close=wish&&line===0;
+ const close=wish&&(line===0||line===8);
  const k=close?(mobile?w/145:h/190):wish?(mobile?Math.min(w/192,h*.48/204):h*.6/219):
-  launch?(mobile?.86:.8-.25*departure):mobile?.94:1.08;
- const baseline=wish?(mobile||close?h*.48:h*.03+186*k):launch?h*(mobile?.47:.485):h*.39;
+  launch?(mobile?.99-.13*departure:.85-.30*departure):mobile?1.16:1.38;
+ const baseline=wish?(mobile||close?h*.48:h*.03+186*k):launch?h*(mobile?.47:.50-.015*departure):h*.39;
  const {x,y}=shot,cameraY=close?y+8:y-lift*(mobile?.53:.36);
- c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-x,-cameraY);
- background(c,x-w/(2*k),cameraY-baseline/k,w/k,h/k,false);
+ const cameraX=launch&&mobile?x-13:x;
+ c.save();c.translate(w/2,baseline);c.scale(k,k);c.translate(-cameraX,-cameraY);
+ background(c,cameraX-w/(2*k),cameraY-baseline/k,w/k,h/k,false);
  const staged=[];
  const draw=(id,dx,dy,options={})=>{staged.push({id,x:x+dx,y:y+dy});
   return root.KiCast.draw(c,id,x+dx,y+dy,{t:elapsed,dir:dx>0?'left':'right',talk:speaker.toLowerCase()===id,...options})};
  if(wish){
   const rise=line===1?clamp(t/1.25):line>1&&line<7?1:line===7?1-clamp(t/.85):0;
   const flare=[2,4,6].includes(line)?Math.sin(clamp(t/1.05)*Math.PI):0;
-  c.fillStyle='rgba(16,29,48,'+rise*.46+')';c.fillRect(x-w/(2*k),cameraY-baseline/k,w/k,h/k);
+  c.fillStyle='rgba(16,29,48,'+rise*.46+')';c.fillRect(cameraX-w/(2*k),cameraY-baseline/k,w/k,h/k);
   const rebuilt=line>4||line===4&&t>=.52;
   for(const hut of root.KiNamekVillage.houses)home(c,hut,!rebuilt,rebuilt);
   garden(c,x-68,y-16,elapsed,rebuilt);

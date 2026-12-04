@@ -101,6 +101,13 @@ function problems(m, allowed = []) {
           await page.screenshot({path: path.join(out, `${stage}-${vpName}-${lines}.png`)});
           const m = await measure(page);
           assert.ok(m.cast.length >= 2, `${tag} line ${lines}: cast recorded`);
+          const adult = m.cast.find(o => o.id === (stage === 'namekDeparture' && lines === 4 ? 'bulma' : 'goku'));
+          const wideWish = stage === 'namekRestore' && lines > 0 && lines < 8;
+          if (adult && !wideWish) {
+            const wideLaunch = stage === 'namekDeparture' && lines === 4;
+            const minimum = vpName === 'desktop' ? (wideLaunch ? 95 : 144) : 78;
+            if (adult.f - adult.t < minimum) failures.push(`${tag} line ${lines}: ${adult.id} is shorter than ${minimum}px`);
+          }
           for (const p of problems(m, allowed)) failures.push(`${tag} line ${lines} (${m.text.slice(0, 32)}…): ${p}`);
           const last = /Continue/.test(await button.innerText());
           await button.click();
