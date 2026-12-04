@@ -107,7 +107,7 @@
 #kfg .hud-callouts:not(:has(> :not([hidden]))){display:none}
 #kfg .notice,#kfg .item-toast{max-width:100%;min-width:0;padding:4px 8px;border:2px solid var(--ink);border-radius:11px;background:linear-gradient(#fffaf0,#f8e8c0);color:var(--ink);overflow-wrap:anywhere}
 #kfg .notice{width:max-content;font-weight:900;font-size:12px;text-align:center;box-shadow:inset 0 2px 0 #fff,0 2px 0 var(--ink)}
-#kfg .item-toast{display:flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px var(--rarity,#2f8fe8),0 2px 0 var(--ink)}
+#kfg .item-toast{display:flex;align-items:center;gap:6px;padding-block:2px;line-height:1.05;box-shadow:inset 0 0 0 1px var(--rarity,#2f8fe8),0 2px 0 var(--ink)}
 #kfg .item-toast .it-ic{flex:none;width:25px;height:25px;border-radius:7px;border:1px solid var(--ink);background:radial-gradient(circle at 30% 25%,#fff,var(--rarity,#2f8fe8) 170%);display:grid;place-items:center}
 #kfg .item-toast .it-ic img,#kfg .item-toast .it-ic svg{width:20px;height:20px}
 #kfg .item-toast div{display:flex;flex-direction:column;min-width:0}
