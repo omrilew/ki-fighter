@@ -36,6 +36,7 @@
   "tests/signatures-and-residents-e2e.cjs",
   "tests/story-e2e.cjs",
   "tests/cutscene-director-e2e.cjs",
+  "tests/dialogue-duck-e2e.cjs",
   "tests/cutscene-finisher-e2e.cjs",
   "tests/cutscene-saiyan-e2e.cjs",
   "tests/cutscene-kidnap-framing-e2e.cjs",
