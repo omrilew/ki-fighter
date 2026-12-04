@@ -20,7 +20,7 @@ const gohanMotion=Object.fromEntries([['idle',4,5],['walk',6,11],['fly',4,9]].ma
 // Goku in cutscenes and story scenes uses the same approved toon sheets as the
 // playable hero (assets/goku-toon), scaled to the cast height (150 px body).
 const GOKU_SCALE=HERO_H/150;
-const gokuMotion=Object.fromEntries([['idle',4,3,.47],['walk',6,10,.4441],['fly',4,9,.3939]].map(([action,count,fps,clipScale])=>{
+const gokuMotion=Object.fromEntries([['idle',4,3,.47],['charge',4,8,.47],['walk',6,10,.4441],['fly',4,9,.3939]].map(([action,count,fps,clipScale])=>{
  const image=new Image();image.src='assets/goku-toon/goku-'+action+'.png';
  return [action,{image,count,fps,scale:GOKU_SCALE*clipScale/.47,feet:180}];
 }));
@@ -43,7 +43,7 @@ raditzMotion.image.src='assets/cast-toon/raditz-motion.webp?v=1';
 function drawRaditzMotion(c,x,y,dir,o,t){
  const {cell:[w,h],feet:[cx,cy],scale,stride,clips}=raditzMotion;
  const image=o.surge?raditzSurge:raditzMotion.image;
- const action=o.pose||(o.fly?'fly':o.walk&&!o.talk?'walk':o.surge?'windup':null),clip=clips[action];
+ const action=o.pose||(o.fly?'fly':o.walk&&!o.talk?'walk':o.charge||o.surge?'windup':null),clip=clips[action];
  if(!clip||!image.naturalWidth)return false;
  const progress=o.progress??(action==='walk'?((o.distance??t*32)%stride)/stride:t*2%1);
  const frame=clip.start+Math.max(0,Math.min(clip.count-1,Math.floor(progress*clip.count)));
@@ -83,7 +83,7 @@ function draw(c,id,x,y,o={}){
  }
  // Gohan and Goku: the same toon sheets as gameplay in every state, so a scene
  // never swaps to a differently proportioned static view mid-conversation.
- const motion=id==='goku'&&o.surge?gokuSurgeMotion[o.charge?'charge':'idle']:castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':'idle'];
+ const motion=id==='goku'&&o.surge?gokuSurgeMotion[o.charge?'charge':'idle']:castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':o.charge?'charge':'idle'];
  if(motion&&motion.image.naturalWidth){
   const phase=id==='gohan'&&motion===gohanMotion.walk&&o.gait!==undefined?o.gait/(2*Math.PI):t*motion.fps/motion.count;
   const frame=Math.floor(phase*motion.count)%motion.count,row=directionRows[dir]??0;
