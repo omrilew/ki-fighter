@@ -75,7 +75,10 @@ async function run(browser,[name,opts]){
 
  // New game: HUD with level badge and framed bars
  await tap('#kfnew');
- await page.waitForFunction(()=>window.__kiMenus.mode()==='play'&&window.KiGame?.player);
+ // start() flips mode to 'play' synchronously; the HUD drops its title-screen
+ // visibility:hidden (#kfg.is-title) on the next rendered frame. Wait for that
+ // frame so a slow runner does not measure the pre-render state.
+ await page.waitForFunction(()=>window.__kiMenus.mode()==='play'&&window.KiGame?.player&&!document.querySelector('#kfg').classList.contains('is-title'));
  const hud=await page.evaluate(()=>({lv:document.querySelector('#kflv-num').textContent,name:document.querySelector('#kflv').textContent,hp:document.querySelector('#kfhp').textContent}));
  assert.deepEqual([hud.lv,hud.name],['1','Goku']);
  assert.match(hud.hp,/^HP \d+ \/ \d+$/);
