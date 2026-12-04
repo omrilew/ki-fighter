@@ -63,7 +63,7 @@ const {chromium,devices}=require('playwright');
    await page.waitForTimeout(1400);
    await see('porunga');
    await next(/Speak your wishes/);
-   await next(/everyone who died/);
+   await next(/everyone Frieza and his soldiers killed/);
    await see('revival');
    await next(/lives are restored/);
    await page.waitForTimeout(800);

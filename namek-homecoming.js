@@ -15,7 +15,7 @@ const beats={
  namekRestore:[
   ['Dende','All seven are here. Grand Elder, I hope you can hear me.'],
   ['Porunga','I hear you, child of Namek. Speak your wishes.'],
-  ['Dende','Bring back everyone who died on Namek in this war.'],
+  ['Dende','Bring back everyone Frieza and his soldiers killed here, and all who died protecting Namek.'],
   ['Porunga','Their lives are restored. Speak your second wish.'],
   ['Dende','Restore the homes, fields, and springs the fighting destroyed.'],
   ['Porunga','The land is whole again. One wish remains.'],
