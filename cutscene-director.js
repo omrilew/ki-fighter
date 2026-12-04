@@ -13,7 +13,7 @@
  *
  * A scene is a list of beats, run in order. Fields are all optional and fire together when the beat starts:
  *   at: scene-time (s) to wait for     after: seconds to wait first (default 0)
- *   camera: {x,y,zoom,ease,dur,wait,keep} | {follow:()=>({x,y}),zoom,dur,keep}   ease: linear|in|out|inout
+ *   camera: {x,y,zoom,ease,dur,wait,keep,resetLift,barScale} | {follow:()=>({x,y}),zoom,dur,keep}   ease: linear|in|out|inout
  *           keep: [{x,y,h}] | ()=>[...] bodies (feet + height) a spoken line must not cover; see boxLiftTarget
  *   shake: {amp,dur}     fade: {to:'black'|'white'|null,dur}     flash: seconds | {dur,color}
  *   sfx: 'name'|[names]  music: {track}|{duck:0..1|false}|{stop:true}
@@ -143,7 +143,7 @@ function tick(ts){
  // bars
  const bt=barsTarget?1:0,speed=dt/(bt?BAR_IN:BAR_OUT);
  bars=bt?Math.min(1,bars+speed):Math.max(0,bars-speed);
- const h=Math.round(barH()*ease.inout(bars));
+ const h=Math.round(barH()*(cam?.barScale??1)*ease.inout(bars));
  ui.top.style.height=ui.bot.style.height=h+'px';ui.host.style.setProperty('--kfcs-bar',h+'px');
  // fade / flash
  if(fade){fade.t=Math.min(1,fade.t+dt/Math.max(.01,fade.dur));ui.fade.style.opacity=String(lerp(fade.from,fade.to,fade.t));if(fade.t>=1)fade=null}
@@ -176,6 +176,8 @@ const sleepUntil=t=>skipping||t<=clock?Promise.resolve():new Promise(res=>waiter
 function setCamera(c){
  if(!cam){cam={cx:lastFollow.x,cy:lastFollow.y,z:1}}
  ret=null;
+ cam.barScale=c.barScale??1;
+ if(c.resetLift){lift=0;liftHold=0}
  const dur=c.dur??1,e=ease[c.ease]||ease.inout;
  if('keep' in c||c.x!=null||c.follow)keep=c.keep||null;
  if(typeof c.follow==='function'){fol=c.follow;cam.tw=null}
