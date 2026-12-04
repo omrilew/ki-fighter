@@ -347,3 +347,8 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 - Western Shoal fills more of the vertical space with the brothers and Frieza on desktop and phone. The ignition keeps its horizontal shake and holds the camera vertically so Goku stays above the story box. Bulma’s report and the boarding shot use tighter group framing, with a pullback during liftoff.
 - Porunga’s full-height wish shots keep the wide framing. The final line cuts back to Piccolo, Dende, Guru and Goku after Porunga leaves.
 - Test and proof: `tests/cutscene-namek-finale-e2e.cjs` checks minimum cast height alongside margins, overlap and dialogue clearance. The Batch 5 contact sheet shows desktop and phone frames from the running game.
+
+### Cast dialogue identity — art audit Batch 7
+- Bulma retains her current bob and outfit during ordinary dialogue. Her static side pose faces the requested direction, and the kidnap retains its explicit story art.
+- Standing cast using the shared talking motion nod over planted feet, including Raditz during leaning dialogue.
+- Regression and proof: `tests/namek-homecoming-e2e.cjs` checks Bulma and Raditz switching speaking states on desktop and phone.
