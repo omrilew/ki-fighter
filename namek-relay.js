@@ -144,7 +144,7 @@ function sequence(lines,shot,finish){
   }}],portrait);
   scene={speaker,shot,button,start:performance.now(),sceneStart,line:i};
   const cue=({friezaFinalFall:{0:[500,'kiImpact'],2:[1430,'fall'],4:[910,'transform']},
-   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{0:[770,'fall'],1:[735,'kiImpact']}})[stage]?.[i];
+   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{0:[770,'fall'],1:[735,'kiImpact']}})[stage]?.[i]||homecoming.cues[stage]?.[i];
   if(cue)setTimeout(()=>{if(scene?.button===button)root.KiAudio?.sfx(cue[1])},cue[0]);
   const holdWish=shot===wishCache&&(i===1||i===6);
   const holdArrival=shot===piccoloShore&&i===0;

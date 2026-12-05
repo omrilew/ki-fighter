@@ -103,6 +103,12 @@ function problems(m, allowed = []) {
           assert.ok(m.cast.length >= 2, `${tag} line ${lines}: cast recorded`);
           const adult = m.cast.find(o => o.id === (stage === 'namekDeparture' && lines === 4 ? 'bulma' : 'goku'));
           const wideWish = stage === 'namekRestore' && lines > 0 && lines < 8;
+          if (stage === 'namekRestore') {
+            assert.equal(m.cast.some(o => o.id === 'guru'), lines >= 3, `${tag} line ${lines}: Guru remains after revival`);
+          }
+          if (stage === 'friezaFinalBeyond' && vpName === 'desktop' && adult) {
+            assert.ok(adult.f - adult.t <= 200, `${tag}: Bulma’s report uses the ceremony’s close scale`);
+          }
           if (adult && !wideWish) {
             const wideLaunch = stage === 'namekDeparture' && lines === 4;
             const minimum = vpName === 'desktop' ? (wideLaunch ? 95 : 144) : 78;

@@ -361,3 +361,8 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 ### Frieza at 100% — art audit Batch 12
 - The transformation keeps Frieza’s proportions and indicates full power with the existing aura.
 - The finale browser test compares sprite width and Death Beam origin at both powers on desktop and phone.
+
+
+### Namek wish continuity — art audit Batch 13
+- Bulma’s report uses the wish ceremony’s close-up scale. Guru stays visible after the first wish.
+- The sequence cues audio for Porunga rising, the three wishes and liftoff. The homecoming regression checks cue dispatch, and the finale frame test checks Guru’s presence and cast scale.
