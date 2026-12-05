@@ -32,6 +32,8 @@ const {chromium,devices}=require('playwright');
    }else{
     await page.evaluate(()=>{
      const {save}=KiChapterTest.seed('namek-super-saiyan-brothers');
+     // A level-22 campaign save can spend 21 points: 8 STR, 8 KI, 5 DEX.
+     Object.assign(save.stats,{str:9,kistat:9,dex:7});
      localStorage.setItem('ki-fighter-cedar-journey-v1',JSON.stringify({...save,tbc:'namek-frieza-third'}));
     });
     await page.reload({waitUntil:'domcontentloaded'});
@@ -261,6 +263,21 @@ const {chromium,devices}=require('playwright');
    await stage('friezaFullFight');
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-full-power'&&e.fullPower===1));
    assert.ok(await page.evaluate(()=>KiGame.player.surge));
+   const proportions=await page.evaluate(()=>{
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const frieza=KiGame.enemies().find(e=>e.id==='namek-frieza-full-power');
+    const frame={...frieza,attack:null,poseClip:'beam',poseProgress:.7};
+    const widths=[];
+    ctx.drawImage=(...args)=>widths.push(args[7]);
+    const normal={...frame,fullPower:0};
+    const powered={...frame,fullPower:1};
+    KiEncounterSprites.draw(ctx,normal,frame.faceAngle,0);
+    KiEncounterSprites.draw(ctx,powered,frame.faceAngle,0);
+    return {widths,muzzles:[normal,powered].map(actor=>KiEncounterSprites.muzzle(actor,0))};
+   });
+   assert.ok(proportions.widths[0]>0);
+   assert.equal(proportions.widths[0],proportions.widths[1],'100% keeps the original sprite proportions');
+   assert.deepEqual(proportions.muzzles[0],proportions.muzzles[1],'100% keeps the beam anchored to the palm');
    await page.evaluate(()=>{
     const defeat=KiNamekSurface.onDefeat,draw=KiEncounterSprites.draw;
     window.aftermath={grounded:0,duplicate:0};

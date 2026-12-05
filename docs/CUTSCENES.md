@@ -356,3 +356,8 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 ### Western Shoal fight-to-report transition — art audit Batch 9
 - The last defeat clears the temporary combat KO sprite as the report takes over. An overlapping player is moved to clear ground beside the report cast.
 - Test and proof: `tests/namek-super-saiyan-brothers-e2e.cjs` checks the first rendered aftermath and Goku’s position on desktop and phone.
+
+
+### Frieza at 100% — art audit Batch 12
+- The transformation keeps Frieza’s proportions and indicates full power with the existing aura.
+- The finale browser test compares sprite width and Death Beam origin at both powers on desktop and phone.
