@@ -36,7 +36,7 @@ Claude validates (dimensions, transparency, baselines), integrates, tests and se
 | HR1 | Hero & common | Piccolo (playable) | punch, kick, Ki shot, charge, beam charge/release, hurt, dash; every action but walk is one held cast.webp cell | partial (static view, procedural motion) | 3 areas | 132 | ✏️ |
 | HR2 | Hero & common | Gohan (playable) | multi-frame punch/kick/Ki/Masenko/hurt/KO/dash + per-frame anchors | partial (one cell per action; Masenko 2) | 5 areas | 116 | ✅ |
 | HR3 | Hero & common | Earth enemies: bandit, thug, ninja, soldier, brute (original) | hand-drawn cycles and region palette swatches. Since hr3-cycles: idle 4, walk 6, telegraph 3, attack 4, hurt 2 per direction, cut-out from the approved art (`<kind>.webp`, manifest.earth) | partial (cut-out rig: head-on punches subtle, profile walk splits the boots, thug/soldier profile arms smudge) | 3 areas | 360 | ✏️ |
-| HR4 | Hero & common | Saibaman | idle 4, walk 6, telegraph 2, hurt 2, KO 4 | partial (1f idle, 2f walk, telegraph = idle) | 1 chapter | 72 | ✏️ |
+| HR4 | Hero & common | Saibaman | idle 4, walk 6, telegraph 2, hurt 2, KO 4. Since hr4-saibaman: idle 4, walk 6, telegraph 3, attack 4 (drawn claw strike), hurt 2, KO 5 per direction, cut-out from the approved art (`encounter-motion/saiyan-saibaman.webp`, manifest.saibaman, chest/head anchors) | partial (cut-out rig: profile arms ride the torso, head-on telegraph/attack leave faint claw smudges, KO is a rotate + shrivel, not redrawn) | 1 chapter | 72 | ✏️ |
 | HR5 | Hero & common | Raditz, Nappa, Vegeta, Piccolo-spar bosses | recovery clip (they snap straight back to idle) | partial | 4 fights | 48 | ✅ |
 | HR6 | Hero & common | Earth enemies + playable Piccolo | KO fall (enemies fade standing; Piccolo stays upright at HP 0) | partial: Earth enemies fall (PR #92); playable Piccolo still stays upright | 3 areas + 3 areas | 96 | ✅ |
 | HR7 | Hero & common | Piccolo: turban in side and rear views | turban missing on every side/rear view (walk sheet, cast view, sparring boss); boss "up" row is a side view. HIGH PRIORITY identity fix | missing detail | playable, cast, boss | 44 | ✅ |
@@ -227,7 +227,7 @@ procedural wobble.
 UPLOAD HERE: assets/incoming/HR3/<enemy>-<clip>.png, enemy = bandit|thug|ninja|soldier|brute + manifest.json (final home after integration: assets/encounter-motion/)
 ```
 
-### HR4. Saibaman  (status: partial: 1f idle, 2f walk, telegraph reuses idle, hurt = tilt, KO = fade)
+### HR4. Saibaman  (status: partial: cut-out cycles in game (scripts/saibaman_rig.py), hand-drawn frames still wanted)
 ```
 [paste Shared style header]
 ASSET: Saibaman full set. Today idle is one frame, walk 2 frames, the telegraph reuses idle,

@@ -29,7 +29,7 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | campaign/dialogue.js | KFDialogue | dialogue lines and Chapter One side quests |
 | gohan-training.js | KiGohanTraining | Gohan's wilderness training |
 | otherworld.js | KiOtherWorld | Snake Way and King Kai |
-| saiyan-arrival.js | KiSaiyanArrival | Saibamen, Nappa and Vegeta |
+| saiyan-arrival.js | KiSaiyanArrival | Saibamen (drawn via KiEncounterSprites, manifest.saibaman), Nappa and Vegeta |
 | expedition-prep.js | KiExpeditionPrep | preparing for Namek |
 | namek-flight.js | KiNamekFlight | gravity ship and landing; delegates to the surface once landed |
 | namek-geo.js | KiNamekGeo | the one Namek scale (1.5× about the landing site): modules author places in chart units and wrap them with `at`/`pt`/`place`/`prop`; `migrate` lifts old saves |
