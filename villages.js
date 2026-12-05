@@ -191,5 +191,7 @@ function mapBuildings(){
  if(!placed)return [];
  return mapFootprints||(mapFootprints=items.filter(o=>o.building&&o.solid).map(o=>({x:o.x,y:o.y,w:o.solid[0]*2,h:o.solid[1],kind:o.kind.replace(/^b:/,'')})));
 }
-root.KiVillages={objects,solid,list,cityAt,mapBuildings};
+// A placed building's foot point (its front door), e.g. building('west-city','capsule-corp').
+function building(village,kind){place();const o=items.find(o=>o.village===village&&o.kind==='b:'+kind);return o?{x:o.x,y:o.y,w:o.w}:null}
+root.KiVillages={objects,solid,list,cityAt,mapBuildings,building};
 })(typeof window!=='undefined'?window:globalThis);

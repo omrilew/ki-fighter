@@ -7,6 +7,7 @@
   "tests/enemy-cycles-e2e.cjs",
   "tests/expedition-prep-e2e.cjs",
   "tests/hero-render.cjs",
+  "tests/interiors-e2e.cjs",
   "tests/journey-location-e2e.cjs",
   "tests/kaioken-e2e.cjs",
   "tests/ssj-charge-ki.cjs",
