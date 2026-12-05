@@ -84,11 +84,11 @@ const thirdObjectives={friezaThirdNext:'Back up Piccolo',friezaThirdFight:'Drive
  friezaThirdReport:'Regroup with the others'};
 const finalGate=thirdReport,finalReport=at(966,626);
 const finalForm={...third,...at(978,612),id:'namek-frieza-final',variant:'frieza-final',
- bossName:'Frieza · Final Form',level:22,hpScale:7.3,powerScale:.67,attackReach:34,
+ bossName:'Frieza · Final Form',level:22,hpScale:12.4,powerScale:.64,attackReach:34,
  attackWindup:.43,attackRecovery:.49,attackLunge:150,specialCd:.65};
-const finalBase={...finalForm,id:'namek-frieza-last-stand',hpScale:10,powerScale:.76,specialCd:.9};
+const finalBase={...finalForm,id:'namek-frieza-last-stand',hpScale:15,powerScale:.73,specialCd:.9};
 const finalFull={...finalForm,id:'namek-frieza-full-power',bossName:'Frieza · 100%',
- fullPower:1,level:23,hpScale:8.8,powerScale:.76,attackWindup:.40,attackReach:38,attackLunge:160,specialCd:.25};
+ fullPower:1,level:23,hpScale:15.8,powerScale:.72,attackWindup:.40,attackReach:38,attackLunge:160,specialCd:.25};
 const finalFights={friezaFinalBase:finalBase,friezaFinalFight:finalForm,friezaFullFight:finalFull};
 const finalObjectives={friezaFinalNext:'Reach Vegeta',friezaFinalBase:'Fight beside Vegeta and Raditz',
  friezaFinalFall:'Protect the others',friezaFinalFight:'Drive Frieza back with Raditz',
