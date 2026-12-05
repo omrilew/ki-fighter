@@ -91,6 +91,8 @@ function drawVillager(c,id,x,y,o){
 function drawEnemy(c,o,dir,t){
  const size=enemyHeight[o.kind];
  if(!size)return false;
+ const tint=colorByRegion[o.variant];
+ if(o.koFall&&root.KiEncounterSprites?.drawFall(c,o,(o.boss?size*1.25:size)/150,tint))return true;
  if(scoutSpecies.has(o.variant))for(const clip of scoutClips)sheet(o.kind,clip,o.variant,dir);
  let action='idle',phase=(t*.72+o.phase)%1;
  if(o.koTime){action='ko';phase=1-o.koTime/.29}

@@ -95,7 +95,51 @@ function pose(o,angle,t){
  const scale=bodyHeight/(visual.baseHeights?.[row]??112);
  return {row,frame:start+index,w,h,cx,cy,scale,lift,bodyHeight,anchors:atlas?.anchors[clip][row][index]};
 }
+// KO fall (manifest.fall): falls away from the attacker, lies still, then fades.
+const fall=motion?.fall;
+const fallSheets=new Map();
+function fallId(o){
+ if(!fall)return null;
+ if(fall.anchors[o.variant])return o.variant;
+ if(String(o.variant||'').startsWith('frieza-'))return null;
+ return fall.anchors[o.kind]?o.kind:null;
+}
+function koSpan(o){
+ return fallId(o)?{time:fall.duration+fall.hold+fall.fade,impact:fall.duration*4/fall.frames}:null;
+}
+function drawFall(c,o,scale,filter){
+ const id=fallId(o);
+ if(!id||!o.koFall)return false;
+ if(!fallSheets.has(id)){
+  const image=new Image();
+  image.src='assets/encounter-motion/'+id+'-ko.webp?v=1';
+  fallSheets.set(id,image);
+ }
+ const image=fallSheets.get(id);
+ if(!image.naturalWidth)return false;
+ const angle=o.koAngle??o.faceAngle??0,vertical=Math.sin(angle);
+ const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
+ if(scale==null){
+  const visual=motion.roster[id];
+  scale=(profiles[id]?.height||34)/(visual?.baseHeights?.[row]??112);
+ }
+ const elapsed=o.koMax-o.koTime;
+ const frame=Math.min(fall.frames-1,Math.floor(clamp(elapsed/fall.duration)*fall.frames));
+ const {feet:[fx,fy],centre:[mx]}=fall.anchors[id][row][frame];
+ const [w,h]=motion.cell;
+ c.save();
+ c.globalAlpha*=clamp(o.koTime/fall.fade);
+ const lying=frame/(fall.frames-1);
+ c.fillStyle='#203e2c80';
+ c.beginPath();c.ellipse(o.x+(mx-fx)*scale*lying,o.y+1,(40+lying*14)*scale,3,0,0,Math.PI*2);c.fill();
+ c.imageSmoothingEnabled=true;
+ if(filter)c.filter=filter;
+ c.drawImage(image,frame*w,row*h,w,h,o.x-fx*scale,o.y-fy*scale,w*scale,h*scale);
+ c.restore();
+ return true;
+}
 function draw(c,o,angle,t){
+ if(o.koFall&&motion?.roster[o.variant]&&drawFall(c,o))return true;
  const frameData=pose(o,angle,t);
  if(!frameData)return false;
  const image=sprite(o.variant);
@@ -124,5 +168,5 @@ function muzzle(o,t){
  if(!point)return null;
  return {x:(point[0]-frame.cx)*frame.scale,y:(point[1]-frame.cy)*frame.scale-frame.lift};
 }
-root.KiEncounterSprites={profiles,draw,muzzle};
+root.KiEncounterSprites={profiles,draw,muzzle,koSpan,drawFall};
 })(window);
