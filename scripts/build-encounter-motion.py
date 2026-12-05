@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 from PIL import Image, ImageEnhance
+from earth_rig import earth_cycles
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets/ki-fighter-art-library/enemy-sprite-candidates"
@@ -263,20 +264,13 @@ def main():
     library = ROOT / "assets/ki-fighter-art-library/master-art-pack/21_npc"
     for kind in ("bandit", "thug", "ninja", "soldier", "brute"):
         source = Image.open(library / f"{kind}-idle.png").convert("RGBA")
-        tells = Image.new("RGBA", (128 * CLIPS["telegraph"], 192 * len(DIRECTIONS)))
-        for row in range(len(DIRECTIONS)):
-            original = source.crop((0, row*192, 128, (row+1)*192))
-            base = original.crop(original.getbbox())
-            for frame in range(CLIPS["telegraph"]):
-                cel = pose(base, "telegraph", frame, False, row)
-                tells.paste(cel, (frame*128, row*192))
-        tells.save(OUTPUT/f"{kind}-telegraph.webp", lossless=True, method=3)
         bases = []
         for row in range(len(DIRECTIONS)):
             original = source.crop((0, row*192, 128, (row+1)*192))
             bases.append(original.crop(original.getbbox()))
         fall["anchors"][kind] = fall_sheet(kind, bases, False)
     manifest["fall"] = fall
+    manifest["earth"] = earth_cycles(library)
     (OUTPUT/"manifest.js").write_text("window.KiEncounterMotion=" + json.dumps(manifest, separators=(",", ":")) + ";\n")
 
 

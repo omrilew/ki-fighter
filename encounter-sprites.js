@@ -33,7 +33,7 @@ for(const [clip,count] of Object.entries(motion?.clips||{})){
 function sprite(id){
  if(!sheets.has(id)){
   const image=new Image();
-  const version=id==='frieza-third'?'?v=full-body-2':id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':'';
+  const version=id==='frieza-third'?'?v=full-body-2':id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':motion?.earth?.anchors[id]?'?v=hr3-1':'';
   image.src='assets/encounter-motion/'+id+'.webp'+version;
   sheets.set(id,image);
  }
@@ -138,7 +138,47 @@ function drawFall(c,o,scale,filter){
  c.restore();
  return true;
 }
-function draw(c,o,angle,t){
+// HR3: drawn cycles of the five original Earth enemies (manifest.earth, <kind>.webp).
+// KiLibrarySprites.drawEnemy passes style {height, filter}; nothing else draws these kinds.
+const earth=motion?.earth;
+function earthKind(o){
+ if(!earth?.anchors[o.kind]||profiles[o.variant]||motion.roster[o.variant])return null;
+ return String(o.variant||'').startsWith('frieza-')?null:o.kind;
+}
+function earthPose(o,angle,t){
+ const vertical=Math.sin(angle);
+ const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
+ const {clips}=earth;
+ let clip='idle',phase=(t*clips.idle.fps/clips.idle.count+(o.phase||0))%1;
+ if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
+ else if(o.attack){
+  const {time,windup}=o.attack;
+  if(time<windup){clip='telegraph';phase=time/windup}
+  else{clip='attack';phase=(time-windup)/((o.attack.lunge?.22:0)+(o.attackRecovery??.22))}
+ }else if(o.walking||o.stride>.15){clip='walk';phase=((o.gait||0)/(Math.PI*2))%1}
+ const {start,count}=clips[clip];
+ const index=Math.min(count-1,Math.floor(clamp(phase)*count));
+ return {row,clip,index,frame:start+index,anchors:earth.anchors[o.kind][clip][row][index]};
+}
+function drawEarth(c,o,angle,t,style){
+ const kind=earthKind(o),scale=style.height/150;
+ if(o.koFall&&drawFall(c,o,scale,style.filter))return true;
+ const image=sprite(kind);
+ if(!image.naturalWidth)return true;   // sheet still loading: draw nothing rather than old art
+ const {row,frame}=earthPose(o,angle,t);
+ const [w,h]=earth.cell,[fx,fy]=earth.feet;
+ c.save();
+ if(o.koTime)c.globalAlpha*=clamp(o.koTime/.29);
+ c.fillStyle='rgba(20,30,20,.28)';
+ c.beginPath();c.ellipse(o.x,o.y+1,style.height*.24,style.height*.065,0,0,Math.PI*2);c.fill();
+ c.imageSmoothingEnabled=true;
+ if(style.filter)c.filter=style.filter;
+ c.drawImage(image,frame*w,row*h,w,h,o.x-fx*scale,o.y-fy*scale,w*scale,h*scale);
+ c.restore();
+ return true;
+}
+function draw(c,o,angle,t,style){
+ if(style&&earthKind(o))return drawEarth(c,o,angle,t,style);
  if(o.koFall&&motion?.roster[o.variant]&&drawFall(c,o))return true;
  const frameData=pose(o,angle,t);
  if(!frameData)return false;
@@ -168,5 +208,5 @@ function muzzle(o,t){
  if(!point)return null;
  return {x:(point[0]-frame.cx)*frame.scale,y:(point[1]-frame.cy)*frame.scale-frame.lift};
 }
-root.KiEncounterSprites={profiles,draw,muzzle,koSpan,drawFall};
+root.KiEncounterSprites={profiles,draw,muzzle,koSpan,drawFall,earthPose};
 })(window);

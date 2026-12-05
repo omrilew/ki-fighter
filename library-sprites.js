@@ -44,7 +44,6 @@ const sheets=new Map();
 const forceAssets=['crimson-crest','lavender-spike','blue-fin','appule','green-horn','orange-cyclops','gold-reptile','four-arm','pink-amphibian','silver-scouter','tusked-heavy'];
 const scoutSpecies=new Map(forceAssets.map(name=>['frieza-'+name,name]));
 const scoutClips=['idle','walk','telegraph','attack','hurt','ko'];
-const enemyKinds=new Set(Object.keys(enemyHeight));
 const blueSideClips=new Set(['walk','telegraph','attack']);
 function sheet(id,action,variant,dir){
  const scout=scoutClips.includes(action)&&scoutSpecies.get(variant);
@@ -53,7 +52,6 @@ function sheet(id,action,variant,dir){
  if(!sheets.has(name)){
   const image=new Image();
   if(scout)image.src='assets/frieza-force/'+scout+'/'+action+(side?'-left':'')+'.png?v=stride-2';
-  else if(action==='telegraph'&&enemyKinds.has(id))image.src='assets/encounter-motion/'+id+'-telegraph.webp';
   else image.src=base+(movement.includes(action)?'21_npc/':'22_npc_combat/')+id+'-'+action+'.png';
   sheets.set(name,image);
  }
@@ -88,10 +86,13 @@ function drawVillager(c,id,x,y,o){
  draw(c,sprite,action,x,y,o.dir,41,(t*(o.talk?1.5:.7))%1,o);
  return true;
 }
+const dirAngle={down:Math.PI/2,up:-Math.PI/2,left:Math.PI,right:0};
 function drawEnemy(c,o,dir,t){
  const size=enemyHeight[o.kind];
  if(!size)return false;
  const tint=colorByRegion[o.variant];
+ // The five original Earth enemies: drawn cycles, one path (encounter-sprites.js, HR3).
+ if(root.KiEncounterSprites?.draw(c,o,dirAngle[dir]??Math.PI/2,t,{height:o.boss?size*1.25:size,filter:tint}))return true;
  if(o.koFall&&root.KiEncounterSprites?.drawFall(c,o,(o.boss?size*1.25:size)/150,tint))return true;
  if(scoutSpecies.has(o.variant))for(const clip of scoutClips)sheet(o.kind,clip,o.variant,dir);
  let action='idle',phase=(t*.72+o.phase)%1;
