@@ -940,6 +940,15 @@ Played in the running game on desktop 1280×720 and phone 390×844: "Namek 19: S
 32. **Low: report framing after the KO step.** After #84 steps Goku clear, the camera follows him and SSJ Raditz in the report group is cut off at the bottom on desktop; Raditz also overlaps the downed Vegeta's legs (that staging is older).
 33. **Low: resume shows base Goku.** Resuming the report save shows Goku in base form although he ends the fight as a Super Saiyan.
 
+## Follow-ups from validating PR #85–#90 (2026-12-05, main d0c52c9)
+
+#85, #86, #88 and #90 pass; #89 is partial (sprite fixed, fight length not timed). Proof: desktop 1280×720 and phone 390×844 captures from the Super Saiyan Brothers and homecoming e2e runs.
+
+34. **Low: the callout assertion fails on a short phone viewport.** At Playwright's iPhone 13 default (390x664) in this environment, "Double Sunday" and the Senzu toast wrap onto two rows (notice y 184-210, toast y 216-249). The toast bottom is then below innerHeight/3 = 221, so `docked` is false. At 390x844 it passes, and desktop passes. Possibly environment-specific (fonts); it could be flaky in CI on a short phone. The test and `ui-toon.css` callout row.
+35. **Low: boss windup label and callouts crowd Raditz at the top on phone** (death-beam and full-power-death-beam frames). Both labels sit below the boss meter and overlap the upper edge of SSJ Raditz, who is already at the top edge (item 31, still open). Layout is readable, nothing is clipped. `index.html` #kfboss-attack, `ui-toon.css`.
+36. **Low: Bulma's report scale (#90, item 20) is not covered by the homecoming proof.** The test captures the wish ceremony and departure, not friezaFinalBeyond. Unverified by me. cutscene-namek-finale-e2e.cjs covers it in CI.
+37. **Low (unverified): Frieza durability (#89, item 16)** was not timed here. The "100%" cutscene sprite looks undistorted on both viewports.
+
 Bulma’s departure dialogue now uses her current cast design throughout (Batch 7, item 4).
 
 Not verified: real audio output, the next chapter past its first objective, retry after a lost fight, recordings of the motion problems (frame pairs only).
