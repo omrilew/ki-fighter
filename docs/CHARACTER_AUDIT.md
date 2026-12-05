@@ -41,7 +41,7 @@ Legend. **Style**: toon = chunky cartoon (current direction); pixel = legacy GBA
 
 | ID | Where | Render path / atlas | Style | Cell | Dirs | Clips | Gaps |
 |---|---|---|---|---|---|---|---|
-| bandit, thug, ninja, soldier, brute (+ region hue variants) | Earth camps, ravines, ridge | `KiLibrarySprites.drawEnemy` → master-art-pack `21_npc`/`22_npc_combat` + `encounter-motion/*-telegraph.webp` | toon | 128x192 | D/U/L/R | idle 4, walk 6, telegraph, attack 3, hurt 2, KO 4 | The pack manifest describes these frames as "static pose with procedural motion"; region variants are runtime CSS hue filters |
+| bandit, thug, ninja, soldier, brute (+ region hue variants) | Earth camps, ravines, ridge | `KiLibrarySprites.drawEnemy` → `KiEncounterSprites.draw` → `encounter-motion/<kind>.webp` (+ `<kind>-ko.webp`) | toon | 128x192 | D/U/L/R | idle 4, walk 6, telegraph 3, attack 4, hurt 2, KO fall 6 | HR3 (partial): cycles are cut-out re-poses of the approved art, not redrawn; region variants are runtime CSS hue filters |
 | hooded-raider, mohawk-brawler, blue-armored-trooper, blue-wolf, wild-boar, ember-raptor | Earth regions, Gohan training | `KiEncounterSprites` → `encounter-motion/<id>.webp` | toon | 128x192 | D/U/L/R (some right views mirrored, per manifest `sourceViews`) | idle 4, walk 6, telegraph 3, attack 4, hurt 2, KO 4, charge 3 | none for the enemy role |
 | frieza-force species (11) | Namek patrols | `KiLibrarySprites` → `frieza-force/<species>/*.png` | toon | 128x192 | D/U/L/R (blue-fin has dedicated left sheets) | idle 4, walk 6, telegraph 3, attack 4, hurt 2, KO 4 | none |
 | namek scouts (amber, crest, violet) | Namek village and elder defence | `namek-scout/<id>/*.png` | toon | 128x192 | D/U/L/R | idle, walk, telegraph, attack, hurt, KO | none |

@@ -35,7 +35,7 @@ Claude validates (dimensions, transparency, baselines), integrates, tests and se
 |---|---|---|---|---|---|---|---|
 | HR1 | Hero & common | Piccolo (playable) | punch, kick, Ki shot, charge, beam charge/release, hurt, dash; every action but walk is one held cast.webp cell | partial (static view, procedural motion) | 3 areas | 132 | ✏️ |
 | HR2 | Hero & common | Gohan (playable) | multi-frame punch/kick/Ki/Masenko/hurt/KO/dash + per-frame anchors | partial (one cell per action; Masenko 2) | 5 areas | 116 | ✅ |
-| HR3 | Hero & common | Earth enemies: bandit, thug, ninja, soldier, brute (original) | drawn idle/walk/telegraph/attack/hurt cycles; today one front pose with squash | partial (static pose + procedural) | 3 areas | 360 | ✏️ |
+| HR3 | Hero & common | Earth enemies: bandit, thug, ninja, soldier, brute (original) | hand-drawn cycles and region palette swatches. Since hr3-cycles: idle 4, walk 6, telegraph 3, attack 4, hurt 2 per direction, cut-out from the approved art (`<kind>.webp`, manifest.earth) | partial (cut-out rig: head-on punches subtle, profile walk splits the boots, thug/soldier profile arms smudge) | 3 areas | 360 | ✏️ |
 | HR4 | Hero & common | Saibaman | idle 4, walk 6, telegraph 2, hurt 2, KO 4 | partial (1f idle, 2f walk, telegraph = idle) | 1 chapter | 72 | ✏️ |
 | HR5 | Hero & common | Raditz, Nappa, Vegeta, Piccolo-spar bosses | recovery clip (they snap straight back to idle) | partial | 4 fights | 48 | ✅ |
 | HR6 | Hero & common | Earth enemies + playable Piccolo | KO fall (enemies fade standing; Piccolo stays upright at HP 0) | partial: Earth enemies fall (PR #92); playable Piccolo still stays upright | 3 areas + 3 areas | 96 | ✅ |
@@ -140,7 +140,7 @@ Reference files, by character (attach the ones each entry names):
 | Piccolo, Krillin, Bulma, Roshi | `assets/cast-toon/cast.webp` (static views; map in `assets/cast-toon/manifest.js`), `assets/npc-walks/piccolo.png`; use `goku-idle.png` for line weight |
 | Vegeta, Nappa | `assets/saiyan-bosses/vegeta-toon.webp`, `nappa-toon.webp`, `toon-manifest.json`, `vegeta-idle.png`, `vegeta-hurt.png`, `vegeta-ko.png`, `vegeta-guard.png`, `assets/encounter-motion/saiyan-vegeta.webp` |
 | Saibaman, Great Ape, Yajirobe | `assets/saiyan-bosses/saibaman.webp` + `saibaman.json`, `great-ape.webp` + `great-ape.json` (cell 256x320, feet 128,310), `yajirobe.webp` + `yajirobe.json` |
-| Earth enemies | `assets/encounter-motion/hooded-raider.webp`, `mohawk-brawler.webp`, `blue-wolf.webp`, `bandit-telegraph.webp`, `brute-telegraph.webp`, `assets/encounter-motion/manifest.js` |
+| Earth enemies | `assets/encounter-motion/hooded-raider.webp`, `mohawk-brawler.webp`, `blue-wolf.webp`, `bandit.webp`, `brute.webp` (HR3 cut-out cycles), `assets/encounter-motion/manifest.js` |
 | Bosses / Ginyu / Frieza | `assets/encounter-motion/frieza-first.webp`, `frieza-second.webp`, `ginyu-guldo.webp`, `ginyu-recoome.webp`, `ginyu-captain.webp`, `frieza-zarbon.webp`, and the matching `.js` manifests |
 | Frieza Force | `assets/frieza-force/manifest.json` and any species folder (e.g. `assets/frieza-force/appule/`) |
 | Namek cast | `assets/namek-elder/nail.png`, `guru.png`, `assets/namek-village/dende-idle.png`, `dende-talk.png`, `dende.json`, `assets/namek-wishes/porunga.png`, `porunga-portrait.png`, `assets/namek-scout/*` |
@@ -194,7 +194,19 @@ every release frame.
 UPLOAD HERE: assets/incoming/HR2/gohan-<clip>.png (punch, kick, ki, masenko-gather, masenko-release, hurt, ko, dash) + manifest.json (final home after integration: assets/cast-toon/)
 ```
 
-### HR3. Earth enemy pack: bandit, thug, ninja, soldier, brute  (status: partial: one front pose with squash)
+### HR3. Earth enemy pack: bandit, thug, ninja, soldier, brute  (status: partial: cut-out cycles in game, hand-drawn frames still wanted)
+
+In game since branch `hr3-cycles`: `scripts/earth_rig.py` (called by build-encounter-motion.py) cuts each
+enemy's approved 21_npc idle art into legs, torso, head and arms and poses them: idle 4, walk 6,
+telegraph 3, attack 4, hurt 2 in all four directions (no mirroring), 128x192 cells, feet on y=180.
+Sheets: `assets/encounter-motion/<kind>.webp`; clips, fps, loop and per-frame feet, centre,
+leftHand, rightHand and muzzle anchors in `manifest.earth`. Drawn by `KiEncounterSprites.draw`
+(routed from `KiLibrarySprites.drawEnemy`); the old 21_npc/22_npc_combat enemy sheets and
+`<kind>-telegraph.webp` are no longer drawn. Test: tests/enemy-cycles-e2e.cjs.
+Still weak, so still partial: the frames are re-posed cut-outs, not redrawn. Head-on punches read
+only as a small fist push; profile walks split one boot drawing in two; thug and soldier profile
+arms leave smudged paint where the arm moved; rear views change little. Region variants still use
+the runtime hue filter. The brief below stays open for hand-drawn frames and palette swatches.
 ```
 [paste Shared style header]
 ASSET: five enemy sheets with drawn cycles. Today idle, walk, telegraph, attack and hurt are
@@ -209,7 +221,7 @@ Each enemy keeps its OWN silhouette and costume. Do not recolour one body. Provi
 palette swatch per enemy for the region variants instead of a runtime hue filter.
 GRID 128x192. ANCHORS: feet, centre, weapon hand.
 REFERENCES: encounter-motion/hooded-raider.webp, mohawk-brawler.webp, blue-wolf.webp
-(the approved toon enemy benchmark), bandit-telegraph.webp, brute-telegraph.webp.
+(the approved toon enemy benchmark), encounter-motion/bandit.webp, brute.webp (current cut-out cycles).
 ACCEPT: five distinct silhouettes at gameplay size; each cycle reads without the
 procedural wobble.
 UPLOAD HERE: assets/incoming/HR3/<enemy>-<clip>.png, enemy = bandit|thug|ninja|soldier|brute + manifest.json (final home after integration: assets/encounter-motion/)

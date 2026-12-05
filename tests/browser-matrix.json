@@ -4,6 +4,7 @@
   "tests/character-menu.cjs",
   "tests/cities-e2e.cjs",
   "tests/enemy-motion-e2e.cjs",
+  "tests/enemy-cycles-e2e.cjs",
   "tests/expedition-prep-e2e.cjs",
   "tests/hero-render.cjs",
   "tests/journey-location-e2e.cjs",
