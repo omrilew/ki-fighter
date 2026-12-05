@@ -43,7 +43,7 @@ button.alt{background:var(--card);color:var(--ink);min-width:44px}
 <div id="app"><p>Loading...</p></div>
 <div id="now" aria-live="polite">Nothing playing</div>
 
-<script src="ki-audio.js?v=s2-1"></script>
+<script src="ki-audio.js?v=s3-1"></script>
 <script>
 (()=>{
 'use strict';
@@ -118,9 +118,9 @@ async function main(){
  ]);
  const lic=licenceMap(credits);
  app.textContent='';
- const loops=new Set(['chargeLoop','beamLoop']);
- for(const kind of ['music','sfx','voice']){
-  app.append($('h2',null,kind==='sfx'?'Effects':kind==='music'?'Music':'Voice (default set)'));
+ const loops=new Set(['chargeLoop','beamLoop','flightLoop','heartbeatLoop','countryside','coast','mountain','namek','city']);
+ for(const kind of ['music','sfx','ambience','voice']){
+  app.append($('h2',null,kind==='sfx'?'Effects':kind==='music'?'Music':kind==='ambience'?'Region ambience (loops)':'Voice (default set)'));
   const list=$('div','list');
   for(const [name,v] of Object.entries(man[kind]||{})){
    const paths=Array.isArray(v)?v:[v];

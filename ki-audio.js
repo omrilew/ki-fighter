@@ -79,7 +79,7 @@ let rig=null,wanted=null,fileMusic=null,charge=null,chargePing=0;
 const listeners=new Set();
 
 // ---------------------------------------------------------------- user files
-const files={sfx:{},music:{},voice:{}},buffers=new Map(),failed=new Set(),loopPoints=new WeakMap(),musicLoops={};
+const files={sfx:{},music:{},voice:{},ambience:{}},buffers=new Map(),failed=new Set(),loopPoints=new WeakMap(),musicLoops={};
 const listPaths=o=>Object.values(o).flat().filter(p=>typeof p==='string');
 const voicePaths=()=>listPaths(files.voice);
 const effectPaths=()=>listPaths(files.sfx);
@@ -89,7 +89,7 @@ function loadManifest(){
  manifestLoaded=true;
  fetch('assets/audio/audio.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{
   if(!m)return;
-  Object.assign(files.sfx,m.sfx||{});Object.assign(files.music,m.music||{});Object.assign(musicLoops,m.musicLoops||{});defaultVoice=m.voice||{};Object.assign(files.voice,defaultVoice);
+  Object.assign(files.sfx,m.sfx||{});Object.assign(files.ambience,m.ambience||{});Object.assign(files.music,m.music||{});Object.assign(musicLoops,m.musicLoops||{});defaultVoice=m.voice||{};Object.assign(files.voice,defaultVoice);
   if(voiceSet!=='default')applyVoiceSet(voiceSet);
   if(live){for(const p of [...effectPaths(),...voicePaths()])decode(p);preloadQueued=false;preloadMusic()}
   if(rig&&files.music[rig.name]){const t=rig.name;stopMusic();startMusic(t)}
@@ -329,6 +329,7 @@ function buildGraph(c,offline){
  // effects
  g.sfx=c.createGain();g.sfx.gain.value=SFX_LEVEL*(offline?1:vol.sfx);
  g.sfxDuck=c.createGain();g.sfx.connect(g.sfxDuck);g.sfxDuck.connect(g.sum);   // effects dip slightly under the voice
+ g.amb=c.createGain();g.amb.gain.value=dialogOn?.5:1;g.amb.connect(g.sfx);   // region ambience: follows the effects slider and ducking, dips further under dialogue
  g.sfxHall=c.createGain();g.sfxHall.gain.value=SFX_LEVEL*(offline?1:vol.sfx);g.sfxHall.connect(g.hall);
  g.sfxRoom=c.createGain();g.sfxRoom.gain.value=SFX_LEVEL*(offline?1:vol.sfx);g.sfxRoom.connect(g.room);
  // hero voice: rumble cut -> light presence lift -> level compression -> out.
@@ -835,6 +836,103 @@ function beamLoop(on){
   if(Date.now()-beamPing>200||!enabled||live.ctx.state!=='running'){stopBeam();return}
   const dd=live.duck.gain,n=live.ctx.currentTime;dd.cancelScheduledValues(n);dd.setTargetAtTime(.4,n,.1);   // music stays down while the beam roars
  },90)};
+}
+
+// ---------------------------------------------------------------- world beds (footsteps, flight wind, low-HP pulse, region ambience)
+// Pure logic first (unit-tested), then the loops. Every bed is "pinged": the game calls the
+// function each frame while the state holds and the bed fades out by itself when the calls stop
+// (menu, pause, hidden tab), like beamLoop.
+function createStepper(period=Math.PI,first=.5){   // one step per gait half-cycle (the walk bob repeats every PI)
+ let acc=period*first;
+ return {advance(d){if(!(d>0))return 0;acc+=d;if(acc<period)return 0;acc%=period;return 1},reset(){acc=period*first}};
+}
+const LOW_HP={enter:.25,exit:.3};
+function lowHpOn(prev,hp,max,o=LOW_HP){   // hysteresis so a heal tick at the edge does not flutter
+ if(!(max>0)||!(hp>0))return false;
+ const f=hp/max;return prev?f<o.exit:f<o.enter;
+}
+const AMB_WATER=['deep','sea','shallow','beach'],AMB_HIGH=['snow','rock','desert','waste'];
+// s: {paused, indoor, otherworld, namek, city, biome, music} -> ambience name or null
+function ambienceFor(s){
+ if(!s||s.paused||s.indoor||s.otherworld)return null;
+ if(s.namek)return 'namek';
+ if(s.city)return 'city';
+ if(s.music==='coast'||AMB_WATER.includes(s.biome))return 'coast';
+ if(s.music==='ridge'||s.music==='ravine'||AMB_HIGH.includes(s.biome))return 'mountain';
+ return 'countryside';
+}
+const STEP_SOUND={dirt:'stepDirt',stone:'stepStone'},STEP_GAIN=.6,STEP_GAP=.15;
+const AMB_GAIN={coast:1,countryside:1,mountain:1,namek:.9,city:.9},AMB_FADE=2.5,BED_QUIET=.4;
+const ambLru=createLru(3);
+const beds={};   // key -> {name,h,ping}
+let ambSeq=0,bedTimer=null,stepper=createStepper(),lastStep=-9,flying=false;
+function bedBus(kind){return kind==='ambience'?A.amb:A.sfx}
+function bedStart(key,kind,name,gain,fade){
+ const f=fileFor(kind,name);
+ if(!f||f==='pending')return null;
+ A=live;
+ const h=playFile(f.path,bedBus(kind),{loop:true,gain:0});if(!h)return null;
+ rampTo(h.g.gain,A.ctx.currentTime,0,gain,fade);
+ if(kind==='ambience')for(const p of ambLru.touch(f.path,[f.path,...Object.values(beds).map(b=>b.path)]))buffers.delete(p);
+ beds[key]={name,h,path:f.path,ping:Date.now()};
+ if(!bedTimer)bedTimer=setInterval(bedWatch,120);
+ return beds[key];
+}
+function bedStop(key,fade=.6){
+ const b=beds[key];if(!b)return;delete beds[key];
+ if(!live)return;
+ const t=live.ctx.currentTime;
+ rampTo(b.h.g.gain,t,b.h.g.gain.value,0,fade);
+ try{b.h.s.stop(t+fade+.05)}catch{}
+ if(!Object.keys(beds).length&&bedTimer){clearInterval(bedTimer);bedTimer=null}
+}
+function bedWatch(){
+ const dead=!enabled||!live||live.ctx.state!=='running';
+ for(const k of Object.keys(beds))if(dead||Date.now()-beds[k].ping>BED_QUIET*1000)bedStop(k,k==='ambience'?1:.4);
+ if(!Object.keys(beds).length&&bedTimer){clearInterval(bedTimer);bedTimer=null}
+}
+const bedsReady=()=>enabled&&live&&live.ctx.state==='running';
+// Footsteps: call every frame with the gait advance (radians) while on foot, 0 otherwise.
+// surface: 'dirt' | 'stone' or a function returning one (only asked when a step lands).
+function footsteps(gaitDelta,surface='dirt'){
+ if(!bedsReady()){stepper.reset();return false}
+ if(!(gaitDelta>0)){stepper.reset();return false}
+ if(!stepper.advance(gaitDelta))return false;
+ const t=live.ctx.currentTime;if(t-lastStep<STEP_GAP)return false;
+ const sf=typeof surface==='function'?surface():surface;
+ const f=fileFor('sfx',STEP_SOUND[sf]||STEP_SOUND.dirt);
+ if(!f||f==='pending')return false;
+ A=live;lastStep=t;
+ return !!playFile(f.path,A.sfx,{gain:STEP_GAIN*rr(.8,1),rate:rr(.94,1.08)});
+}
+// Flight: soft wind loop while flying, short take-off whoosh on the way up and a landing whoosh on the way down.
+function flight(on){
+ if(!bedsReady()){return}
+ A=live;
+ if(on){
+  if(!flying){flying=true;playSfx('takeoff')}
+  const b=beds.flight;if(b)b.ping=Date.now();else bedStart('flight','sfx','flightLoop',1.1,.9);
+ }else if(flying){
+  flying=false;bedStop('flight',.7);
+  const f=fileFor('sfx','land');
+  if(f&&f!=='pending')playFile(f.path,A.sfx,{gain:.55,rate:1.1});
+ }
+}
+// Low HP: gentle heartbeat pulse; the caller decides when (see lowHpOn).
+function lowHp(on,frac=.2){
+ if(!bedsReady()||!on){if(beds.heart)bedStop('heart',.5);return}
+ const b=beds.heart;
+ if(b){b.ping=Date.now();const t=live.ctx.currentTime,g=b.h.g.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.7+.5*(1-Math.min(1,Math.max(0,frac/LOW_HP.enter))),t,.4);return}
+ A=live;bedStart('heart','sfx','heartbeatLoop',.8,.9);
+}
+// Region ambience: name from ambienceFor(), null to fade out. Cross-fades when the name changes.
+function ambience(name){
+ if(!bedsReady()||!name||!files.ambience[name]){if(beds.ambience)bedStop('ambience',1.2);return}
+ const b=beds.ambience;
+ if(b&&b.name===name){b.ping=Date.now();return}
+ A=live;
+ if(b){const k='ambience~'+(++ambSeq);beds[k]=b;delete beds.ambience;bedStop(k,AMB_FADE)}   // old bed fades while the new one fades in
+ bedStart('ambience','ambience',name,(AMB_GAIN[name]||1),AMB_FADE);
 }
 
 // ---------------------------------------------------------------- held ki charge
@@ -1401,9 +1499,10 @@ function musicHold(depth){
 let dialogOn=false;
 function dialogHold(on){
  dialogOn=!!on;
+ if(live?.amb){const t=live.ctx.currentTime;live.amb.gain.cancelScheduledValues(t);live.amb.gain.setTargetAtTime(on?.5:1,t,.3)}
  if(!live||!A.duck)return;
  musicHold(on?.5:null);
  const p=A.sfxDuck.gain,t=now();p.cancelScheduledValues(t);p.setTargetAtTime(on?.8:1,t,.2);
 }
-root.KiAudio={createVoiceManager,createLru,fadePoints,planMusicSwitch,setVoiceSet,listVoiceSets,resolveVoiceSettings,get voiceSet(){return voiceSet},talkBlip,talkVoice,duckLevels:()=>live&&A.duck?{music:A.duck.gain.value,sfx:A.sfxDuck.gain.value}:null,musicHold,dialogHold,get dialogHeld(){return dialogOn},music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
+root.KiAudio={createVoiceManager,createLru,fadePoints,planMusicSwitch,setVoiceSet,listVoiceSets,resolveVoiceSettings,get voiceSet(){return voiceSet},talkBlip,talkVoice,createStepper,lowHpOn,ambienceFor,footsteps,flight,lowHp,ambience,activeBeds:()=>Object.entries(beds).map(([k,b])=>k.startsWith('ambience')?b.name:k),duckLevels:()=>live&&A.duck?{music:A.duck.gain.value,sfx:A.sfxDuck.gain.value}:null,musicHold,dialogHold,get dialogHeld(){return dialogOn},music,sfx,voice,voiceStop,chargeLoop,beamLoop,setEnabled,setVolume,volume:kind=>vol[kind],render,ready,status,get files(){return JSON.parse(JSON.stringify(files))},voices:Object.keys(VOICE_RULES),get enabled(){return enabled},onChange(fn){listeners.add(fn);return()=>listeners.delete(fn)},tracks:Object.keys(tracks),effects:Object.keys(fx)};
 })(typeof window!=='undefined'?window:globalThis);
