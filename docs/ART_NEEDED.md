@@ -38,7 +38,7 @@ Claude validates (dimensions, transparency, baselines), integrates, tests and se
 | HR3 | Hero & common | Earth enemies: bandit, thug, ninja, soldier, brute (original) | drawn idle/walk/telegraph/attack/hurt cycles; today one front pose with squash | partial (static pose + procedural) | 3 areas | 360 | ✏️ |
 | HR4 | Hero & common | Saibaman | idle 4, walk 6, telegraph 2, hurt 2, KO 4 | partial (1f idle, 2f walk, telegraph = idle) | 1 chapter | 72 | ✏️ |
 | HR5 | Hero & common | Raditz, Nappa, Vegeta, Piccolo-spar bosses | recovery clip (they snap straight back to idle) | partial | 4 fights | 48 | ✅ |
-| HR6 | Hero & common | Earth enemies + playable Piccolo | KO fall (enemies fade standing; Piccolo stays upright at HP 0) | missing | 3 areas + 3 areas | 96 | ✅ |
+| HR6 | Hero & common | Earth enemies + playable Piccolo | KO fall (enemies fade standing; Piccolo stays upright at HP 0) | partial: Earth enemies fall (PR #92); playable Piccolo still stays upright | 3 areas + 3 areas | 96 | ✅ |
 | HR7 | Hero & common | Piccolo: turban in side and rear views | turban missing on every side/rear view (walk sheet, cast view, sparring boss); boss "up" row is a side view. HIGH PRIORITY identity fix | missing detail | playable, cast, boss | 44 | ✅ |
 | CS-A1 | Cutscene cast | Raditz | carry, arm around Gohan | placeholder (recomposited) | 1 scene | 24 | ✅ |
 | CS-A2 | Cutscene cast | Raditz | pinned/hit poses | missing | 1 scene | 9 | ✅ |

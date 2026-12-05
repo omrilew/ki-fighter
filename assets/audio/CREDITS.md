@@ -30,6 +30,13 @@ Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), Vo
 | Generic RPG Pack (soundtrack) | Bakudas and Gabe Fern, Estudio Vaca Roxa | https://bakudas.itch.io/generic-rpg-pack | CC0 1.0 | https://github.com/series-ai/jam-ready-assets/tree/main/generic-rpg-pack |
 | Call to Battle | Eldritch Grim | https://opengameart.org/content/call-to-battle | CC0 1.0 | https://github.com/zuujis-cc0/opengameart-music-13 |
 | Determination - Anime Style Music | HydroGene | https://opengameart.org/content/determination-anime-style-music | CC0 1.0 | https://github.com/zuujis-cc0/opengameart-music-15 |
+| Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi (submitted by qubodup) | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z |
+| Park ambiences (wind) | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 | https://opengameart.org/sites/default/files/park_ambience_wind.wav |
+| Space Winds | aquinn | https://opengameart.org/content/space-winds | CC0 1.0 | https://opengameart.org/sites/default/files/space-wind_0.mp3 |
+| Heartbeat sounds (slow) | bart | https://opengameart.org/content/heartbeat-sounds | CC0 1.0 | https://opengameart.org/sites/default/files/heartbeat_slow_0.wav |
+| Beach Ocean Waves (alkaibeach, freesound 18363) | jasinski (submitted by qubodup) | https://opengameart.org/content/beach-ocean-waves | CC0 1.0 | https://opengameart.org/sites/default/files/wave_01_cc0-18363__jasinski__alkaibeach.flac (and wave_02 to wave_04) |
+| Amb Outside 1 | Kresiek The Furry | https://opengameart.org/content/amb-outside-1 | CC0 1.0 | https://opengameart.org/sites/default/files/amb_outdoor1_loop.ogg |
+| Scifi City Ambient Loop | TinyWorlds | https://opengameart.org/content/scifi-city-ambient-loop | CC0 1.0 | https://opengameart.org/sites/default/files/busy_cyberworld.ogg |
 
 ## Effects
 
@@ -72,6 +79,21 @@ Credit is appreciated by: Kenney (www.kenney.nl), Brandon Song (voice clips), Vo
 | `sfx/level-up.mp3` | level-up jingle | LevelUp2.wav | Ninja Adventure Asset Pack (Pixel-boy and AAA) | CC0 1.0 |
 | `sfx/door.mp3` | wooden door | doorOpen_1.ogg | 50 RPG sound effects (Kenney) | CC0 1.0 |
 | `sfx/portal.mp3` | magic shimmer (portal) | Spirit.wav | Ninja Adventure Asset Pack (Pixel-boy and AAA) | CC0 1.0 |
+| `sfx/step-dirt-1.mp3` | footstep on grass/dirt (mono, trimmed, quiet) | Fantozzi-SandL1.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-dirt-2.mp3` | footstep on grass/dirt (mono, trimmed, quiet) | Fantozzi-SandR1.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-dirt-3.mp3` | footstep on grass/dirt (mono, trimmed, quiet) | Fantozzi-SandL2.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-dirt-4.mp3` | footstep on grass/dirt (mono, trimmed, quiet) | Fantozzi-SandR2.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-stone-1.mp3` | footstep on stone / paved road | Fantozzi-StoneL1.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-stone-2.mp3` | footstep on stone / paved road | Fantozzi-StoneR1.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-stone-3.mp3` | footstep on stone / paved road | Fantozzi-StoneL2.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/step-stone-4.mp3` | footstep on stone / paved road | Fantozzi-StoneR2.ogg | Fantozzi's Footsteps (Fantozzi) | CC0 1.0 |
+| `sfx/wind-loop.mp3` | soft flight wind, seamless crossfaded loop (band-passed) | park_ambience_wind.wav (14 s excerpt) | Park ambiences (wind) | CC0 1.0 |
+| `sfx/heartbeat-loop.mp3` | low-HP pulse loop (sped up 1.35x, low-passed) | heartbeat_slow_0.wav | Heartbeat sounds (bart) | CC0 1.0 |
+| `ambience/countryside.mp3` | countryside birds and breeze, seamless loop | amb_outdoor1_loop.ogg | Amb Outside 1 (Kresiek The Furry) | CC0 1.0 |
+| `ambience/waves.mp3` | coast and water waves, loop of four waves | wave_01 to wave_04 (alkaibeach).flac | Beach Ocean Waves (qubodup / jasinski) | CC0 1.0 |
+| `ambience/mountain-wind.mp3` | mountain and snow wind, low-passed seamless loop | park_ambience_wind.wav (16 s excerpt) | Park ambiences (wind) | CC0 1.0 |
+| `ambience/namek-hum.mp3` | Namek alien wind and hum, seamless loop | space-wind_0.mp3 (16 s excerpt) | Space Winds | CC0 1.0 |
+| `ambience/city.mp3` | city light bustle, low-passed seamless loop | busy_cyberworld.ogg | Scifi City Ambient Loop (TinyWorlds) | CC0 1.0 |
 
 ## Voice
 
