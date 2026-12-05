@@ -84,11 +84,11 @@ const thirdObjectives={friezaThirdNext:'Back up Piccolo',friezaThirdFight:'Drive
  friezaThirdReport:'Regroup with the others'};
 const finalGate=thirdReport,finalReport=at(966,626);
 const finalForm={...third,...at(978,612),id:'namek-frieza-final',variant:'frieza-final',
- bossName:'Frieza · Final Form',level:22,hpScale:7.3,powerScale:.67,attackReach:34,
+ bossName:'Frieza · Final Form',level:22,hpScale:12.4,powerScale:.64,attackReach:34,
  attackWindup:.43,attackRecovery:.49,attackLunge:150,specialCd:.65};
-const finalBase={...finalForm,id:'namek-frieza-last-stand',hpScale:10,powerScale:.76,specialCd:.9};
+const finalBase={...finalForm,id:'namek-frieza-last-stand',hpScale:15,powerScale:.73,specialCd:.9};
 const finalFull={...finalForm,id:'namek-frieza-full-power',bossName:'Frieza · 100%',
- fullPower:1,level:23,hpScale:8.8,powerScale:.76,attackWindup:.40,attackReach:38,attackLunge:160,specialCd:.25};
+ fullPower:1,level:23,hpScale:15.8,powerScale:.72,attackWindup:.40,attackReach:38,attackLunge:160,specialCd:.25};
 const finalFights={friezaFinalBase:finalBase,friezaFinalFight:finalForm,friezaFullFight:finalFull};
 const finalObjectives={friezaFinalNext:'Reach Vegeta',friezaFinalBase:'Fight beside Vegeta and Raditz',
  friezaFinalFall:'Protect the others',friezaFinalFight:'Drive Frieza back with Raditz',
@@ -144,13 +144,13 @@ function sequence(lines,shot,finish){
   }}],portrait);
   scene={speaker,shot,button,start:performance.now(),sceneStart,line:i};
   const cue=({friezaFinalFall:{0:[500,'kiImpact'],2:[1430,'fall'],4:[910,'transform']},
-   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{0:[770,'fall'],1:[735,'kiImpact']}})[stage]?.[i];
+   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{1:[1640,'kiImpact']}})[stage]?.[i]||homecoming.cues[stage]?.[i];
   if(cue)setTimeout(()=>{if(scene?.button===button)root.KiAudio?.sfx(cue[1])},cue[0]);
   const holdWish=shot===wishCache&&(i===1||i===6);
   const holdArrival=shot===piccoloShore&&i===0;
   const holdFusion=shot===nailSite&&i===2;
   const holdFrieza=shot===friezaGate&&i===0||stage==='friezaAfter'&&last||stage==='friezaSecondNext'&&i===0||shot===secondReport&&i===0||thirdStage()&&i===0;
-  const holdFinal=({friezaFinalNext:[1300],friezaFinalFall:[1750,0,1900,0,4000],friezaFullPower:[1300,2450],friezaFinalReport:[1700,2150]})[stage]?.[i]||homecoming.holds[stage]?.[i];
+  const holdFinal=({friezaFinalNext:[1300],friezaFinalFall:[1750,1200,1900,0,4000],friezaFullPower:[1300,2450],friezaFinalReport:[1700,2780]})[stage]?.[i]||homecoming.holds[stage]?.[i];
   if(holdFinal||holdWish||holdArrival||holdFusion||holdFrieza||(shot===captainReport&&stage==='captainReport'&&last)||(shot===swapEnd&&i===0)){
    button.disabled=true;
    setTimeout(()=>{if(scene?.button===button)button.disabled=false},holdFinal?holdFinal:holdFusion?1800:holdFrieza?1300:shot===wishCache?1500:shot===swapEnd?1180:1000);

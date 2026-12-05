@@ -31,6 +31,8 @@ const beats={
   ['Bulma','Coordinates locked. Next stop, Yardrat.']
  ]
 };
+const cues={namekRestore:{1:[180,'portal'],3:[160,'levelUp'],4:[480,'quest'],6:[440,'pickup']},
+ namekDeparture:{4:[320,'takeoff']}};
 const holds={namekRestore:[0,1550,1000,1250,1100,1250,1150,1100],namekDeparture:[0,0,0,0,2350]};
 const next={friezaFinalBeyond:'namekRestore',namekRestore:'namekDeparture',namekDeparture:'yardratBound'};
 const active=stage=>Object.hasOwn(objectives,stage);
@@ -115,7 +117,7 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
  // height-bound and fills the space down to the story box.
  const close=wish&&(line===0||line===8);
  const k=close?(mobile?w/145:h/190):wish?(mobile?Math.min(w/192,h*.48/204):h*.6/219):
-  launch?(mobile?.99-.13*departure:.85-.30*departure):mobile?1.16:1.38;
+  launch?(mobile?.99-.13*departure:.85-.30*departure):mobile?1.10:h/190;
  const baseline=wish?(mobile||close?h*.48:h*.03+186*k):launch?h*(mobile?.47:.50-.015*departure):h*.39;
  const {x,y}=shot,cameraY=close?y+8:y-lift*(mobile?.53:.36);
  const cameraX=launch&&mobile?x-13:x;
@@ -133,7 +135,7 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
   garden(c,x-68,y-16,elapsed,rebuilt);
   root.KiNamekWishes.summon(c,shot,elapsed,rise,flare,speaker==='Porunga');
   if(line<8)root.KiNamekWishes.balls(c,shot,elapsed,rise*.9);
-  const guru=line===3||line>=7,travel=line===7&&t<.75?22*(1-t/.75):0;
+  const guru=line>=3,travel=line===7&&t<.75?22*(1-t/.75):0;
   villagePeople(c,x,y,elapsed,guru,speaker,travel);
   staged.push({id:'dende',x:x+21+travel,y:y+10},...guru?[{id:'guru',x:x-24,y:y-14}]:[]);
   draw('piccolo',-56,33);   // clear of Guru's cushion when he returns
@@ -170,5 +172,5 @@ function paint(c,w,h,background,scene,stage,drawVegeta){
  c.restore();
  root.KiNamekVisuals.lens(c,w,h);
 }
-root.KiNamekHomecoming={targets,objectives,beats,holds,next,active,restored,home,actors,paint};
+root.KiNamekHomecoming={targets,objectives,beats,cues,holds,next,active,restored,home,actors,paint};
 })(window);

@@ -356,3 +356,19 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 ### Western Shoal fight-to-report transition — art audit Batch 9
 - The last defeat clears the temporary combat KO sprite as the report takes over. An overlapping player is moved to clear ground beside the report cast.
 - Test and proof: `tests/namek-super-saiyan-brothers-e2e.cjs` checks the first rendered aftermath and Goku’s position on desktop and phone.
+
+
+### Frieza at 100% — art audit Batch 12
+- The transformation keeps Frieza’s proportions and indicates full power with the existing aura.
+- The finale browser test compares sprite width and Death Beam origin at both powers on desktop and phone.
+
+
+### Namek wish continuity — art audit Batch 13
+- Bulma’s report uses the wish ceremony’s close-up scale. Guru stays visible after the first wish.
+- The sequence cues audio for Porunga rising, the three wishes and liftoff. The homecoming regression checks cue dispatch, and the finale frame test checks Guru’s presence and cast scale.
+
+
+### Western Shoal knockback and counterattack — art audit Batch 14
+- The awakening carries the knockback across the dialogue transition and shows the brothers recovering. The phone shot places the group closer to the dialogue box.
+- Frieza aims from his palm at Krillin. Both brothers use their release poses before the impact and Frieza’s fall.
+- The finale frame test checks the recovery and captures both release poses on desktop and phone.
