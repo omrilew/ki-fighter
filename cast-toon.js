@@ -30,6 +30,9 @@ const gokuSurgeMotion=Object.fromEntries([['idle',4,3],['charge',4,8]].map(([act
  const image=new Image();image.src='assets/goku-toon/goku-ssj-'+action+'.png';
  return [action,{image,count,fps,scale:GOKU_SCALE,feet:180}];
 }));
+const gokuRelease=new Image();
+gokuRelease.src='assets/goku-toon/goku-ssj-beamfire.png';
+gokuSurgeMotion.release={image:gokuRelease,count:4,scale:GOKU_SCALE*.4517/.47,feet:180};
 const raditzSurge=new Image();
 raditzSurge.src='assets/cast-toon/raditz-ssj-motion.webp?v=2';
 const castMotion={gohan:gohanMotion,goku:gokuMotion};
@@ -42,13 +45,23 @@ const raditzMotion={
  clips:{walk:{start:0,count:4},windup:{start:4,count:2},release:{start:6,count:2},hurt:{start:8,count:2},fly:{start:10,count:2}}
 };
 raditzMotion.image.src='assets/cast-toon/raditz-motion.webp?v=1';
+const progressFrame=(progress,count)=>Math.max(0,Math.min(count-1,Math.floor(progress*count)));
+function rightReleaseMuzzle(id,progress){
+ if(id==='raditz'){
+  const [x,y]=[[117,98],[115,97]][progressFrame(progress,2)];
+  return [(x-64)*raditzMotion.scale,(y-184)*raditzMotion.scale];
+ }
+ const frame=root.KiHeroToonManifest.clips.ssj.beamRelease.right.frames[progressFrame(progress,4)];
+ const [x,y]=frame.muzzle,k=gokuSurgeMotion.release.scale;
+ return [(x-frame.feet[0])*k,(y-frame.feet[1])*k];
+}
 function drawRaditzMotion(c,x,y,dir,o,t){
  const {cell:[w,h],feet:[cx,cy],scale,stride,clips}=raditzMotion;
  const image=o.surge?raditzSurge:raditzMotion.image;
  const action=o.pose||(o.fly?'fly':o.walk&&!o.talk?'walk':o.charge||o.surge?'windup':null),clip=clips[action];
  if(!clip||!image.naturalWidth)return false;
  const progress=o.progress??(action==='walk'?((o.distance??t*32)%stride)/stride:t*2%1);
- const frame=clip.start+Math.max(0,Math.min(clip.count-1,Math.floor(progress*clip.count)));
+ const frame=clip.start+progressFrame(progress,clip.count);
  const lift=o.lift||0;
  c.save();
  c.globalAlpha*=o.alpha??1;
@@ -132,10 +145,10 @@ function draw(c,id,x,y,o={}){
  }
  // Gohan and Goku: the same toon sheets as gameplay in every state, so a scene
  // never swaps to a differently proportioned static view mid-conversation.
- const motion=id==='goku'&&o.surge?gokuSurgeMotion[o.charge?'charge':'idle']:castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':o.charge?'charge':'idle'];
+ const motion=id==='goku'&&o.surge?gokuSurgeMotion[o.pose==='release'?'release':o.charge?'charge':'idle']:castMotion[id]&&!o.cry&&castMotion[id][o.fly?'fly':o.walk&&!o.talk?'walk':o.charge?'charge':'idle'];
  if(motion&&motion.image.naturalWidth){
   const phase=id==='gohan'&&motion===gohanMotion.walk&&o.gait!==undefined?o.gait/(2*Math.PI):t*motion.fps/motion.count;
-  const frame=Math.floor(phase*motion.count)%motion.count,row=directionRows[dir]??0;
+  const frame=o.progress==null?Math.floor(phase*motion.count)%motion.count:progressFrame(o.progress,motion.count),row=directionRows[dir]??0;
   const lift=o.lift||0,shadow=Math.max(.4,1-lift/40),k=motion.scale;
   const lean=(o.lean||0)+speech*.07;
   const [fw,fh]=[GOHAN_FRAME_WIDTH,GOHAN_FRAME_HEIGHT];
@@ -197,5 +210,5 @@ function saiyanAura(c,x,y,t,power=.65){
  }
  c.restore();
 }
-root.KiCast={saiyanAura,draw,dirTo,clip:id=>lastClip[id],has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
+root.KiCast={saiyanAura,draw,dirTo,rightReleaseMuzzle,clip:id=>lastClip[id],has:id=>!!meta.chars[id],height:id=>meta.chars[id]?HERO_H*meta.chars[id].scale:0};
 })(typeof window!=='undefined'?window:globalThis);

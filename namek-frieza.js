@@ -139,6 +139,13 @@ function ascent(c,x,y,t,power){
  }
  c.restore();
 }
+function strikeLine(c,x,y,endX,endY,color,width,alpha){
+ c.save();c.globalAlpha=alpha;c.lineCap='round';
+ c.beginPath();c.moveTo(x,y);c.lineTo(endX,endY);
+ c.strokeStyle=color;c.lineWidth=width;c.stroke();
+ c.strokeStyle='#fff8ed';c.lineWidth=width*.38;c.stroke();
+ c.restore();
+}
 function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage){
  const {shot,speaker,line,start,sceneStart}=scene;
  const now=performance.now(),t=(now-start)/1000,elapsed=(now-sceneStart)/1000;
@@ -147,15 +154,21 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
  const change=reveal&&line===0?clamp(t/1.15):1;
  const burst=falling&&line===0?clamp((t-.50)/.60):0;
  const fall=powerUp||report||falling&&line>=3?1:falling&&line===2?clamp((t-1.15)/.62):0;
+ const knockback=falling&&line===0?burst:falling&&line===1?1-clamp((t-.20)/.82):0;
  const ignition=falling&&line===4?clamp(t/3.55):powerUp||report||falling&&line>4?1:0;
  const surge=ignition>=.67,charging=ignition>0&&ignition<.89;
  const lastShot=report&&line===1;
+ const fired=lastShot&&t>=1.10&&t<1.57;
+ const counter=lastShot&&t>=1.32&&t<2.10;
+ const impact=lastShot?clamp((t-1.64)/.65):0;
+ const rescue=powerUp||report||falling&&line>3?1:falling&&line===3?clamp(t/.73):0;
+ const kx=shot.x-61+rescue*8,ky=shot.y-2-rescue*4-(report?12:0);
  const fullPower=report&&line<2?1:powerUp?(line===0?0:line===1?clamp(t/1.9):1):0;
  // The cast spans about 99 units, from Vegeta's and Frieza's heads (shot.y-62) to the brothers'
  // feet (shot.y+38). Desktop fits that span between a top margin and the story box; phone is
  // width-bound (Krillin to Frieza) and sits a little lower so the group fills the frame.
  const mobile=w<h,k=mobile?1.10:Math.min(1.22,h*.625/99);
- const baseline=mobile?h*.43:h*.03+62*k,cx=shot.x+(mobile?4:0);
+ const baseline=mobile?h*.50:h*.03+62*k,cx=shot.x+(mobile?4:0);
  const quaking=Math.sin(burst*Math.PI)+Math.sin(fullPower*Math.PI)+Math.sin(ignition*Math.PI);
  const shake=Math.sin(t*56)*quaking*3;
  const x=shot.x+48+(report?Math.min(6,t*9):0),y=shot.y-12;
@@ -167,8 +180,9 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
  if(falling&&line===0)Object.assign(enemy,t<.5?{poseClip:'charge',poseProgress:t/.5}
   :{poseClip:t<1.06?'beam':'recovery',poseProgress:clamp((t-.5)/.56)});
  if(report){
-  if(lastShot&&t>.2&&t<.64)Object.assign(enemy,{poseClip:t<.45?'charge':'beam',poseProgress:clamp((t-.2)/.44)});
-  else enemy.groundedProgress=line===0?clamp(t/.85):1;
+  if(line===0)Object.assign(enemy,{poseClip:'hurt',poseProgress:clamp(.15+t*.38)});
+  else if(lastShot&&t<1.64)Object.assign(enemy,{poseClip:t<1.10?'charge':'beam',poseProgress:clamp(t<1.10?t/1.10:(t-1.10)/.46)});
+  else enemy.groundedProgress=lastShot?impact:1;
  }
  root.KiEncounterSprites.draw(c,enemy,Math.PI,elapsed);
  if(change<1)pressure(c,x,y,elapsed,.95*Math.sin(change*Math.PI));
@@ -176,46 +190,46 @@ function paintFinal(c,w,h,background,scene,third,finalForm,full,drawVegeta,stage
   pressure(c,x,y,elapsed,.34*fullPower+.60*Math.sin(fullPower*Math.PI));
   shockRing(c,x,y,clamp((t-1.27)/.74),'#ff8aac',84);
  }
- if(lastShot){
-  const fromX=x-12,fromY=y-25,aimX=shot.x+3,aimY=shot.y-23;
-  if(t>.44&&t<.83){
-   const travel=clamp((t-.44)/.25),end=clamp((t-.66)/.17);
-   c.save();c.globalAlpha=1-end;c.lineCap='round';c.strokeStyle='#ff5292';c.lineWidth=3;
-   c.beginPath();c.moveTo(fromX,fromY);c.lineTo(fromX+(aimX-fromX)*travel,fromY+(aimY-fromY)*travel);c.stroke();c.restore();
+ const faceAngle=Math.atan2(ky-22-y,kx-x);
+ if(fired){
+  const palm=root.KiEncounterSprites.muzzle({...enemy,faceAngle},elapsed);
+  if(palm){
+   const fromX=x+palm.x,fromY=y+palm.y;
+   // Frieza aims at Krillin. The brothers intercept before the beam reaches him.
+   const reach=.63*clamp((t-1.10)/.23);
+   strikeLine(c,fromX,fromY,fromX+(kx-fromX)*reach,fromY+(ky-22-fromY)*reach,'#ff5292',3,1);
   }
-  const impact=clamp((t-.80)/.63);
-  for(const [offset,color,width] of [[-12,'#7eeaff',6],[22,'#d1a3ff',3]]){
-   if(t<.62||t>1.45)continue;
-   c.save();c.globalAlpha=1-impact;c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';
-   c.beginPath();c.moveTo(shot.x+offset,shot.y+9);
-   const travel=clamp((t-.62)/.24);
-   c.lineTo(shot.x+offset+(x-shot.x-offset)*travel,shot.y+9+(y-24-shot.y-9)*travel);c.stroke();c.restore();
-  }
-  shockRing(c,x,y-7,impact,'#ffdf9b',66);
  }
+ if(lastShot)shockRing(c,x,y-7,impact,'#ffdf9b',66);
  if(falling&&line===0){
   shockRing(c,x,y,burst,'#ff769d',117);
   shockRing(c,x,y,clamp((t-.66)/.66),'#ffe6ed',102);
  }
- const vx=shot.x-22-11*burst-6*fall,vy=shot.y-18-3*burst;
+ const vx=shot.x-22-11*knockback-6*fall,vy=shot.y-18-3*knockback;
  drawVegeta(c,{x:vx,y:vy,angle:0,talk:speaker==='Vegeta'&&!fall,hurt:falling&&line<3?.06:0,
   groundedProgress:fall||undefined},elapsed);
- const rescue=powerUp||report||falling&&line>3?1:falling&&line===3?clamp(t/.73):0;
- const kx=shot.x-61+rescue*8,ky=shot.y-2-rescue*4;
  cast(c,'krillin',kx,ky,elapsed,{dir:'right',walk:rescue>0&&rescue<1,talk:speaker==='Krillin'});
  const brothers=[['raditz',shot.x+21,shot.y+30],['goku',shot.x-14,shot.y+34]];
- const staged=[{id:'frieza',x,y:y-enemy.visualLift,body:report?'frieza-down':'frieza'},
+ const staged=[{id:'frieza',x,y:y-enemy.visualLift,body:enemy.groundedProgress>=.8?'frieza-down':'frieza'},
   {id:'vegeta',x:vx,y:vy,body:fall?'vegeta-down':'vegeta'},{id:'krillin',x:kx,y:ky}];
  for(const [id,groundX,groundY] of brothers){
-  const recoil=falling&&line===0?burst*10:0;
+  const recoil=knockback*10;
   const bx=groundX-recoil,by=groundY+recoil*.32;
   staged.push({id,x:bx,y:by});
   if(ignition>0){
    ascent(c,bx,by,elapsed,charging?Math.min(1,ignition*1.32):.54);
    shockRing(c,bx,by,charging?clamp((ignition-.66)*3.4):0,'#ffdf74',60);
   }
-  cast(c,id,bx,by,elapsed,{dir:'right',surge,charge:charging,fall:recoil*.055,talk:speaker.toLowerCase()===id,
-   flash:charging?Math.max(0,1-Math.abs(ignition-.67)*12):lastShot&&t>.62&&t<1?1-t:0});
+  const release=counter?clamp((t-1.32)/.30):null;
+  cast(c,id,bx,by,elapsed,{dir:'right',surge,charge:charging,fall:knockback*.66,talk:speaker.toLowerCase()===id,
+   ...(counter?{pose:'release',progress:release}:{}),flash:charging?Math.max(0,1-Math.abs(ignition-.67)*12):0});
+  if(counter){
+   const [mx,my]=root.KiCast.rightReleaseMuzzle(id,release);
+   const reach=clamp((t-1.38)/.26);
+   const opacity=1-clamp((t-1.80)/.30);
+   strikeLine(c,bx+mx,by+my,bx+mx+(x-bx-mx)*reach,by+my+(y-21-by-my)*reach,
+    id==='goku'?'#7eeaff':'#d1a3ff',id==='goku'?6:3,opacity);
+  }
  }
  if(charging){
   c.save();

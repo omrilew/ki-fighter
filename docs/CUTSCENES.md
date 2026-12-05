@@ -366,3 +366,9 @@ Owner poses needed: Piccolo two-finger charge pose (currently talk/lean flags), 
 ### Namek wish continuity — art audit Batch 13
 - Bulma’s report uses the wish ceremony’s close-up scale. Guru stays visible after the first wish.
 - The sequence cues audio for Porunga rising, the three wishes and liftoff. The homecoming regression checks cue dispatch, and the finale frame test checks Guru’s presence and cast scale.
+
+
+### Western Shoal knockback and counterattack — art audit Batch 14
+- The awakening carries the knockback across the dialogue transition and shows the brothers recovering. The phone shot places the group closer to the dialogue box.
+- Frieza aims from his palm at Krillin. Both brothers use their release poses before the impact and Frieza’s fall.
+- The finale frame test checks the recovery and captures both release poses on desktop and phone.

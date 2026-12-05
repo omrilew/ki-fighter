@@ -144,13 +144,13 @@ function sequence(lines,shot,finish){
   }}],portrait);
   scene={speaker,shot,button,start:performance.now(),sceneStart,line:i};
   const cue=({friezaFinalFall:{0:[500,'kiImpact'],2:[1430,'fall'],4:[910,'transform']},
-   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{0:[770,'fall'],1:[735,'kiImpact']}})[stage]?.[i]||homecoming.cues[stage]?.[i];
+   friezaFullPower:{1:[340,'transform']},friezaFinalReport:{1:[1640,'kiImpact']}})[stage]?.[i]||homecoming.cues[stage]?.[i];
   if(cue)setTimeout(()=>{if(scene?.button===button)root.KiAudio?.sfx(cue[1])},cue[0]);
   const holdWish=shot===wishCache&&(i===1||i===6);
   const holdArrival=shot===piccoloShore&&i===0;
   const holdFusion=shot===nailSite&&i===2;
   const holdFrieza=shot===friezaGate&&i===0||stage==='friezaAfter'&&last||stage==='friezaSecondNext'&&i===0||shot===secondReport&&i===0||thirdStage()&&i===0;
-  const holdFinal=({friezaFinalNext:[1300],friezaFinalFall:[1750,0,1900,0,4000],friezaFullPower:[1300,2450],friezaFinalReport:[1700,2150]})[stage]?.[i]||homecoming.holds[stage]?.[i];
+  const holdFinal=({friezaFinalNext:[1300],friezaFinalFall:[1750,1200,1900,0,4000],friezaFullPower:[1300,2450],friezaFinalReport:[1700,2780]})[stage]?.[i]||homecoming.holds[stage]?.[i];
   if(holdFinal||holdWish||holdArrival||holdFusion||holdFrieza||(shot===captainReport&&stage==='captainReport'&&last)||(shot===swapEnd&&i===0)){
    button.disabled=true;
    setTimeout(()=>{if(scene?.button===button)button.disabled=false},holdFinal?holdFinal:holdFusion?1800:holdFrieza?1300:shot===wishCache?1500:shot===swapEnd?1180:1000);

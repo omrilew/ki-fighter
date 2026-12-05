@@ -92,16 +92,28 @@ function problems(m, allowed = []) {
       const tag = `${stage}/${vpName}`;
       try {
         await open(page, stage);
-        let lines = 0;
+        let lines = 0, knockedBackX;
         for (;;) {
           const button = page.locator('#kfstory-choices button').first();
           await button.waitFor({state: 'visible', timeout: 8000});
+          if (stage === 'friezaFinalReport' && lines === 1) {
+            await page.waitForFunction(() => KiCast.clip('goku') === 'release' && KiCast.clip('raditz') === 'release',
+              null, {timeout: 6000});
+            await page.screenshot({path: path.join(out, `${stage}-${vpName}-counter.png`)});
+          }
           await page.waitForFunction(() => !document.querySelector('#kfstory-choices button')?.disabled, null, {timeout: 9000});   // held beats re-enable Next when their action settles
           await page.waitForTimeout(250);
           await page.screenshot({path: path.join(out, `${stage}-${vpName}-${lines}.png`)});
           const m = await measure(page);
           assert.ok(m.cast.length >= 2, `${tag} line ${lines}: cast recorded`);
           const adult = m.cast.find(o => o.id === (stage === 'namekDeparture' && lines === 4 ? 'bulma' : 'goku'));
+          if (stage === 'friezaFinalFall' && lines === 0) {
+            knockedBackX = await page.evaluate(() => KiNamekVisuals.staging().find(o => o.id === 'goku').x);
+          }
+          if (stage === 'friezaFinalFall' && lines === 1) {
+            const recoveredX = await page.evaluate(() => KiNamekVisuals.staging().find(o => o.id === 'goku').x);
+            assert.ok(recoveredX >= knockedBackX + 8, `${tag}: Goku recovers from the knockback`);
+          }
           const wideWish = stage === 'namekRestore' && lines > 0 && lines < 8;
           if (stage === 'namekRestore') {
             assert.equal(m.cast.some(o => o.id === 'guru'), lines >= 3, `${tag} line ${lines}: Guru remains after revival`);

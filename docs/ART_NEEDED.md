@@ -905,9 +905,9 @@ Played in the running game on desktop 1280×720 and phone 390×844: "Namek 19: S
 16. **Done (Batch 12): Frieza stays in the fight longer.** Increased health across the three Western Shoal rounds, with each hit doing slightly less damage. A level-22 checkpoint with a campaign-legal point allocation took about 7 seconds for Final Form and 10 seconds for 100%, up from 4 and 6 in the same test. Campaign saves with other builds can play differently.
 
 ### Cutscenes
-17. **Medium: the last strike plays in about 0.6 s** (friezaFinalReport line 1, "He's aiming at Krillin", both viewports). It finishes while the line is still typing; Frieza's beam points at Vegeta, not Krillin; Frieza drops prone (~510 ms) before the counter-beams arrive; Goku and Raditz stay in idle and the beams start at their heads, not their hands (AGENTS.md §4). Stretch the beat to the line, aim at Krillin, use the beam pose and hand anchors. `namek-frieza.js` `paintFinal`, report branch.
-18. **Medium: no get-up after the knock-down** (awakening / friezaFinalFall line 0→1, both viewports). Goku and Raditz snap from the fall lean to standing at 0 ms of the next line. Vegeta is never knocked back although the line says "All three of you". `namek-relay.js` `showAwakening`, `namek-frieza.js` `paintFinal` hold/cue.
-19. **Low: phone cutscene framing.** The Western Shoal cast sits in the upper half with about 140 px of empty ground above the story box.
+17. **Done (Batch 14):** Frieza aims at Krillin, and the brothers intercept from their release poses with effects anchored at the palms. Frieza falls after the counterattack connects.
+18. **Done (Batch 14):** All three Saiyans recoil. Goku and Raditz carry their knockback into the next line and recover to their feet before Vegeta’s next beat.
+19. **Done (Batch 14):** The phone camera lowers the Western Shoal cast toward the dialogue, with the fighters still clear of the box.
 20. **Done (Batch 13):** Bulma’s report uses the same desktop close scale as the wish ceremony, with a similarly sized shot on phones.
 21. **Done (Batch 13):** Guru stays on screen from the first wish through the end of the ceremony.
 22. **Medium: the revived Namekians never appear** (namek-restore lines 2–8). The wishes revive the dead and bring survivors home, Guru says "you brought our people back", but the village holds only Guru and Dende (`villagePeople`). Add returning villagers.
