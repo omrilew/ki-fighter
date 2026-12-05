@@ -199,6 +199,25 @@ const {chromium,devices}=require('playwright');
    await page.waitForFunction(()=>KiGame.enemies().some(e=>e.id==='namek-frieza-final'&&e.hp<e.max),
     null,{timeout:10000});
    await shot('raditz-support');
+   await page.waitForFunction(()=>{
+    const notice=document.querySelector('#kfnotice');
+    if(notice.hidden||!notice.textContent.includes('SUPER SAIYAN RADITZ · DOUBLE SUNDAY'))return false;
+    KiGame.addConsumable('senzu',1);
+    return true;
+   },null,{timeout:10000});
+   const callouts=await page.evaluate(()=>{
+    const box=selector=>document.querySelector(selector).getBoundingClientRect();
+    const notice=box('#kfnotice'),toast=box('.item-toast'),boss=box('#kfboss');
+    return {item:document.querySelector('.item-toast strong').textContent,
+     docked:[notice,toast].every(r=>r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=boss.bottom&&r.bottom<innerHeight/3),
+     separate:notice.right<=toast.left||notice.bottom<=toast.top||toast.right<=notice.left||toast.bottom<=notice.top,
+     bounds:{notice:notice.toJSON(),toast:toast.toJSON(),boss:boss.toJSON(),height:innerHeight}};
+   });
+   const {bounds:calloutBounds,...calloutLayout}=callouts;
+   assert.deepEqual(calloutLayout,{item:'Senzu Bean',docked:true,separate:true},
+    profile+' callouts fit in the top third without overlap '+JSON.stringify(calloutBounds));
+   await page.waitForTimeout(240);
+   await shot('combat-callouts');
    async function fight(id,beam,proof){
     let beamSeen=false;
     const start=Date.now();

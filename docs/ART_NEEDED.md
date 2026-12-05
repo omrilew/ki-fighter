@@ -900,7 +900,7 @@ Played in the running game on desktop 1280×720 and phone 390×844: "Namek 19: S
 ### Fights (Western Shoal: base, Super Saiyan and 100% rounds)
 12. **Done (Batch 8): Western Shoal allies use separate flanks.** Vegeta approaches from a grounded melee position. Raditz keeps his distance and repositions before firing when Goku or Vegeta is in his line of fire. The finale browser test checks clear Double Sunday lanes and confirms both allies still land attacks.
 13. **Done (Batch 9): Western Shoal aftermath.** The final defeat clears Frieza’s combat KO sprite before the report draws his grounded pose. Goku keeps his position if clear and steps to an open spot if it overlaps the report cast, including when resuming an older report save.
-14. **Medium: phone callouts cover the fight.** The "SUPER SAIYAN RADITZ · DOUBLE SUNDAY!" banner lies across Goku and Frieza and the Senzu Bean toast covers Frieza. Move callouts clear of the fighters (`index.html` callout placement).
+14. **Done (Batch 10): Western Shoal combat callouts.** Double Sunday and Senzu pickups share a compact area below the boss meter. The finale browser test checks both messages are readable when they appear together and stay above the fight on desktop and phone.
 15. **Low: boss attack label clipped.** Desktop: "Full-Power Death Beam" is cut off by the top edge and overlaps the boss nameplate and "Lv 23". Phone: a tree trunk draws over the label. `index.html` boss bar / telegraph label.
 16. **Medium (check): the finale has no challenge.** Base round about 2 s, SSJ about 4–8 s, 100% about 4–8 s; Goku lost at most 45 HP. Measured with chapter-test seed stats (Lv 22); confirm with normal campaign stats, then tune `finalForm`/`finalFull` HP and power scale in `namek-relay.js`.
 
