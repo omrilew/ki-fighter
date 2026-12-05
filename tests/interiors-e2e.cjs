@@ -1,7 +1,8 @@
 'use strict';
-// Walkable interiors (Kame House, Capsule Corp; the dojo hall shares the same
-// registry): walk in through the front door, walk around, bump into furniture,
-// save + resume inside, and walk back out, on desktop and on a phone.
+// Walkable interiors (Kame House, Capsule Corp, Guru's house and a Namek village
+// hut; the dojo hall shares the same registry): walk in through the front door,
+// walk around, bump into furniture, save + resume inside, and walk back out, on
+// desktop and on a phone. On Namek the doors stay shut during a boss fight.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -16,6 +17,18 @@ const ROOMS={
   'kame-house':{region:'Kame House',bump:{x:160,y:252,stopBelow:234},view:{x:200,y:200}},
   'capsule-corp':{region:'Capsule Corp',bump:{x:118,y:266,stopBelow:245},view:{x:220,y:200}},
 };
+const NAMEK_ROOMS={
+  'guru-house':{region:'Grand Elder’s House',bump:{x:130,y:290,stopBelow:266},view:{x:220,y:226}},
+  'namek-hut-1':{region:'Moori’s Village · House',bump:{x:130,y:226,stopBelow:204},view:{x:180,y:176}},
+};
+// Namek after the stolen shipment (village, elder and relay chapters done); relay
+// stage 'guldo' is the Guldo fight.
+const namekSave=relay=>({version:6,step:'meet',stats:{level:11,str:10,kistat:10,dex:2},
+  story:{stage:'victory'},trainingStory:'converged',otherworld:{stage:'complete',gate:3},
+  gohanTraining:{stage:'complete',arcVersion:2},saiyanArrival:{stage:'saiyan-victory',piccoloFell:true},
+  expeditionPrep:{briefed:true,complete:true,parts:['pod-scanner','reserve-kit']},
+  namekFlight:{stage:'landed',position:{x:1300,y:200},
+    surface:{stage:'complete',coords:2,village:{stage:'complete'},elder:{stage:'complete'},relay:{stage:relay}}}});
 
 (async()=>{
   const browser=await chromium.launch();
@@ -43,8 +56,7 @@ const ROOMS={
       };
       const holdFor=async(code,ms)=>{await page.keyboard.down(code);await page.waitForTimeout(ms);await page.keyboard.up(code)};
 
-      await load();
-      for(const [id,spec] of Object.entries(ROOMS)){
+      const visit=async(id,spec)=>{
         await page.waitForFunction(id=>KiGame.interiors().find(r=>r.id===id)?.door,id);
         const room=await page.evaluate(id=>KiGame.interiors().find(r=>r.id===id),id);
         const {door,rect,exit}=room;
@@ -97,10 +109,32 @@ const ROOMS={
         assert.ok(Math.abs(s.x-door.x)<2&&s.y>door.y+10&&s.y<door.y+30,id+': leaves onto the front step '+JSON.stringify({s,door}));
         await holdFor('KeyS',300);
         assert.equal((await state()).room,null,id+': stays outside after leaving');
+      };
+      await load();
+      for(const [id,spec] of Object.entries(ROOMS))await visit(id,spec);
+
+      // Namek: Guru's house and one of the village huts
+      const namek=async relay=>{
+        // leave the game first (it saves on the way out), then write the checkpoint
+        await page.goto(new URL('interiors.js',url).href);
+        await page.evaluate(([key,save])=>localStorage.setItem(key,JSON.stringify(save)),[key,namekSave(relay)]);
+        await load();
+        await page.waitForFunction(()=>KiNamekFlight.landed());
+      };
+      await namek('complete');
+      for(const [id,spec] of Object.entries(NAMEK_ROOMS))await visit(id,spec);
+      if(name==='desktop'){
+        // during the Guldo fight walking into a hut door keeps the hero outside
+        await namek('guldo');
+        const door=await page.evaluate(()=>KiGame.interiors().find(r=>r.id==='namek-hut-1').door);
+        await place(door.x,door.y+24);
+        await holdFor('KeyW',900);
+        assert.equal((await state()).room,null,'Namek door stays shut during a boss fight');
+        assert.equal(await page.evaluate(()=>KiGame.interiors().find(r=>r.id==='namek-hut-1').open),false);
       }
       assert.deepEqual(errors,[],'browser errors: '+errors.join('; '));
       await page.close();
-      console.log(name+' Kame House and Capsule Corp: enter, walk, furniture, resume, exit passed');
+      console.log(name+' Kame House, Capsule Corp, Guru’s house and a Namek hut: enter, walk, furniture, resume, exit passed');
     }
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

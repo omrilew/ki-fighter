@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Walkable building interiors: Kame House living room and the Capsule Corp lab.
+"""Walkable building interiors: Kame House living room, the Capsule Corp lab,
+Guru's house and the shared Namekian village hut.
 
 Draws original chunky-toon art (dark ~0.75 world-unit outlines, light from the
 top left, one base, one shadow and one highlight tone, soft contact shadows)
@@ -572,6 +573,374 @@ CAPSULE_PROPS = {
 }
 
 
+# ------------------------------------------------------- Namek domed houses
+# One shared style for the white Namekian domes: a round floor of pale
+# sandstone rings, a curved white wall with round windows that let in the
+# green Namek sky, a ribbed teal ceiling and teal leaf trim (the sanctuary's
+# crest). Guru's house is the larger hall with the elder's raised seat; the
+# village huts share one smaller room.
+NK = {
+    'wall': rgb('f3f0e4'), 'wall_s': rgb('d9d6c4'), 'wall_l': rgb('fffdf6'),
+    'teal': rgb('2fae9c'), 'teal_s': rgb('1f7f74'), 'teal_l': rgb('7fdcc8'),
+    'ceil': rgb('24534d'), 'ceil_l': rgb('2f6a61'),
+    'stone': rgb('e7dcbd'), 'stone_s': rgb('cbbb92'), 'stone_l': rgb('f6efd8'),
+    'sky': rgb('c4ef8c'), 'sky_d': rgb('86d16e'), 'leaf': rgb('3fae6a'), 'leaf_s': rgb('2b7f52'),
+    'orange': rgb('f0a23a'), 'orange_s': rgb('c8781f'), 'clay': rgb('d98a52'), 'clay_s': rgb('aa6236'),
+    'clay_l': rgb('f2b27c'), 'straw': rgb('e9cf86'), 'straw_s': rgb('c8a95c'),
+}
+
+
+class Dome:
+    """The floor ellipse (cx, cy, rx, ry) and the curved wall standing on its far rim."""
+
+    def __init__(self, w, h, cx, cy, rx, ry, wall):
+        self.w, self.h, self.cx, self.cy, self.rx, self.ry, self.wall = w, h, cx, cy, rx, ry, wall
+        xs = [cx - rx + i * (2 * rx) / 96 for i in range(97)]
+        self.rim = [(x, self.top(x)) for x in xs]
+
+    def top(self, x):
+        t = max(0.0, 1 - ((x - self.cx) / self.rx) ** 2)
+        return self.cy - self.ry * math.sqrt(t)
+
+    def band(self, p, off0, off1, col, x0=None, x1=None):
+        pts = [(x, y) for x, y in self.rim if (x0 is None or x >= x0) and (x1 is None or x <= x1)]
+        p.poly([(x, y - off0) for x, y in pts] + [(x, y - off1) for x, y in pts[::-1]], fill=col, line=None)
+
+
+def dome_shell(p, d):
+    """Ceiling, curved wall, trim, floor rings and the cut front rim."""
+    W, H = d.w, d.h
+    p.rect(0, 0, W, H, fill=NK['ceil'], line=None)
+    # ribs of the dome converge above the room (light from the top left)
+    for i in range(-7, 8):
+        x = d.cx + i * W / 13
+        p.line([(d.cx + i * 6, -40), (x, d.cy)], NK['ceil_l'] if i < 0 else rgb('1d4540'), 1.6)
+    top = [(x, y - d.wall) for x, y in d.rim]
+    p.poly(top + d.rim[::-1], fill=NK['wall'], line=None)
+    # cel shade: right end of the curve in shadow, left end lit
+    p.soft(lambda q: q.poly([(x, y - d.wall) for x, y in d.rim if x > d.cx + d.rx * .45] +
+                            [(x, y) for x, y in d.rim if x > d.cx + d.rx * .45][::-1], fill=(120, 130, 110, 110), line=None), 6)
+    p.soft(lambda q: q.poly([(x, y - d.wall) for x, y in d.rim if x < d.cx - d.rx * .5] +
+                            [(x, y) for x, y in d.rim if x < d.cx - d.rx * .5][::-1], fill=(255, 255, 250, 120), line=None), 6)
+    # plaster blocks like the outside of the domes
+    for row, (o0, o1) in enumerate(((d.wall - 10, d.wall * .62), (d.wall * .62, d.wall * .3))):
+        for i in range(1, 16):
+            x = d.cx - d.rx + (i + row * .5) * 2 * d.rx / 16
+            y = d.top(x)
+            p.line([(x, y - o0), (x, y - o1)], NK['wall_s'], .5)
+        d.band(p, o1 + .4, o1 - .4, NK['wall_s'])
+    d.band(p, d.wall, d.wall - 7, NK['teal'])          # teal cornice under the ceiling
+    d.band(p, d.wall - 5, d.wall - 7, NK['teal_s'])
+    d.band(p, d.wall, d.wall - 1.6, NK['teal_l'])
+    d.band(p, 9, 0, NK['wall_s'])                       # skirting
+    d.band(p, 9, 7.6, NK['wall_l'])
+    p.line(top, INK, OW); p.line(d.rim, INK, OW)
+    p.line([top[0], d.rim[0]], INK, OW); p.line([top[-1], d.rim[-1]], INK, OW)
+
+    # floor: concentric sandstone rings with staggered joints
+    p.ell(d.cx, d.cy, d.rx, d.ry, fill=NK['stone_s'], line=None)
+    p.ell(d.cx, d.cy, d.rx - 4, d.ry - 2, fill=NK['stone'], line=None)
+
+    def rings(q):
+        n = 6
+        for k in range(1, n):
+            f = k / n
+            q.ell(d.cx, d.cy + 4 * (1 - f), d.rx * f, d.ry * f, line=NK['stone_s'], w=.5)
+            q.ell(d.cx + .5, d.cy + 4 * (1 - f) + .9, d.rx * f, d.ry * f, line=NK['stone_l'], w=.3)
+            for j in range(10 + k * 4):
+                a = (j + (k % 2) * .5) / (10 + k * 4) * 2 * math.pi
+                r0, r1 = (k - 1) / n, f
+                q.line([(d.cx + math.cos(a) * d.rx * r0, d.cy + 4 * (1 - r0) + math.sin(a) * d.ry * r0),
+                        (d.cx + math.cos(a) * d.rx * r1, d.cy + 4 * (1 - r1) + math.sin(a) * d.ry * r1)], NK['stone_s'], .45)
+    p.masked(lambda q: q.ell(d.cx, d.cy, d.rx - 4, d.ry - 2, fill=(0, 0, 0, 255), line=None), rings)
+    # contact shadow along the foot of the wall
+    p.soft(lambda q: q.poly([(x, y - 2) for x, y in d.rim] + [(x, y + 11) for x, y in d.rim[::-1]], fill=(40, 60, 40, 90), line=None), 3)
+    p.ell(d.cx, d.cy, d.rx, d.ry, line=INK)
+
+
+def round_window(p, wx, wy, r, light_to):
+    """A round window with a thick white frame and the green Namek sky in it,
+    plus the shaft of green light it throws onto the floor (down and right)."""
+    lx, ly = light_to
+    p.soft(lambda q: q.poly([(wx - r * .6, wy + r * .4), (wx + r * .6, wy - r * .2),
+                             (lx + r * 1.2, ly), (lx - r * .2, ly + r * .4)], fill=(206, 244, 150, 30), line=None), 2.2)
+    p.soft(lambda q: q.ell(lx + r * .5, ly + r * .2, r * 1.1, r * .45, fill=(214, 248, 160, 64), line=None), 1.6)
+    p.ell(wx + .8, wy + 1.4, r + 3.2, r + 3.2, fill=NK['wall_s'], line=None)
+    p.ell(wx, wy, r + 3.2, r + 3.2, fill=NK['wall_l'], line=INK)
+    p.ell(wx, wy, r, r, fill=NK['sky_d'], line=INK, w=.6)
+
+    def sky(q):
+        q.rect(wx - r, wy - r, wx + r, wy + r * .2, fill=NK['sky'], line=None)
+        q.rect(wx - r, wy - r, wx + r, wy - r * .45, fill=rgb('e2f9b4'), line=None)
+        q.ell(wx + r * .35, wy - r * .45, r * .18, r * .18, fill=rgb('fffbe0'), line=None)     # one of the suns
+        q.ell(wx - r * .5, wy + r * .55, r * .55, r * .35, fill=rgb('4d9c78'), line=None)       # far ajisa trees
+        q.ell(wx + r * .3, wy + r * .7, r * .5, r * .3, fill=rgb('3c8a69'), line=None)
+        q.rect(wx - r, wy + r * .7, wx + r, wy + r, fill=rgb('5fa6b8'), line=None)             # the sea
+    p.masked(lambda q: q.ell(wx, wy, r, r, fill=(0, 0, 0, 255), line=None), sky)
+    p.ell(wx, wy, r, r, line=INK, w=.6)
+    p.soft(lambda q: q.poly([(wx - r * .62, wy - r * .1), (wx - r * .1, wy - r * .62), (wx - r * .05, wy - r * .35), (wx - r * .4, wy + r * .05)],
+                            fill=(255, 255, 255, 170), line=None), .15)
+    p.ell(wx, wy, r + 3.2, r + 3.2, line=INK)
+
+
+def leaf_crest(p, x, y, s=1.0, col=None):
+    """The three teal leaves of the sanctuary roof, as a wall motif."""
+    for a, h in ((-.62, 13), (.62, 13), (0, 18)):
+        ux, uy = math.sin(a), -math.cos(a)          # along the leaf
+        nx, ny = -uy, ux                            # across it
+        pt = lambda t, wdt: (x + ux * h * s * t + nx * wdt * s, y + uy * h * s * t + ny * wdt * s)
+        # curved blade: fat in the middle, hooked tip
+        pts = [pt(0, -1.6), pt(.35, -4.6), pt(.7, -3.6), pt(1, .8), pt(.7, 3.2), pt(.35, 4.2), pt(0, 1.6)]
+        p.poly(pts, fill=col or NK['teal'], line=INK, w=.6)
+        p.line([pt(.1, 0), pt(.75, .6)], NK['teal_l'] if col is None else rgb('ffffff'), .6)
+
+
+def wall_shelf(p, d, x0, x1, rows):
+    """An arched niche set into the wall, with shelves of pots and bowls."""
+    yb = max(d.top(x0), d.top(x1)) - 10
+    yt = yb - 44
+    mid = (x0 + x1) / 2
+    arch = [(x0, yb)] + [(mid + math.cos(a) * (x1 - x0) / 2, yt + 10 - math.sin(a) * 12)
+                         for a in [i * math.pi / 16 for i in range(17)]][::-1] + [(x1, yb)]
+    arch = [arch[0]] + sorted(arch[1:-1]) + [arch[-1]]
+    p.poly(arch, fill=rgb('8e8a74'), line=None)
+    p.soft(lambda q: q.poly(arch, fill=(40, 40, 30, 110), line=None), 1.4)
+    p.poly([(x - (0 if x == x0 else 0), y + 3) for x, y in arch[1:-1]] + [(x1 - 2, yb), (x0 + 2, yb)], fill=rgb('b1ab90'), line=None)
+    p.poly(arch, line=INK)
+    cols = [NK['clay'], NK['teal'], NK['orange'], rgb('9b7bd0'), NK['clay_l']]
+    for r, sy in enumerate(rows):
+        p.rect(x0 - 1, sy, x1 + 1, sy + 3, fill=NK['wall_l'], line=INK, w=.5)
+        x, i = x0 + 4, r * 2
+        while x < x1 - 7:
+            kind = (i + r) % 3
+            c = cols[i % len(cols)]
+            if kind == 0:      # round pot
+                p.ell(x + 3.5, sy - 4, 3.6, 3.8, fill=c, line=INK, w=.45)
+                p.rect(x + 2, sy - 9, x + 5, sy - 7, fill=c, line=INK, w=.4)
+                p.ell(x + 2.3, sy - 5.2, 1, 1.4, fill=rgb('fff4dc'), line=None)
+                x += 9
+            elif kind == 1:    # stacked bowls
+                p.ell(x + 4, sy - 2, 4.5, 1.8, fill=c, line=INK, w=.4)
+                p.ell(x + 4, sy - 4, 3.8, 1.5, fill=NK['wall_l'], line=INK, w=.4)
+                x += 10
+            else:              # tall jar
+                p.rect(x, sy - 11, x + 5, sy, fill=c, line=INK, w=.45, r=1.8)
+                p.rect(x + .8, sy - 10, x + 1.8, sy - 2, fill=rgb('fff4dc'), line=None)
+                x += 8
+            i += 1
+
+
+def vine(p, x, y0, y1, sway=1):
+    pts = [(x + math.sin(t / 5.0) * 2.2 * sway, t) for t in range(int(y0), int(y1) + 1, 2)]
+    p.line(pts, NK['leaf_s'], .9)
+    for k, (vx, vy) in enumerate(pts[2::3]):
+        s = -1 if k % 2 else 1
+        p.poly([(vx, vy), (vx + 5 * s, vy - 2.5), (vx + 6.5 * s, vy + .5), (vx + 1 * s, vy + 1.5)], fill=NK['leaf'], line=INK, w=.45)
+
+
+def sleeping_mat(p, x0, y0, x1, y1):
+    p.soft(lambda q: q.rect(x0 + 1, y0 + 2, x1 + 1, y1 + 2.5, fill=(50, 40, 20, 70), line=None, r=4), 1.2)
+    p.rect(x0, y0, x1, y1, fill=NK['straw'], line=None, r=4)
+    for y in range(int(y0) + 3, int(y1), 3):
+        p.line([(x0 + 2, y), (x1 - 2, y)], NK['straw_s'], .4)
+    for x in (x0 + 7, x1 - 7):
+        p.rect(x - 1.5, y0 + 1, x + 1.5, y1 - 1, fill=NK['teal'], line=None)
+    p.rect(x0, y0, x1, y1, line=INK, r=4)
+    # a rolled blanket and a round pillow at the head (top-left lit)
+    p.rect(x0 + 10, y0 + 3, x1 - 10, y0 + 11, fill=rgb('7fc6e0'), line=INK, w=.6, r=4)
+    p.rect(x0 + 10, y0 + 8, x1 - 10, y0 + 11, fill=rgb('5aa3bf'), line=None, r=3)
+    p.rect(x0 + 12, y0 + 4.2, x1 - 30, y0 + 6, fill=rgb('b8e6f4'), line=None, r=1)
+    p.rect(x0 + 10, y0 + 3, x1 - 10, y0 + 11, line=INK, w=.6, r=4)
+    p.rect(x0 + 12, y0 + 16, x1 - 12, y1 - 4, fill=rgb('f6e2a6'), line=INK, w=.5, r=3)
+    p.rect(x1 - 22, y0 + 16, x1 - 12, y1 - 4, fill=rgb('e3c682'), line=None, r=3)
+    p.rect(x0 + 12, y0 + 16, x1 - 12, y1 - 4, line=INK, w=.5, r=3)
+
+
+def round_rug(p, cx, cy, rx, ry):
+    p.soft(lambda q: q.ell(cx + 1, cy + 2, rx, ry, fill=(40, 40, 20, 60), line=None), 1.2)
+    p.ell(cx, cy, rx, ry, fill=NK['teal'], line=INK, w=.6)
+    p.ell(cx, cy, rx - 4, ry - 2.2, fill=rgb('f2e6c4'), line=None)
+    p.ell(cx, cy, rx - 8, ry - 4.4, fill=rgb('7fcf8a'), line=None)
+    for i in range(12):
+        a = i / 12 * 2 * math.pi
+        p.ell(cx + math.cos(a) * (rx - 6), cy + math.sin(a) * (ry - 3.3), 1.4, .9, fill=NK['orange'], line=None)
+    leaf_crest(p, cx, cy + 3, .55, NK['teal_s'])
+
+
+def threshold(p, cx, y, half, col):
+    p.rect(cx - half, y - 9, cx + half, y + 2, fill=col, line=INK, w=.6, r=2)
+    p.soft(lambda q: q.rect(cx - half + 3, y - 7, cx + half - 3, y - 5, fill=(255, 255, 255, 110), line=None, r=1), .15)
+
+
+HW, HH = 360, 260
+HUT = Dome(HW, HH, 180, 172, 168, 82, 74)
+
+
+def namek_hut_room():
+    d = HUT
+    p = Pen(0, 0, HW, HH)
+    dome_shell(p, d)
+    for wx in (86, 274):
+        round_window(p, wx, d.top(wx) - 40, 12, (wx + 34, d.top(wx) + 46))
+    wall_shelf(p, d, 146, 214, (d.top(180) - 32, d.top(180) - 16))
+    leaf_crest(p, 180, d.top(180) - 50, .7)
+    vine(p, 40, d.top(40) - d.wall + 6, d.top(40) - 24)
+    vine(p, 322, d.top(322) - d.wall + 6, d.top(322) - 30, -1)
+    round_rug(p, 180, 186, 52, 22)
+    sleeping_mat(p, 236, 128, 312, 166)
+    threshold(p, 180, HH - 4, 22, rgb('3a6fd6'))      # blue hut door, seen from inside
+    return p.out()
+
+
+GW, GH = 440, 320
+GURU = Dome(GW, GH, 220, 214, 208, 102, 96)
+
+
+def elder_seat(p, cx, base):
+    """The Grand Elder's raised seat: two round steps, a broad stone seat with a
+    tall carved back and the teal crest. Guru himself sits outside (story)."""
+    # steps (round platform against the back wall)
+    for rx, ry, y, top in ((94, 26, base, 9), (74, 19, base - 9, 9)):
+        p.soft(lambda q, rx=rx, y=y: q.ell(cx + 2, y + 3, rx, ry * .6, fill=(40, 40, 20, 80), line=None), 1.6)
+        p.ell(cx, y, rx, ry * .6, fill=NK['stone_s'], line=INK)
+        p.rect(cx - rx, y - top, cx + rx, y, fill=NK['stone_s'], line=None)
+        p.line([(cx - rx, y - top), (cx - rx, y)], INK, OW); p.line([(cx + rx, y - top), (cx + rx, y)], INK, OW)
+        p.ell(cx, y - top, rx, ry * .6, fill=NK['stone'], line=INK)
+        p.ell(cx - rx * .25, y - top - ry * .12, rx * .55, ry * .3, fill=NK['stone_l'], line=None)
+        for k in range(-3, 4):                  # carved step blocks
+            x = cx + k * rx / 4
+            p.line([(x, y - top + ry * .6 * math.sqrt(max(0, 1 - (k / 4) ** 2))), (x, y + ry * .6 * math.sqrt(max(0, 1 - (k / 4) ** 2)))], INK, .5)
+    top = base - 18
+    # broad seat back with rounded top
+    sx0, sx1 = cx - 34, cx + 34
+    back_top = top - 62
+    p.soft(lambda q: q.rect(sx0 + 3, back_top + 4, sx1 + 4, top - 2, fill=(30, 50, 40, 90), line=None, r=24), 2)
+    p.rect(sx0, back_top, sx1, top - 8, fill=NK['wall'], line=None, r=26)
+    p.rect(sx1 - 12, back_top + 6, sx1, top - 8, fill=NK['wall_s'], line=None, r=12)
+    p.rect(sx0 + 4, back_top + 8, sx0 + 9, top - 16, fill=NK['wall_l'], line=None, r=2)
+    p.rect(sx0, back_top, sx1, top - 8, line=INK, r=26)
+    p.rect(sx0 + 10, back_top + 12, sx1 - 10, top - 20, fill=NK['teal'], line=INK, w=.6, r=18)
+    p.rect(sx0 + 14, back_top + 16, sx1 - 14, top - 24, fill=NK['teal_l'], line=None, r=14)
+    p.rect(sx0 + 14, back_top + 22, sx1 - 14, top - 24, fill=NK['teal'], line=None, r=12)
+    leaf_crest(p, cx, back_top + 34, .95, NK['wall_l'])
+    # armrests and the wide orange cushion
+    for ax in (sx0 - 8, sx1 - 4):
+        p.rect(ax, top - 26, ax + 12, top - 2, fill=NK['wall'], line=INK, r=5)
+        p.rect(ax + 8, top - 24, ax + 12, top - 2, fill=NK['wall_s'], line=None, r=3)
+        p.rect(ax, top - 26, ax + 12, top - 2, line=INK, r=5)
+        p.ell(ax + 6, top - 26, 6, 3, fill=NK['wall_l'], line=INK, w=.6)
+    p.rect(sx0 + 2, top - 18, sx1 - 2, top - 2, fill=NK['orange'], line=None, r=7)
+    p.rect(sx0 + 2, top - 8, sx1 - 2, top - 2, fill=NK['orange_s'], line=None, r=4)
+    p.rect(sx0 + 8, top - 16, sx0 + 30, top - 13, fill=rgb('ffd07a'), line=None, r=1.5)
+    p.rect(sx0 + 2, top - 18, sx1 - 2, top - 2, line=INK, r=7)
+    for k in (-1, 1):
+        p.ell(cx + k * 14, top - 10, 1.4, 1, fill=NK['orange_s'], line=None)
+
+
+def planter(p, x0, x1, y):
+    """A low curved planter bed with Namek ferns against the wall."""
+    p.soft(lambda q: q.rect(x0 + 1, y - 1, x1 + 2, y + 3, fill=(40, 40, 20, 80), line=None, r=3), 1.2)
+    for i in range(int((x1 - x0) / 9)):
+        fx = x0 + 6 + i * 9
+        h = 18 + (i * 7 % 9)
+        for s, col in ((-1, NK['leaf']), (1, NK['leaf_s']), (0, rgb('6fd08a'))):
+            tip = (fx + s * 7, y - h + abs(s) * 4)
+            p.poly([(fx - 2, y - 7), ((fx + tip[0]) / 2 - 3.2, (y - 7 + tip[1]) / 2), tip,
+                    ((fx + tip[0]) / 2 + 3.2, (y - 7 + tip[1]) / 2), (fx + 2, y - 7)], fill=col, line=INK, w=.5)
+            p.line([(fx, y - 7), tip], rgb('2b7f52'), .4)
+    p.rect(x0, y - 9, x1, y, fill=NK['clay'], line=None, r=2)
+    p.rect(x0, y - 4, x1, y, fill=NK['clay_s'], line=None, r=2)
+    p.rect(x0 + 2, y - 8, x0 + 6, y - 5, fill=NK['clay_l'], line=None)
+    p.rect(x0, y - 9, x1, y, line=INK, r=2)
+
+
+def guru_room():
+    d = GURU
+    p = Pen(0, 0, GW, GH)
+    dome_shell(p, d)
+    for wx in (64, 138, 302, 376):
+        round_window(p, wx, d.top(wx) - 52, 13, (wx + 26, d.top(wx) + 50))
+    for vx, s in ((100, 1), (176, -1), (264, 1), (340, -1)):
+        vine(p, vx, d.top(vx) - d.wall + 8, d.top(vx) - 46 - (vx % 3) * 6, s)
+    planter(p, 36, 92, d.top(64) + 12)
+    planter(p, 348, 404, d.top(376) + 12)
+    # long runner from the door to the steps
+    p.soft(lambda q: q.rect(197, 150, 245, GH - 12, fill=(40, 40, 20, 60), line=None, r=3), 1.2)
+    p.rect(196, 148, 244, GH - 14, fill=NK['teal'], line=INK, w=.6, r=3)
+    p.rect(201, 148, 239, GH - 14, fill=rgb('f2e6c4'), line=None, r=2)
+    p.rect(206, 148, 234, GH - 14, fill=NK['orange'], line=None)
+    for y in range(158, GH - 20, 22):
+        leaf_crest(p, 220, y + 10, .45, NK['teal_s'])
+    p.rect(196, 148, 244, GH - 14, line=INK, w=.6, r=3)
+    elder_seat(p, 220, 152)
+    threshold(p, 220, GH - 4, 26, NK['orange'])       # the sanctuary's orange door
+    return p.out()
+
+
+def water_jug(p):
+    contact(p, 0, 0, 11, 2.8)
+    p.ell(0, -9, 10, 10, fill=NK['clay'], line=None)
+    p.ell(3.5, -7, 6.5, 7.5, fill=NK['clay_s'], line=None)
+    p.ell(-4, -12, 3, 4, fill=NK['clay_l'], line=None)
+    p.ell(0, -9, 10, 10, line=INK)
+    p.rect(-10, -11, 10, -8, fill=NK['teal'], line=None)
+    p.ell(0, -9, 10, 10, line=INK)
+    p.line([(-9.6, -11), (9.6, -11)], INK, .45); p.line([(-9.8, -8), (9.8, -8)], INK, .45)
+    p.rect(-4.5, -24, 4.5, -17, fill=NK['clay'], line=INK, w=.6)
+    p.rect(1.5, -24, 4.5, -17, fill=NK['clay_s'], line=None)
+    p.rect(-4.5, -24, 4.5, -17, line=INK, w=.6)
+    p.ell(0, -24.5, 6, 2.2, fill=NK['clay_l'], line=INK, w=.6)
+    p.ell(0, -24.5, 4, 1.3, fill=rgb('5fb6d0'), line=None)                  # water
+    p.line([(2, -24), (8, -30)], INK, 1.3); p.line([(2, -24), (8, -30)], rgb('c99a64'), .6)   # ladle
+    p.ell(8.6, -30.6, 1.6, 1.2, fill=rgb('c99a64'), line=INK, w=.4)
+
+
+def ajisa_pot(p):
+    """A potted ajisa tree: thin pale trunk and round blue-green crowns."""
+    contact(p, 0, 0, 10, 2.6)
+    p.line([(0, -10), (-1, -26), (1, -38)], INK, 2.4); p.line([(0, -10), (-1, -26), (1, -38)], rgb('d9cfa8'), 1.2)
+    for cx, cy, r in ((-6, -38, 8), (6, -40, 8.5), (0, -47, 9)):
+        p.ell(cx, cy, r, r * .85, fill=rgb('3f9a86'), line=INK, w=.6)
+        p.ell(cx - r * .3, cy - r * .25, r * .5, r * .35, fill=rgb('6fd0b2'), line=None)
+    p.poly([(-7, -11), (7, -11), (5, 0), (-5, 0)], fill=NK['wall'], line=None)
+    p.poly([(2, -11), (7, -11), (5, 0), (1.5, 0)], fill=NK['wall_s'], line=None)
+    p.poly([(-7, -11), (7, -11), (5, 0), (-5, 0)], line=INK)
+    p.rect(-8, -13, 8, -10, fill=NK['teal'], line=INK, w=.55, r=1)
+
+
+def low_table(p):
+    """A round low stone table with cups of water (Namekians only drink water)."""
+    contact(p, 0, 0, 20, 3)
+    p.rect(-4, -7, 4, 0, fill=NK['stone_s'], line=INK, w=.55)
+    p.ell(0, -8, 19, 6.4, fill=NK['stone_s'], line=INK)
+    p.ell(0, -9.6, 19, 6.4, fill=NK['stone'], line=INK)
+    p.ell(-4, -10.6, 11, 3, fill=NK['stone_l'], line=None)
+    for cx in (-7, 6):
+        p.rect(cx - 2.2, -15, cx + 2.2, -10.5, fill=NK['wall'], line=INK, w=.45, r=1)
+        p.ell(cx, -15, 2.2, .9, fill=rgb('8fd6ea'), line=INK, w=.4)
+    p.ell(0, -12, 4.2, 1.8, fill=NK['teal'], line=INK, w=.45)              # a bowl
+    p.ell(-.5, -12.8, 2.4, .8, fill=NK['teal_l'], line=None)
+
+
+def stone_bench(p):
+    contact(p, 0, 0, 24, 3)
+    for lx in (-18, 13):
+        p.rect(lx, -8, lx + 5, 0, fill=NK['stone_s'], line=INK, w=.55)
+    block(p, -22, -12, 22, -6, NK['stone'], NK['stone_s'], NK['stone_l'], top=6, r=2)
+
+
+NAMEK_HUT_PROPS = {
+    'water-jug': (water_jug, -13, -33, 13, 4),
+    'low-table': (low_table, -22, -18, 22, 4),
+    'ajisa-pot': (ajisa_pot, -17, -57, 17, 4),
+}
+GURU_PROPS = {
+    'ajisa-pot': (ajisa_pot, -17, -57, 17, 4),
+    'water-jug': (water_jug, -13, -33, 13, 4),
+    'stone-bench': (stone_bench, -25, -20, 25, 4),
+}
+
+
 def pack(props):
     sprites, meta, x = [], {}, 0
     for name, (draw, x0, y0, x1, y1) in props.items():
@@ -589,7 +958,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     manifest = {}
     for room, w, h, paint, props in (('kame-house', KW, KH, kame_room, KAME_PROPS),
-                                      ('capsule-corp', CW, CH, capsule_room, CAPSULE_PROPS)):
+                                      ('capsule-corp', CW, CH, capsule_room, CAPSULE_PROPS),
+                                      ('namek-hut', HW, HH, namek_hut_room, NAMEK_HUT_PROPS),
+                                      ('guru-house', GW, GH, guru_room, GURU_PROPS)):
         paint().save(os.path.join(OUT, room + '-room.webp'), quality=88, method=6)
         atlas, meta = pack(props)
         atlas.save(os.path.join(OUT, room + '-props.webp'), quality=90, method=6)
