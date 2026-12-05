@@ -102,6 +102,8 @@
 #kfg .boss-meter{position:relative;height:26px;border:3px solid var(--ink);border-radius:15px;background:#5a2b27;overflow:hidden;box-shadow:inset 0 3px 0 #0003,0 4px 0 #0005}
 #kfg .boss-meter i{position:absolute;inset:0;display:block;transform-origin:left;background:linear-gradient(#fff6 0 35%,#0000 36%),var(--red);transition:transform .15s}
 #kfg #kfboss-pct{position:absolute;inset:5px 0 0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;text-shadow:var(--outline-text)}
+#kfg .boss-attack{max-width:100%;padding:3px 10px;border:2px solid var(--ink);border-radius:10px;
+ background:#ffe0a0;color:var(--ink);font-size:12px;font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere;box-shadow:0 2px 0 var(--ink);pointer-events:none}
 /* Keep brief callouts with the HUD, above the playfield. */
 #kfg .hud-callouts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-width:0;max-width:100%;pointer-events:none}
 #kfg .hud-callouts:not(:has(> :not([hidden]))){display:none}

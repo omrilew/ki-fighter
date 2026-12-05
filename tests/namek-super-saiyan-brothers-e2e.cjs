@@ -224,11 +224,23 @@ const {chromium,devices}=require('playwright');
     while(Date.now()-start<65000){
      const view=await page.evaluate(id=>{
       const e=KiGame.enemies().find(e=>e.id===id&&e.hp>0),p=KiGame.player;
-      return e&&{dx:e.x-p.x,dy:e.y-p.y,hp:p.hp,beam:e.attack?.special?.name};
+      return e&&{dx:e.x-p.x,dy:e.y-p.y,hp:p.hp,beam:e.attack?.time<e.attack?.windup?e.attack.special?.name:null};
      },id);
      if(!view)break;
      assert.ok(view.hp>0,'Goku survives '+id);
-     if(view.beam===beam&&!beamSeen){beamSeen=true;await shot(proof)}
+     if(view.beam===beam&&!beamSeen){
+      const label=await page.evaluate(()=>{
+       const el=document.querySelector('#kfboss-attack');
+       if(el.hidden)return null;
+       const r=el.getBoundingClientRect(),meter=document.querySelector('#kfboss').getBoundingClientRect();
+       return {text:el.textContent,clear:r.width>0&&r.top>=meter.bottom&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight};
+      });
+      if(label){
+       assert.deepEqual(label,{text:beam,clear:true},profile+' boss windup label fits below the boss meter');
+       beamSeen=true;
+       await shot(proof);
+      }
+     }
      const distance=Math.hypot(view.dx,view.dy);
      if(distance>15)await steer(view.dx,view.dy,Math.min(135,Math.max(48,(distance-12)*8)));
      if(distance<40)await tapHit();

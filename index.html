@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=shoal-hud-notices-3"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ki Fighter</title><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><link rel="stylesheet" href="ui-toon.css?v=boss-attack-hud-1"></head><body><style>#kfg.is-cinematic .controls{visibility:hidden}
 /* Disable double-tap zoom at the page boundary, including around the game and its dialogs. */
 html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .km-map-tools,#kfg.otherworld-active:not(.namek-surface-active) #kfmenu .map-legend,
 #kfg.otherworld-active #kfmenu .map-destination-note,#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(3),#kfg.namek-surface-active #kfmenu .map-legend span:nth-child(4){display:none}
@@ -206,6 +206,7 @@ html,body{touch-action:manipulation}body{margin:0}#kfg.otherworld-active:not(.na
     <div class="hud-callouts">
       <div class="notice" id="kfnotice" role="status" hidden></div>
     </div>
+    <div id="kfboss-attack" class="boss-attack" role="status" hidden></div>
   </div>
   </div>
   <button id="kfinteract" class="world-interact" type="button" hidden>Interact</button>
@@ -3219,7 +3220,7 @@ function drawBossSpecial(e,a){
     }
   }
   c.restore();
-  if(!releasing)drawWorldLabel(special.name,e.x,e.y-(e.variant==='saiyan-great-ape'?97:70));
+  if(!releasing&&!e.boss)drawWorldLabel(special.name,e.x,e.y-(e.variant==='saiyan-great-ape'?97:70));
 }
 function drawEnemyWarning(e){
   if(e.attack?.special){drawBossSpecial(e,e.attack);return}
@@ -6576,7 +6577,7 @@ const conversations=storyObjects.concat(dojoMaster).filter(o=>(o.conversation||o
 let objects=trees.concat(scenery).map(t=>({...t,prop:true})).concat(worldObjects,storyObjects,window.KiWorld?.objects(x,y,W,H,conversations)||[],window.KiVillages?.objects(x,y,W,H,conversations)||[],enemies.concat(fallen).map(e=>({...e,enemy:true})));for(const l of loot)objects.push({x:l.x,y:l.y,storyDraw:()=>drawLoot(l)});if(indoor)objects=dojoInteriorObjects().concat(dojoMaster,enemies.concat(fallen).filter(e=>inDojoRoom(e.x,e.y)).map(e=>({...e,enemy:true})));else objects.push({x:1269,y:196,storyDraw:drawDojoBuilding});if(player&&!window.KiSaiyanArrival?.staging()){for(const g of afterimages)objects.push({...player,x:g.x,y:g.y-.01,hero:true,ghost:g.a*.45});objects.push({...player,hero:true})}objects.sort((a,b)=>a.y-b.y);for(let o of objects){if(o.x<x-48||o.x>x+W+48||o.y<y-62||o.y>y+H+80)continue;if(o.storyDraw){o.storyDraw(c);continue}if(o.world)drawWorldObject(o);else if(o.prop)drawForestProp(o,conversations);else{const lift=indoor?0:window.KiWorld?.bridgeLift?.(o.x,o.y)||0;if(lift){c.save();c.translate(0,-lift)}if(o.enemy)enemyArt(o);else{if(o.hero){drawActiveFighter(o,recharging);if(lift)c.restore();continue}const referencePose=storyPose(o,recharging);if((o.rechargeVisual>.015||o.surge||held.has('charge'))&&(!referencePose||storyMotionReady())&&!detailedSsjIdle(o,referencePose))energyAura(o);character(o,o.surge?1:0,referencePose)}if(o.enemy&&!o.koTime&&o.level&&o.kind!=='dummy')drawEnemyLevel(o);if(o.enemy&&!o.koTime&&o.hp<o.max){const barY=o.y-(o.boss?51:41);fill(o.x-15,barY,30,3,'#1b2340');fill(o.x-14,barY+1,28*o.hp/o.max,1,'#ff7971')}if(lift)c.restore()}}for(const q of enemyShots)renderKiShot(q,true);if(player?.hyperWave)drawHyperWave(player);if(player?.beam&&!northBeam)drawOnBeamLayer(()=>renderBeam(player));else if(player?.beamCharge!=null&&!northCharge)drawOnBeamLayer(()=>renderBeamCharge(player));for(const b of balls)renderKiShot(b);for(const f of fx){if(f.beamTrace)drawOnBeamLayer(()=>renderBeamTrace(f));else if(f.pulse)renderKiPulse(f);else if(f.debris)renderSceneryDebris(f);else if(f.levelUp)renderLevelUp(f);else if(f.pebble)renderPebble(f);else if(f.ring)renderChargeRing(f);else if(f.spark)renderSpark(f);else if(f.dust)renderDust(f);else if(!f.popup)fill(f.x,f.y,3,3,f.color)}for(const f of fx)if(f.popup)renderPopup(f);if(!indoor){drawDaylight(x,y);drawAtmosphere(x,y)}c.restore();if(doorFade>0){c.fillStyle=`rgba(8,6,10,${Math.min(1,doorFade*1.4)})`;c.fillRect(0,0,W,H)}drawMinimap(x,y);renderHUD()}
 const ssjHelp=root.querySelectorAll('[data-ssj-help],#kfhyper-track');
 const kaiokenHelp=root.querySelectorAll('[data-kaioken-help]');
-const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','lv-num','power-num','hp','ki','xp','region','ko','notice','boss-pct'].map(key=>[key,root.querySelector('#kf'+key)]));
+const hud=Object.fromEntries(['hp-meter','ki-meter','hyper-meter','xp-meter','lv','lv-num','power-num','hp','ki','xp','region','ko','notice','boss-pct','boss-attack'].map(key=>[key,root.querySelector('#kf'+key)]));
 function renderHUD(){
   root.classList.toggle('is-title',mode==='title'||mode==='title-options'||mode==='end');
   hud['hp-meter'].style.transform=`scaleX(${player?player.hp/player.max:1})`;
@@ -6603,14 +6604,22 @@ function renderHUD(){
   const boss=player&&enemies.find(e=>e.boss&&e.hp>0&&hyp(e.x-player.x,e.y-player.y)<260);
   const bossBar=root.querySelector('#kfboss');
   bossBar.hidden=!boss||mode==='title';
+  let attackName='';
   if(boss){
     const duo=boss.variant==='ginyu-burter'&&enemies.find(e=>e.hp>0&&e.variant==='ginyu-jeice');
+    if(mode==='play'){
+      const windup=[boss.attack,duo?.attack].find(a=>a?.special?.name&&a.time<a.windup);
+      attackName=windup?.special.name||'';
+    }
     const health=duo?(boss.hp+duo.hp)/(boss.max+duo.max):boss.hp/boss.max;
     const name=duo?'Jeice & Burter':boss.bossName||(boss.kind==='raditz'?'Raditz':'Forest Guardian');
     if(root.querySelector('#kfboss-name').textContent!==name)root.querySelector('#kfboss-name').textContent=name;
     root.querySelector('#kfboss-meter').style.transform=`scaleX(${Math.max(0,health)})`;
     const pct=Math.max(0,Math.ceil(health*100))+'%';if(hud['boss-pct'].textContent!==pct)hud['boss-pct'].textContent=pct;
   }
+  const bossAttack=hud['boss-attack'];
+  if(bossAttack.textContent!==attackName)bossAttack.textContent=attackName;
+  bossAttack.hidden=!attackName;
   const instruction=player?uxObjective(journeyObjectiveShort()):'';
   if(objective.textContent!==instruction)objective.textContent=instruction;
   objective.hidden=!instruction||mode==='title';
