@@ -79,7 +79,7 @@ The opening values follow the manga and guidebook. [Daizenshuu 7’s chart](http
 
 The title screen’s **Chapter Test** menu opens a checkpoint in memory. A test session can retry or capture its current checkpoint without writing to the campaign save. Returning to the title discards the test session.
 
-The version 6 journey save records a safe Earth location or Cedar Dojo Hall position in `location`. The game autosaves as the player travels and saves when the page is hidden or closed. Continue uses the saved location and falls back to the last safe land position when the player leaves over water or blocked terrain. Other World and Gohan’s active wilderness route retain their own checkpoints. Saves without `location` use the existing campaign checkpoint or Cedar Village start.
+The version 6 journey save records a safe Earth location or an interior position in `location` (`area` is `earth`, `cedar-dojo`, `kame-house` or `capsule-corp`; see the `INTERIORS` registry in index.html and [interiors.js](../interiors.js)). The game autosaves as the player travels and saves when the page is hidden or closed. Continue uses the saved location and falls back to the last safe land position when the player leaves over water or blocked terrain. Other World and Gohan’s active wilderness route retain their own checkpoints. Saves without `location` use the existing campaign checkpoint or Cedar Village start.
 
 ## Worlds and locations
 
@@ -91,7 +91,7 @@ The version 6 journey save records a safe Earth location or Cedar Dojo Hall posi
 | `namek` | Planet | The Landing Shore and Bulma’s Hideout open after the gravity spar. Moori’s Village and the Grand Elder’s Refuge extend the route east. The Frieza Force Relay opens after Guru’s audience, then the Southern Basin, Needle Ridge and the Western Shoal open as the relay chapters progress. Western Shoal has a wider arena for both Frieza duels, with open ground north and south of the original meeting point. Fly over the channels and land to interact. The world map opens on an overhead atlas of Namek and can zoom into the playable shore. |
 | `planet-vegeta` | Saiyan homeworld referenced in dialogue | Raditz describes the Saiyan homeworld as destroyed. No playable map. |
 
-Earth’s **story regions** are Cedar Valley (Cedar Village, Stone Shrine, Cedar Dojo and Northern Watch), Kame Coast, Landing Ravine, and Standoff Ridge. Kame House also exists as an offshore exploration landmark with its own discovery reward. The coastal story scenes and offshore landmark are separate interactions.
+Earth’s **story regions** are Cedar Valley (Cedar Village, Stone Shrine, Cedar Dojo and Northern Watch), Kame Coast, Landing Ravine, and Standoff Ridge. Kame House also exists as an offshore exploration landmark with its own discovery reward. The coastal story scenes and offshore landmark are separate interactions. Walkable interiors: Cedar Dojo Hall, Kame House (living room, entered through its front door) and the Capsule Corp lab in West City (front door). The two new rooms are exploration spaces with no NPCs, quests or rewards; story scenes still play outside.
 
 Earth’s **settlements** (from [villages.js](../villages.js)) are Capsule Town (`capsule-town`), Paozu Hamlet (`paozu-hamlet`), Martial Arts Grounds (`martial-grounds`), Oasis Bazaar (`oasis-bazaar`), West City (`west-city`), Northgate (`northgate`), Sunport (`sunport`), and Cedar Fields (`cedar-fields`).
 
