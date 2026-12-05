@@ -8,8 +8,8 @@ const {chromium,devices}=require('playwright');
  const out=process.env.TEST_ARTIFACT_DIR||'/tmp/ki-namek-super-saiyan-brothers';
  fs.mkdirSync(out,{recursive:true});
  try{
-  for(const [profile,options] of [['desktop',{viewport:{width:1100,height:740}}],['mobile',devices['iPhone 13']]]){
-   const mobile=profile==='mobile';
+  for(const [profile,options] of [['desktop',{viewport:{width:1100,height:740}}],['mobile',devices['iPhone 13']],['mobile-tall',{...devices['iPhone 13'],viewport:{width:390,height:844}}]]){
+   const mobile=profile.startsWith('mobile');
    const page=await browser.newPage({...options,...(process.env.RECORD?{recordVideo:{dir:out}}:{})});
    const errors=[];
    page.on('pageerror',error=>errors.push(error.message));

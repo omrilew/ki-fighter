@@ -33,7 +33,7 @@ for(const [clip,count] of Object.entries(motion?.clips||{})){
 function sprite(id){
  if(!sheets.has(id)){
   const image=new Image();
-  const version=id==='frieza-third'?'?v=full-body-2':id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':motion?.earth?.anchors[id]?'?v=hr3-1':'';
+  const version=id==='frieza-third'?'?v=full-body-2':id==='frieza-dodoria'?'?v=grounded-2':id==='ginyu-guldo'?'?v=approved-1':motion?.earth?.anchors[id]?'?v=hr3-1':id==='saiyan-saibaman'?'?v=hr4-1':'';
   image.src='assets/encounter-motion/'+id+'.webp'+version;
   sheets.set(id,image);
  }
@@ -99,12 +99,14 @@ function pose(o,angle,t){
 const fall=motion?.fall;
 const fallSheets=new Map();
 function fallId(o){
- if(!fall)return null;
+ if(!fall||o.variant==='saiyan-saibaman')return null;
  if(fall.anchors[o.variant])return o.variant;
  if(String(o.variant||'').startsWith('frieza-'))return null;
  return fall.anchors[o.kind]?o.kind:null;
 }
 function koSpan(o){
+ const ko=riggedSet(o)?.clips.ko;
+ if(ko)return {time:ko.duration+ko.hold+ko.fade,impact:ko.duration*ko.impactFrame/ko.count};
  return fallId(o)?{time:fall.duration+fall.hold+fall.fade,impact:fall.duration*4/fall.frames}:null;
 }
 function drawFall(c,o,scale,filter){
@@ -140,17 +142,31 @@ function drawFall(c,o,scale,filter){
 }
 // HR3: drawn cycles of the five original Earth enemies (manifest.earth, <kind>.webp).
 // KiLibrarySprites.drawEnemy passes style {height, filter}; nothing else draws these kinds.
-const earth=motion?.earth;
+// HR4: the Saibaman (manifest.saibaman, saiyan-saibaman.webp) plays through the same path,
+// with its own KO clip; KiSaiyanArrival passes style {height}.
+const earth=motion?.earth,saibaman=motion?.saibaman;
 function earthKind(o){
- if(!earth?.anchors[o.kind]||profiles[o.variant]||motion.roster[o.variant])return null;
+ if(!earth?.anchors[o.kind]||profiles[o.variant]||motion.roster[o.variant]||o.variant==='saiyan-saibaman')return null;
  return String(o.variant||'').startsWith('frieza-')?null:o.kind;
 }
+function riggedSet(o){
+ if(saibaman&&o.variant==='saiyan-saibaman')return saibaman;
+ return earthKind(o)?earth:null;
+}
+function rigged(o){
+ const set=riggedSet(o);
+ if(!set)return null;
+ const id=set===earth?o.kind:o.variant;
+ return {set,id,anchors:set===earth?earth.anchors[id]:set.anchors};
+}
 function earthPose(o,angle,t){
+ const {set,anchors}=rigged(o);
  const vertical=Math.sin(angle);
  const row=vertical<-.72?1:vertical>.72?0:Math.cos(angle)<0?2:3;
- const {clips}=earth;
+ const {clips}=set;
  let clip='idle',phase=(t*clips.idle.fps/clips.idle.count+(o.phase||0))%1;
- if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
+ if(o.koTime&&clips.ko){clip='ko';phase=((o.koMax??o.koTime)-o.koTime)/clips.ko.duration}
+ else if(o.hurt){clip='hurt';phase=1-o.hurt/.1}
  else if(o.attack){
   const {time,windup}=o.attack;
   if(time<windup){clip='telegraph';phase=time/windup}
@@ -158,17 +174,17 @@ function earthPose(o,angle,t){
  }else if(o.walking||o.stride>.15){clip='walk';phase=((o.gait||0)/(Math.PI*2))%1}
  const {start,count}=clips[clip];
  const index=Math.min(count-1,Math.floor(clamp(phase)*count));
- return {row,clip,index,frame:start+index,anchors:earth.anchors[o.kind][clip][row][index]};
+ return {row,clip,index,frame:start+index,anchors:anchors[clip][row][index]};
 }
 function drawEarth(c,o,angle,t,style){
- const kind=earthKind(o),scale=style.height/150;
- if(o.koFall&&drawFall(c,o,scale,style.filter))return true;
- const image=sprite(kind);
+ const {set,id}=rigged(o),scale=style.height/(set.scaleRef||150);
+ if(set===earth&&o.koFall&&drawFall(c,o,scale,style.filter))return true;
+ const image=sprite(id);
  if(!image.naturalWidth)return true;   // sheet still loading: draw nothing rather than old art
- const {row,frame}=earthPose(o,angle,t);
- const [w,h]=earth.cell,[fx,fy]=earth.feet;
+ const {row,frame}=earthPose(o,o.koTime&&set.clips.ko?o.koAngle??angle:angle,t);
+ const [w,h]=set.cell,[fx,fy]=set.feet;
  c.save();
- if(o.koTime)c.globalAlpha*=clamp(o.koTime/.29);
+ if(o.koTime)c.globalAlpha*=clamp(o.koTime/(set.clips.ko?.fade??.29));
  c.fillStyle='rgba(20,30,20,.28)';
  c.beginPath();c.ellipse(o.x,o.y+1,style.height*.24,style.height*.065,0,0,Math.PI*2);c.fill();
  c.imageSmoothingEnabled=true;
@@ -178,7 +194,7 @@ function drawEarth(c,o,angle,t,style){
  return true;
 }
 function draw(c,o,angle,t,style){
- if(style&&earthKind(o))return drawEarth(c,o,angle,t,style);
+ if(style&&riggedSet(o))return drawEarth(c,o,angle,t,style);
  if(o.koFall&&motion?.roster[o.variant]&&drawFall(c,o))return true;
  const frameData=pose(o,angle,t);
  if(!frameData)return false;

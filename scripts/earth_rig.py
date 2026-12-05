@@ -270,9 +270,11 @@ def keys(row, clip, i):
     return k
 
 
-def compose(parts, row, clip, i, origin):
-    """One cel. origin = where the body box's top-left sits in the 128x192 cell."""
-    k = keys(row, clip, i)
+def compose(parts, row, clip, i, origin, keyfn=None, marks=None):
+    """One cel. origin = where the body box's top-left sits in the 128x192 cell.
+    keyfn replaces keys() (another character's timing); marks = {name: (piece, x, y)} are
+    extra body-box points ("torso" or "head") returned as anchors."""
+    k = (keyfn or keys)(row, clip, i)
     w, h = parts.base.size
     ox, oy = origin
     pad = 48
@@ -306,7 +308,7 @@ def compose(parts, row, clip, i, origin):
     neck = to_torso(w/2, lap)
     neck = (neck[0], neck[1] + k["nod"])
     head_layer = Image.new("RGBA", canvas.size)
-    affine(head_layer, parts.head, (w/2, parts.neck), neck, k["lean"] + k["head"])
+    to_head = affine(head_layer, parts.head, (w/2, parts.neck), neck, k["lean"] + k["head"])
     arm_layers, hands = [], []
     for arm, kk in zip(parts.arms, k["arms"]):
         img, (px, py), (hx, hy) = arm
@@ -334,6 +336,8 @@ def compose(parts, row, clip, i, origin):
     assert box_[0] >= pad and box_[2] <= pad + CELL[0] and box_[1] >= pad, (row, clip, i, box_)
     cell = cell.crop((pad, pad, pad + CELL[0], pad + CELL[1]))
     at = lambda p: [round(p[0] - pad + slide), round(p[1] - pad + shift)]
+    if not hands:   # no arm cut: the hands ride the torso at marks["hand"]
+        hands = [to_torso(marks["hand"][1], marks["hand"][2] - parts.neck + lap)]
     if not side:
         left, right = hands
         lead = left if row == 0 else right
@@ -344,6 +348,8 @@ def compose(parts, row, clip, i, origin):
     b = cell.getbbox()
     anchors = {"feet": [round(fx), FOOT], "centre": [round((b[0]+b[2])/2), round((b[1]+b[3])/2)],
                "leftHand": at(left), "rightHand": at(right), "muzzle": at(lead)}
+    for name, (piece, x, y) in (marks or {}).items():
+        anchors[name] = at(to_torso(x, y - parts.neck + lap) if piece == "torso" else to_head(x, y))
     return cell, anchors
 
 

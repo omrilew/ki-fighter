@@ -14,7 +14,7 @@ A quick index, so you don't have to re-read the repo. The line numbers are appro
 - **Characters:**
   - `character()` dispatches each fighter or NPC to its art.
   - `drawActiveFighter(o)` is the only draw path for the controlled fighter, in every world renderer.
-- **Interiors:** `INTERIORS` (about 446) is the one registry of walkable rooms: the Cedar dojo hall plus `KiInteriors.rooms` from interiors.js (Kame House, Capsule Corp; art in `assets/interiors`, built by `scripts/build-interiors.py`). Rooms live in unused map space; `enterRoom`/`leaveRoom`/`updateDoors`, `doorMark(r)`, `room` (current) and `indoor`. Save `location.area` is the room's `area`. Test API: `KiGame.interior()`, `KiGame.interiors()`.
+- **Interiors:** `INTERIORS` (about 446) is the one registry of walkable rooms: the Cedar dojo hall plus `KiInteriors.rooms` from interiors.js (Kame House, Capsule Corp, Guru’s house and the Namek village huts; art in `assets/interiors`, built by `scripts/build-interiors.py`). Rooms live in unused map space; `enterRoom`/`leaveRoom`/`updateDoors`, `doorMark(r)`, `room` (current) and `indoor`. A room's `world` (`'namek'`, else Earth) picks which doors are live (`doorWorld`/`doorsHere`); `canEnter()` gates Namek doors. On Namek, `solid`, `renderOtherWorld` and the minimap use the room while `indoor`, the surface update pauses, and `namekRoomLocation`/`restoreNamekRoom` save and resume it. Save `location.area` is the room's `area`. Test API: `KiGame.interior()`, `KiGame.interiors()`.
 - **Renderers:** `render()` draws Earth. `renderOtherWorld(world)` covers Other World, the gravity ship and Namek (through KiNamekFlight).
 - **Minimap:** about 5680–5990. There is one draw path. `minimapObjectives()` and `sideQuestMarkers()` give the markers, and `drawMapMarker` draws a diamond for a target in view and an edge arrow with distance for one outside it. Each module's `map()` supplies only the terrain.
 - **HUD:** `renderHUD` (about 6000) fills `#kfobjective` and the bars.
@@ -29,7 +29,7 @@ Each module is a global `Ki*` with roughly `objective()`, `objectiveTarget()`, `
 | campaign/dialogue.js | KFDialogue | dialogue lines and Chapter One side quests |
 | gohan-training.js | KiGohanTraining | Gohan's wilderness training |
 | otherworld.js | KiOtherWorld | Snake Way and King Kai |
-| saiyan-arrival.js | KiSaiyanArrival | Saibamen, Nappa and Vegeta |
+| saiyan-arrival.js | KiSaiyanArrival | Saibamen (drawn via KiEncounterSprites, manifest.saibaman), Nappa and Vegeta |
 | expedition-prep.js | KiExpeditionPrep | preparing for Namek |
 | namek-flight.js | KiNamekFlight | gravity ship and landing; delegates to the surface once landed |
 | namek-geo.js | KiNamekGeo | the one Namek scale (1.5× about the landing site): modules author places in chart units and wrap them with `at`/`pt`/`place`/`prop`; `migrate` lifts old saves |
@@ -51,7 +51,7 @@ Cutscene status and known problems for every scene: [docs/CUTSCENES.md](docs/CUT
   - atmosphere.js (particles, clouds).
 - **Art:** cast-toon.js (KiCast, the cutscene cast), campaign-cast.js, library-sprites.js, encounter-sprites.js, toon-buildings.js, animation.js and pixel-aura.js (uses `vendor/jszip.min.js`).
 - **Audio:** ki-audio.js plus `assets/audio/audio.json`.
-- **Interiors:** interiors.js (KiInteriors: room layout, collision boxes, door lookup through `KiExplore.sites()` / `KiVillages.building()`).
+- **Interiors:** interiors.js (KiInteriors: room layout, collision boxes, door lookup through `KiExplore.sites()` / `KiVillages.building()` / `KiNamekElder.house` / `KiNamekVillage.houses`; `namekDoorsOpen` gate).
 - **Not loaded by the game:** area-loader.js and world-content-kit.js. They are only unit-tested.
 
 ## Tests

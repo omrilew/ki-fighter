@@ -5,6 +5,7 @@
   "tests/cities-e2e.cjs",
   "tests/enemy-motion-e2e.cjs",
   "tests/enemy-cycles-e2e.cjs",
+  "tests/saibaman-cycles-e2e.cjs",
   "tests/expedition-prep-e2e.cjs",
   "tests/hero-render.cjs",
   "tests/interiors-e2e.cjs",

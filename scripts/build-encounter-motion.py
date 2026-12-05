@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 from PIL import Image, ImageEnhance
 from earth_rig import earth_cycles
+from saibaman_rig import saibaman_cycles
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets/ki-fighter-art-library/enemy-sprite-candidates"
@@ -271,6 +272,7 @@ def main():
         fall["anchors"][kind] = fall_sheet(kind, bases, False)
     manifest["fall"] = fall
     manifest["earth"] = earth_cycles(library)
+    manifest["saibaman"] = saibaman_cycles(ROOT, OUTPUT)
     (OUTPUT/"manifest.js").write_text("window.KiEncounterMotion=" + json.dumps(manifest, separators=(",", ":")) + ";\n")
 
 

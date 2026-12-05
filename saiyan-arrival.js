@@ -46,8 +46,6 @@ function sprites(){
   art.ape.src='assets/saiyan-bosses/great-ape.webp';
   art.yajirobe=new Image();
   art.yajirobe.src='assets/saiyan-bosses/yajirobe.webp';
-  art.saibaman=new Image();
-  art.saibaman.src='assets/saiyan-bosses/saibaman.webp';
   art.ridgeRock=new Image();
   art.ridgeRock.src='assets/ki-fighter-art-library/master-art-pack/27_world/scenery/rock.png';
  }
@@ -303,13 +301,10 @@ function bossCel(c,image,pose,dir,x,y,height){
  c.restore();
  return true;
 }
-function saibamanCel(c,image,dir,frame,x,y,height){
- if(!image?.naturalWidth)return false;
- const scale=height/146;
- c.save();c.imageSmoothingEnabled=true;
- c.drawImage(image,frame*128,dir*192,128,192,x-64*scale,y-180*scale,128*scale,192*scale);
- c.restore();
- return true;
+// HR4: Saibamen draw only through KiEncounterSprites (manifest.saibaman cycles).
+const SAIBAMAN={height:24};
+function saibamanCel(c,o,angle,t){
+ return !!root.KiEncounterSprites?.draw(c,{...o,variant:'saiyan-saibaman'},angle,t,SAIBAMAN);
 }
 const apeClips={idle:[0,4],walk:[1,6],roar:[2,4],swipe:[3,6],'tail-cut':[4,6],hurt:[5,2]};
 function apeCel(c,image,clip,dir,frame,x,y,height){
@@ -342,17 +337,7 @@ function drawEnemy(c,e){
  if(e.variant==='saiyan-great-ape')return drawApe(c,e);
  if(e.variant==='saiyan-saibaman'){
   const dx=e.attack?.x??e.fx??0,dy=e.attack?.y??e.fy??0;
-  const dir=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy<0?1:0;
-  const strike=e.attack&&e.attack.time>=e.attack.windup&&e.attack.time<e.attack.windup+.18;
-  const frame=strike?3:e.walking&&!e.attack?1+Math.floor((e.gait||0)*.32)%2:0;
-  c.save();
-  if(e.koTime)c.globalAlpha*=Math.min(1,e.koTime/.29);
-  c.translate(e.x,e.y);
-  if(e.koTime)c.rotate((dir===2?-1:1)*Math.PI/2*(1-e.koTime/.29));
-  else if(e.hurt)c.rotate((dir===2?-1:1)*.15);
-  const drawn=saibamanCel(c,sprites().saibaman,dir,frame,0,0,24);
-  c.restore();
-  return drawn;
+  return saibamanCel(c,e,dx||dy?Math.atan2(dy,dx):Math.PI/2,performance.now()/1000);
  }
  const prince=e.variant==='saiyan-vegeta';
  if(!prince&&e.variant!=='saiyan-nappa')return false;
@@ -581,7 +566,7 @@ function stageObjects(){
   if(m==='saibamen-rise')P.seeds.forEach((p,i)=>{
    const rise=pr(.18+i*.16,.72+i*.16);
    list.push({x:p.x,y:p.y,storyDraw:c=>{
-    c.save();c.globalAlpha*=rise;saibamanCel(c,a.saibaman,2,rise<.9?1:0,p.x,p.y+10*(1-rise),24);c.restore();
+    c.save();c.globalAlpha*=rise;saibamanCel(c,{x:p.x,y:p.y+10*(1-rise),walking:rise<.9,gait:el*7,phase:i*.3},Math.PI,el);c.restore();
     c.fillStyle='#8a6a4a';
     for(let j=0;j<5;j++)if(rise<1)c.fillRect(p.x+(j-2)*rise*5,p.y-9*Math.sin(Math.PI*rise)-j%3,1.6,1.6);
    }});
