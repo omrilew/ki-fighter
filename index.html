@@ -5060,6 +5060,12 @@ function ginyuBlastOrigin(p){
   const origin=window.KiEncounterSprites.muzzle(ginyuPlayerPose(p,false,true),storyClock);
   return {x:p.x+(origin?.x??0),y:p.y+(origin?.y??-22)};
 }
+let pixelcoreLocomotion;
+if(new URLSearchParams(location.search).get('pixelcore')==='1'){
+  import('./pixelcore-lab/game-trial.js').then(module=>{
+    pixelcoreLocomotion=module.drawLocomotion;
+  }).catch(error=>console.warn('Pixel Core trial could not load',error));
+}
 function drawActiveFighter(o,recharging=false){
   if(!o.hero)o={...o,hero:true};
   const fighter=fighterCast[fighterIndex];
@@ -5073,6 +5079,15 @@ function drawActiveFighter(o,recharging=false){
     window.KiEncounterSprites.draw(c,pose,pose.faceAngle,storyClock);
     c.restore();
     return;
+  }
+  if(pixelcoreLocomotion&&mode==='play'&&fighterIndex===0&&!o.ghost&&!o.surge&&!o.kaioken&&!o.fly&&
+     !o.flightLift&&!recharging&&!o.chargeOutro&&!(o.techniquePoseUntil>now)){
+    const state=fighterAnimationState(o);
+    if(state==='idle'||state==='walk'){
+      pixelcoreLocomotion(c,o,state,now);
+      heroSprite={fighter,atlas:'pixelcore-rig'};
+      return;
+    }
   }
   if(fighterIndex===0){if(o.ghost){c.save();c.globalAlpha=o.ghost;drawPackedHero(o);c.restore()}else drawKaiokenHero(o);return}
   const referencePose=storyPose(o,recharging);

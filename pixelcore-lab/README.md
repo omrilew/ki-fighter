@@ -1,2 +1,9 @@
-# Pixelcore lab
-Standalone experimental demo. Uses the upstream Pixelcore createBiped rig and its actual dependencies, with a Canvas2D batch adapter (not the WebGL lighting pipeline). Upstream pinned to d6ed15e496217985402e6ef0f6c37bb6d35d7b42, MIT license included. Original experimental Goku styling; not a production asset. Run from repository root with python3 -m http.server 8000 and open /pixelcore-lab/. No build step. Main game untouched. Browser and iPhone performance still require verification.
+# Ki Fighter Pixel Core trial
+
+Serve the branch root with a static file server. Open `/pixelcore-lab/` for the original combat sandbox or `/?pixelcore=1` to compare the biped's idle and four-facing walk in the actual campaign. Open `/` for the reference renderer.
+
+The rig is built from proportions, parts and color ramps. The campaign passes its real facing, cumulative walking distance and foot position into that rig each frame. Pixel Core computes the biped pose and the game draws the parts through a Canvas2D adapter. This trial exercises Pixel Core's **figure and motion** code. The full WebGL2 renderer, material lighting and palette pass are a separate integration.
+
+Combat, flight, charge, Kaio-ken, Super Saiyan and cutscenes use the approved renderer. The alternate silhouette and the switch back to approved action sprites are visible in the trial. Assess motion and footprint here before deciding whether to draw a matching procedural model or use Pixel Core for separate scenery tests.
+
+[Pixel Core source and workflow](https://github.com/xikhar/pixelcore)
