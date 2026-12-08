@@ -1,0 +1,2 @@
+# Pixelcore lab
+Standalone experimental demo. Uses the upstream Pixelcore createBiped rig and its actual dependencies, with a Canvas2D batch adapter (not the WebGL lighting pipeline). Upstream pinned to d6ed15e496217985402e6ef0f6c37bb6d35d7b42, MIT license included. Original experimental Goku styling; not a production asset. Run from repository root with python3 -m http.server 8000 and open /pixelcore-lab/. No build step. Main game untouched. Browser and iPhone performance still require verification.
