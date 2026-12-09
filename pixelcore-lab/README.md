@@ -10,3 +10,6 @@ Combat, flight, charge, Kaio-ken, Super Saiyan and cutscenes use the approved re
 
 ## Goku art pass
 The shared procedural rig now uses revised proportions, individual lateral hair tufts for base and SSJ, a navy undershirt, sash and near wrist cuff. This is an untested art iteration; the campaign remains opt-in and the full WebGL2 renderer is not integrated.
+
+## Hand-sculpted hero
+The player now uses the upstream createFigure sculpt grid directly, following characters.md sections 3 and 4: independently shaped torso, jaw, layered hair, limbs, boots, cuffs and gait. Enemy retains the basic biped. Canvas2D adapter remains in use. No browser or visual checks performed in this iteration.
