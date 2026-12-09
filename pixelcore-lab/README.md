@@ -7,3 +7,6 @@ The rig is built from proportions, parts and color ramps. The campaign passes it
 Combat, flight, charge, Kaio-ken, Super Saiyan and cutscenes use the approved renderer. The alternate silhouette and the switch back to approved action sprites are visible in the trial. Assess motion and footprint here before deciding whether to draw a matching procedural model or use Pixel Core for separate scenery tests.
 
 [Pixel Core source and workflow](https://github.com/xikhar/pixelcore)
+
+## Goku art pass
+The shared procedural rig now uses revised proportions, individual lateral hair tufts for base and SSJ, a navy undershirt, sash and near wrist cuff. This is an untested art iteration; the campaign remains opt-in and the full WebGL2 renderer is not integrated.
